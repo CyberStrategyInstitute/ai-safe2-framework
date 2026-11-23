@@ -317,7 +317,7 @@
     {
       "review_id": "C08",
       "control_id": "CP.4",
-      "title": "Extend CP.4 and P1 for information–authority separation",
+      "title": "Extend CP.4 and P1 for information-authority separation",
       "rationale": "Trusting content and granting authority are separate decisions within existing policy and isolation boundaries. One parent avoids divergent grants across surfaces.",
       "source": "Evidence waves 01-06; C08 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
       "requirements": [
@@ -497,7 +497,7 @@
     {
       "review_id": "C13",
       "control_id": "S1.5",
-      "title": "Extend P1–P3 for memory admission and recovery",
+      "title": "Extend P1-P3 for memory admission and recovery",
       "rationale": "Existing memory governance needs provenance, permitted use, tenancy, expiry, derivative tracking and clean restores. Separate controls for every memory representation fragment the policy.",
       "source": "Evidence waves 01-06; C13 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
       "requirements": [
