@@ -9,6 +9,11 @@
   prerequisites, zero-test success, and tests that pass before a wrapper fails.
 - Documents emulator preflight, canary execution, diagnostic order, and the
   boundary between a CI receipt and a general-purpose evidence bridge.
+- Adds a schema-valid repository baseline that records observable facts without
+  presenting configuration as proof that a check ran or a human reviewed it.
+- Defines acceptance measures and an eight-PR upgrade sequence for execution,
+  local validation, review independence, adversarial testing, documentation
+  ownership, and release qualification.
 - Reframes the package around the developer outcome and observable before/after
   change instead of starting with internal contracts.
 - Adds an adoption guide, module-selection guidance, architecture diagram, and

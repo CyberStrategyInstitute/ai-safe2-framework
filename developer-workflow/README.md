@@ -119,6 +119,11 @@ The workflow may prepare a decision. It cannot authorize one.
 
 AI SAFE2 CLI decision routing and the human decision record are required core
 capabilities. External reviewer and scanner execution remains opt-in.
+
+The next release is governed by a measured
+[upgrade baseline and acceptance contract](docs/UPGRADE-BASELINE-AND-ACCEPTANCE.md).
+It distinguishes repository configuration from observed execution and does not
+infer human-review enforcement from `CODEOWNERS` alone.
 Installing this pack does not call an external model, add credentials, or
 change Claude or Codex settings.
 

@@ -86,6 +86,36 @@ def test_package_contracts_validate():
     assert module.validate_package(ROOT) == []
 
 
+def test_repository_baseline_is_schema_valid_and_preserves_unknown_review_state(tmp_path):
+    repository = tmp_path / "sample"
+    repository.mkdir()
+    (repository / "CODEOWNERS").write_text("* @maintainer\n", encoding="utf-8")
+    (repository / "pyproject.toml").write_text("[tool.mypy]\nstrict = true\n", encoding="utf-8")
+    (repository / "src").mkdir()
+    (repository / "src" / "service.py").write_text("value: int = 1\n", encoding="utf-8")
+    (repository / "tests").mkdir()
+    (repository / "tests" / "test_service.py").write_text("def test_value(): pass\n", encoding="utf-8")
+    (repository / "issue.yml").write_text("prompt: State the hypothesis\n", encoding="utf-8")
+    (repository / ".venv-custom" / "Lib").mkdir(parents=True)
+    adversarial_import = "import " + "hypothesis\n"
+    (repository / ".venv-custom" / "Lib" / "dependency.py").write_text(adversarial_import, encoding="utf-8")
+
+    module = load_script("measure_repository_baseline.py")
+    result = module.measure(repository)
+    schema = json.loads((ROOT / "schemas" / "repository-baseline-v1.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema).validate(result)
+
+    assert result["inventory"]["python_files"] == 2
+    assert result["inventory"]["test_python_files"] == 1
+    assert result["observations"]["codeowners"]["status"] == "observed"
+    assert result["observations"]["local_pre_commit"]["status"] == "not_observed"
+    assert result["observations"]["type_checking"]["status"] == "observed"
+    assert result["observations"]["adversarial_testing"]["status"] == "not_observed"
+    assert result["observations"]["human_review_enforcement"]["status"] == "unknown"
+    assert result["subject"]["scope"] == "working_tree"
+    assert result["subject"]["worktree_dirty"] is None
+
+
 def test_adapters_cannot_authorize():
     manifests = json.loads((ROOT / "adapters" / "manifests.json").read_text(encoding="utf-8"))
     assert manifests
