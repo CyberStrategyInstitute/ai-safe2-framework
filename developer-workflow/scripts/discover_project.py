@@ -70,7 +70,22 @@ def relative(repository: Path, paths: list[Path]) -> list[str]:
     return sorted(path.relative_to(repository).as_posix() for path in paths)
 
 
+def is_git_root(repository: Path) -> bool:
+    try:
+        result = subprocess.run(
+            ["git", "-c", f"safe.directory={repository.as_posix()}", "-C", str(repository), "rev-parse", "--show-toplevel"],
+            check=True,
+            capture_output=True,
+            text=True
+        )
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        return False
+    return Path(result.stdout.strip()).resolve() == repository.resolve()
+
+
 def revision(repository: Path) -> str | None:
+    if not is_git_root(repository):
+        return None
     try:
         result = subprocess.run(
             ["git", "-c", f"safe.directory={repository.as_posix()}", "-C", str(repository), "rev-parse", "HEAD"],
@@ -84,6 +99,8 @@ def revision(repository: Path) -> str | None:
 
 
 def repository_name(repository: Path) -> str:
+    if not is_git_root(repository):
+        return repository.name
     try:
         result = subprocess.run(
             ["git", "-c", f"safe.directory={repository.as_posix()}", "-C", str(repository), "config", "--get", "remote.origin.url"],
@@ -105,6 +122,8 @@ def repository_name(repository: Path) -> str:
 
 
 def worktree_dirty(repository: Path) -> bool | None:
+    if not is_git_root(repository):
+        return None
     try:
         result = subprocess.run(
             ["git", "-c", f"safe.directory={repository.as_posix()}", "-C", str(repository), "status", "--porcelain"],

@@ -129,6 +129,10 @@ Use [project discovery](docs/PROJECT-DISCOVERY.md) to create a read-only map of
 observed languages, ecosystems, automation, instructions, documentation entry
 points, and paths that require human boundary review. Planning and receipts
 remain owned by the AI SAFE2 CLI contracts.
+
+Use the [local validation and type boundary](docs/LOCAL-VALIDATION-AND-TYPES.md)
+to catch Developer Workflow contract, test, and strict-type failures before a
+push. A local pass does not replace hosted revision-bound evidence.
 Installing this pack does not call an external model, add credentials, or
 change Claude or Codex settings.
 

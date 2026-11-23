@@ -1,0 +1,10 @@
+{
+  "schema_version": "ai-safe2.local-gate.v1",
+  "checks": [
+    {
+      "id": "workflow-contracts",
+      "required": true,
+      "command": ["{python}", "scripts/validate_workflow.py", "--root", "."]
+    }
+  ]
+}

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Adds a repository-owned pre-commit entry and local gate for contract tests,
+  package validation, and a narrow strict-mypy boundary.
+- Keeps hosted CI and security checks as separate revision-bound evidence.
 - Adds a read-only project map with observable language, ecosystem,
   automation, instruction, documentation, and review-candidate evidence.
 - Reuses AI SAFE2 CLI development plans and receipts instead of defining

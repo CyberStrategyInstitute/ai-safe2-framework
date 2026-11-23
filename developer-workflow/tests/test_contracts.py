@@ -145,6 +145,59 @@ def test_project_discovery_is_read_only_schema_valid_and_non_authoritative(tmp_p
     assert any("cannot authorize" in limit for limit in result["limits"])
 
 
+def test_local_gate_config_is_valid_and_required_failures_block(tmp_path):
+    schema = json.loads((ROOT / "schemas" / "local-gate-v1.schema.json").read_text(encoding="utf-8"))
+    config = json.loads((ROOT / "local-gate.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema).validate(config)
+
+    module = load_script("run_local_gate.py")
+    fixture = {
+        "schema_version": "ai-safe2.local-gate.v1",
+        "checks": [
+            {"id": "passes", "required": True, "command": ["{python}", "-c", "raise SystemExit(0)"]},
+            {"id": "optional-missing", "required": False, "command": ["missing-local-gate-command"]},
+            {"id": "required-failure", "required": True, "command": ["{python}", "-c", "raise SystemExit(3)"]}
+        ]
+    }
+    config_path = tmp_path / "local-gate.json"
+    config_path.write_text(json.dumps(fixture), encoding="utf-8")
+    loaded = module.load_config(config_path)
+    results = module.execute(loaded, tmp_path)
+
+    assert [result["status"] for result in results] == ["passed", "unavailable", "failed"]
+    assert module.gate_failed(results) is True
+
+
+def test_local_gate_scripts_match_documented_strict_type_boundary():
+    config = json.loads((ROOT / "local-gate.json").read_text(encoding="utf-8"))
+    type_check = next(check for check in config["checks"] if check["id"] == "discovery-types")
+    assert type_check["required"] is True
+    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py"):
+        assert f"scripts/{script}" in type_check["command"]
+
+
+def test_local_gate_template_preserves_contract_and_runner_parity():
+    release_schema = json.loads((ROOT / "schemas" / "local-gate-v1.schema.json").read_text(encoding="utf-8"))
+    template_schema = json.loads(
+        (ROOT / "repository-template" / ".ai-safe2" / "schemas" / "local-gate-v1.schema.json").read_text(encoding="utf-8")
+    )
+    template_config = json.loads(
+        (ROOT / "repository-template" / ".ai-safe2" / "local-gate.json").read_text(encoding="utf-8")
+    )
+    assert release_schema == template_schema
+    Draft202012Validator(release_schema).validate(template_config)
+    assert template_config["checks"] == [
+        {
+            "id": "workflow-contracts",
+            "required": True,
+            "command": ["{python}", "scripts/validate_workflow.py", "--root", "."]
+        }
+    ]
+    assert (ROOT / "scripts" / "run_local_gate.py").read_text(encoding="utf-8").rstrip() == (
+        ROOT / "repository-template" / "scripts" / "run_local_gate.py"
+    ).read_text(encoding="utf-8").rstrip()
+
+
 def test_adapters_cannot_authorize():
     manifests = json.loads((ROOT / "adapters" / "manifests.json").read_text(encoding="utf-8"))
     assert manifests
