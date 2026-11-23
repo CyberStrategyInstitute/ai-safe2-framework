@@ -124,6 +124,11 @@ The next release is governed by a measured
 [upgrade baseline and acceptance contract](docs/UPGRADE-BASELINE-AND-ACCEPTANCE.md).
 It distinguishes repository configuration from observed execution and does not
 infer human-review enforcement from `CODEOWNERS` alone.
+
+Use [project discovery](docs/PROJECT-DISCOVERY.md) to create a read-only map of
+observed languages, ecosystems, automation, instructions, documentation entry
+points, and paths that require human boundary review. Planning and receipts
+remain owned by the AI SAFE2 CLI contracts.
 Installing this pack does not call an external model, add credentials, or
 change Claude or Codex settings.
 

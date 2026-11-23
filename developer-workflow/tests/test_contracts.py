@@ -116,6 +116,35 @@ def test_repository_baseline_is_schema_valid_and_preserves_unknown_review_state(
     assert result["subject"]["worktree_dirty"] is None
 
 
+def test_project_discovery_is_read_only_schema_valid_and_non_authoritative(tmp_path):
+    repository = tmp_path / "sample-game"
+    repository.mkdir()
+    (repository / "pyproject.toml").write_text("[project]\nname = 'sample'\n", encoding="utf-8")
+    (repository / "AGENTS.md").write_text("Review instructions.\n", encoding="utf-8")
+    (repository / "README.md").write_text("# Sample\n", encoding="utf-8")
+    (repository / ".github" / "workflows").mkdir(parents=True)
+    (repository / ".github" / "workflows" / "ci.yml").write_text("name: CI\n", encoding="utf-8")
+    (repository / "src" / "payments").mkdir(parents=True)
+    (repository / "src" / "payments" / "service.py").write_text("value: int = 1\n", encoding="utf-8")
+    before = sorted(path.relative_to(repository).as_posix() for path in repository.rglob("*") if path.is_file())
+
+    module = load_script("discover_project.py")
+    result = module.discover(repository)
+    schema = json.loads((ROOT / "schemas" / "project-map-v1.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema).validate(result)
+    after = sorted(path.relative_to(repository).as_posix() for path in repository.rglob("*") if path.is_file())
+
+    assert before == after
+    assert result["subject"]["scope"] == "working_tree"
+    assert result["subject"]["worktree_dirty"] is None
+    assert {item["name"] for item in result["languages"]} == {"Python"}
+    assert result["ecosystems"] == [{"name": "Python", "evidence": ["pyproject.toml"]}]
+    assert result["automation"] == [".github/workflows/ci.yml"]
+    assert result["instructions"] == ["AGENTS.md"]
+    assert {item["path"] for item in result["review_candidates"]} >= {"src/payments"}
+    assert any("cannot authorize" in limit for limit in result["limits"])
+
+
 def test_adapters_cannot_authorize():
     manifests = json.loads((ROOT / "adapters" / "manifests.json").read_text(encoding="utf-8"))
     assert manifests

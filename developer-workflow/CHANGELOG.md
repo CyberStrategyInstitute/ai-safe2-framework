@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Adds a read-only project map with observable language, ecosystem,
+  automation, instruction, documentation, and review-candidate evidence.
+- Reuses AI SAFE2 CLI development plans and receipts instead of defining
+  competing Developer Workflow contracts.
 - Adds a revision-bound CI execution receipt, deterministic evaluator, and
   failure taxonomy that separates environment, build, transport, harness,
   application assertion, post-processing, and evidence-publication outcomes.
