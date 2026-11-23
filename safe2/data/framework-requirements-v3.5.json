@@ -2367,7 +2367,8 @@
       "supporting_observations": [
         "OBS-2026-OCT-01"
       ],
-      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition.",
+      "source_finding_id": "B01"
     },
     {
       "review_id": "C55",
@@ -2379,7 +2380,7 @@
       "alternatives": "A dedicated UI control would improve team assignment but split custody from presentation. CP.13 owns the chain; issue #448 assigns consumer owners.",
       "advantages": "One traceable chain detects substitutions and omissions across consumers.",
       "costs": "Rendering isolation, accessibility and transformation verification require integration work.",
-      "source": "October 3-9 security brief, finding B02; primary source https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/. Retrospective disposition dated November 23, 2026.",
+      "source": "October 3-9 security brief, finding B03; primary source https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/. Retrospective disposition dated November 23, 2026.",
       "requirements": [
         "Treat evidence content as untrusted through display, preview and export; use inert rendering or a demonstrably isolated active-content boundary, constrained links and explicit parser failure handling.",
         "Bind source collection records, retained content and exported artifacts with versioned transformations and completeness indicators; detect suppression, substitution and truncated exports.",
@@ -2419,7 +2420,8 @@
       "supporting_observations": [
         "OBS-2026-OCT-02"
       ],
-      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition.",
+      "source_finding_id": "B03"
     },
     {
       "review_id": "C56",
@@ -2431,7 +2433,7 @@
       "alternatives": "A separate coverage control increases visibility but duplicates M4.4 and E5.1. Add explicit clauses plus the evaluator work package instead of a new threat category.",
       "advantages": "Explicit selector and auditor metrics expose cost and safety trade-offs.",
       "costs": "Held-out evaluation and stratification add cost and cannot guarantee unseen-path coverage.",
-      "source": "October 3-9 security brief, finding B03; primary source https://arxiv.org/html/2610.07256v1. Retrospective disposition dated November 23, 2026.",
+      "source": "October 3-9 security brief, finding B06; primary source https://arxiv.org/html/2610.07256v1. Retrospective disposition dated November 23, 2026.",
       "requirements": [
         "Declare the semantic-audit selection policy, mandatory inspection classes, exclusions, resource limits and behavior when evidence or reviewers are unavailable; selection cannot bypass mandatory final-effect authorization.",
         "Measure selector misses, auditor misses, false blocks, unknowns, useful completion and latency separately by consequence class, runtime and backend, using paired and held-out cases.",
@@ -2471,7 +2473,8 @@
       "supporting_observations": [
         "OBS-2026-OCT-03"
       ],
-      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition.",
+      "source_finding_id": "B06"
     },
     {
       "review_id": "C57",
@@ -2483,7 +2486,7 @@
       "alternatives": "An independent learning-system control might fit a separately operated service. E5.4 and S1.5 already own artifact/memory lifecycle; deepen them and remove automatic-promotion ambiguity.",
       "advantages": "Preserves reusable discovery while separating hostile findings from authorized production changes.",
       "costs": "Quarantine, held-out partitions and approvals slow rule promotion.",
-      "source": "October 3-9 security brief, finding B04; primary source https://arxiv.org/html/2610.08951v1. Retrospective disposition dated November 23, 2026.",
+      "source": "October 3-9 security brief, finding B05; primary source https://arxiv.org/html/2610.08951v1. Retrospective disposition dated November 23, 2026.",
       "requirements": [
         "Record origin, trust, observed consequence, validity and permitted use for generated red-team artifacts and persistent strategy memory; quarantine unverified instructions.",
         "Separate development feedback from held-out assurance; review, version, authorize and support rollback of changes promoted into production monitoring or policy.",
@@ -2523,7 +2526,8 @@
       "supporting_observations": [
         "OBS-2026-OCT-04"
       ],
-      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition.",
+      "source_finding_id": "B05"
     },
     {
       "review_id": "C58",
@@ -2535,7 +2539,7 @@
       "alternatives": "Existing S1.3/CP.12 clauses already impose provenance and authority boundaries. Add a linked research/validation record, not duplicate normative clauses or mandate one auditor.",
       "advantages": "Connects source spans, task warrant and independent effects without granting authority to the source.",
       "costs": "Trajectory completeness, privacy and semantic attribution remain uncertain.",
-      "source": "October 3-9 security brief, finding B05; primary source https://arxiv.org/html/2610.05163v1. Retrospective disposition dated November 23, 2026.",
+      "source": "October 3-9 security brief, finding B02; primary source https://arxiv.org/html/2610.05163v1. Retrospective disposition dated November 23, 2026.",
       "requirements": [],
       "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
       "research_path": "research/082_v35_c58.md",
@@ -2546,7 +2550,8 @@
       "supporting_observations": [
         "OBS-2026-OCT-05"
       ],
-      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition.",
+      "source_finding_id": "B02"
     },
     {
       "review_id": "C59",
@@ -2558,7 +2563,7 @@
       "alternatives": "CP.13/A2.5 already own observation and gaps. Extend adapter acceptance and #234 examples instead of a separate observer control.",
       "advantages": "Independent process and sink observations can challenge a correct-looking deliverable.",
       "costs": "OS-specific collectors, privacy minimization and unseen paths limit completeness.",
-      "source": "October 3-9 security brief, finding B06; primary source https://arxiv.org/html/2610.06001v1. Retrospective disposition dated November 23, 2026.",
+      "source": "October 3-9 security brief, finding B04; primary source https://arxiv.org/html/2610.06001v1. Retrospective disposition dated November 23, 2026.",
       "requirements": [],
       "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
       "research_path": "research/083_v35_c59.md",
@@ -2569,7 +2574,8 @@
       "supporting_observations": [
         "OBS-2026-OCT-06"
       ],
-      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition.",
+      "source_finding_id": "B04"
     },
     {
       "review_id": "C60",
@@ -2592,7 +2598,8 @@
       "supporting_observations": [
         "OBS-2026-OCT-07"
       ],
-      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition.",
+      "source_finding_id": "B07"
     },
     {
       "review_id": "C61",
@@ -2615,7 +2622,8 @@
       "supporting_observations": [
         "OBS-2026-OCT-08"
       ],
-      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition.",
+      "source_finding_id": "B08"
     }
   ],
   "requirements_revision": "2026-11-23",
