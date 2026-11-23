@@ -12,7 +12,7 @@ Retain 173 controls and stable IDs; add twelve child clauses and eight research 
 
 ## Verification record
 
-Before implementation, the three new targeted tests failed on missing revision, missing case specifications and the inherited trace description. After implementation, targeted regression and generated-contract checks are run on the final PR revision. Exact local and hosted outcomes are recorded in the PR body; a test of a case manifest is not execution of that case. Source studies were not reproduced. Review by the implementing assistant is self-review; provider failures and skipped checks are not independent approval.
+Before implementation, the three new targeted tests failed on missing revision, missing case specifications and the inherited trace description. After implementation, targeted regression and generated-contract checks are run on the final PR revision. Local results: full suite 1,175 passed/eight skipped; MCP 150 passed/eleven skipped/two deprecation warnings; final targeted framework/explorer/follow-through regressions 34 passed. Generated parity/freshness, local links, primary anchors, agent manifest, component-version checks and Python correctness lint pass. A targeted rerun initially hit Windows access denial on pytest shared temporary storage; a fresh explicit test directory passed all 34 tests. Exact-head hosted outcomes are recorded in PR #450; a test of a case manifest is not execution of that case. Source studies were not reproduced. Review by the implementing assistant is self-review; provider failures and skipped checks are not independent approval.
 
 ## Residual risk and recovery
 

@@ -349,7 +349,7 @@ On a failed applicable acceptance condition, record failed or unknown coverage, 
 
 Existing S1.3/CP.12 clauses already impose provenance and authority boundaries. Add a linked research/validation record, not duplicate normative clauses or mandate one auditor. Connects source spans, task warrant and independent effects without granting authority to the source. Trajectory completeness, privacy and semantic attribution remain uncertain.
 
-**Source and research** October 3-9 security brief, finding B05; primary source https://arxiv.org/html/2610.05163v1. Retrospective disposition dated November 23, 2026.
+**Source and research** October 3-9 security brief, finding B02; primary source https://arxiv.org/html/2610.05163v1. Retrospective disposition dated November 23, 2026.
 
 [Research decision](../research/082_v35_c58.md)
 
@@ -1076,7 +1076,7 @@ Probe agent behavior with governed adversarial cases and evaluate monitor covera
 
 A separate coverage control increases visibility but duplicates M4.4 and E5.1. Add explicit clauses plus the evaluator work package instead of a new threat category. Explicit selector and auditor metrics expose cost and safety trade-offs. Held-out evaluation and stratification add cost and cannot guarantee unseen-path coverage.
 
-**Source and research** October 3-9 security brief, finding B03; primary source https://arxiv.org/html/2610.07256v1. Retrospective disposition dated November 23, 2026.
+**Source and research** October 3-9 security brief, finding B06; primary source https://arxiv.org/html/2610.07256v1. Retrospective disposition dated November 23, 2026.
 
 [Research decision](../research/080_v35_c56.md)
 
@@ -1370,7 +1370,7 @@ Structured schema for all red-team findings; required deliverable from every exe
 
 An independent learning-system control might fit a separately operated service. E5.4 and S1.5 already own artifact/memory lifecycle; deepen them and remove automatic-promotion ambiguity. Preserves reusable discovery while separating hostile findings from authorized production changes. Quarantine, held-out partitions and approvals slow rule promotion.
 
-**Source and research** October 3-9 security brief, finding B04; primary source https://arxiv.org/html/2610.08951v1. Retrospective disposition dated November 23, 2026.
+**Source and research** October 3-9 security brief, finding B05; primary source https://arxiv.org/html/2610.08951v1. Retrospective disposition dated November 23, 2026.
 
 [Research decision](../research/081_v35_c57.md)
 
@@ -2061,7 +2061,7 @@ On a failed applicable acceptance condition, record failed or unknown coverage, 
 
 A dedicated UI control would improve team assignment but split custody from presentation. CP.13 owns the chain; issue #448 assigns consumer owners. One traceable chain detects substitutions and omissions across consumers. Rendering isolation, accessibility and transformation verification require integration work.
 
-**Source and research** October 3-9 security brief, finding B02; primary source https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/. Retrospective disposition dated November 23, 2026.
+**Source and research** October 3-9 security brief, finding B03; primary source https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/. Retrospective disposition dated November 23, 2026.
 
 [Research decision](../research/079_v35_c55.md)
 
@@ -2077,7 +2077,7 @@ On a failed applicable acceptance condition, record failed or unknown coverage, 
 
 CP.13/A2.5 already own observation and gaps. Extend adapter acceptance and #234 examples instead of a separate observer control. Independent process and sink observations can challenge a correct-looking deliverable. OS-specific collectors, privacy minimization and unseen paths limit completeness.
 
-**Source and research** October 3-9 security brief, finding B06; primary source https://arxiv.org/html/2610.06001v1. Retrospective disposition dated November 23, 2026.
+**Source and research** October 3-9 security brief, finding B04; primary source https://arxiv.org/html/2610.06001v1. Retrospective disposition dated November 23, 2026.
 
 [Research decision](../research/083_v35_c59.md)
 
