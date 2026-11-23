@@ -12,7 +12,7 @@ def load(path):
 def test_followthrough_keeps_control_identity_and_required_obligations():
     source=load("safe2/data/framework-requirements-v3.5.json")
     assert source["requirements_revision"]=="2026-11-23"
-    additions=[d for d in source["decisions"] if int(d["review_id"][1:])>=54]
+    additions=[d for d in source["decisions"] if 54<=int(d["review_id"][1:])<=61]
     assert len(additions)==8
     assert sum(len(d["clauses"]) for d in additions)==12
     assert {d["control_id"] for d in additions if d["clauses"]}=={"CP.12","CP.13","M4.4","E5.4"}

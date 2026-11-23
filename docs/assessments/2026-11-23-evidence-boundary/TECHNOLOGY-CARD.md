@@ -4,7 +4,7 @@
 
 ## Identity and scope
 
-Artifact: October 3-9, 2026 Agentic AI Security Brief and its eight cited sources, read from the October 30 source folder. Assessment/revision date: November 23, 2026. Assessor: implementing assistant, not an independent evaluator of AI SAFE2. The source-specific observation registry and C54-C61 research notes preserve URLs, attributed evidence ratings, mechanisms, source-access limits and contrary evidence. A paper/advisory/investigation record is not an observed incident count.
+Artifact: October 3-9, 2026 Agentic AI Security Brief and its eight cited sources, read from the October 30 source folder, followed by the original F3.6 source and framework operating-process retrospective. Assessment/revision date: November 23, 2026. Assessor: implementing assistant, not an independent evaluator of AI SAFE2. The source-specific observation registry, C54-C61 research notes and C62-C63 source/evidence-contract review preserve URLs, attributed evidence ratings, mechanisms, source-access limits and contrary evidence. A paper/advisory/investigation record is not an observed incident count.
 
 ## Claim and control register
 
@@ -26,4 +26,4 @@ The change supplies framework clauses, source analysis and unexecuted specificat
 
 ## Decision and claims
 
-Verdict: supports and refines the existing architecture, with explicit new depth and inherited-description corrections. Adoption: add requirements and research; qualify components separately. Permitted claim: this dated v3.5 revision adds twelve clauses and eight research records without adding core control IDs. Prohibited claims: executed benchmark, independent efficacy, production enforcement, universal prevention or legal compliance. Review after source corrections, adapter changes, renderer/exporter changes, benchmark changes or bypass reports.
+Verdict: supports and refines the existing architecture, with explicit new depth and inherited-description corrections. Adoption: add requirements and research; qualify components separately. Permitted claim: this dated v3.5 revision adds eighteen clauses and ten research records without adding core control IDs. Prohibited claims: executed benchmark, independent efficacy, production enforcement, universal prevention or legal compliance. Review after source corrections, adapter changes, renderer/exporter changes, benchmark changes or bypass reports.

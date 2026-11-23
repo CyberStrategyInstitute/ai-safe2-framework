@@ -116,7 +116,7 @@ jobs:
       - run: python scripts/check_v35_contracts.py
       - run: python scripts/check_release_identity_v35.py
       - run: python scripts/generate_v35_documents.py --check
-      - run: python -m pytest tests/test_framework_v35.py -q
+      - run: python -m pytest tests/test_framework_v35.py tests/test_v35_evidence_followthrough.py tests/test_framework_assessment_contract.py -q
       - run: python scripts/generate_page_map.py --check
       - run: python scripts/check_local_links.py
       - run: python scripts/check_navigation.py

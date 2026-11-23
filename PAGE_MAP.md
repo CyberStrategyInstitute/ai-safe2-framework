@@ -201,7 +201,9 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [docs/CHANGE-ATTRIBUTION.md](docs/CHANGE-ATTRIBUTION.md) | document |
 | [docs/COMPONENT-VERSIONS.md](docs/COMPONENT-VERSIONS.md) | document |
 | [docs/CONTROLS-V3.5.md](docs/CONTROLS-V3.5.md) | document |
+| [docs/FRAMEWORK-ASSESSMENT-CONTRACT-V2.md](docs/FRAMEWORK-ASSESSMENT-CONTRACT-V2.md) | document |
 | [docs/FRAMEWORK-EVIDENCE-EXPANSION.md](docs/FRAMEWORK-EVIDENCE-EXPANSION.md) | document |
+| [docs/FRAMEWORK-SOURCE-UTILIZATION.md](docs/FRAMEWORK-SOURCE-UTILIZATION.md) | document |
 | [docs/FRAMEWORK-UPDATE-ISSUES.md](docs/FRAMEWORK-UPDATE-ISSUES.md) | document |
 | [docs/LICENSING.md](docs/LICENSING.md) | document |
 | [docs/POST-V35-COMPONENT-UPDATES.md](docs/POST-V35-COMPONENT-UPDATES.md) | document |
@@ -295,6 +297,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [docs/assessments/2026-11-23-evidence-boundary/README.md](docs/assessments/2026-11-23-evidence-boundary/README.md) | document |
 | [docs/assessments/2026-11-23-evidence-boundary/TECHNOLOGY-CARD.md](docs/assessments/2026-11-23-evidence-boundary/TECHNOLOGY-CARD.md) | document |
 | [docs/data/framework-mapping-recovery-review-2026-11-19.csv](docs/data/framework-mapping-recovery-review-2026-11-19.csv) | machine-data |
+| [docs/data/framework-source-dispositions-v35.json](docs/data/framework-source-dispositions-v35.json) | machine-data |
 | [docs/data/local-reference-dispositions-v3.5.json](docs/data/local-reference-dispositions-v3.5.json) | machine-data |
 | [docs/data/repository-surface-review-v35.csv](docs/data/repository-surface-review-v35.csv) | machine-data |
 | [docs/data/v35-ecosystem-adoption.json](docs/data/v35-ecosystem-adoption.json) | machine-data |
@@ -302,6 +305,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [docs/engineering/AI-SAFE2-DEVELOPMENT-METHOD.md](docs/engineering/AI-SAFE2-DEVELOPMENT-METHOD.md) | document |
 | [docs/engineering/PR-DECISION-EVIDENCE-WORKFLOW.md](docs/engineering/PR-DECISION-EVIDENCE-WORKFLOW.md) | document |
 | [docs/engineering/REVIEW-AND-SECURITY-STACK.md](docs/engineering/REVIEW-AND-SECURITY-STACK.md) | document |
+| [docs/examples/requirement-assessment-v2.json](docs/examples/requirement-assessment-v2.json) | machine-data |
 | [examples/README.md](examples/README.md) | document |
 | [examples/aism-decision-card/README.md](examples/aism-decision-card/README.md) | document |
 | [examples/aism-decision-card/assessment.json](examples/aism-decision-card/assessment.json) | machine-data |
@@ -573,6 +577,8 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [research/083_v35_c59.md](research/083_v35_c59.md) | document |
 | [research/084_v35_c60.md](research/084_v35_c60.md) | document |
 | [research/085_v35_c61.md](research/085_v35_c61.md) | document |
+| [research/086_v35_c62.md](research/086_v35_c62.md) | document |
+| [research/087_v35_c63.md](research/087_v35_c63.md) | document |
 | [research/README.md](research/README.md) | document |
 | [research/technology-contribution-examples.md](research/technology-contribution-examples.md) | document |
 | [resources/NIST_AI_Agent_Standards_Initiative_RFI_Submission.md](resources/NIST_AI_Agent_Standards_Initiative_RFI_Submission.md) | document |
@@ -650,6 +656,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/data/release-readiness-source-demo.json](safe2/data/release-readiness-source-demo.json) | machine-data |
 | [safe2/data/release-readiness-source-v1.schema.json](safe2/data/release-readiness-source-v1.schema.json) | machine-data |
 | [safe2/data/report-attestation-v1.schema.json](safe2/data/report-attestation-v1.schema.json) | machine-data |
+| [safe2/data/requirement-assessment-v2.schema.json](safe2/data/requirement-assessment-v2.schema.json) | machine-data |
 | [safe2/data/review-policy-v1.schema.json](safe2/data/review-policy-v1.schema.json) | machine-data |
 | [safe2/data/rosetta-v3.5.json](safe2/data/rosetta-v3.5.json) | machine-data |
 | [safe2/data/run-manifest-v1.schema.json](safe2/data/run-manifest-v1.schema.json) | machine-data |

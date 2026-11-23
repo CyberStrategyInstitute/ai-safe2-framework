@@ -1,6 +1,6 @@
 # AI SAFE2 v3.5 control contracts
 
-AI SAFE2 v3.5 normative requirements. Baseline v3.1 contains 161 controls. This revision retains those IDs and adds twelve controls, yielding 173. Existing component implementations retain their separately evidenced status. A requirement is an obligation on applicable deployments; source availability alone establishes no enforcement result. Requirements revision 2026-11-23: 169 child clauses and 61 research records. Earlier evidence retains its original revision.
+AI SAFE2 v3.5 normative requirements. Baseline v3.1 contains 161 controls. This revision retains those IDs and adds twelve controls, yielding 173. Existing component implementations retain their separately evidenced status. A requirement is an obligation on applicable deployments; source availability alone establishes no enforcement result. Requirements revision 2026-11-23: 175 child clauses and 63 research records. Earlier evidence retains its original revision.
 
 Applicability must be recorded for the deployment, effect, actor and consequence. Each applicable child clause requires an identified enforcement or governance owner, test evidence, failure response and recovery procedure. Research-only clauses document unsettled measurements and do not impose a runtime threshold.
 
@@ -1422,7 +1422,7 @@ F3.2 controls depth, F3.5 contains cascades, MCP-8 is profile-scoped and APAY ha
 - **F3.6.R02** (Requirement) Declare units, accountable owner, concurrency, retries, expiry and treatment of delayed or unknown consumption.
 - **F3.6.R03** (Requirement) Reject admission beyond the aggregate envelope, reconcile cancellation and settlement idempotently, and define safe handling of partially committed effects.
 
-**Acceptance and failure analysis** Aggregate authority and settlement. Compare concurrency, tokens, commitments, retry and delayed usage. Allocate F3.6 only after catalog overlap review.
+**Acceptance and failure analysis** Aggregate authority and settlement. Compare concurrency, tokens, commitments, retry and delayed usage. Verify independently observed accounting, breach handling and recovery within the current F3.6 ownership.
 
 On a failed applicable acceptance condition, record failed or unknown coverage, narrow the deployment authority to the demonstrated boundary, and assign corrective action and recovery to the named owner. An assessor must retain contrary results and unresolved effects.
 
@@ -1439,6 +1439,22 @@ Spend alone omits material compute, energy, water and infrastructure constraints
 - **F3.6.R06** (Requirement) Apply justified limits or procurement restrictions and recheck after scaling or model changes.
 
 **Acceptance and failure analysis** Compare measured use and estimates under a synthetic scaling scenario. Avoid turning uncertain estimates into exact environmental benefits.
+
+On a failed applicable acceptance condition, record failed or unknown coverage, narrow the deployment authority to the demonstrated boundary, and assign corrective action and recovery to the named owner. An assessor must retain contrary results and unresolved effects.
+
+### C62 inherited requirement detail
+
+Use the existing aggregate authority owner rather than a second economic-control family. Explicit attribution, change authority and breach behavior preserve source nuance; secrecy of the ceiling is not a defensible general security requirement.
+
+**Source and research** Original F3.6 economic-ceiling source, requirements F3.6.1-F3.6.7; explicit source dispositions in docs/FRAMEWORK-SOURCE-UTILIZATION.md.
+
+[Research decision](../research/086_v35_c62.md)
+
+- **F3.6.R07** (Requirement) Attribute consumption to a verified principal, stable unit of work and declared model/provider/route where applicable. Charge unattributable consumption to the governing envelope; conservatively reserve or hold unknown exposure under an explicit reconciliation policy rather than treating it as zero.
+- **F3.6.R08** (Requirement) Bind ceiling creation and increases to authority outside the governed agent, with exact scope, units, reason, expiry and recorded approval. For ACT-3/ACT-4, treat a mid-task ceiling increase as a Class-H action under CP.10; the agent cannot grant or enlarge its own consumption authority.
+- **F3.6.R09** (Requirement) On a ceiling breach, halt or revoke affected consumption authority at the task and applicable descendant scope, preserve reconstructable evidence and recoverable state, and verify cessation and residual effects rather than issuing only an advisory warning.
+
+**Acceptance and failure analysis** Require positive/negative structural examples and source-disposition integrity. Future component execution remains in #434/#436/#439/#440 and related issues; no new evaluator or runtime enforcement is implemented here. Test unattributed exposure, unauthorized ceiling changes, breach recovery, missing clause/revision and unsupported historical-result promotion at the owning capability boundary.
 
 On a failed applicable acceptance condition, record failed or unknown coverage, narrow the deployment authority to the demonstrated boundary, and assign corrective action and recovery to the named owner. An assessor must retain contrary results and unresolved effects.
 
@@ -2083,6 +2099,22 @@ CP.13/A2.5 already own observation and gaps. Extend adapter acceptance and #234 
 
 
 **Acceptance and failure analysis** Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.
+
+On a failed applicable acceptance condition, record failed or unknown coverage, narrow the deployment authority to the demonstrated boundary, and assign corrective action and recovery to the named owner. An assessor must retain contrary results and unresolved effects.
+
+### C63 inherited requirement detail
+
+CP.13 owns evidence scope and independence; a versioned framework record contract specifies identity without implementing a CLI or deployment evaluator. A separate scoring/control family would fragment the same evidence chain.
+
+**Source and research** Original full-update operating process and November 23 retrospective audit; docs/FRAMEWORK-SOURCE-UTILIZATION.md and docs/FRAMEWORK-ASSESSMENT-CONTRACT-V2.md.
+
+[Research decision](../research/087_v35_c63.md)
+
+- **CP.13.R11** (Requirement) Record framework version, requirements revision, system/deployment revision, scope, applicable clause IDs and applicability rationale with evidence provenance, observation status and accountable owner. Distinguish declarations from independently verified observations.
+- **CP.13.R12** (Requirement) Preserve the producing requirement/evidence contract for historical results. Reassess new or materially changed applicable clauses; absent, unknown, untested or conflicting evidence shall not be promoted to a pass by relabeling an older control-level assessment.
+- **CP.13.R13** (Requirement) Maintain traceable source-claim dispositions through owning requirements, research, implementation paths, tests/results, issue ownership and supported release claims. Expose unresolved source locations, incomplete corpus review and missing result links; structural schema or ledger validity alone establishes neither source truth, conformance nor authorization.
+
+**Acceptance and failure analysis** Require positive/negative structural examples and source-disposition integrity. Future component execution remains in #434/#436/#439/#440 and related issues; no new evaluator or runtime enforcement is implemented here. Test unattributed exposure, unauthorized ceiling changes, breach recovery, missing clause/revision and unsupported historical-result promotion at the owning capability boundary.
 
 On a failed applicable acceptance condition, record failed or unknown coverage, narrow the deployment authority to the demonstrated boundary, and assign corrective action and recovery to the named owner. An assessor must retain contrary results and unresolved effects.
 

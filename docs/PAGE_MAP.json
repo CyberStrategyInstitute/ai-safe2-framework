@@ -790,7 +790,15 @@
       "kind": "document"
     },
     {
+      "path": "docs/FRAMEWORK-ASSESSMENT-CONTRACT-V2.md",
+      "kind": "document"
+    },
+    {
       "path": "docs/FRAMEWORK-EVIDENCE-EXPANSION.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "kind": "document"
     },
     {
@@ -1166,6 +1174,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "docs/data/framework-source-dispositions-v35.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "docs/data/local-reference-dispositions-v3.5.json",
       "kind": "machine-data"
     },
@@ -1192,6 +1204,10 @@
     {
       "path": "docs/engineering/REVIEW-AND-SECURITY-STACK.md",
       "kind": "document"
+    },
+    {
+      "path": "docs/examples/requirement-assessment-v2.json",
+      "kind": "machine-data"
     },
     {
       "path": "examples/README.md",
@@ -2278,6 +2294,14 @@
       "kind": "document"
     },
     {
+      "path": "research/086_v35_c62.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/087_v35_c63.md",
+      "kind": "document"
+    },
+    {
       "path": "research/README.md",
       "kind": "document"
     },
@@ -2583,6 +2607,10 @@
     },
     {
       "path": "safe2/data/report-attestation-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/requirement-assessment-v2.schema.json",
       "kind": "machine-data"
     },
     {

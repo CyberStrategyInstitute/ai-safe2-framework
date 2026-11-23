@@ -30,7 +30,7 @@ def test_catalog_and_legacy_baseline():
     assert len(current['CP.12']['requirements']) == 9
     legacy = data('ai-safe2-controls-v3.0.json')
     assert len(legacy['pillar_controls']) + len(legacy['cross_pillar_controls']) == 161
-    assert len(data('framework-requirements-v3.5.json')['decisions']) == 61
+    assert len(data('framework-requirements-v3.5.json')['decisions']) == 63
 
 
 @pytest.mark.parametrize('field,value', [('result', 'unknown'), ('result', 'fail'), ('independence', 'self-reported'),

@@ -8,7 +8,7 @@ The owner approved implementing the October-brief assessment in a single framewo
 
 ## Acceptance
 
-Retain 173 controls and stable IDs; add twelve child clauses and eight research records with exact owners, alternatives and limits; expose requirements revision 2026-11-23; correct inherited trace/promotion/AISM descriptions; synchronize all current owning projections and navigation; retain historical release data, prior challenge protocols and unexecuted case status. Link #448/#449 and existing component issues without closing implementation work on the framework merge.
+Retain 173 controls and stable IDs; add eighteen child clauses and ten research records with exact owners, alternatives and limits; expose requirements revision 2026-11-23; correct inherited trace/promotion/AISM descriptions; synchronize all current owning projections and navigation; retain historical release data, prior challenge protocols and unexecuted case status. Link #448/#449 and existing component issues without closing implementation work on the framework merge.
 
 ## Verification record
 

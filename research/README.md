@@ -80,15 +80,15 @@ Each new note retains its reviewed rationale, explicit clauses and adversarial a
 - [C02 | Add P1 pre-trust initialization](./026_v35_c02.md)
 - [C03 | Add cross-pillar final-effect authorization](./027_v35_c03.md)
 - [C04 | Add cross-pillar evidence independence](./028_v35_c04.md)
-- [C05 | Add P3 consumable-authority ceiling candidate](./029_v35_c05.md)
-- [C06 | Add cross-pillar organizational AIMS candidate](./030_v35_c06.md)
+- [C05 | Aggregate consumable-authority ceiling](./029_v35_c05.md)
+- [C06 | Organizational AI management governance](./030_v35_c06.md)
 - [C07 | Extend CP.3 for purpose, applicability and affected-party impact](./031_v35_c07.md)
-- [C08 | Extend CP.4 and P1 for information-authority separation](./032_v35_c08.md)
+- [C08 | Extend CP.4 and P1 for information–authority separation](./032_v35_c08.md)
 - [C09 | Extend CP.9 for delegated identity and attenuation](./033_v35_c09.md)
 - [C10 | Extend CP.9, CP.10 and P3 for verified stopping](./034_v35_c10.md)
 - [C11 | Add CP.4 child requirement for public-facing effects](./035_v35_c11.md)
 - [C12 | Extend P1/P2 for inter-agent artifacts](./036_v35_c12.md)
-- [C13 | Extend P1-P3 for memory admission and recovery](./037_v35_c13.md)
+- [C13 | Extend P1–P3 for memory admission and recovery](./037_v35_c13.md)
 - [C14 | Extend CP.4 for composition-aware authorization](./038_v35_c14.md)
 - [C15 | Extend P1 for multimodal inputs and generated outputs](./039_v35_c15.md)
 - [C16 | Extend P4 and P5 for monitor and evaluator independence](./040_v35_c16.md)
@@ -143,3 +143,8 @@ Twelve clauses and eight records extend the merged v3.5 baseline. Four records a
 - [C59 | External observation and repeated-run variance](./083_v35_c59.md) (supporting analysis).
 - [C60 | Target authority in human-led multi-product operations](./084_v35_c60.md) (supporting analysis).
 - [C61 | Hostile security telemetry and defensive authority](./085_v35_c61.md) (supporting analysis).
+
+## Framework evidence identity and source fidelity
+
+- [C62 | Consumption attribution and protected ceiling changes](./086_v35_c62.md) (NEW clauses; framework contract, not capability implementation).
+- [C63 | Revision-bound clause evidence and source disposition](./087_v35_c63.md) (NEW clauses; framework contract, not capability implementation).

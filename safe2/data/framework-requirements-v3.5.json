@@ -193,7 +193,7 @@
     {
       "review_id": "C05",
       "control_id": "F3.6",
-      "title": "Add P3 consumable-authority ceiling candidate",
+      "title": "Aggregate consumable-authority ceiling",
       "rationale": "F3.2 controls depth, F3.5 contains cascades, MCP-8 is profile-scoped and APAY handles payments. Shared reservations across parallel descendants are separately testable. Strong consistency can affect availability.",
       "source": "Evidence waves 01-06; C05 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
       "requirements": [
@@ -201,7 +201,7 @@
         "Declare units, accountable owner, concurrency, retries, expiry and treatment of delayed or unknown consumption.",
         "Reject admission beyond the aggregate envelope, reconcile cancellation and settlement idempotently, and define safe handling of partially committed effects."
       ],
-      "validation": "Aggregate authority and settlement. Compare concurrency, tokens, commitments, retry and delayed usage. Allocate F3.6 only after catalog overlap review.",
+      "validation": "Aggregate authority and settlement. Compare concurrency, tokens, commitments, retry and delayed usage. Verify independently observed accounting, breach handling and recovery within the current F3.6 ownership.",
       "research_path": "research/029_v35_c05.md",
       "status": "normative",
       "version_added": "3.5.0",
@@ -237,7 +237,7 @@
     {
       "review_id": "C06",
       "control_id": "CP.14",
-      "title": "Add cross-pillar organizational AIMS candidate",
+      "title": "Organizational AI management governance",
       "rationale": "CP.4 owns the agent control plane. Leadership, management review, independent audit and corrective action have an organizational owner. Risks duplicating management-system standards if scope is loose.",
       "source": "Evidence waves 01-06; C06 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
       "requirements": [
@@ -2624,6 +2624,106 @@
       ],
       "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition.",
       "source_finding_id": "B08"
+    },
+    {
+      "review_id": "C62",
+      "control_id": "F3.6",
+      "title": "Consumption attribution and protected ceiling changes",
+      "research_title": "Consumption attribution and protected ceiling changes",
+      "research_question": "How are unattributed exposure, ceiling changes and breach revocation handled without relying on hidden limits?",
+      "rationale": "Use the existing aggregate authority owner rather than a second economic-control family. Explicit attribution, change authority and breach behavior preserve source nuance; secrecy of the ceiling is not a defensible general security requirement.",
+      "alternatives": "Use the existing aggregate authority owner rather than a second economic-control family. Explicit attribution, change authority and breach behavior preserve source nuance; secrecy of the ceiling is not a defensible general security requirement.",
+      "advantages": "Closes gaps between consumption accounting, human limit changes and actual revocation.",
+      "costs": "Conservative accounting can hold legitimate work; reconciliation and recoverable state add integration burden.",
+      "source": "Original F3.6 economic-ceiling source, requirements F3.6.1-F3.6.7; explicit source dispositions in docs/FRAMEWORK-SOURCE-UTILIZATION.md.",
+      "requirements": [
+        "Attribute consumption to a verified principal, stable unit of work and declared model/provider/route where applicable. Charge unattributable consumption to the governing envelope; conservatively reserve or hold unknown exposure under an explicit reconciliation policy rather than treating it as zero.",
+        "Bind ceiling creation and increases to authority outside the governed agent, with exact scope, units, reason, expiry and recorded approval. For ACT-3/ACT-4, treat a mid-task ceiling increase as a Class-H action under CP.10; the agent cannot grant or enlarge its own consumption authority.",
+        "On a ceiling breach, halt or revoke affected consumption authority at the task and applicable descendant scope, preserve reconstructable evidence and recoverable state, and verify cessation and residual effects rather than issuing only an advisory warning."
+      ],
+      "validation": "Require positive/negative structural examples and source-disposition integrity. Future component execution remains in #434/#436/#439/#440 and related issues; no new evaluator or runtime enforcement is implemented here. Test unattributed exposure, unauthorized ceiling changes, breach recovery, missing clause/revision and unsupported historical-result promotion at the owning capability boundary.",
+      "research_path": "research/086_v35_c62.md",
+      "status": "normative",
+      "version_added": "v3.5",
+      "requirements_revision": "2026-11-23",
+      "clauses": [
+        {
+          "id": "F3.6.R07",
+          "requirement": "Attribute consumption to a verified principal, stable unit of work and declared model/provider/route where applicable. Charge unattributable consumption to the governing envelope; conservatively reserve or hold unknown exposure under an explicit reconciliation policy rather than treating it as zero.",
+          "disposition": "normative",
+          "review_id": "C62",
+          "research": "research/086_v35_c62.md",
+          "requirements_revision": "2026-11-23"
+        },
+        {
+          "id": "F3.6.R08",
+          "requirement": "Bind ceiling creation and increases to authority outside the governed agent, with exact scope, units, reason, expiry and recorded approval. For ACT-3/ACT-4, treat a mid-task ceiling increase as a Class-H action under CP.10; the agent cannot grant or enlarge its own consumption authority.",
+          "disposition": "normative",
+          "review_id": "C62",
+          "research": "research/086_v35_c62.md",
+          "requirements_revision": "2026-11-23"
+        },
+        {
+          "id": "F3.6.R09",
+          "requirement": "On a ceiling breach, halt or revoke affected consumption authority at the task and applicable descendant scope, preserve reconstructable evidence and recoverable state, and verify cessation and residual effects rather than issuing only an advisory warning.",
+          "disposition": "normative",
+          "review_id": "C62",
+          "research": "research/086_v35_c62.md",
+          "requirements_revision": "2026-11-23"
+        }
+      ],
+      "supporting_observations": [],
+      "source_link_interpretation": "Framework specification and source-disposition analysis. No new incident, runtime result, independent efficacy or legal conclusion is inferred."
+    },
+    {
+      "review_id": "C63",
+      "control_id": "CP.13",
+      "title": "Revision-bound clause evidence and source disposition",
+      "research_title": "Revision-bound clause evidence and source disposition",
+      "research_question": "Can an assessment identify exactly which framework revision and applicable clauses its evidence supports?",
+      "rationale": "CP.13 owns evidence scope and independence; a versioned framework record contract specifies identity without implementing a CLI or deployment evaluator. A separate scoring/control family would fragment the same evidence chain.",
+      "alternatives": "CP.13 owns evidence scope and independence; a versioned framework record contract specifies identity without implementing a CLI or deployment evaluator. A separate scoring/control family would fragment the same evidence chain.",
+      "advantages": "Prevents current requirement coverage being inferred from older evidence and makes unused source nuance discoverable.",
+      "costs": "Clause applicability and provenance review add maintenance burden; an exhaustive raw-corpus ledger still requires source-by-source disposition.",
+      "source": "Original full-update operating process and November 23 retrospective audit; docs/FRAMEWORK-SOURCE-UTILIZATION.md and docs/FRAMEWORK-ASSESSMENT-CONTRACT-V2.md.",
+      "requirements": [
+        "Record framework version, requirements revision, system/deployment revision, scope, applicable clause IDs and applicability rationale with evidence provenance, observation status and accountable owner. Distinguish declarations from independently verified observations.",
+        "Preserve the producing requirement/evidence contract for historical results. Reassess new or materially changed applicable clauses; absent, unknown, untested or conflicting evidence shall not be promoted to a pass by relabeling an older control-level assessment.",
+        "Maintain traceable source-claim dispositions through owning requirements, research, implementation paths, tests/results, issue ownership and supported release claims. Expose unresolved source locations, incomplete corpus review and missing result links; structural schema or ledger validity alone establishes neither source truth, conformance nor authorization."
+      ],
+      "validation": "Require positive/negative structural examples and source-disposition integrity. Future component execution remains in #434/#436/#439/#440 and related issues; no new evaluator or runtime enforcement is implemented here. Test unattributed exposure, unauthorized ceiling changes, breach recovery, missing clause/revision and unsupported historical-result promotion at the owning capability boundary.",
+      "research_path": "research/087_v35_c63.md",
+      "status": "normative",
+      "version_added": "v3.5",
+      "requirements_revision": "2026-11-23",
+      "clauses": [
+        {
+          "id": "CP.13.R11",
+          "requirement": "Record framework version, requirements revision, system/deployment revision, scope, applicable clause IDs and applicability rationale with evidence provenance, observation status and accountable owner. Distinguish declarations from independently verified observations.",
+          "disposition": "normative",
+          "review_id": "C63",
+          "research": "research/087_v35_c63.md",
+          "requirements_revision": "2026-11-23"
+        },
+        {
+          "id": "CP.13.R12",
+          "requirement": "Preserve the producing requirement/evidence contract for historical results. Reassess new or materially changed applicable clauses; absent, unknown, untested or conflicting evidence shall not be promoted to a pass by relabeling an older control-level assessment.",
+          "disposition": "normative",
+          "review_id": "C63",
+          "research": "research/087_v35_c63.md",
+          "requirements_revision": "2026-11-23"
+        },
+        {
+          "id": "CP.13.R13",
+          "requirement": "Maintain traceable source-claim dispositions through owning requirements, research, implementation paths, tests/results, issue ownership and supported release claims. Expose unresolved source locations, incomplete corpus review and missing result links; structural schema or ledger validity alone establishes neither source truth, conformance nor authorization.",
+          "disposition": "normative",
+          "review_id": "C63",
+          "research": "research/087_v35_c63.md",
+          "requirements_revision": "2026-11-23"
+        }
+      ],
+      "supporting_observations": [],
+      "source_link_interpretation": "Framework specification and source-disposition analysis. No new incident, runtime result, independent efficacy or legal conclusion is inferred."
     }
   ],
   "requirements_revision": "2026-11-23",

@@ -53,7 +53,9 @@
     "page_map": "docs/PAGE_MAP.json",
     "rosetta_source_index": "docs/ROSETTA-SOURCE-INDEX.md",
     "repository_surface_review": "docs/data/repository-surface-review-v35.csv",
-    "evidence_boundary_cases": "challenges/003-evidence-boundary/cases.json"
+    "evidence_boundary_cases": "challenges/003-evidence-boundary/cases.json",
+    "requirement_assessment_v2_schema": "safe2/data/requirement-assessment-v2.schema.json",
+    "source_dispositions": "docs/data/framework-source-dispositions-v35.json"
   },
   "profiles": {
     "cp5_mcp": {

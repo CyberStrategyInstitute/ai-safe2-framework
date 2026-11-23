@@ -6,7 +6,7 @@
 
 Requirements revision **2026-11-23** extends merged v3.5 baseline `78bd1e6c02eb66aa68e73fc16f6c55f2782cc896`. The October security brief was already retained in the local evidence register. This change closes a source-utilization gap: specific contract, evidence-interface, monitoring-selection and learning-promotion duties now have explicit child clauses and acceptance routes.
 
-The framework retains **173 core controls**, 19 MCP profile IDs, twelve MCP child requirements, eleven threat families and AISM v1 scoring. The current revision has **169 core child clauses and 61 research decisions/notes**, up from 157 and 53. Twelve added clauses belong to four existing controls. Four additional records deepen research/acceptance under existing requirements without creating new clauses. Two previously research-disposition clauses remain research-only.
+The framework retains **173 core controls**, 19 MCP profile IDs, twelve MCP child requirements, eleven threat families and AISM v1 scoring. The current revision has **175 core child clauses and 63 research decisions/notes**, up from 157 and 53. Eighteen added clauses belong to five existing controls. Four additional records deepen research/acceptance under existing requirements without creating new clauses. Two previously research-disposition clauses remain research-only.
 
 This is an additive requirements revision within framework v3.5, not a package release or a new runtime implementation. Record framework version and requirements revision together. Earlier results keep their original revision and do not establish coverage of newly applicable clauses. This PR does not rewrite the historical v3.5 release or create a new tag. An incompatible future scoring, public data-contract or control-identity change needs its own version decision.
 
@@ -22,6 +22,8 @@ This is an additive requirements revision within framework v3.5, not a package r
 | C59 | CP.13 | None | What do external collectors miss across subprocesses and repeated runs? |
 | C60 | CP.12 | None | How is target authority preserved through human-led multi-product operations? |
 | C61 | CP.4 | None | Can hostile security telemetry become defensive-agent authority? |
+| C62 | F3.6 | F3.6.R07-R09 | How are attribution, ceiling changes and breach recovery protected? |
+| C63 | CP.13 | CP.13.R11-R13 | Which requirements revision and clause evidence supports the assessment? |
 
 Each decision has a source-specific note with placement alternatives, advantages, costs, source limits and cases. Existing ownership avoids a new control per paper. A separate control becomes appropriate when ownership, applicability, lifecycle or conformance cannot be represented by its current parent. Requirement counts follow those decisions rather than a preset expansion limit.
 
@@ -73,3 +75,7 @@ First implement contract fidelity and evidence-chain agreement in one maintained
 No mandatory research-product dependency, universal metric threshold, inferred private reasoning, new legal coverage or benchmark-to-maturity conversion is introduced. Trust a stable contract against untrusted input; legitimate material task changes require a newly authorized revision rather than a permanently frozen scope.
 
 On a failed or unknown applicable requirement, narrow authority to its demonstrated boundary, preserve observations and have the named owner correct and retest. Restore a prior framework dataset only together with matching projections and its declared requirements revision; do not erase adverse evidence or relabel old assessments.
+
+## Framework-first completion
+
+[Revision-bound evidence contract](FRAMEWORK-ASSESSMENT-CONTRACT-V2.md) and [source dispositions](FRAMEWORK-SOURCE-UTILIZATION.md) specify the remaining framework obligations. They do not implement a CLI evaluator, Gateway, Scanner or runtime adapter. The machine ledger declares partial original-corpus atomization and missing clause-result links explicitly. Capability insights are preserved in issue comments for separate work.
