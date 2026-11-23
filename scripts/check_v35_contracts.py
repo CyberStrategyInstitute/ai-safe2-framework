@@ -23,9 +23,13 @@ def main() -> int:
     ids={c['id'] for c in controls}
     if len(controls)!=173 or len(ids)!=173:errors.append('core_control_identity_mismatch')
     if current['metadata']['total_controls']!=len(ids):errors.append('core_count_metadata_mismatch')
-    decisions=load('safe2/data/framework-requirements-v3.5.json')['decisions']
+    requirements=load('safe2/data/framework-requirements-v3.5.json')
+    decisions=requirements['decisions']
+    revision=requirements['requirements_revision']
+    if current['metadata'].get('requirements_revision')!=revision or manifest['framework'].get('requirements_revision')!=revision:
+        errors.append('requirements_revision_distribution_mismatch')
     clauses=[cl for d in decisions for cl in d['clauses']]
-    if len(decisions)!=53 or len(clauses)!=157 or len({c['id'] for c in clauses})!=157:
+    if len(decisions)!=61 or len(clauses)!=169 or len({c['id'] for c in clauses})!=169:
         errors.append('decision_or_clause_identity_mismatch')
     for d in decisions:
         if d['control_id'] not in ids or not (ROOT/d['research_path']).is_file():

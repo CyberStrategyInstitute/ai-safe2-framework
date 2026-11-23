@@ -606,6 +606,14 @@
       "kind": "machine-data"
     },
     {
+      "path": "challenges/003-evidence-boundary/README.md",
+      "kind": "document"
+    },
+    {
+      "path": "challenges/003-evidence-boundary/cases.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "challenges/README.md",
       "kind": "document"
     },
@@ -819,6 +827,10 @@
     },
     {
       "path": "docs/V35-ECOSYSTEM-ADOPTION.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/V35-EVIDENCE-BOUNDARY-FOLLOWTHROUGH.md",
       "kind": "document"
     },
     {
@@ -1139,6 +1151,14 @@
     },
     {
       "path": "docs/assessments/2026-11-20-v35-release/README.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/assessments/2026-11-23-evidence-boundary/README.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/assessments/2026-11-23-evidence-boundary/TECHNOLOGY-CARD.md",
       "kind": "document"
     },
     {
@@ -1874,6 +1894,10 @@
       "kind": "document"
     },
     {
+      "path": "releases/AI-SAFE2-v3.5-requirements-2026-11-23.md",
+      "kind": "document"
+    },
+    {
       "path": "releases/AI-SAFE2-v3.5.0.md",
       "kind": "document"
     },
@@ -2219,6 +2243,38 @@
     },
     {
       "path": "research/077_v35_c53.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/078_v35_c54.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/079_v35_c55.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/080_v35_c56.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/081_v35_c57.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/082_v35_c58.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/083_v35_c59.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/084_v35_c60.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/085_v35_c61.md",
       "kind": "document"
     },
     {

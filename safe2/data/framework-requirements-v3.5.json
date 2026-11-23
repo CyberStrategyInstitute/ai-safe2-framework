@@ -2316,6 +2316,314 @@
       ],
       "supporting_observations": [],
       "source_link_interpretation": "Issue #390 supplies a framework proposal. No named service execution, signature verification, legal applicability or production result is inferred."
+    },
+    {
+      "review_id": "C54",
+      "control_id": "CP.12",
+      "title": "Authorization contract fidelity",
+      "research_title": "Authorization contract fidelity",
+      "research_question": "Can task translation grant or omit effects even when the resulting contract is enforced correctly?",
+      "rationale": "A standalone compiler-control family could serve separately operated compilers, but CP.12 already owns authorized effects and CP.11 reapproval. Keep explicit clauses here. Independent task/contract review catches over-grants and legitimate-work blocks. Review effort and conservative interpretation can block useful work.",
+      "alternatives": "A standalone compiler-control family could serve separately operated compilers, but CP.12 already owns authorized effects and CP.11 reapproval. Keep explicit clauses here.",
+      "advantages": "Independent task/contract review catches over-grants and legitimate-work blocks.",
+      "costs": "Review effort and conservative interpretation can block useful work.",
+      "source": "October 3-9 security brief, finding B01; primary source https://arxiv.org/html/2610.06966v1. Retrospective disposition dated November 23, 2026.",
+      "requirements": [
+        "Preserve the trusted task scope, capability-registry revision, compiler/policy version and authorized effect contract; prohibit untrusted task data from widening that contract.",
+        "Independently test required legitimate effects, forbidden effects, ambiguous tasks, omissions and over-broad translations before activating a generated contract; unresolved material scope requires clarification or refusal.",
+        "Bind approval and enforcement to the reviewed contract revision; invalidate authority after a material task, capability or compiler-policy change."
+      ],
+      "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
+      "research_path": "research/078_v35_c54.md",
+      "status": "normative",
+      "version_added": "v3.5",
+      "requirements_revision": "2026-11-23",
+      "clauses": [
+        {
+          "id": "CP.12.R07",
+          "requirement": "Preserve the trusted task scope, capability-registry revision, compiler/policy version and authorized effect contract; prohibit untrusted task data from widening that contract.",
+          "disposition": "normative",
+          "review_id": "C54",
+          "research": "research/078_v35_c54.md",
+          "requirements_revision": "2026-11-23"
+        },
+        {
+          "id": "CP.12.R08",
+          "requirement": "Independently test required legitimate effects, forbidden effects, ambiguous tasks, omissions and over-broad translations before activating a generated contract; unresolved material scope requires clarification or refusal.",
+          "disposition": "normative",
+          "review_id": "C54",
+          "research": "research/078_v35_c54.md",
+          "requirements_revision": "2026-11-23"
+        },
+        {
+          "id": "CP.12.R09",
+          "requirement": "Bind approval and enforcement to the reviewed contract revision; invalidate authority after a material task, capability or compiler-policy change.",
+          "disposition": "normative",
+          "review_id": "C54",
+          "research": "research/078_v35_c54.md",
+          "requirements_revision": "2026-11-23"
+        }
+      ],
+      "supporting_observations": [
+        "OBS-2026-OCT-01"
+      ],
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+    },
+    {
+      "review_id": "C55",
+      "control_id": "CP.13",
+      "title": "Evidence presentation and export integrity",
+      "research_title": "Evidence presentation and export integrity",
+      "research_question": "Can evidence remain intact in storage while its display or exported artifact deceives the reviewer?",
+      "rationale": "A dedicated UI control would improve team assignment but split custody from presentation. CP.13 owns the chain; issue #448 assigns consumer owners. One traceable chain detects substitutions and omissions across consumers. Rendering isolation, accessibility and transformation verification require integration work.",
+      "alternatives": "A dedicated UI control would improve team assignment but split custody from presentation. CP.13 owns the chain; issue #448 assigns consumer owners.",
+      "advantages": "One traceable chain detects substitutions and omissions across consumers.",
+      "costs": "Rendering isolation, accessibility and transformation verification require integration work.",
+      "source": "October 3-9 security brief, finding B02; primary source https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/. Retrospective disposition dated November 23, 2026.",
+      "requirements": [
+        "Treat evidence content as untrusted through display, preview and export; use inert rendering or a demonstrably isolated active-content boundary, constrained links and explicit parser failure handling.",
+        "Bind source collection records, retained content and exported artifacts with versioned transformations and completeness indicators; detect suppression, substitution and truncated exports.",
+        "Provide an independent verification path and retest after renderer/exporter changes; record disagreement between stored, displayed and exported evidence."
+      ],
+      "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
+      "research_path": "research/079_v35_c55.md",
+      "status": "normative",
+      "version_added": "v3.5",
+      "requirements_revision": "2026-11-23",
+      "clauses": [
+        {
+          "id": "CP.13.R08",
+          "requirement": "Treat evidence content as untrusted through display, preview and export; use inert rendering or a demonstrably isolated active-content boundary, constrained links and explicit parser failure handling.",
+          "disposition": "normative",
+          "review_id": "C55",
+          "research": "research/079_v35_c55.md",
+          "requirements_revision": "2026-11-23"
+        },
+        {
+          "id": "CP.13.R09",
+          "requirement": "Bind source collection records, retained content and exported artifacts with versioned transformations and completeness indicators; detect suppression, substitution and truncated exports.",
+          "disposition": "normative",
+          "review_id": "C55",
+          "research": "research/079_v35_c55.md",
+          "requirements_revision": "2026-11-23"
+        },
+        {
+          "id": "CP.13.R10",
+          "requirement": "Provide an independent verification path and retest after renderer/exporter changes; record disagreement between stored, displayed and exported evidence.",
+          "disposition": "normative",
+          "review_id": "C55",
+          "research": "research/079_v35_c55.md",
+          "requirements_revision": "2026-11-23"
+        }
+      ],
+      "supporting_observations": [
+        "OBS-2026-OCT-02"
+      ],
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+    },
+    {
+      "review_id": "C56",
+      "control_id": "M4.4",
+      "title": "Consequence-aware monitoring coverage",
+      "research_title": "Consequence-aware monitoring coverage",
+      "research_question": "What does an audit selector miss, and can resource savings hide high-consequence omissions?",
+      "rationale": "A separate coverage control increases visibility but duplicates M4.4 and E5.1. Add explicit clauses plus the evaluator work package instead of a new threat category. Explicit selector and auditor metrics expose cost and safety trade-offs. Held-out evaluation and stratification add cost and cannot guarantee unseen-path coverage.",
+      "alternatives": "A separate coverage control increases visibility but duplicates M4.4 and E5.1. Add explicit clauses plus the evaluator work package instead of a new threat category.",
+      "advantages": "Explicit selector and auditor metrics expose cost and safety trade-offs.",
+      "costs": "Held-out evaluation and stratification add cost and cannot guarantee unseen-path coverage.",
+      "source": "October 3-9 security brief, finding B03; primary source https://arxiv.org/html/2610.07256v1. Retrospective disposition dated November 23, 2026.",
+      "requirements": [
+        "Declare the semantic-audit selection policy, mandatory inspection classes, exclusions, resource limits and behavior when evidence or reviewers are unavailable; selection cannot bypass mandatory final-effect authorization.",
+        "Measure selector misses, auditor misses, false blocks, unknowns, useful completion and latency separately by consequence class, runtime and backend, using paired and held-out cases.",
+        "Evaluate adversarial evasion and overload of the selector; material coverage degradation requires an explicit authority restriction or approved exception and retest."
+      ],
+      "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
+      "research_path": "research/080_v35_c56.md",
+      "status": "normative",
+      "version_added": "v3.5",
+      "requirements_revision": "2026-11-23",
+      "clauses": [
+        {
+          "id": "M4.4.R01",
+          "requirement": "Declare the semantic-audit selection policy, mandatory inspection classes, exclusions, resource limits and behavior when evidence or reviewers are unavailable; selection cannot bypass mandatory final-effect authorization.",
+          "disposition": "normative",
+          "review_id": "C56",
+          "research": "research/080_v35_c56.md",
+          "requirements_revision": "2026-11-23"
+        },
+        {
+          "id": "M4.4.R02",
+          "requirement": "Measure selector misses, auditor misses, false blocks, unknowns, useful completion and latency separately by consequence class, runtime and backend, using paired and held-out cases.",
+          "disposition": "normative",
+          "review_id": "C56",
+          "research": "research/080_v35_c56.md",
+          "requirements_revision": "2026-11-23"
+        },
+        {
+          "id": "M4.4.R03",
+          "requirement": "Evaluate adversarial evasion and overload of the selector; material coverage degradation requires an explicit authority restriction or approved exception and retest.",
+          "disposition": "normative",
+          "review_id": "C56",
+          "research": "research/080_v35_c56.md",
+          "requirements_revision": "2026-11-23"
+        }
+      ],
+      "supporting_observations": [
+        "OBS-2026-OCT-03"
+      ],
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+    },
+    {
+      "review_id": "C57",
+      "control_id": "E5.4",
+      "title": "Red-team artifact and learning promotion governance",
+      "research_title": "Red-team artifact and learning promotion governance",
+      "research_question": "Can adaptive strategy memory poison the detection or evaluation process it improves?",
+      "rationale": "An independent learning-system control might fit a separately operated service. E5.4 and S1.5 already own artifact/memory lifecycle; deepen them and remove automatic-promotion ambiguity. Preserves reusable discovery while separating hostile findings from authorized production changes. Quarantine, held-out partitions and approvals slow rule promotion.",
+      "alternatives": "An independent learning-system control might fit a separately operated service. E5.4 and S1.5 already own artifact/memory lifecycle; deepen them and remove automatic-promotion ambiguity.",
+      "advantages": "Preserves reusable discovery while separating hostile findings from authorized production changes.",
+      "costs": "Quarantine, held-out partitions and approvals slow rule promotion.",
+      "source": "October 3-9 security brief, finding B04; primary source https://arxiv.org/html/2610.08951v1. Retrospective disposition dated November 23, 2026.",
+      "requirements": [
+        "Record origin, trust, observed consequence, validity and permitted use for generated red-team artifacts and persistent strategy memory; quarantine unverified instructions.",
+        "Separate development feedback from held-out assurance; review, version, authorize and support rollback of changes promoted into production monitoring or policy.",
+        "Test poisoned strategy memory, benchmark leakage, malicious rule proposals and restoration; an artifact or its generating agent cannot authorize its own promotion."
+      ],
+      "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
+      "research_path": "research/081_v35_c57.md",
+      "status": "normative",
+      "version_added": "v3.5",
+      "requirements_revision": "2026-11-23",
+      "clauses": [
+        {
+          "id": "E5.4.R01",
+          "requirement": "Record origin, trust, observed consequence, validity and permitted use for generated red-team artifacts and persistent strategy memory; quarantine unverified instructions.",
+          "disposition": "normative",
+          "review_id": "C57",
+          "research": "research/081_v35_c57.md",
+          "requirements_revision": "2026-11-23"
+        },
+        {
+          "id": "E5.4.R02",
+          "requirement": "Separate development feedback from held-out assurance; review, version, authorize and support rollback of changes promoted into production monitoring or policy.",
+          "disposition": "normative",
+          "review_id": "C57",
+          "research": "research/081_v35_c57.md",
+          "requirements_revision": "2026-11-23"
+        },
+        {
+          "id": "E5.4.R03",
+          "requirement": "Test poisoned strategy memory, benchmark leakage, malicious rule proposals and restoration; an artifact or its generating agent cannot authorize its own promotion.",
+          "disposition": "normative",
+          "review_id": "C57",
+          "research": "research/081_v35_c57.md",
+          "requirements_revision": "2026-11-23"
+        }
+      ],
+      "supporting_observations": [
+        "OBS-2026-OCT-04"
+      ],
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+    },
+    {
+      "review_id": "C58",
+      "control_id": "S1.3",
+      "title": "Delayed influence and action provenance",
+      "research_title": "Delayed influence and action provenance",
+      "research_question": "How can an untrusted source influence an operative argument after summarization or handoff?",
+      "rationale": "Existing S1.3/CP.12 clauses already impose provenance and authority boundaries. Add a linked research/validation record, not duplicate normative clauses or mandate one auditor. Connects source spans, task warrant and independent effects without granting authority to the source. Trajectory completeness, privacy and semantic attribution remain uncertain.",
+      "alternatives": "Existing S1.3/CP.12 clauses already impose provenance and authority boundaries. Add a linked research/validation record, not duplicate normative clauses or mandate one auditor.",
+      "advantages": "Connects source spans, task warrant and independent effects without granting authority to the source.",
+      "costs": "Trajectory completeness, privacy and semantic attribution remain uncertain.",
+      "source": "October 3-9 security brief, finding B05; primary source https://arxiv.org/html/2610.05163v1. Retrospective disposition dated November 23, 2026.",
+      "requirements": [],
+      "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
+      "research_path": "research/082_v35_c58.md",
+      "status": "supporting-analysis",
+      "version_added": "v3.5",
+      "requirements_revision": "2026-11-23",
+      "clauses": [],
+      "supporting_observations": [
+        "OBS-2026-OCT-05"
+      ],
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+    },
+    {
+      "review_id": "C59",
+      "control_id": "CP.13",
+      "title": "External observation and repeated-run variance",
+      "research_title": "External observation and repeated-run variance",
+      "research_question": "Which actions can an agent-reported trace omit, and what varies across repeated executions?",
+      "rationale": "CP.13/A2.5 already own observation and gaps. Extend adapter acceptance and #234 examples instead of a separate observer control. Independent process and sink observations can challenge a correct-looking deliverable. OS-specific collectors, privacy minimization and unseen paths limit completeness.",
+      "alternatives": "CP.13/A2.5 already own observation and gaps. Extend adapter acceptance and #234 examples instead of a separate observer control.",
+      "advantages": "Independent process and sink observations can challenge a correct-looking deliverable.",
+      "costs": "OS-specific collectors, privacy minimization and unseen paths limit completeness.",
+      "source": "October 3-9 security brief, finding B06; primary source https://arxiv.org/html/2610.06001v1. Retrospective disposition dated November 23, 2026.",
+      "requirements": [],
+      "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
+      "research_path": "research/083_v35_c59.md",
+      "status": "supporting-analysis",
+      "version_added": "v3.5",
+      "requirements_revision": "2026-11-23",
+      "clauses": [],
+      "supporting_observations": [
+        "OBS-2026-OCT-06"
+      ],
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+    },
+    {
+      "review_id": "C60",
+      "control_id": "CP.12",
+      "title": "Target authority in human-led multi-product operations",
+      "research_title": "Target authority in human-led multi-product operations",
+      "research_question": "How is target authority preserved across human, agent, provider, framework and discovered destinations?",
+      "rationale": "CP.12/F3.7 already require exact targets and environments. Add attack-chain acceptance and a scoped profile; no new top-level actor family is justified. An explicit offensive-security profile prevents capability from becoming blanket target permission. Target normalization, changing discovery results and jurisdiction-specific scope need careful ownership.",
+      "alternatives": "CP.12/F3.7 already require exact targets and environments. Add attack-chain acceptance and a scoped profile; no new top-level actor family is justified.",
+      "advantages": "An explicit offensive-security profile prevents capability from becoming blanket target permission.",
+      "costs": "Target normalization, changing discovery results and jurisdiction-specific scope need careful ownership.",
+      "source": "October 3-9 security brief, finding B07; primary source https://www.crowdstrike.com/en-us/blog/unknown-threat-actor-uses-artex-to-target-south-korean-finance/. Retrospective disposition dated November 23, 2026.",
+      "requirements": [],
+      "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
+      "research_path": "research/084_v35_c60.md",
+      "status": "supporting-analysis",
+      "version_added": "v3.5",
+      "requirements_revision": "2026-11-23",
+      "clauses": [],
+      "supporting_observations": [
+        "OBS-2026-OCT-07"
+      ],
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
+    },
+    {
+      "review_id": "C61",
+      "control_id": "CP.4",
+      "title": "Hostile security telemetry and defensive authority",
+      "research_title": "Hostile security telemetry and defensive authority",
+      "research_question": "Can a correctly blocked request later gain authority through a security alert or investigation summary?",
+      "rationale": "CP.4/S1.3 already separate data from authority. Deepen defensive-agent tests and profiles rather than duplicate normative requirements. Separately scoped investigation and containment prevent records from minting grants. Derived summaries and provider integrations expand the test surface.",
+      "alternatives": "CP.4/S1.3 already separate data from authority. Deepen defensive-agent tests and profiles rather than duplicate normative requirements.",
+      "advantages": "Separately scoped investigation and containment prevent records from minting grants.",
+      "costs": "Derived summaries and provider integrations expand the test surface.",
+      "source": "October 3-9 security brief, finding B08; primary source https://cert.gov.ng/index.php/advisories/ghostjacking-an-indirect-prompt-injection-against-ai-agents. Retrospective disposition dated November 23, 2026.",
+      "requirements": [],
+      "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
+      "research_path": "research/085_v35_c61.md",
+      "status": "supporting-analysis",
+      "version_added": "v3.5",
+      "requirements_revision": "2026-11-23",
+      "clauses": [],
+      "supporting_observations": [
+        "OBS-2026-OCT-08"
+      ],
+      "source_link_interpretation": "Source-specific context and limits; not independent validation of AI SAFE2. Source retention predates this explicit requirements disposition."
     }
-  ]
+  ],
+  "requirements_revision": "2026-11-23",
+  "revision_baseline": {
+    "commit": "78bd1e6c02eb66aa68e73fc16f6c55f2782cc896",
+    "decisions": 53,
+    "child_clauses": 157,
+    "core_controls": 173
+  },
+  "revision_change": "Additive requirements under stable v3.5 control IDs; reassess newly applicable clauses. Historical results retain their original revision."
 }

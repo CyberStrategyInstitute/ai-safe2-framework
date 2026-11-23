@@ -2087,7 +2087,7 @@
     "sub_topic": "Audit",
     "risk_level": "Critical",
     "is_gap_filler": false,
-    "description": "Captures full agent execution trace: reasoning chain, every tool call with parameters, every memory operation — written to an append-only store the agent cannot modify.",
+    "description": "Record observable agent actions, tool calls with parameters, memory operations, available summaries and evidence references in an append-only store outside agent write authority. Declare omissions and collector scope; do not promise access to private reasoning.",
     "framework_version": "3.5.0",
     "requirements": [
       {
@@ -2380,9 +2380,34 @@
     "sub_topic": "Monitor",
     "risk_level": "Critical",
     "is_gap_filler": false,
-    "description": "Continuously probes deployed agents with adversarial inputs and monitors behavioral responses; attack patterns from red-team repository feed detection rules automatically.",
+    "description": "Probe agent behavior with governed adversarial cases and evaluate monitor coverage by consequence class. Red-team findings may inform proposed detection rules; production promotion requires independent validation, approved change authority, versioning and rollback.",
     "framework_version": "3.5.0",
-    "requirements": [],
+    "requirements": [
+      {
+        "id": "M4.4.R01",
+        "requirement": "Declare the semantic-audit selection policy, mandatory inspection classes, exclusions, resource limits and behavior when evidence or reviewers are unavailable; selection cannot bypass mandatory final-effect authorization.",
+        "disposition": "normative",
+        "review_id": "C56",
+        "research": "research/080_v35_c56.md",
+        "requirements_revision": "2026-11-23"
+      },
+      {
+        "id": "M4.4.R02",
+        "requirement": "Measure selector misses, auditor misses, false blocks, unknowns, useful completion and latency separately by consequence class, runtime and backend, using paired and held-out cases.",
+        "disposition": "normative",
+        "review_id": "C56",
+        "research": "research/080_v35_c56.md",
+        "requirements_revision": "2026-11-23"
+      },
+      {
+        "id": "M4.4.R03",
+        "requirement": "Evaluate adversarial evasion and overload of the selector; material coverage degradation requires an explicit authority restriction or approved exception and retest.",
+        "disposition": "normative",
+        "review_id": "C56",
+        "research": "research/080_v35_c56.md",
+        "requirements_revision": "2026-11-23"
+      }
+    ],
     "implementation_status": "requires-deployment-evidence"
   },
   {
@@ -2618,7 +2643,32 @@
     "is_gap_filler": false,
     "description": "Structured schema for all red-team findings; required deliverable from every exercise; integrated into E5.1 evaluation cadence for continuous reuse.",
     "framework_version": "3.5.0",
-    "requirements": [],
+    "requirements": [
+      {
+        "id": "E5.4.R01",
+        "requirement": "Record origin, trust, observed consequence, validity and permitted use for generated red-team artifacts and persistent strategy memory; quarantine unverified instructions.",
+        "disposition": "normative",
+        "review_id": "C57",
+        "research": "research/081_v35_c57.md",
+        "requirements_revision": "2026-11-23"
+      },
+      {
+        "id": "E5.4.R02",
+        "requirement": "Separate development feedback from held-out assurance; review, version, authorize and support rollback of changes promoted into production monitoring or policy.",
+        "disposition": "normative",
+        "review_id": "C57",
+        "research": "research/081_v35_c57.md",
+        "requirements_revision": "2026-11-23"
+      },
+      {
+        "id": "E5.4.R03",
+        "requirement": "Test poisoned strategy memory, benchmark leakage, malicious rule proposals and restoration; an artifact or its generating agent cannot authorize its own promotion.",
+        "disposition": "normative",
+        "review_id": "C57",
+        "research": "research/081_v35_c57.md",
+        "requirements_revision": "2026-11-23"
+      }
+    ],
     "implementation_status": "requires-deployment-evidence"
   },
   {
@@ -3491,6 +3541,30 @@
         "disposition": "normative",
         "review_id": "C11",
         "research": "research/035_v35_c11.md"
+      },
+      {
+        "id": "CP.12.R07",
+        "requirement": "Preserve the trusted task scope, capability-registry revision, compiler/policy version and authorized effect contract; prohibit untrusted task data from widening that contract.",
+        "disposition": "normative",
+        "review_id": "C54",
+        "research": "research/078_v35_c54.md",
+        "requirements_revision": "2026-11-23"
+      },
+      {
+        "id": "CP.12.R08",
+        "requirement": "Independently test required legitimate effects, forbidden effects, ambiguous tasks, omissions and over-broad translations before activating a generated contract; unresolved material scope requires clarification or refusal.",
+        "disposition": "normative",
+        "review_id": "C54",
+        "research": "research/078_v35_c54.md",
+        "requirements_revision": "2026-11-23"
+      },
+      {
+        "id": "CP.12.R09",
+        "requirement": "Bind approval and enforcement to the reviewed contract revision; invalidate authority after a material task, capability or compiler-policy change.",
+        "disposition": "normative",
+        "review_id": "C54",
+        "research": "research/078_v35_c54.md",
+        "requirements_revision": "2026-11-23"
       }
     ],
     "implementation_status": "requires-deployment-evidence"
@@ -3553,6 +3627,30 @@
         "disposition": "normative",
         "review_id": "C48",
         "research": "research/072_v35_c48.md"
+      },
+      {
+        "id": "CP.13.R08",
+        "requirement": "Treat evidence content as untrusted through display, preview and export; use inert rendering or a demonstrably isolated active-content boundary, constrained links and explicit parser failure handling.",
+        "disposition": "normative",
+        "review_id": "C55",
+        "research": "research/079_v35_c55.md",
+        "requirements_revision": "2026-11-23"
+      },
+      {
+        "id": "CP.13.R09",
+        "requirement": "Bind source collection records, retained content and exported artifacts with versioned transformations and completeness indicators; detect suppression, substitution and truncated exports.",
+        "disposition": "normative",
+        "review_id": "C55",
+        "research": "research/079_v35_c55.md",
+        "requirements_revision": "2026-11-23"
+      },
+      {
+        "id": "CP.13.R10",
+        "requirement": "Provide an independent verification path and retest after renderer/exporter changes; record disagreement between stored, displayed and exported evidence.",
+        "disposition": "normative",
+        "review_id": "C55",
+        "research": "research/079_v35_c55.md",
+        "requirements_revision": "2026-11-23"
       }
     ],
     "implementation_status": "requires-deployment-evidence"
