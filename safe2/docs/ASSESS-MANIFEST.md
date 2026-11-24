@@ -67,7 +67,7 @@ skipping it could hide a permissive setting. In particular a symlinked `~/.claud
 
 | Field | Source |
 |---|---|
-| `generator` | Always `{"name": "safe2 assess --manifest", "version": <safe2 version>}`. The hosted service labels a manifest `cli` only for a `generator.name` it recognizes; any other name is `model_supplied` and is never applied over an existing CLI record. Read-only check of the Tarvin repository (not the deployed service): commit `b80cc52` of PR #11 recognizes both `safe2 assess --manifest` and the legacy `safe2 assess --pro`, but the PR's current head `ffd88bf` lists only `safe2 assess --pro`. **Confirm the deployed service accepts `safe2 assess --manifest` before the first real `--post`.** |
+| `generator` | Always `{"name": "safe2 assess --manifest", "version": <safe2 version>}`. The coordinated Tarvin contract change makes that name canonical and retains `safe2 assess --pro` as a pre-release compatibility alias. Any other name is `model_supplied` and is never applied over an existing CLI record. This label protects record replacement but is self-asserted, not provenance or authorization evidence. **Confirm the deployed service includes the coordinated Tarvin change before the first real `--post`.** |
 | `project.name` | `project.name` from `.safe2/config.toml`, else the directory name. `project_id` is omitted (see open decisions). |
 | `agents[]` | Name, harness, `definition_digest` (SHA-256 of the definition file), tool **names**, the flags below, and `approval_points`. |
 | `mcp_servers[]` | Name, transport, `auth_type`, `pinned_digest` (a SHA-256 found in the arguments, such as `image@sha256:<hex>`; a version number is not a digest), and `config_digest`. |
@@ -210,7 +210,7 @@ and checks that it equals the server's `schemas/aisafe2-project-manifest-1.json`
 | File contents, prompts, secrets, arguments, or commands reach the manifest | Only names, flags, counts, digests; the schema rejects unknown keys; sentinel tests grep the manifest, bundle, notes, and output | A tool or agent **name** is sent as written, and a secret placed in a name would be sent |
 | A digest reveals a secret | The matched text is never kept | `config_files[].sha256` of a short `.env` is a SHA-256 of the whole file, so a low-entropy secret could be guessed offline |
 | A hostile server writes to the terminal | Server text is stripped of C0/C1 control characters and truncated | Bidirectional-override and zero-width characters are not stripped |
-| The manifest is forged | None | The manifest is **unsigned**. The server trusts `generator.name`, so any client can claim to be the CLI |
+| The manifest is forged | Tarvin uses `generator.name` only to classify record writes and never as evidence for `/control/check` | The manifest is **unsigned**. Any client can claim the recognized name, so the label is not provenance and cannot support `allow` |
 | A heuristic hides a gap | Unknown values are written unfavourably; incomplete collection fails closed | Heuristics can be wrong in either direction; they have not been reviewed |
 | Reading outside the project | Reads limited to the project and `doctor`'s user locations through the bounded reader; a test spies on every collector read | The existing assessment steps keep their own reads |
 

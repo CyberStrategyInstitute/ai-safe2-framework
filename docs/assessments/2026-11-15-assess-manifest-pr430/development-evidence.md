@@ -39,7 +39,8 @@ one document drafted by the same agent and are not independently reviewed.
 | Owner decision on finding F3 (agents with no `tools:` line) | **OPEN** |
 | Named reviewer for `manifest-heuristics-v1.json` (`draft-unreviewed`) | **OPEN** |
 | Manifest signing / key custody | **OPEN** |
-| Confirmation that the deployed hosted service accepts `safe2 assess --manifest` | **OPEN** |
+| Local Tarvin contract accepts `safe2 assess --manifest` and keeps `safe2 assess --pro` compatible | **SUPPORTED LOCALLY** by the coordinated Tarvin contract test; not deployment evidence |
+| Confirmation that the deployed hosted service accepts `safe2 assess --manifest` | **OPEN** until the Tarvin change is merged, deployed, and exercised with a disposable project |
 
 ## 3. Revision-bound evidence receipt note
 
