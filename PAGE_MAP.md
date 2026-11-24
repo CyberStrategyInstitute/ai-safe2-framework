@@ -293,6 +293,11 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [docs/assessments/2026-10-06-false-assurance/snapshots/before-83de4a8/skill.json](docs/assessments/2026-10-06-false-assurance/snapshots/before-83de4a8/skill.json) | machine-data |
 | [docs/assessments/2026-10-06-false-assurance/snapshots/before-83de4a8/summary.json](docs/assessments/2026-10-06-false-assurance/snapshots/before-83de4a8/summary.json) | machine-data |
 | [docs/assessments/2026-10-07-version-consistency/README.md](docs/assessments/2026-10-07-version-consistency/README.md) | document |
+| [docs/assessments/2026-11-15-assess-manifest-pr430/README.md](docs/assessments/2026-11-15-assess-manifest-pr430/README.md) | document |
+| [docs/assessments/2026-11-15-assess-manifest-pr430/dev-plan-source.json](docs/assessments/2026-11-15-assess-manifest-pr430/dev-plan-source.json) | machine-data |
+| [docs/assessments/2026-11-15-assess-manifest-pr430/development-evidence.md](docs/assessments/2026-11-15-assess-manifest-pr430/development-evidence.md) | document |
+| [docs/assessments/2026-11-15-assess-manifest-pr430/development-plan.json](docs/assessments/2026-11-15-assess-manifest-pr430/development-plan.json) | machine-data |
+| [docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md](docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md) | document |
 | [docs/assessments/2026-11-19-v35-update/README.md](docs/assessments/2026-11-19-v35-update/README.md) | document |
 | [docs/assessments/2026-11-20-v35-release/README.md](docs/assessments/2026-11-20-v35-release/README.md) | document |
 | [docs/assessments/2026-11-23-evidence-boundary/README.md](docs/assessments/2026-11-23-evidence-boundary/README.md) | document |
@@ -596,6 +601,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/data/adapter-evidence-v1.schema.json](safe2/data/adapter-evidence-v1.schema.json) | machine-data |
 | [safe2/data/ai-safe2-controls-v3.0.json](safe2/data/ai-safe2-controls-v3.0.json) | machine-data |
 | [safe2/data/ai-safe2-controls-v3.5.json](safe2/data/ai-safe2-controls-v3.5.json) | machine-data |
+| [safe2/data/aisafe2-project-manifest-1.schema.json](safe2/data/aisafe2-project-manifest-1.schema.json) | machine-data |
 | [safe2/data/aism-assessment-v1.schema.json](safe2/data/aism-assessment-v1.schema.json) | machine-data |
 | [safe2/data/aism-model-v1.json](safe2/data/aism-model-v1.json) | machine-data |
 | [safe2/data/aism-remediation-plan-v1.schema.json](safe2/data/aism-remediation-plan-v1.schema.json) | machine-data |
@@ -644,6 +650,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/data/harness-source-demo.json](safe2/data/harness-source-demo.json) | machine-data |
 | [safe2/data/harness-source-v1.schema.json](safe2/data/harness-source-v1.schema.json) | machine-data |
 | [safe2/data/installation-check-v1.schema.json](safe2/data/installation-check-v1.schema.json) | machine-data |
+| [safe2/data/manifest-heuristics-v1.json](safe2/data/manifest-heuristics-v1.json) | machine-data |
 | [safe2/data/mcp-profile-v3.5.json](safe2/data/mcp-profile-v3.5.json) | machine-data |
 | [safe2/data/nexus-evidence-v1.schema.json](safe2/data/nexus-evidence-v1.schema.json) | machine-data |
 | [safe2/data/onboarding-plan-v1.schema.json](safe2/data/onboarding-plan-v1.schema.json) | machine-data |
@@ -680,6 +687,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/data/usage-summary-v1.schema.json](safe2/data/usage-summary-v1.schema.json) | machine-data |
 | [safe2/docs/ADAPTER-SDK.md](safe2/docs/ADAPTER-SDK.md) | document |
 | [safe2/docs/AISM-REMEDIATION.md](safe2/docs/AISM-REMEDIATION.md) | document |
+| [safe2/docs/ASSESS-MANIFEST.md](safe2/docs/ASSESS-MANIFEST.md) | document |
 | [safe2/docs/CHALLENGE-CLI-VALIDATION.md](safe2/docs/CHALLENGE-CLI-VALIDATION.md) | document |
 | [safe2/docs/CHALLENGE-CLI.md](safe2/docs/CHALLENGE-CLI.md) | document |
 | [safe2/docs/CHALLENGE-HARNESS-DESIGN.md](safe2/docs/CHALLENGE-HARNESS-DESIGN.md) | document |
