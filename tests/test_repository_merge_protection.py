@@ -55,9 +55,11 @@ def test_no_skill_change_is_explicitly_not_applicable():
 def test_helper_changes_trigger_bundle_scan_and_empty_diff_is_safe(tmp_path):
     bundle=tmp_path/"skills"/"sample";bundle.mkdir(parents=True)
     (bundle/"SKILL.md").write_text("source data",encoding="utf-8")
+    (tmp_path/"skill.md").write_text("compatibility redirect",encoding="utf-8")
     discover=module("discover_changed_skills")
     assert discover.roots_for_changes(tmp_path,["skills/sample/scripts/helper.py"])==["skills/sample"]
     assert discover.roots_for_changes(tmp_path,[])==[]
+    assert discover.roots_for_changes(tmp_path,["docs/README.md"])==[]
     with pytest.raises(ValueError):discover.roots_for_changes(tmp_path,["../outside/SKILL.md"])
 
 

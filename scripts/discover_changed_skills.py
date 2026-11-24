@@ -16,7 +16,7 @@ def roots_for_changes(root, changed):
             found.add(path.parent.relative_to(root).as_posix());continue
         for parent in [path.parent,*path.parent.parents]:
             if not parent.is_relative_to(root):break
-            if (parent/"SKILL.md").is_file():
+            if (parent/"SKILL.md").is_file() and any(entry.name=="SKILL.md" for entry in parent.iterdir()):
                 found.add(parent.relative_to(root).as_posix());break
     return sorted(found)
 
