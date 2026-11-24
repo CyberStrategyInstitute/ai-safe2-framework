@@ -517,14 +517,38 @@ def _mapping(value: object) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
+_DISABLED_WORDS = {"", "false", "0", "no", "off", "none", "null", "disabled"}
+
+
+def _enabled(value: object) -> bool:
+    """Whether a config value positively turns a setting on.
+
+    Only `true`, a non-empty string that is not an off word, or a non-empty mapping whose `enabled`
+    (if present) is `true` counts. `false`, null, `0`, `""`, `{}`, a list, or any other form is not
+    evidence that authentication is configured, so it never yields a positive `auth_type`.
+    """
+    if value is True:
+        return True
+    if isinstance(value, str):
+        return value.strip().lower() not in _DISABLED_WORDS
+    if isinstance(value, dict):
+        return bool(value) and value.get("enabled", True) is True
+    return False
+
+
 def _auth_type(raw: dict[str, Any], transport: str) -> str:
-    header_names = {str(key).lower() for key in _mapping(raw.get("headers") or raw.get("http_headers"))}
-    env_names = {str(key).lower() for key in _mapping(raw.get("env"))}
-    if "oauth" in raw or str(raw.get("auth", "")).lower() == "oauth" or "authorization_server" in raw:
+    headers = _mapping(raw.get("headers") or raw.get("http_headers"))
+    header_names = {str(key).lower() for key, value in headers.items() if _enabled(value)}
+    env_names = {str(key).lower() for key, value in _mapping(raw.get("env")).items() if _enabled(value)}
+    if (
+        _enabled(raw.get("oauth"))
+        or str(raw.get("auth", "")).lower() == "oauth"
+        or _enabled(raw.get("authorization_server"))
+    ):
         return "oauth"
-    if any(key in raw for key in ("tls", "client_cert", "client_certificate", "mtls")):
+    if any(_enabled(raw.get(key)) for key in ("tls", "client_cert", "client_certificate", "mtls")):
         return "mtls"
-    if "authorization" in header_names or any(key in raw for key in ("bearer_token", "bearer_token_env_var")):
+    if "authorization" in header_names or any(_enabled(raw.get(key)) for key in ("bearer_token", "bearer_token_env_var")):
         return "bearer"
     if any(term in name for name in header_names for term in ("api-key", "apikey", "api_key", "token")):
         return "api_key"

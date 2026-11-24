@@ -139,7 +139,7 @@ def test_mcp_server_shapes_and_pinning_rules(tmp_path: Path) -> None:
                     "npm-digest": {"command": "npx", "args": [f"pkg@sha256:{digest}"]},
                     "events": {"url": "https://x.example/sse"},
                     "mtls": {"url": "https://x.example/mcp", "tls": {"cert": "c"}},
-                    "oauth": {"url": "https://x.example/mcp", "oauth": {}},
+                    "oauth": {"url": "https://x.example/mcp", "oauth": {"client_id": "cid"}},
                     "broken": {"disabled": True},
                 }
             }
@@ -571,3 +571,76 @@ def test_a_declared_tools_list_still_derives_flags_from_its_names(tmp_path: Path
     agent = agents_by_name(collection)["reader"]
     assert not any(agent[flag] for flag in _TOOL_FLAGS)
     assert collection.notes["agent_signals"][0]["tools_status"] == "declared"
+
+
+# --- a disabled or empty authentication field is not authentication (Codex review M4) ----------
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"oauth": False},
+        {"oauth": None},
+        {"oauth": {}},
+        {"oauth": ""},
+        {"oauth": "false"},
+        {"oauth": 0},
+        {"oauth": {"enabled": False, "client_id": "x"}},
+        {"authorization_server": None},
+        {"authorization_server": ""},
+        {"tls": False},
+        {"tls": None},
+        {"client_cert": None},
+        {"client_certificate": ""},
+        {"mtls": "off"},
+        {"mtls": {"enabled": "false"}},
+        {"tls": []},
+        {"bearer_token": None},
+        {"bearer_token_env_var": ""},
+        {"headers": {"Authorization": ""}},
+        {"headers": {"Authorization": None}},
+        {"headers": {"X-Api-Key": None}},
+    ],
+)
+def test_a_disabled_or_empty_auth_field_reports_no_authentication(tmp_path: Path, fields: dict) -> None:
+    project = tmp_path / "p"
+    write(project, ".mcp.json", json.dumps({"mcpServers": {"s": {"url": "https://x.example/mcp", **fields}}}))
+    servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
+    assert servers["s"]["auth_type"] == "none"
+
+
+def test_a_disabled_oauth_field_does_not_hide_a_real_bearer_header(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    server = {"url": "https://x.example/mcp", "oauth": False, "tls": None, "headers": {"Authorization": "Bearer ${T}"}}
+    write(project, ".mcp.json", json.dumps({"mcpServers": {"s": server}}))
+    servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
+    assert servers["s"]["auth_type"] == "bearer"
+
+
+@pytest.mark.parametrize(
+    ("fields", "expected"),
+    [
+        ({"oauth": True}, "oauth"),
+        ({"oauth": {"client_id": "x"}}, "oauth"),
+        ({"oauth": {"enabled": True}}, "oauth"),
+        ({"auth": "OAuth"}, "oauth"),
+        ({"authorization_server": "https://as.example"}, "oauth"),
+        ({"tls": {"cert": "c"}}, "mtls"),
+        ({"client_cert": "/path/c.pem"}, "mtls"),
+        ({"bearer_token_env_var": "TOKEN"}, "bearer"),
+        ({"headers": {"X-Api-Key": "${K}"}}, "api_key"),
+    ],
+)
+def test_an_enabled_auth_field_is_still_recognized(tmp_path: Path, fields: dict, expected: str) -> None:
+    project = tmp_path / "p"
+    write(project, ".mcp.json", json.dumps({"mcpServers": {"s": {"url": "https://x.example/mcp", **fields}}}))
+    servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
+    assert servers["s"]["auth_type"] == expected
+
+
+@pytest.mark.parametrize("value", [None, "", False, {}])
+def test_an_empty_secret_named_env_entry_is_not_an_api_key(tmp_path: Path, value: object) -> None:
+    project = tmp_path / "p"
+    write(project, ".mcp.json", json.dumps({"mcpServers": {"s": {"command": "x", "env": {"API_TOKEN": value}}}}))
+    servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
+    assert servers["s"]["auth_type"] == "none"

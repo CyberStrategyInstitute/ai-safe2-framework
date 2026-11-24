@@ -80,6 +80,12 @@ skipping it could hide a permissive setting. In particular a symlinked `~/.claud
 argument count, pinned digest, environment and header **names**, auth type, URL
 host). Environment values, header values, and arguments are not part of it.
 
+`auth_type` counts an authentication field only when it is positively enabled: `true`, a
+non-empty string that is not an off word (`false`, `0`, `no`, `off`, `none`, `null`,
+`disabled`), or a non-empty object whose `enabled`, if present, is `true`. `"oauth": false`,
+`"tls": null`, `"client_cert": ""`, `{}`, a header or secret-named environment entry with an
+empty or null value, and any other form report `none` rather than a positive claim.
+
 ### Flags are heuristics
 
 The rules that turn tool names and settings into flags live in
