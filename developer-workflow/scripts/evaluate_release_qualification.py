@@ -21,6 +21,13 @@ def load(path: Path) -> dict[str, Any]:
 def evaluate(record: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     revision = record["candidate"]["revision"]
     errors: list[str] = []
+    mandatory = {
+        "local-gate", "hosted-ci", "clean-game-canary", "security-review",
+        "placeholder-resolution", "package-integrity",
+    }
+    omitted = mandatory - set(record["required_capabilities"])
+    if omitted:
+        errors.append("release policy omits mandatory capabilities: " + ", ".join(sorted(omitted)))
     seen: set[tuple[str, str]] = set()
     produced: set[str] = set()
     for item in record["evidence"]:
@@ -32,7 +39,7 @@ def evaluate(record: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
             errors.append(f"produced release evidence lacks evidence_ref: {item['capability']}")
         if item["status"] == "produced" and item["subject_revision"] == revision:
             produced.add(item["capability"])
-    missing = sorted(set(record["required_capabilities"]) - produced)
+    missing = sorted((mandatory | set(record["required_capabilities"])) - produced)
     result = dict(record)
     result["missing_capabilities"] = missing
     result["outcome"] = "hold" if missing else "ready_for_human_release_decision"

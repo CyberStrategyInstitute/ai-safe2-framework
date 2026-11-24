@@ -18,7 +18,7 @@ def evaluate(record: dict) -> dict:
     missing = sorted(set(record["required_evidence"]) - produced)
     result = dict(record)
     result["outcome"] = "hold" if missing else "ready_for_human_decision"
-    result["risks"] = (
+    result["risks"] = list(record["risks"]) + (
         [{"status": "unknown", "reason": f"Missing produced evidence: {capability}"} for capability in missing]
         if missing
         else []

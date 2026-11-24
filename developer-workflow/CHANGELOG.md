@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Adds hosted package qualification and a clean local export installation
+  canary. Release evaluation enforces the six mandatory evidence capabilities;
+  decision evaluation preserves previously recorded residual risks.
 - Adds project-type-aware setup guidance, a versioned product-profile contract,
   and an explicit catalog that separates the bundled game preview from planned
   mobile, API/service, AI-agent, and infrastructure profiles.

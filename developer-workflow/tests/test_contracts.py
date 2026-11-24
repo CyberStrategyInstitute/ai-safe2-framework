@@ -846,6 +846,35 @@ def test_release_qualification_rejects_missing_refs_and_duplicate_producers():
     _, errors = module.evaluate(record)
     assert any("lacks evidence_ref" in error for error in errors)
     assert any("duplicate release evidence" in error for error in errors)
+    weakened = release_qualification_record()
+    weakened["required_capabilities"] = ["local-gate"]
+    weakened["evidence"] = weakened["evidence"][:1]
+    result, errors = module.evaluate(weakened)
+    assert any("omits mandatory" in error for error in errors)
+    assert result["outcome"] == "hold"
+
+
+def test_clean_export_installation_canary(tmp_path):
+    import shutil
+
+    installed = tmp_path / "game-canary"
+    shutil.copytree(ROOT / "repository-template", installed)
+    for path in installed.rglob("*"):
+        if path.is_file():
+            text = path.read_text(encoding="utf-8")
+            path.write_text(text.replace("REPLACE-", "canary-"), encoding="utf-8")
+    commands = [
+        ["scripts/validate_workflow.py", "--root", "."],
+        ["scripts/validate_documentation_ownership.py", "--root", ".", "--manifest", ".ai-safe2/documentation-ownership.json", "--schema", ".ai-safe2/schemas/documentation-ownership-v1.schema.json"],
+        ["scripts/setup_assistant.py", "--project-type", "game", "--goals", "planning,semantic-review", "--output", "setup-plan.md"],
+    ]
+    for command in commands:
+        subprocess.run([sys.executable, *command], cwd=installed, check=True, capture_output=True, text=True)
+    classifier = load_script("classify_change.py")
+    profile = json.loads((installed / ".ai-safe2/profiles/game.json").read_text(encoding="utf-8"))
+    for path, route in [("docs/guide.md", "standard"), ("src/player.cs", "enhanced"), ("src/payments/store.cs", "critical")]:
+        assert classifier.classify([path], profile)["route"] == route
+    assert "Superpowers" in (installed / "setup-plan.md").read_text(encoding="utf-8")
 
 
 def test_release_qualification_contracts_are_exported_without_drift():
