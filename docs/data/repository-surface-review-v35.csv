@@ -52,7 +52,6 @@ README.md,readme,current-entrypoint,"Current framework routes, status and contra
 SECURITY.md,root-file,root-owning-source,"Retain owning license, contract, component or configuration semantics; update only when affected."
 SUPPORT.md,root-file,root-owning-source,"Retain owning license, contract, component or configuration semantics; update only when affected."
 VANGUARD_PROGRAM.md,root-file,root-owning-source,"Retain owning license, contract, component or configuration semantics; update only when affected."
-_developer-workflow-candidate.zip,root-file,root-owning-source,"Retain owning license, contract, component or configuration semantics; update only when affected."
 ai-safe2.manifest.json,root-file,current-entrypoint,"Current framework routes, status and contracts."
 challenges/001-anthropic-multi-agent-turf-war/README.md,readme,historical-or-frozen,Retain evidence/component/protocol identity; discover through current indexes.
 challenges/001-anthropic-multi-agent-turf-war/analysis/README.md,readme,historical-or-frozen,Retain evidence/component/protocol identity; discover through current indexes.
