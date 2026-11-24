@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -644,3 +646,101 @@ def test_an_empty_secret_named_env_entry_is_not_an_api_key(tmp_path: Path, value
     write(project, ".mcp.json", json.dumps({"mcpServers": {"s": {"command": "x", "env": {"API_TOKEN": value}}}}))
     servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
     assert servers["s"]["auth_type"] == "none"
+
+
+# --- an unreadable location is not an absent one (Codex review M5, Greptile P1) ------------------
+
+_POSIX_NON_ROOT = pytest.mark.skipif(
+    sys.platform == "win32" or (hasattr(os, "geteuid") and os.geteuid() == 0),
+    reason="needs POSIX permissions enforced for a non-root user",
+)
+
+
+def _deny(monkeypatch: pytest.MonkeyPatch, function: str, target: Path) -> None:
+    original = getattr(os, function)
+
+    def denied(path, *args, **kwargs):
+        if Path(path) == target:
+            raise PermissionError(13, "Permission denied", str(path))
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, function, denied)
+
+
+def test_an_unlistable_project_directory_stops_collection(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    project = tmp_path / "p"
+    write(project, "nested/.claude/agents/hidden.md", agent_file("hidden", "Task"))
+    write(project, ".claude/agents/a.md", agent_file("a", "Read"))
+    (tmp_path / "home").mkdir()
+    _deny(monkeypatch, "scandir", (project / "nested").resolve())
+    with pytest.raises(ManifestCollectionError, match="nested") as caught:
+        collect(project, tmp_path / "home")
+    assert "could not be listed" in str(caught.value)
+
+
+def test_an_asset_whose_metadata_cannot_be_read_stops_collection(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/a.md", agent_file("a", "Read"))
+    real = collect_module.inventory_assets
+    monkeypatch.setattr(collect_module, "inventory_assets", lambda *a, **k: {**real(*a, **k), "metadata_errors": 1})
+    with pytest.raises(ManifestCollectionError, match="metadata"):
+        collect(project, tmp_path / "home")
+
+
+@pytest.mark.parametrize("relative", [".claude/settings.json", ".codex/config.toml", ".claude/agents", ".claude"])
+def test_an_inaccessible_user_location_stops_collection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative: str
+) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/a.md", agent_file("a", "Read"))
+    home = tmp_path / "home"
+    write(home, ".claude/settings.json", json.dumps({"permissions": {"deny": ["Task"]}}))
+    write(home, ".claude/agents/u.md", agent_file("u", "Read"))
+    write(home, ".codex/config.toml", "")
+    _deny(monkeypatch, "lstat", home / relative)
+    if relative == ".claude":
+        for child in (".claude/settings.json", ".claude/agents"):
+            _deny(monkeypatch, "lstat", home / child)
+    with pytest.raises(ManifestCollectionError, match="~/"):
+        collect(project, home)
+
+
+def test_a_user_location_that_is_not_a_regular_file_or_directory_stops_collection(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/a.md", agent_file("a", "Read"))
+    home = tmp_path / "home"
+    (home / ".claude" / "settings.json").mkdir(parents=True)  # a directory where a file belongs
+    with pytest.raises(ManifestCollectionError, match="~/.claude/settings.json"):
+        collect(project, home)
+
+
+def test_absent_user_locations_are_still_fine(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/a.md", agent_file("a", "Read"))
+    assert agents_by_name(collect(project, tmp_path / "home"))["a"]["tools"] == ["Read"]
+
+
+@_POSIX_NON_ROOT
+def test_a_real_unsearchable_home_claude_folder_stops_collection(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/a.md", agent_file("a", "Read"))
+    home = tmp_path / "home"
+    write(home, ".claude/settings.json", json.dumps({"permissions": {"deny": ["Task"]}}))
+    (home / ".claude").chmod(0)
+    try:
+        with pytest.raises(ManifestCollectionError, match="~/.claude"):
+            collect(project, home)
+    finally:
+        (home / ".claude").chmod(0o700)
+
+
+@_POSIX_NON_ROOT
+def test_a_real_unlistable_project_directory_stops_collection(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, "nested/.claude/agents/hidden.md", agent_file("hidden", "Task"))
+    (project / "nested").chmod(0)
+    try:
+        with pytest.raises(ManifestCollectionError, match="could not be listed"):
+            collect(project, tmp_path / "home")
+    finally:
+        (project / "nested").chmod(0o700)

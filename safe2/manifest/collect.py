@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import stat
 import tomllib
 from collections import Counter
 from collections.abc import Callable
@@ -619,17 +621,51 @@ def _mode_rank(mode: str, order: list[str]) -> int:
     return len(order) - 1 if len(order) > 1 else 0
 
 
+def _user_kind(path: Path, display: str) -> str | None:
+    """`None` when the location does not exist, else "file", "dir", or "link" (left to the reader).
+
+    `Path.is_file()` and `is_dir()` return false when access is denied, which would make an
+    unreadable `~/.claude` look absent. Only a missing path is absence; any other error, or an
+    entry of another type, stops collection.
+    """
+    try:
+        mode = os.lstat(path).st_mode
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except OSError as exc:
+        raise ManifestCollectionError(f"{display}: cannot be checked ({type(exc).__name__})") from exc
+    if stat.S_ISLNK(mode):
+        return "link"
+    if stat.S_ISREG(mode):
+        return "file"
+    if stat.S_ISDIR(mode):
+        return "dir"
+    raise ManifestCollectionError(f"{display}: not a regular file or directory")
+
+
 def _user_sources(home: Path, notes: dict[str, Any]) -> list[_Source]:
     known = {name for spec in HARNESSES for name in spec["home"]}
     sources: list[_Source] = []
     for directory, filename, kind in _USER_FILES:
         candidate = home / directory / filename
-        if directory in known and candidate.is_file():
-            sources.append(_Source(f"~/{directory}/{filename}", candidate, kind, "user"))
+        display = f"~/{directory}/{filename}"
+        if directory not in known:
+            continue
+        found = _user_kind(candidate, display)
+        if found == "dir":
+            raise ManifestCollectionError(f"{display}: not a regular file or directory")
+        if found is not None:
+            # A symlink is passed on so the symlink-rejecting reader fails it by name.
+            sources.append(_Source(display, candidate, kind, "user"))
     for directory, sub in _USER_AGENT_DIRS:
         folder = home / directory / sub
-        if directory not in known or not folder.is_dir():
+        if directory not in known:
             continue
+        found = _user_kind(folder, f"~/{directory}/{sub}")
+        if found is None:
+            continue
+        if found != "dir":
+            raise ManifestCollectionError(f"~/{directory}/{sub}: not a directory that can be read safely")
         try:
             names = sorted(entry.name for entry in folder.iterdir() if entry.name.lower().endswith(".md"))
         except OSError as exc:
@@ -713,13 +749,27 @@ def collect_manifest(
             ),
         ],
     }
+    walk_errors: list[str] = []
     inventory = inventory_assets(
         root,
         max_files=max_files,
         hash_contents=False,
         max_hash_bytes=max_file_bytes,
         extra_classifier=manifest_asset_classifier,
+        walk_errors=walk_errors,
     )
+    # A directory that cannot be listed, or an asset whose metadata cannot be read, may hold an agent,
+    # settings, or MCP file; treating it as absent would report a favourable manifest.
+    if walk_errors:
+        raise ManifestCollectionError(
+            f"{min(walk_errors) or '.'}: directory could not be listed ({len(walk_errors)} in total); "
+            "the manifest would silently omit what it holds"
+        )
+    if inventory["metadata_errors"]:
+        raise ManifestCollectionError(
+            f"{inventory['metadata_errors']} discovered file(s) had unreadable metadata; "
+            "the manifest would silently omit or misread them"
+        )
     if inventory["truncated"]:
         raise ManifestCollectionError(
             f"asset inventory stopped at limits.max_files={max_files}; raise the limit and rerun "

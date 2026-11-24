@@ -167,6 +167,11 @@ to `https://mcp.agency-check.app/pro/mcp` over Streamable HTTP: one POST, no
 No manifest is written, and the bundle is kept, when:
 
 - the asset inventory reached `limits.max_files` (the manifest would silently omit agents);
+- a project directory cannot be listed, or a discovered file's metadata cannot be read (an
+  unreadable directory could hold agents, settings, or MCP files, so it is not treated as empty);
+- a user-level location (`~/.claude/settings.json`, `~/.codex/config.toml`, `~/.claude/agents`)
+  cannot be checked, for example because `~/.claude` is not searchable, or is not the expected
+  type. Only a location that does not exist is treated as absent;
 - a project or user-level config file is unparseable, unreadable, or larger than `limits.max_file_bytes`;
 - there are more than 200 agents, MCP servers, or distinct hooks, more than 500 config
   files, or an agent has more than 500 tools;

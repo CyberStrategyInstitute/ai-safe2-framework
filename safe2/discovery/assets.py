@@ -100,18 +100,27 @@ def inventory_assets(
     hash_contents: bool = False,
     max_hash_bytes: int = 10_000_000,
     extra_classifier: Callable[[Path, str], str | None] | None = None,
+    walk_errors: list[str] | None = None,
 ) -> dict[str, Any]:
     """Inventory relevant filenames without reading file contents or following symlinks.
 
     `extra_classifier` is consulted only for files the built-in classes do not recognize,
     so a caller can add asset classes without changing any existing inventory.
+    `walk_errors`, when given, receives the root-relative path of every directory that could not
+    be listed, so a caller that must not treat unreadable as absent can fail; the returned
+    inventory is unchanged either way.
     """
     root = root.resolve()
     assets: list[dict[str, Any]] = []
     visited = 0
     truncated = False
     errors = 0
-    for directory, directory_names, file_names in os.walk(root, followlinks=False):
+    def walk_error(error: OSError) -> None:
+        if walk_errors is not None:
+            failed = Path(error.filename) if error.filename else root
+            walk_errors.append(failed.relative_to(root).as_posix() if failed.is_relative_to(root) else str(failed))
+
+    for directory, directory_names, file_names in os.walk(root, onerror=walk_error, followlinks=False):
         directory_names[:] = sorted(name for name in directory_names if _include_directory(name))
         for name in sorted(file_names):
             visited += 1
