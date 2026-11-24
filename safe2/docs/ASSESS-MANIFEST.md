@@ -89,10 +89,19 @@ The hosted rules trust these flags, so a named reviewer should sign that file be
 the flags are relied on.
 
 - A tool is categorized only by its **name**. Tool arguments are never read into a decision.
-- A `tools:` list is used as written. An agent with no `tools:` line inherits the
-  names in the settings `allow` list plus `mcp__<server>` for every configured MCP
-  server, so a mail or payment server counts even though its tools are not listed.
-  The local notes record that the tools were inherited.
+- A `tools:` list is used as written. An agent with no `tools:` line (or `tools: null`,
+  `tools: ~`, `tools: ""`) inherits the harness's own tools, which the CLI cannot enumerate
+  (for Claude Code, built-ins such as `Task`, `Bash`, `Write` and the web tools). Its tool set is
+  therefore **unknown**, and every tool-derived flag is written unfavourably until a `tools:`
+  list is declared: `can_spawn_subagents`, `sends_externally`, `moves_money` and
+  `persistent_memory` are `true`, so `mandate_configured`, `budget_ceiling_configured` and
+  `memory_provenance` are `false` and the hosted rules report CP.9, MCP-8 and S1.5 as missing for
+  that agent. This applies to every harness. `deny` and `disallowedTools` entries do not lower
+  these flags, because they cannot narrow a set nobody listed. The agent's `tools` field lists
+  only names the CLI saw (for Claude Code agents, the settings `allow` names plus `mcp__<server>`
+  for every configured MCP server); no built-in names are invented. `runs_unattended` is not a
+  tool-derived flag and keeps its own signals. The local notes record `tools_status: "undeclared"`
+  and the reason for each flag. Declare `tools:` on the agent to get flags derived from its names.
 - Only a bare tool name in the `ask` list counts as an approval point. `Bash(git push:*)`
   covers a subset of uses and is not counted.
 - Likewise only a bare name in an agent's `disallowedTools` or in a settings `deny` list removes

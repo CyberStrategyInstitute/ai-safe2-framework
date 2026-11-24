@@ -41,6 +41,12 @@ _MAX_LINE_CHARS = 10_000
 _MAX_FRONTMATTER_LINES = 200
 _MAX_HOOKS = 200
 _MAX_USER_AGENT_FILES = 200
+# Written to the local notes, never to the manifest.
+_UNDECLARED_TOOLS_REASON = (
+    "The agent has no `tools:` list, so it inherits the harness's own tools (for Claude Code, built-ins "
+    "such as Task, Bash, Write and the web tools), which the CLI cannot enumerate. The flag is written "
+    "true until a `tools:` list is declared."
+)
 _PINNED_DIGEST = re.compile(r"(?:@sha256:|(?<![A-Za-z0-9])sha256:)([0-9a-f]{64})(?![0-9a-f])")
 _TOOL_NAME = re.compile(r"^[A-Za-z0-9_.:*\-]{1,200}$")
 _EVENT_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$")
@@ -850,6 +856,11 @@ def collect_manifest(
         if len(names) > _MAX_TOOLS:
             raise ManifestCollectionError(f"{source.display}: more than {_MAX_TOOLS} tools; narrow the agent")
         categories = {category for tool in names for category in heur.categorize(tool)}
+        # An undeclared tool set is unknown, not empty: assume every tool-derived capability rather
+        # than report what the listed names happen to show. Denies cannot narrow a set nobody listed.
+        undeclared_flags = ("can_spawn_subagents", "sends_externally", "moves_money", "persistent_memory")
+        if inherited:
+            categories |= {"spawn", "send", "money"}
         mode_signals: list[str] = []
         if str(frontmatter.get("permissionMode", "")) in unattended_modes:
             mode_signals.append("agent_permission_mode")
@@ -862,6 +873,8 @@ def collect_manifest(
         memory_signals: list[str] = []
         if "memory" in categories:
             memory_signals.append("memory_tool")
+        if inherited:
+            memory_signals.append("tools_undeclared")
         memory_value = frontmatter.get("memory")
         if isinstance(memory_value, str) and memory_value.lower() not in memory_off:
             memory_signals.append("memory_frontmatter")
@@ -881,6 +894,11 @@ def collect_manifest(
             "approval_points": approvals if applies else [],
         }
         subject = f"agent:{source.display}"
+        if inherited:
+            for flag in undeclared_flags:
+                notes["flag_reasons"].append(
+                    {"subject": subject, "flag": flag, "value": True, "reason": _UNDECLARED_TOOLS_REASON}
+                )
         for flag, active in (("mandate_configured", spawns), ("memory_provenance", memory), ("budget_ceiling_configured", money)):
             if active:
                 agent_entry[flag] = False
@@ -891,6 +909,7 @@ def collect_manifest(
             {
                 "subject": subject,
                 "tools_inherited": inherited,
+                "tools_status": "undeclared" if inherited else "declared",
                 "unattended_signals": mode_signals,
                 "memory_signals": memory_signals,
             }

@@ -513,3 +513,61 @@ def test_a_bare_disallowed_tools_entry_still_removes_the_capability(tmp_path: Pa
     write(project, ".claude/agents/a.md", "---\nname: a\ntools: [Bash, Task, Read]\ndisallowedTools: [Bash, Task]\n---\n")
     agent = agents_by_name(collect(project, tmp_path / "home"))["a"]
     assert agent["tools"] == ["Read"] and agent["can_spawn_subagents"] is False
+
+
+# --- an agent with no `tools:` line has an unknown tool set (Codex review M1) -------------------
+#
+# An omitted `tools:` inherits the harness's own tools (for Claude Code, built-ins such as Task,
+# Bash, Write and the web tools), which the CLI cannot enumerate. The tool-derived flags are
+# written unfavourably until a `tools:` list is declared.
+
+_TOOL_FLAGS = ("can_spawn_subagents", "sends_externally", "moves_money", "persistent_memory")
+
+
+@pytest.mark.parametrize(
+    ("path", "tools_line"),
+    [
+        (".claude/agents/general.md", None),
+        (".claude/agents/general.md", "null"),
+        (".claude/agents/general.md", '""'),
+        (".github/agents/general.agent.md", None),
+    ],
+)
+def test_an_agent_without_declared_tools_reports_every_tool_derived_flag_unfavourably(
+    tmp_path: Path, path: str, tools_line: str | None
+) -> None:
+    project = tmp_path / "p"
+    write(project, path, agent_file("general", tools_line))
+    collection = collect(project, tmp_path / "home")
+    agent = agents_by_name(collection)["general"]
+    assert agent["tools"] == []  # no invented names: only names the CLI actually saw
+    assert all(agent[flag] is True for flag in _TOOL_FLAGS), agent
+    assert agent["mandate_configured"] is False
+    assert agent["memory_provenance"] is False
+    assert agent["budget_ceiling_configured"] is False
+    assert agent["runs_unattended"] is False  # driven by its own signals, not by tools
+    subject = f"agent:{path}"
+    signals = {row["subject"]: row for row in collection.notes["agent_signals"]}[subject]
+    assert signals["tools_inherited"] is True and signals["tools_status"] == "undeclared"
+    assert "tools_undeclared" in signals["memory_signals"]
+    reasons = {row["flag"]: row for row in collection.notes["flag_reasons"] if row["subject"] == subject}
+    for flag in ("can_spawn_subagents", "sends_externally", "moves_money", "persistent_memory"):
+        assert reasons[flag]["value"] is True and "tools:" in reasons[flag]["reason"]
+    assert "tools:" not in json.dumps(collection.manifest)  # explanations stay in the local notes
+
+
+def test_denies_do_not_make_an_undeclared_tool_set_favourable(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/general.md", agent_file("general", None, extra="disallowedTools: [Task, Agent]\n"))
+    write(project, ".claude/settings.json", json.dumps({"permissions": {"deny": ["Task", "Agent", "Read"]}}))
+    agent = agents_by_name(collect(project, tmp_path / "home"))["general"]
+    assert all(agent[flag] is True for flag in _TOOL_FLAGS)
+
+
+def test_a_declared_tools_list_still_derives_flags_from_its_names(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/reader.md", agent_file("reader", "Read, Grep"))
+    collection = collect(project, tmp_path / "home")
+    agent = agents_by_name(collection)["reader"]
+    assert not any(agent[flag] for flag in _TOOL_FLAGS)
+    assert collection.notes["agent_signals"][0]["tools_status"] == "declared"

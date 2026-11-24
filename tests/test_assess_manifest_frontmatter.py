@@ -76,9 +76,9 @@ def test_an_inline_comment_on_permission_mode_still_marks_the_agent_unattended(t
 
 
 def test_an_inline_comment_on_memory_keeps_the_memory_signal_and_the_off_values(tmp_path: Path) -> None:
-    assert agent(tmp_path / "on", "memory: project # keeps notes\n")["persistent_memory"] is True
-    assert agent(tmp_path / "off", "memory: off # none\n")["persistent_memory"] is False
-    assert agent(tmp_path / "quoted", "memory: 'none' # none\n")["persistent_memory"] is False
+    assert agent(tmp_path / "on", "tools: [Read]\n" "memory: project # keeps notes\n")["persistent_memory"] is True
+    assert agent(tmp_path / "off", "tools: [Read]\n" "memory: off # none\n")["persistent_memory"] is False
+    assert agent(tmp_path / "quoted", "tools: [Read]\n" "memory: 'none' # none\n")["persistent_memory"] is False
 
 
 def test_a_comment_after_the_name_is_not_sent_in_the_manifest(tmp_path: Path) -> None:

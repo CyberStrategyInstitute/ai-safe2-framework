@@ -50,7 +50,8 @@ def test_planted_agent_flags_are_exactly_the_planted_facts(golden) -> None:
         "mailer": {"runs_unattended", "sends_externally"},
         "notekeeper": {"persistent_memory"},
         "reader": set(),
-        "generalist": set(),
+        # No `tools:` line: the inherited set is unknown, so every tool-derived flag is unfavourable.
+        "generalist": {"can_spawn_subagents", "persistent_memory", "sends_externally", "moves_money"},
     }
     for name, expected in planted.items():
         actual = {flag for flag in flags if agents[name][flag]}
@@ -63,6 +64,9 @@ def test_planted_agent_flags_are_exactly_the_planted_facts(golden) -> None:
         assert "memory_provenance" not in agents[name]
         assert "budget_ceiling_configured" not in agents[name]
     assert "budget_ceiling_configured" not in agents["orchestrator"]
+    assert agents["generalist"]["mandate_configured"] is False
+    assert agents["generalist"]["memory_provenance"] is False
+    assert agents["generalist"]["budget_ceiling_configured"] is False
 
 
 def test_tool_names_carry_no_arguments_and_agents_have_definition_digests(golden) -> None:
