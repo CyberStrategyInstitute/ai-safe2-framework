@@ -9,7 +9,7 @@ Reviewed: 2026-11-23
 | AI SAFE2 CLI | Consolidated scanning, gates, evidence, decisions, MCP controls, acceptance and self-check | Available; Developer Workflow minimum remains 1.0.1 pending release qualification |
 | NEXUS | Runtime/distributed trust and enforcement option | Adapter manifest included; deployment-specific integration remains separate |
 | Skills | Agent-facing governance and development methods | Supported surface; individual harness installation remains separate |
-| Developer Workflow | Provider-neutral risk routing, evidence contracts, validated envelope attachment, PR templates, adoption guide, and generated repository explanation | Contract preview available; native-result collection and envelope mapping remain repository-specific |
+| Developer Workflow | Provider-neutral risk routing, evidence contracts, validated envelope attachment, documentation ownership, PR templates, adoption guide, and generated repository explanation | Contract preview available; native-result collection and envelope mapping remain repository-specific |
 | MCP Pro | Public professional MCP product for coding tools | External product surface; adapter contract included |
 | Agency Check | Public everyday decision experience and Decision Card model | Deployment in progress; adapter contract included |
 | Codex and Claude | Both can continue coding and reviewing | Optional adapters; no configuration takeover |
@@ -56,6 +56,11 @@ repositories can now distinguish environment, transport, harness, assertion,
 post-processing, and publication outcomes before mapping a deterministic check
 into an evidence envelope. It does not perform that mapping or collect provider
 results.
+
+The documentation ownership map names canonical, hand-authored, generated,
+historical, and vendored surfaces. The local gate detects unowned Markdown and
+stale exported scripts or schemas. It does not verify the truth of manually
+maintained prose, external links, or rendered layouts.
 
 ## 0.1 exit criteria
 

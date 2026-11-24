@@ -149,6 +149,10 @@ Use [adversarial software assurance](docs/ADVERSARIAL-SOFTWARE-ASSURANCE.md)
 to report property, mutation, and fuzz campaigns without hiding findings,
 skips, timeouts, failures, or unavailable tools. The evaluator reports the
 campaigns; it does not run the tools or accept residual risk.
+
+Use [documentation ownership and freshness](docs/DOCUMENTATION-OWNERSHIP.md)
+to identify canonical, hand-authored, generated, historical, and vendored
+surfaces. The local gate detects unowned Markdown and stale export mirrors.
 Installing this pack does not call an external model, add credentials, or
 change Claude or Codex settings.
 

@@ -139,7 +139,8 @@ the intended modular structure, not delivered files.
 6. Add hostile fixtures for timeout, stale revision, empty success, malformed
    output, and provider unavailability.
 7. Pin the dependency and update it in an isolated pull request.
-8. Keep authorization with a named human.
+8. Add new documentation to the ownership map and name its canonical sources.
+9. Keep authorization with a named human.
 
 ## What good adoption evidence looks like
 

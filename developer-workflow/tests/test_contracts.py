@@ -172,7 +172,7 @@ def test_local_gate_scripts_match_documented_strict_type_boundary():
     config = json.loads((ROOT / "local-gate.json").read_text(encoding="utf-8"))
     type_check = next(check for check in config["checks"] if check["id"] == "discovery-types")
     assert type_check["required"] is True
-    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py", "validate_agent_handoff.py", "attach_evidence.py", "evaluate_adversarial_assurance.py"):
+    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py", "validate_agent_handoff.py", "attach_evidence.py", "evaluate_adversarial_assurance.py", "validate_documentation_ownership.py"):
         assert f"scripts/{script}" in type_check["command"]
 
 
@@ -191,6 +191,11 @@ def test_local_gate_template_preserves_contract_and_runner_parity():
             "id": "workflow-contracts",
             "required": True,
             "command": ["{python}", "scripts/validate_workflow.py", "--root", "."]
+        },
+        {
+            "id": "documentation-ownership",
+            "required": True,
+            "command": ["{python}", "scripts/validate_documentation_ownership.py", "--root", ".", "--manifest", ".ai-safe2/documentation-ownership.json", "--schema", ".ai-safe2/schemas/documentation-ownership-v1.schema.json"]
         }
     ]
     assert (ROOT / "scripts" / "run_local_gate.py").read_text(encoding="utf-8").rstrip() == (
@@ -480,6 +485,54 @@ def test_adversarial_assurance_contracts_are_exported_without_drift():
     )
     assert (ROOT / "scripts" / "evaluate_adversarial_assurance.py").read_text(encoding="utf-8").rstrip() == (
         ROOT / "repository-template" / "scripts" / "evaluate_adversarial_assurance.py"
+    ).read_text(encoding="utf-8").rstrip()
+
+
+def test_documentation_ownership_covers_package_and_export_template():
+    module = load_script("validate_documentation_ownership.py")
+    schema = json.loads((ROOT / "schemas" / "documentation-ownership-v1.schema.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "documentation-ownership.json").read_text(encoding="utf-8"))
+    assert module.validate(ROOT, manifest, schema) == []
+
+    template_manifest = json.loads(
+        (ROOT / "repository-template" / ".ai-safe2" / "documentation-ownership.json").read_text(encoding="utf-8")
+    )
+    assert module.validate(ROOT / "repository-template", template_manifest, schema) == []
+
+
+def test_documentation_ownership_detects_unowned_markdown_and_stale_mirror(tmp_path):
+    module = load_script("validate_documentation_ownership.py")
+    schema = json.loads((ROOT / "schemas" / "documentation-ownership-v1.schema.json").read_text(encoding="utf-8"))
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "owned.md").write_text("# Owned\n", encoding="utf-8")
+    (tmp_path / "docs" / "unowned.md").write_text("# Unowned\n", encoding="utf-8")
+    (tmp_path / "source").mkdir()
+    (tmp_path / "target").mkdir()
+    (tmp_path / "source" / "mirror.py").write_text("value = 1\n", encoding="utf-8")
+    (tmp_path / "target" / "mirror.py").write_text("value = 2\n", encoding="utf-8")
+    manifest = {
+        "schema_version": "ai-safe2.documentation-ownership.v1",
+        "documents": [{
+            "path": "docs/owned.md", "classification": "canonical", "owner": "maintainer",
+            "canonical_sources": [], "freshness": "manual_review", "status": "current", "notice": None
+        }],
+        "mirror_sets": [{
+            "source_root": "source", "target_root": "target", "pattern": "*.py", "exclude": [],
+            "comparison": "normalized_text", "owner": "maintainer", "notice": "Generated mirror."
+        }],
+        "coverage": {"markdown_roots": ["docs"], "exclude": []}
+    }
+    errors = module.validate(tmp_path, manifest, schema)
+    assert "markdown document lacks ownership entry: docs/unowned.md" in errors
+    assert "generated mirror is stale: target/mirror.py" in errors
+
+
+def test_documentation_ownership_contracts_are_exported_without_drift():
+    assert json.loads((ROOT / "schemas" / "documentation-ownership-v1.schema.json").read_text(encoding="utf-8")) == json.loads(
+        (ROOT / "repository-template" / ".ai-safe2" / "schemas" / "documentation-ownership-v1.schema.json").read_text(encoding="utf-8")
+    )
+    assert (ROOT / "scripts" / "validate_documentation_ownership.py").read_text(encoding="utf-8").rstrip() == (
+        ROOT / "repository-template" / "scripts" / "validate_documentation_ownership.py"
     ).read_text(encoding="utf-8").rstrip()
 
 

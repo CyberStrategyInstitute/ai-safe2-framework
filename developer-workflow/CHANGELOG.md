@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Adds a documentation-ownership map and freshness validator for canonical,
+  hand-authored, generated, historical, and vendored surfaces.
+- Fails the local gate for unowned Markdown, stale generated mirrors, missing
+  source files, unsafe paths, and missing interpretation notices.
 - Adds an adversarial-assurance receipt and evaluator for property, mutation,
   and fuzz campaigns with explicit findings, skips, timeouts, failures, and
   unavailable tools.
