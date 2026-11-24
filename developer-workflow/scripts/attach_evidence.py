@@ -34,6 +34,8 @@ def validate_envelope(envelope: dict[str, Any], schema: dict[str, Any]) -> list[
 
 
 def attach(record: dict[str, Any], envelopes: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+    if record["outcome"] not in {"hold", "ready_for_human_decision"}:
+        return record, ["refusing to alter a recorded human decision"]
     errors: list[str] = []
     expected_identifier = record["subject"]["identifier"]
     expected_revision = record["subject"]["revision"]
@@ -54,6 +56,8 @@ def attach(record: dict[str, Any], envelopes: list[dict[str, Any]]) -> tuple[dic
             errors.append(f"{evidence_id}: subject identifier does not match decision record")
         if subject["revision"] != expected_revision:
             errors.append(f"{evidence_id}: subject revision does not match decision record")
+        if envelope["execution"]["policy_digest"] != record["replay"]["policy_digest"]:
+            errors.append(f"{evidence_id}: policy digest does not match decision record")
         producer = envelope["producer"]
         producer_name = producer["adapter_id"]
         if producer_name in incoming_producers and incoming_producers[producer_name] != producer["version"]:
@@ -97,11 +101,10 @@ def main() -> int:
         envelope = load(path)
         errors.extend(f"{path}: {error}" for error in validate_envelope(envelope, evidence_schema))
         envelopes.append(envelope)
+    validator = Draft202012Validator(decision_schema, format_checker=FormatChecker())
+    errors.extend(f"decision record schema: {error.message}" for error in validator.iter_errors(record))
     if not errors:
         record, errors = attach(record, envelopes)
-    if not errors:
-        validator = Draft202012Validator(decision_schema, format_checker=FormatChecker())
-        errors.extend(f"decision record schema: {error.message}" for error in validator.iter_errors(record))
     if errors:
         for error in sorted(errors):
             print(f"ERROR: {error}")

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Binds evidence attachment to the recorded policy and preserves human
+  decisions. Rejects handoffs that report writes without a write boundary.
+- Includes the evidence envelope schema in the repository export.
 - Adds hosted package qualification and a clean local export installation
   canary. Release evaluation enforces the six mandatory evidence capabilities;
   decision evaluation preserves previously recorded residual risks.

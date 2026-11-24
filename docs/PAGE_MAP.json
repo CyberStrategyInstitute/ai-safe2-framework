@@ -822,6 +822,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "developer-workflow/repository-template/.ai-safe2/schemas/evidence-envelope-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "developer-workflow/repository-template/.ai-safe2/schemas/local-gate-v1.schema.json",
       "kind": "machine-data"
     },

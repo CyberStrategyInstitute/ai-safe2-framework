@@ -209,6 +209,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [developer-workflow/repository-template/.ai-safe2/schemas/ci-execution-receipt-v1.schema.json](developer-workflow/repository-template/.ai-safe2/schemas/ci-execution-receipt-v1.schema.json) | machine-data |
 | [developer-workflow/repository-template/.ai-safe2/schemas/decision-record-v1.schema.json](developer-workflow/repository-template/.ai-safe2/schemas/decision-record-v1.schema.json) | machine-data |
 | [developer-workflow/repository-template/.ai-safe2/schemas/documentation-ownership-v1.schema.json](developer-workflow/repository-template/.ai-safe2/schemas/documentation-ownership-v1.schema.json) | machine-data |
+| [developer-workflow/repository-template/.ai-safe2/schemas/evidence-envelope-v1.schema.json](developer-workflow/repository-template/.ai-safe2/schemas/evidence-envelope-v1.schema.json) | machine-data |
 | [developer-workflow/repository-template/.ai-safe2/schemas/local-gate-v1.schema.json](developer-workflow/repository-template/.ai-safe2/schemas/local-gate-v1.schema.json) | machine-data |
 | [developer-workflow/repository-template/.ai-safe2/schemas/product-profile-v1.schema.json](developer-workflow/repository-template/.ai-safe2/schemas/product-profile-v1.schema.json) | machine-data |
 | [developer-workflow/repository-template/.ai-safe2/schemas/release-qualification-v1.schema.json](developer-workflow/repository-template/.ai-safe2/schemas/release-qualification-v1.schema.json) | machine-data |

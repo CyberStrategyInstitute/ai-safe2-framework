@@ -32,7 +32,7 @@
     "everyday_action": false
   },
   "validation": {
-    "contract_tests": 47,
+    "contract_tests": 49,
     "schema_validation": "passed",
     "validated_on": "2026-11-23"
   }

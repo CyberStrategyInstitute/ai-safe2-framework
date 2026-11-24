@@ -358,6 +358,28 @@ def test_evidence_bridge_rejects_stale_revision_and_tampered_digest():
     assert "integrity: content_digest does not match canonical envelope content" in module.validate_envelope(stale, schema)
 
 
+def test_attachment_checks_policy_and_preserves_recorded_human_decisions():
+    module = load_script("attach_evidence.py")
+    record = decision_record()
+    envelope = evidence_envelope(module)
+    record["replay"]["policy_digest"] = "sha256:different"
+    _, errors = module.attach(record, [envelope])
+    assert any("policy digest does not match" in error for error in errors)
+    record["outcome"] = "deferred"
+    unchanged, errors = module.attach(record, [envelope])
+    assert unchanged == record
+    assert "refusing to alter a recorded human decision" in errors
+
+
+def test_handoff_rejects_writes_without_authority():
+    module = load_script("validate_agent_handoff.py")
+    boundary = execution_boundary()
+    boundary["authority"]["modify_scoped_files"] = False
+    assert "handoff reports writes without an authorized write boundary" in module.validate_bundle(
+        boundary, agent_handoff(), ROOT / "schemas"
+    )
+
+
 def test_evidence_bridge_rejects_duplicate_identity_and_producer_version_conflicts():
     module = load_script("attach_evidence.py")
     first = evidence_envelope(module)

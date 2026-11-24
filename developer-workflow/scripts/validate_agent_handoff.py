@@ -19,8 +19,10 @@ def load(path: Path) -> dict[str, Any]:
 
 
 def valid_relative_path(path: str) -> bool:
-    candidate = PurePosixPath(path)
-    return not candidate.is_absolute() and all(part not in {"", ".", ".."} for part in candidate.parts)
+    return (
+        not any(char in path for char in ("\\", ":", "\0"))
+        and all(part not in {"", ".", ".."} for part in path.split("/"))
+    )
 
 
 def path_within(path: str, parent: str) -> bool:
@@ -57,6 +59,13 @@ def validate_bundle(boundary: dict[str, Any], handoff: dict[str, Any], schema_ro
 
     included = boundary["scope"]["include"]
     excluded = boundary["scope"]["exclude"]
+    if handoff["changed_paths"] and (
+        boundary["human_authorization"]["status"] != "authorized"
+        or not boundary["authority"]["modify_scoped_files"]
+        or boundary["isolation"]["strategy"] == "read_only"
+        or boundary["scope"]["concurrent_write_policy"] == "writes_prohibited"
+    ):
+        errors.append("handoff reports writes without an authorized write boundary")
     for scoped_path in included + excluded:
         if not valid_relative_path(scoped_path):
             errors.append(f"boundary contains an invalid relative scope path: {scoped_path}")
