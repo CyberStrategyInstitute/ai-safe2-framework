@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Adds agent execution-boundary and handoff contracts for scoped tools, admitted
+  skills, concurrency, subagent depth, time, tool calls, stops, and authority.
+- Validates handoff identity, starting revision, changed paths, skill admission,
+  and stop-condition consistency without treating the handoff as completion
+  proof.
 - Adds a repository-owned pre-commit entry and local gate for contract tests,
   package validation, and a narrow strict-mypy boundary.
 - Keeps hosted CI and security checks as separate revision-bound evidence.

@@ -21,7 +21,8 @@
         "--strict",
         "scripts/measure_repository_baseline.py",
         "scripts/discover_project.py",
-        "scripts/run_local_gate.py"
+        "scripts/run_local_gate.py",
+        "scripts/validate_agent_handoff.py"
       ]
     }
   ]

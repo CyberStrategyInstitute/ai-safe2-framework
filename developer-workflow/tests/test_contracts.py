@@ -172,7 +172,7 @@ def test_local_gate_scripts_match_documented_strict_type_boundary():
     config = json.loads((ROOT / "local-gate.json").read_text(encoding="utf-8"))
     type_check = next(check for check in config["checks"] if check["id"] == "discovery-types")
     assert type_check["required"] is True
-    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py"):
+    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py", "validate_agent_handoff.py"):
         assert f"scripts/{script}" in type_check["command"]
 
 
@@ -195,6 +195,120 @@ def test_local_gate_template_preserves_contract_and_runner_parity():
     ]
     assert (ROOT / "scripts" / "run_local_gate.py").read_text(encoding="utf-8").rstrip() == (
         ROOT / "repository-template" / "scripts" / "run_local_gate.py"
+    ).read_text(encoding="utf-8").rstrip()
+
+
+def execution_boundary():
+    return {
+        "schema_version": "ai-safe2.agent-execution-boundary.v1",
+        "boundary_id": "boundary-1",
+        "plan_ref": "evidence/development-plan.json",
+        "subject": {"task_id": "task-1", "base_revision": "abc123"},
+        "ownership": {"accountable_human": "maintainer", "executor_id": "codex-worker-1", "executor_type": "agent"},
+        "scope": {"include": ["developer-workflow"], "exclude": ["developer-workflow/evidence/private"], "concurrent_write_policy": "isolated_worktree"},
+        "isolation": {"strategy": "worktree", "reference": "feat/example"},
+        "tools": [{"tool_id": "local-files", "permissions": ["read", "write"], "data_boundary": "local", "secrets_required": False, "rationale": "Edit the authorized package."}],
+        "skills": [{
+            "skill_id": "superpowers",
+            "source": "https://github.com/obra/superpowers",
+            "pin": "commit:abc123",
+            "license": "MIT",
+            "trust_gate": {"status": "produced", "evidence_ref": "evidence/superpowers-safe2.json"},
+            "external_review": {"status": "not_requested", "evidence_ref": None},
+            "admission": "admit",
+            "decision_owner": "maintainer"
+        }],
+        "budgets": {"max_parallel_workers": 2, "max_subagent_depth": 1, "max_elapsed_minutes": 120, "max_tool_calls": 100},
+        "stop_conditions": [{"id": "scope-change", "trigger": "Required work falls outside included paths.", "action": "escalate"}],
+        "authority": {"modify_scoped_files": True, "merge": False, "release": False, "deploy": False, "policy_change": False, "exception": False, "risk_acceptance": False},
+        "human_authorization": {"status": "authorized", "owner": "maintainer", "authorized_at": "2026-11-23T20:00:00Z"},
+        "limitations": ["Authorization applies only to the named task, revision, scope, tools, and budgets."]
+    }
+
+
+def agent_handoff():
+    return {
+        "schema_version": "ai-safe2.agent-handoff.v1",
+        "handoff_id": "handoff-1",
+        "boundary_id": "boundary-1",
+        "task_id": "task-1",
+        "base_revision": "abc123",
+        "result_revision": "def456",
+        "executor_id": "codex-worker-1",
+        "status": "partial",
+        "changed_paths": ["developer-workflow/docs/guide.md"],
+        "skills_used": ["superpowers"],
+        "evidence_refs": ["evidence/tests.json"],
+        "findings": [],
+        "assumptions": [],
+        "unknowns": ["Hosted CI has not run."],
+        "conflicts": [],
+        "residual_risks": ["The handoff is an executor-produced claim."],
+        "stop_conditions_triggered": [],
+        "next_action": "Run hosted checks and build the development receipt.",
+        "authority": {"completion_verified": False, "merge": False, "release": False, "deploy": False, "risk_acceptance": False},
+        "limitations": ["This handoff does not prove completion or approval."]
+    }
+
+
+def test_execution_boundary_and_handoff_validate_together():
+    module = load_script("validate_agent_handoff.py")
+    assert module.validate_bundle(execution_boundary(), agent_handoff(), ROOT / "schemas") == []
+
+
+def test_execution_boundary_rejects_unscoped_changes_unadmitted_skills_and_false_completion():
+    module = load_script("validate_agent_handoff.py")
+    boundary = execution_boundary()
+    handoff = agent_handoff()
+    handoff["changed_paths"] = ["NEXUS/payments/service.py"]
+    handoff["skills_used"] = ["unreviewed-skill"]
+    handoff["status"] = "completed"
+    handoff["stop_conditions_triggered"] = ["scope-change"]
+    errors = module.validate_bundle(boundary, handoff, ROOT / "schemas")
+    assert "changed path is outside included scope: NEXUS/payments/service.py" in errors
+    assert "handoff used a skill that was not admitted: unreviewed-skill" in errors
+    assert "completed handoff cannot report triggered stop conditions" in errors
+
+
+def test_execution_boundary_cannot_admit_skill_without_native_gate_and_owner():
+    boundary = execution_boundary()
+    boundary["skills"][0]["trust_gate"] = {"status": "unavailable", "evidence_ref": None}
+    boundary["skills"][0]["decision_owner"] = None
+    schema = json.loads((ROOT / "schemas" / "agent-execution-boundary-v1.schema.json").read_text(encoding="utf-8"))
+    errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(boundary))
+    assert errors
+
+
+def test_execution_boundary_rejects_produced_skill_evidence_without_reference():
+    boundary = execution_boundary()
+    boundary["skills"][0]["trust_gate"]["evidence_ref"] = None
+    schema = json.loads((ROOT / "schemas" / "agent-execution-boundary-v1.schema.json").read_text(encoding="utf-8"))
+    errors = list(Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(boundary))
+    assert errors
+
+
+def test_agent_handoff_rejects_path_traversal_and_base_revision_mismatch():
+    module = load_script("validate_agent_handoff.py")
+    handoff = agent_handoff()
+    handoff["base_revision"] = "wrong-base"
+    handoff["changed_paths"] = ["developer-workflow/../NEXUS/service.py"]
+    errors = module.validate_bundle(execution_boundary(), handoff, ROOT / "schemas")
+    assert "handoff base_revision does not match" in errors
+    assert "handoff contains an invalid relative changed path: developer-workflow/../NEXUS/service.py" in errors
+
+
+def test_agent_boundary_contracts_are_exported_without_drift():
+    for schema_name in (
+        "agent-execution-boundary-v1.schema.json",
+        "agent-handoff-v1.schema.json",
+    ):
+        release_schema = json.loads((ROOT / "schemas" / schema_name).read_text(encoding="utf-8"))
+        template_schema = json.loads(
+            (ROOT / "repository-template" / ".ai-safe2" / "schemas" / schema_name).read_text(encoding="utf-8")
+        )
+        assert release_schema == template_schema
+    assert (ROOT / "scripts" / "validate_agent_handoff.py").read_text(encoding="utf-8").rstrip() == (
+        ROOT / "repository-template" / "scripts" / "validate_agent_handoff.py"
     ).read_text(encoding="utf-8").rstrip()
 
 

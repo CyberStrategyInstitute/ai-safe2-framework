@@ -133,6 +133,11 @@ remain owned by the AI SAFE2 CLI contracts.
 Use the [local validation and type boundary](docs/LOCAL-VALIDATION-AND-TYPES.md)
 to catch Developer Workflow contract, test, and strict-type failures before a
 push. A local pass does not replace hosted revision-bound evidence.
+
+Use [bounded agent execution](docs/BOUNDED-AGENT-EXECUTION.md) to name task
+ownership, scope, allowed tools, admitted skills, budgets, stop conditions, and
+the structured handoff expected from an agent. Existing CLI plans, skill-gate
+evidence, task receipts, and development receipts remain the owning evidence.
 Installing this pack does not call an external model, add credentials, or
 change Claude or Codex settings.
 
