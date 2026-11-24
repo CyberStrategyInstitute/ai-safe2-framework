@@ -58,6 +58,10 @@
       "kind": "document"
     },
     {
+      "path": ".github/required-checks.json",
+      "kind": "machine-data"
+    },
+    {
       "path": ".gitleaks-baseline.json",
       "kind": "machine-data"
     },
@@ -1199,6 +1203,10 @@
     },
     {
       "path": "docs/engineering/PR-DECISION-EVIDENCE-WORKFLOW.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/engineering/REPOSITORY-QUALITY-AND-AGENT-READINESS.md",
       "kind": "document"
     },
     {

@@ -52,3 +52,7 @@ The canonical ownership registry is
 [Requirements revision and work packages](V35-EVIDENCE-BOUNDARY-FOLLOWTHROUGH.md) | [Case specifications](../challenges/003-evidence-boundary/README.md).
 
 [Clause-level evidence contract](FRAMEWORK-ASSESSMENT-CONTRACT-V2.md) | [Source-disposition ledger and original-corpus limits](FRAMEWORK-SOURCE-UTILIZATION.md).
+
+## Quality enforcement
+
+[Repository quality, tests and agent readiness](engineering/REPOSITORY-QUALITY-AND-AGENT-READINESS.md) | [Required merge checks](../.github/required-checks.json).

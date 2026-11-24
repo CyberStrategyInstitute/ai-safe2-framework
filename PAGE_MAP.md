@@ -18,6 +18,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [.ai-safe2/version-label-allowlist.json](.ai-safe2/version-label-allowlist.json) | machine-data |
 | [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) | document |
 | [.github/RELEASE_TEMPLATE.md](.github/RELEASE_TEMPLATE.md) | document |
+| [.github/required-checks.json](.github/required-checks.json) | machine-data |
 | [.gitleaks-baseline.json](.gitleaks-baseline.json) | machine-data |
 | [00-cross-pillar/README.md](00-cross-pillar/README.md) | document |
 | [00-cross-pillar/cp5_cua_v35.md](00-cross-pillar/cp5_cua_v35.md) | document |
@@ -304,6 +305,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [docs/engineering/ADR-DECISION-FIREWALL-ARCHITECTURE.md](docs/engineering/ADR-DECISION-FIREWALL-ARCHITECTURE.md) | document |
 | [docs/engineering/AI-SAFE2-DEVELOPMENT-METHOD.md](docs/engineering/AI-SAFE2-DEVELOPMENT-METHOD.md) | document |
 | [docs/engineering/PR-DECISION-EVIDENCE-WORKFLOW.md](docs/engineering/PR-DECISION-EVIDENCE-WORKFLOW.md) | document |
+| [docs/engineering/REPOSITORY-QUALITY-AND-AGENT-READINESS.md](docs/engineering/REPOSITORY-QUALITY-AND-AGENT-READINESS.md) | document |
 | [docs/engineering/REVIEW-AND-SECURITY-STACK.md](docs/engineering/REVIEW-AND-SECURITY-STACK.md) | document |
 | [docs/examples/requirement-assessment-v2.json](docs/examples/requirement-assessment-v2.json) | machine-data |
 | [examples/README.md](examples/README.md) | document |

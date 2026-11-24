@@ -123,3 +123,20 @@ jobs:
       - run: python scripts/generate_entry_routes.py --check
       - run: python scripts/generate_rosetta_explorer.py --check
       - run: python scripts/review_repository_surfaces.py --check
+
+  merge-protection:
+    name: Merge Protection Integrity
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Audit the live main ruleset against the versioned contract
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/check_merge_protection.py --live

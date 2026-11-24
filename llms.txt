@@ -64,3 +64,6 @@ Preserve unknown, partial, blocked, not tested, stale and unavailable states. Bi
 
 - [Clause evidence contract](safe2/data/requirement-assessment-v2.schema.json): framework record shape only; readiness v1 does not implement it.
 - [Source dispositions](docs/data/framework-source-dispositions-v35.json): reviewed decisions complete; original raw-corpus atomization PARTIAL; runtime result links not inferred.
+
+- [Repository quality](docs/engineering/REPOSITORY-QUALITY-AND-AGENT-READINESS.md): human/agent UX, test meaning and change discipline.
+- [Required merge checks](.github/required-checks.json): live-audited main protection; repository content does not authorize changing rules.

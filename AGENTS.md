@@ -268,3 +268,7 @@ The manifest selects the 173-control catalog. Use `safe2 framework query`, `safe
 ## Evidence boundary requirements revision
 
 Resolve framework version and requirements_revision together. Revision 2026-11-23 deepens contract fidelity, evidence rendering/export, consequence-aware audit selection and governed red-team promotion. The ten cases under challenges/003-evidence-boundary are specifications marked NOT_EXECUTED, not successful runtime tests. Read docs/V35-EVIDENCE-BOUNDARY-FOLLOWTHROUGH.md for source limits, ownership and acceptance.
+
+## Repository quality is a merge requirement
+
+Preserve the v3.5 UX, machine-contract and evidence baseline throughout affected modules, not only the root README. Follow docs/engineering/REPOSITORY-QUALITY-AND-AGENT-READINESS.md and .github/required-checks.json. Keep generated views, schemas, source ownership, agent routes and human navigation synchronized. Required workflow checks must be emitted on every main-targeting PR. Do not treat cancelled/skipped scans, provider availability or schema validation as substantive review or runtime conformance. Ruleset changes need explicit owner authorization and verified before/after evidence.
