@@ -25,7 +25,8 @@
         "scripts/validate_agent_handoff.py",
         "scripts/attach_evidence.py",
         "scripts/evaluate_adversarial_assurance.py",
-        "scripts/validate_documentation_ownership.py"
+        "scripts/validate_documentation_ownership.py",
+        "scripts/evaluate_release_qualification.py"
       ]
     },
     {

@@ -1,5 +1,9 @@
 # Game Developer Quickstart
 
+Profile status: bundled preview with local routing fixtures. A clean external
+game-repository canary remains required before the profile is described as
+qualified.
+
 ## What the developer receives
 
 The starter adds policy and evidence files. It does not replace the engine,

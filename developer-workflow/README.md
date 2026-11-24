@@ -153,6 +153,11 @@ campaigns; it does not run the tools or accept residual risk.
 Use [documentation ownership and freshness](docs/DOCUMENTATION-OWNERSHIP.md)
 to identify canonical, hand-authored, generated, historical, and vendored
 surfaces. The local gate detects unowned Markdown and stale export mirrors.
+
+Use [release qualification](docs/RELEASE-QUALIFICATION.md) to separate a built
+candidate from a qualified release. Local, hosted, canary, security,
+placeholder, and package-integrity evidence must match the candidate revision
+before a named human makes the release decision.
 Installing this pack does not call an external model, add credentials, or
 change Claude or Codex settings.
 

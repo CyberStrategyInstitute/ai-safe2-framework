@@ -18,7 +18,9 @@
     "ai-safe2.agent-handoff.v1",
     "ai-safe2.review-provenance.v1",
     "ai-safe2.adversarial-assurance-receipt.v1",
-    "ai-safe2.documentation-ownership.v1"
+    "ai-safe2.documentation-ownership.v1",
+    "ai-safe2.product-profile.v1",
+    "ai-safe2.release-qualification.v1"
   ],
   "supported_coding_providers": ["codex", "claude"],
   "authority": {
@@ -30,7 +32,7 @@
     "everyday_action": false
   },
   "validation": {
-    "contract_tests": 42,
+    "contract_tests": 46,
     "schema_validation": "passed",
     "validated_on": "2026-11-23"
   }

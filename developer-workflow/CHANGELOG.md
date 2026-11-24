@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Adds project-type-aware setup guidance, a versioned product-profile contract,
+  and an explicit catalog that separates the bundled game preview from planned
+  mobile, API/service, AI-agent, and infrastructure profiles.
+- Adds release qualification that remains at hold until local, hosted, canary,
+  security, placeholder, and package-integrity evidence matches the candidate
+  revision.
 - Adds a documentation-ownership map and freshness validator for canonical,
   hand-authored, generated, historical, and vendored surfaces.
 - Fails the local gate for unowned Markdown, stale generated mirrors, missing

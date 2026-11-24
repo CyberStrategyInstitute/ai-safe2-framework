@@ -172,7 +172,7 @@ def test_local_gate_scripts_match_documented_strict_type_boundary():
     config = json.loads((ROOT / "local-gate.json").read_text(encoding="utf-8"))
     type_check = next(check for check in config["checks"] if check["id"] == "discovery-types")
     assert type_check["required"] is True
-    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py", "validate_agent_handoff.py", "attach_evidence.py", "evaluate_adversarial_assurance.py", "validate_documentation_ownership.py"):
+    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py", "validate_agent_handoff.py", "attach_evidence.py", "evaluate_adversarial_assurance.py", "validate_documentation_ownership.py", "evaluate_release_qualification.py"):
         assert f"scripts/{script}" in type_check["command"]
 
 
@@ -544,8 +544,25 @@ def test_adapters_cannot_authorize():
 
 def test_game_profile_contains_authority_and_economy_lenses():
     profile = json.loads((ROOT / "profiles" / "game.json").read_text(encoding="utf-8"))
+    schema = json.loads((ROOT / "schemas" / "product-profile-v1.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema).validate(profile)
     assert "client-server-authority" in profile["lenses"]
     assert "economy-inventory-purchase-entitlements" in profile["lenses"]
+    assert profile["maturity"] == "preview"
+    assert profile["canary"]["status"] == "local_fixture"
+
+
+def test_profile_catalog_does_not_present_unqualified_profiles_as_bundled():
+    catalog = json.loads((ROOT / "profiles" / "catalog.json").read_text(encoding="utf-8"))
+    bundled = [item["profile_id"] for item in catalog["profiles"] if item["availability"] == "bundled_preview"]
+    assert bundled == ["game"]
+    assert all(item["path"] is None for item in catalog["profiles"] if item["availability"] == "planned")
+
+    schema = json.loads((ROOT / "schemas" / "product-profile-v1.schema.json").read_text(encoding="utf-8"))
+    template_profile = json.loads(
+        (ROOT / "repository-template" / ".ai-safe2" / "profiles" / "game.json").read_text(encoding="utf-8")
+    )
+    Draft202012Validator(schema).validate(template_profile)
 
 
 def test_required_provider_failure_cannot_be_pass():
@@ -774,6 +791,82 @@ def test_setup_assistant_matches_template_and_is_goal_based():
     assert "Greptile" in plan
     assert "does not install a" in plan
     assert "named human" in plan
+    mobile_plan = module.render_plan({"deterministic-security"}, "mobile")
+    assert "not bundled" in mobile_plan
+    assert "planned" in mobile_plan
+    assert "Do not substitute the game profile" in mobile_plan
+
+
+def release_qualification_record():
+    required = [
+        "local-gate", "hosted-ci", "clean-game-canary", "security-review",
+        "placeholder-resolution", "package-integrity"
+    ]
+    evidence = [{
+        "capability": capability,
+        "status": "produced",
+        "subject_revision": "abc123",
+        "producer": f"producer-{capability}",
+        "evidence_ref": f"evidence/{capability}.json",
+        "limitations": ["Evidence supports only the named candidate revision."]
+    } for capability in required]
+    return {
+        "schema_version": "ai-safe2.release-qualification.v1",
+        "candidate": {"version": "0.2.0-rc.1", "revision": "abc123"},
+        "required_capabilities": required,
+        "evidence": evidence,
+        "outcome": "hold",
+        "missing_capabilities": required,
+        "human_authority": {"release_decision_recorded": False, "release_owner": None, "release_at": None, "rationale": None},
+        "limitations": ["Qualification evidence does not publish or authorize the candidate."]
+    }
+
+
+def test_release_qualification_is_revision_bound_and_cannot_authorize():
+    module = load_script("evaluate_release_qualification.py")
+    record = release_qualification_record()
+    result, errors = module.evaluate(record)
+    assert errors == []
+    assert result["outcome"] == "ready_for_human_release_decision"
+    assert result["missing_capabilities"] == []
+    assert result["human_authority"]["release_decision_recorded"] is False
+
+    record["evidence"][1]["subject_revision"] = "old-revision"
+    stale_result, stale_errors = module.evaluate(record)
+    assert stale_errors == []
+    assert stale_result["outcome"] == "hold"
+    assert stale_result["missing_capabilities"] == ["hosted-ci"]
+
+
+def test_release_qualification_rejects_missing_refs_and_duplicate_producers():
+    module = load_script("evaluate_release_qualification.py")
+    record = release_qualification_record()
+    record["evidence"][0]["evidence_ref"] = None
+    record["evidence"].append(dict(record["evidence"][0]))
+    _, errors = module.evaluate(record)
+    assert any("lacks evidence_ref" in error for error in errors)
+    assert any("duplicate release evidence" in error for error in errors)
+
+
+def test_release_qualification_contracts_are_exported_without_drift():
+    for schema_name in ("product-profile-v1.schema.json", "release-qualification-v1.schema.json"):
+        assert json.loads((ROOT / "schemas" / schema_name).read_text(encoding="utf-8")) == json.loads(
+            (ROOT / "repository-template" / ".ai-safe2" / "schemas" / schema_name).read_text(encoding="utf-8")
+        )
+    assert (ROOT / "scripts" / "evaluate_release_qualification.py").read_text(encoding="utf-8").rstrip() == (
+        ROOT / "repository-template" / "scripts" / "evaluate_release_qualification.py"
+    ).read_text(encoding="utf-8").rstrip()
+    release_template = json.loads((ROOT / "release-qualification.template.json").read_text(encoding="utf-8"))
+    export_template = json.loads(
+        (ROOT / "repository-template" / ".ai-safe2" / "release-qualification.template.json").read_text(encoding="utf-8")
+    )
+    assert release_template == export_template
+    schema = json.loads((ROOT / "schemas" / "release-qualification-v1.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema, format_checker=FormatChecker()).validate(release_template)
+    module = load_script("evaluate_release_qualification.py")
+    result, errors = module.evaluate(release_template)
+    assert errors == []
+    assert result["outcome"] == "hold"
 
 
 def test_tool_setup_guide_is_linked_and_preserves_integration_boundaries():
