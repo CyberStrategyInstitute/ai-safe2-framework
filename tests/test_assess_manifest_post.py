@@ -20,7 +20,7 @@ from click.testing import CliRunner
 
 from safe2.cli import cli
 from safe2.manifest import post as post_module
-from safe2.manifest.post import PostError, build_body, post_manifest
+from safe2.manifest.post import PostError, PostOutcome, build_body, describe_outcome, post_manifest
 
 ARGS = ["--manifest", "--scan-content", "--inspect-config", "--no-wsl", "--post"]
 
@@ -332,7 +332,8 @@ def test_null_or_wrong_typed_response_fields_do_not_crash_the_summary(project: P
         result, _ = run(project, tmp_path, stub, monkeypatch)
     assert result.exit_code == 0, result.output
     assert result.exception is None or isinstance(result.exception, SystemExit)
-    assert "Missing controls: 0" in result.output
+    # A null gap list is not a statement that nothing is missing (Codex review M7).
+    assert "Missing controls: unknown" in result.output and "Missing controls: 0" not in result.output
 
 
 _MISSING = object()
@@ -465,3 +466,23 @@ def test_an_oversized_request_is_refused_locally() -> None:
 def test_the_default_endpoint_is_the_hosted_https_url() -> None:
     assert post_module.ENDPOINT == "https://mcp.agency-check.app/pro/mcp"
     assert post_module.KEY_ENV == "SAFE2_MCP_PRO_KEY"
+
+
+# --- an absent or malformed gap list is unknown, never zero (Codex review M7) ---------------------
+
+
+@pytest.mark.parametrize(
+    "gaps", [_MISSING, None, "none", 0, {"control_id": "CP.9"}, [None], ["CP.9"], [{"control_id": "CP.9"}, 3]]
+)
+def test_a_missing_or_malformed_gap_list_is_shown_as_unknown(gaps: object) -> None:
+    data = {key: value for key, value in SUCCESS.items() if key != "gaps"}
+    if gaps is not _MISSING:
+        data["gaps"] = gaps
+    lines = describe_outcome(PostOutcome("ok", 200, structured=data))
+    assert "Missing controls: unknown (the server reply has no readable gap list)" in lines
+    assert not any(line.startswith("Missing controls: 0") or line.startswith("  - ") for line in lines)
+
+
+def test_an_explicit_empty_gap_list_is_zero() -> None:
+    lines = describe_outcome(PostOutcome("ok", 200, structured={**SUCCESS, "gaps": []}))
+    assert "Missing controls: 0" in lines

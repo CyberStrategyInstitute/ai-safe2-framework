@@ -304,8 +304,14 @@ def describe_outcome(outcome: PostOutcome) -> list[str]:
         else:
             lines.append("Applied: yes")
         raw_gaps = data.get("gaps")
-        gaps = [gap for gap in raw_gaps if isinstance(gap, dict)] if isinstance(raw_gaps, list) else []
-        lines.append(f"Missing controls: {len(gaps)}")
+        # Only a list of gap objects is a count. An absent, null, or malformed list, or one with an
+        # entry that is not an object, says nothing about what is missing, so it is never shown as 0.
+        if not isinstance(raw_gaps, list) or not all(isinstance(gap, dict) for gap in raw_gaps):
+            lines.append("Missing controls: unknown (the server reply has no readable gap list)")
+            gaps: list[dict[str, Any]] = []
+        else:
+            gaps = raw_gaps
+            lines.append(f"Missing controls: {len(gaps)}")
         for gap in gaps[:20]:
             lines.append(
                 f"  - {clean_text(gap.get('control_id', ''), 40)} "

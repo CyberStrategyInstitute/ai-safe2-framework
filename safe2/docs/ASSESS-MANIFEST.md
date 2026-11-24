@@ -152,6 +152,8 @@ to `https://mcp.agency-check.app/pro/mcp` over Streamable HTTP: one POST, no
   Redirects are not followed, so the key never travels to another URL.
 - **Limits.** Requests over 1 MiB are refused locally. Responses over 1 MiB are rejected.
 - **Output.** Tier, missing controls, snapshot id, and whether the record was applied.
+  Missing controls are shown as `unknown` when the reply's `gaps` is absent, null, not a list,
+  or holds an entry that is not an object; only an explicit empty list is shown as `0`.
   The output always states that the manifest is **unsigned**.
 - **Exit codes.** `0` only when the server recorded the manifest (`applied` is true); `1` on
   "not applied" (the server answered but recorded nothing, for example because it treated the
