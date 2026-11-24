@@ -70,9 +70,10 @@ Plans, reviews and receipts support decisions. They do not authorize deployment.
 | Switching providers changes the process | Claude, Codex, scanners, and later adapters can change behind stable contracts |
 | Review history explains what ran, not why | The route, evidence requirements, limitations, and human decision can be replayed |
 
-This preview establishes that structure. Automatic collection of every CI and
-review result is follow-on work; until an evidence bridge is configured,
-decision records correctly remain at `hold`.
+This preview establishes that structure and includes a deterministic bridge
+for attaching validated evidence envelopes. Repository-specific automation
+must still collect native CI and reviewer results and map them into envelopes.
+Missing required evidence keeps the decision record at `hold`.
 
 ## The workflow at a glance
 
@@ -138,6 +139,11 @@ Use [bounded agent execution](docs/BOUNDED-AGENT-EXECUTION.md) to name task
 ownership, scope, allowed tools, admitted skills, budgets, stop conditions, and
 the structured handoff expected from an agent. Existing CLI plans, skill-gate
 evidence, task receipts, and development receipts remain the owning evidence.
+
+Use the [evidence bridge and review-provenance
+contract](docs/EVIDENCE-BRIDGE-AND-REVIEW-PROVENANCE.md) to attach validated,
+same-revision evidence to a decision record and record known reviewer
+dependence. Attachment does not run, evaluate, or authenticate a provider.
 Installing this pack does not call an external model, add credentials, or
 change Claude or Codex settings.
 

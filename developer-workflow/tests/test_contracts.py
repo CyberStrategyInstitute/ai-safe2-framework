@@ -172,7 +172,7 @@ def test_local_gate_scripts_match_documented_strict_type_boundary():
     config = json.loads((ROOT / "local-gate.json").read_text(encoding="utf-8"))
     type_check = next(check for check in config["checks"] if check["id"] == "discovery-types")
     assert type_check["required"] is True
-    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py", "validate_agent_handoff.py"):
+    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py", "validate_agent_handoff.py", "attach_evidence.py"):
         assert f"scripts/{script}" in type_check["command"]
 
 
@@ -309,6 +309,92 @@ def test_agent_boundary_contracts_are_exported_without_drift():
         assert release_schema == template_schema
     assert (ROOT / "scripts" / "validate_agent_handoff.py").read_text(encoding="utf-8").rstrip() == (
         ROOT / "repository-template" / "scripts" / "validate_agent_handoff.py"
+    ).read_text(encoding="utf-8").rstrip()
+
+
+def evidence_envelope(module, *, revision="abc123", status="produced"):
+    envelope = {
+        "schema_version": "ai-safe2.evidence-envelope.v1",
+        "evidence_id": "review-1",
+        "subject": {"type": "repository_change", "identifier": "pr-1", "revision": revision, "scope": ["src/"]},
+        "producer": {"adapter_id": "codex-review", "name": "Codex review", "version": "1.2.3", "capabilities": ["semantic-review"], "model": "model-family"},
+        "execution": {"status": status, "started_at": "2026-11-23T20:00:00Z", "completed_at": "2026-11-23T20:01:00Z", "policy_digest": "sha256:policy", "failure_reason": None},
+        "observations": [],
+        "findings": [],
+        "limitations": ["Reviewer output is advisory."],
+        "artifacts": [],
+    }
+    envelope["integrity"] = {"content_digest": module.canonical_digest(envelope), "signature": None}
+    return envelope
+
+
+def test_evidence_bridge_attaches_valid_revision_bound_envelope_without_deciding():
+    module = load_script("attach_evidence.py")
+    record, errors = module.attach(decision_record(), [evidence_envelope(module)])
+    assert errors == []
+    assert record["outcome"] == "hold"
+    assert record["evidence"] == [{
+        "evidence_id": "review-1",
+        "capability": "semantic-review",
+        "status": "produced",
+        "subject_revision": "abc123",
+        "producer": "codex-review",
+    }]
+    assert record["replay"]["producer_versions"]["codex-review"] == "1.2.3"
+
+
+def test_evidence_bridge_rejects_stale_revision_and_tampered_digest():
+    module = load_script("attach_evidence.py")
+    stale = evidence_envelope(module, revision="old-revision")
+    _, errors = module.attach(decision_record(), [stale])
+    assert "review-1: subject revision does not match decision record" in errors
+    stale["producer"]["version"] = "tampered"
+    schema = json.loads((ROOT / "schemas" / "evidence-envelope-v1.schema.json").read_text(encoding="utf-8"))
+    assert "integrity: content_digest does not match canonical envelope content" in module.validate_envelope(stale, schema)
+
+
+def test_evidence_bridge_rejects_duplicate_identity_and_producer_version_conflicts():
+    module = load_script("attach_evidence.py")
+    first = evidence_envelope(module)
+    second = evidence_envelope(module)
+    second["producer"]["version"] = "2.0.0"
+    second["producer"]["capabilities"] = ["security-diff"]
+    second["integrity"] = {"content_digest": module.canonical_digest(second), "signature": None}
+    _, errors = module.attach(decision_record(), [first, second])
+    assert "review-1: duplicate evidence_id has conflicting content" in errors
+    assert "codex-review: conflicting producer versions in attached evidence" in errors
+
+
+def test_review_provenance_records_dependence_without_claiming_independence():
+    record = {
+        "schema_version": "ai-safe2.review-provenance.v1",
+        "review_evidence_id": "review-1",
+        "subject": {"identifier": "pr-1", "revision": "abc123", "scope": ["src/"]},
+        "producer": {"kind": "model", "adapter_id": "codex-review", "provider": "openai", "model_family": "gpt", "operator_id": None},
+        "inputs": {"context_refs": ["revision:abc123"], "prior_review_evidence_ids": [], "implementation_evidence_ids": ["handoff-1"]},
+        "relationship_to_change_author": "unknown",
+        "dependence_assessment": {"status": "not_assessed", "known_overlaps": ["unknown"], "assessor": None, "basis": "No evidence established reviewer separation."},
+        "limitations": ["This record does not establish independent assurance."]
+    }
+    schema = json.loads((ROOT / "schemas" / "review-provenance-v1.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema).validate(record)
+    assert "independent" not in schema["properties"]["dependence_assessment"]["properties"]["status"]["enum"]
+
+    record["dependence_assessment"] = {
+        "status": "separation_observed",
+        "known_overlaps": ["provider"],
+        "assessor": None,
+        "basis": "Unsupported claim."
+    }
+    assert list(Draft202012Validator(schema).iter_errors(record))
+
+
+def test_evidence_bridge_contracts_are_exported_without_drift():
+    assert json.loads((ROOT / "schemas" / "review-provenance-v1.schema.json").read_text(encoding="utf-8")) == json.loads(
+        (ROOT / "repository-template" / ".ai-safe2" / "schemas" / "review-provenance-v1.schema.json").read_text(encoding="utf-8")
+    )
+    assert (ROOT / "scripts" / "attach_evidence.py").read_text(encoding="utf-8").rstrip() == (
+        ROOT / "repository-template" / "scripts" / "attach_evidence.py"
     ).read_text(encoding="utf-8").rstrip()
 
 

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Adds a deterministic evidence bridge that verifies envelope schemas,
+  canonical digests, subject identity, and revision before attachment.
+- Adds review-provenance records for producer identity, inputs, author
+  relationship, known overlap, and observed separation without claiming
+  independent assurance.
 - Adds agent execution-boundary and handoff contracts for scoped tools, admitted
   skills, concurrency, subagent depth, time, tool calls, stops, and authority.
 - Validates handoff identity, starting revision, changed paths, skill admission,

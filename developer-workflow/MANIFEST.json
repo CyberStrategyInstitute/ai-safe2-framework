@@ -13,7 +13,10 @@
     "ai-safe2.developer-workflow.v1"
   ],
   "candidate_contracts": [
-    "ai-safe2.ci-execution-receipt.v1"
+    "ai-safe2.ci-execution-receipt.v1",
+    "ai-safe2.agent-execution-boundary.v1",
+    "ai-safe2.agent-handoff.v1",
+    "ai-safe2.review-provenance.v1"
   ],
   "supported_coding_providers": ["codex", "claude"],
   "authority": {
@@ -25,9 +28,9 @@
     "everyday_action": false
   },
   "validation": {
-    "contract_tests": 19,
+    "contract_tests": 35,
     "schema_validation": "passed",
-    "validated_on": "2026-10-15"
+    "validated_on": "2026-11-23"
   }
 }
 
