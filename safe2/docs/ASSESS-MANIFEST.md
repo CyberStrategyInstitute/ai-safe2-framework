@@ -95,6 +95,9 @@ the flags are relied on.
   The local notes record that the tools were inherited.
 - Only a bare tool name in the `ask` list counts as an approval point. `Bash(git push:*)`
   covers a subset of uses and is not counted.
+- Likewise only a bare name in an agent's `disallowedTools` or in a settings `deny` list removes
+  a tool. `disallowedTools: [Bash(git log:*)]` restricts some uses of Bash, so `Bash` stays in
+  the agent's tools.
 - `deny` and `ask` rules reach an agent only from `~/.claude/settings.json` and from the
   project directory that holds that agent's `.claude/agents` folder, so a nested project's
   restrictions never lower another project's agent. A project directory is the parent of a

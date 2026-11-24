@@ -794,7 +794,9 @@ def collect_manifest(
             for item in candidate_tools
             if (n := _tool_name(item))
         }
-        names -= {n for item in _rule_list(frontmatter.get("disallowedTools")) if (n := _tool_name(item))}
+        # Only a bare entry removes a tool. `Bash(git log:*)` denies some uses of Bash, not Bash,
+        # so subtracting its name would under-report the capability; settings deny works the same way.
+        names -= bare_names(set(_rule_list(frontmatter.get("disallowedTools"))))
         names -= bare_deny if applies else set()
         if len(names) > _MAX_TOOLS:
             raise ManifestCollectionError(f"{source.display}: more than {_MAX_TOOLS} tools; narrow the agent")

@@ -483,3 +483,33 @@ def test_empty_project_produces_a_valid_empty_manifest(tmp_path: Path) -> None:
     collection = collect(project, tmp_path / "home")
     assert collection.manifest["agents"] == [] and collection.manifest["mcp_servers"] == []
     assert collection.manifest["project"] == {"name": "demo"}
+
+
+# --- a scoped disallowedTools entry restricts some uses, not the capability (Codex review M3) ---
+
+
+@pytest.mark.parametrize(
+    "rule",
+    ["Bash(git log:*)", "Bash(rm:*)", "'Bash(git log:*)'", "Task(Explore)", "mcp__gmail__send_email(draft)"],
+)
+def test_a_scoped_disallowed_tools_entry_keeps_the_capability(tmp_path: Path, rule: str) -> None:
+    project = tmp_path / "p"
+    tools = "[Bash, Task, mcp__gmail__send_email]"
+    write(project, ".claude/agents/a.md", f"---\nname: a\ntools: {tools}\ndisallowedTools: [{rule}]\n---\nbody\n")
+    agent = agents_by_name(collect(project, tmp_path / "home"))["a"]
+    assert agent["tools"] == ["Bash", "Task", "mcp__gmail__send_email"]
+    assert agent["can_spawn_subagents"] is True and agent["sends_externally"] is True
+
+
+def test_a_scoped_disallowed_tools_block_list_entry_keeps_the_capability(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/a.md", "---\nname: a\ntools: Bash, Task\ndisallowedTools:\n  - Task(Explore)\n  - Bash(git log:*)\n---\n")
+    agent = agents_by_name(collect(project, tmp_path / "home"))["a"]
+    assert agent["tools"] == ["Bash", "Task"] and agent["can_spawn_subagents"] is True
+
+
+def test_a_bare_disallowed_tools_entry_still_removes_the_capability(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/a.md", "---\nname: a\ntools: [Bash, Task, Read]\ndisallowedTools: [Bash, Task]\n---\n")
+    agent = agents_by_name(collect(project, tmp_path / "home"))["a"]
+    assert agent["tools"] == ["Read"] and agent["can_spawn_subagents"] is False
