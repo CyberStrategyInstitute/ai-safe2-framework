@@ -46,6 +46,17 @@ _TOOL_NAME = re.compile(r"^[A-Za-z0-9_.:*\-]{1,200}$")
 _EVENT_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$")
 _FRONTMATTER_KEYS = {"name", "tools", "disallowedTools", "permissionMode", "memory"}
 _TOOL_LIST_KEYS = {"tools", "disallowedTools"}
+_LITERAL_ESCAPES = frozenset('"\\/')
+# Plain scalars YAML 1.2 (core) or 1.1 resolves to a type other than string. Both are matched
+# because harnesses differ in which YAML version they load frontmatter with.
+_YAML_NULL = re.compile(r"~|null|Null|NULL")
+_YAML_BOOL = re.compile(r"(?:y|Y|yes|Yes|YES|n|N|no|No|NO|true|True|TRUE|false|False|FALSE|on|On|ON|off|Off|OFF)")
+_YAML_NUMBER = re.compile(
+    r"[-+]?(?:[0-9][0-9_]*(?:\.[0-9_]*)?|\.[0-9_]+)(?:[eE][-+]?[0-9]+)?"
+    r"|[-+]?0(?:x[0-9a-fA-F_]+|o[0-7_]+|b[01_]+)"
+    r"|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+(?:\.[0-9_]*)?"
+    r"|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN)"
+)
 _SECRET_TERMS = ("token", "secret", "password", "credential", "api_key", "apikey", "api-key")
 _READ_KINDS = {"agent_definition", "mcp_configuration", "harness_configuration", "environment_file"}
 # Doctor's known user-level locations: (home directory, file, kind). Directories are listed
@@ -212,6 +223,7 @@ def _scan_unambiguous(
     return (*literal[:3], -1 if literal[3] < 0 and eager[3] < 0 else max(literal[3], 0))
 
 
+_NOT_A_STRING = "has a value or list item that is not a string (YAML reads it as null, a boolean or a number); quote it to keep it"
 _UNBALANCED = "has an unbalanced parenthesis in a list of tools (a `(` never closed or a `)` with no `(`)"
 
 
@@ -271,8 +283,24 @@ def _strip_comment(text: str, fail: Callable[[str], NoReturn] | None = None) -> 
     return (text if comment is None else text[:comment]).rstrip()
 
 
+def _plain_null(text: str) -> bool:
+    """A plain (unquoted) scalar YAML reads as null. Quoted text is always a string."""
+    return _YAML_NULL.fullmatch(text.strip()) is not None
+
+
+def _plain_non_string(text: str) -> bool:
+    """A plain scalar YAML 1.1 or 1.2 can read as null, a boolean, or a number, so not as a name."""
+    text = text.strip()
+    return not text or any(pattern.fullmatch(text) for pattern in (_YAML_NULL, _YAML_BOOL, _YAML_NUMBER))
+
+
 def _unquote(text: str, fail: Callable[[str], NoReturn]) -> str:
-    """Read one YAML scalar: quoted (whole text) or plain. Anything else is unsupported."""
+    """Read one YAML scalar: quoted (whole text) or plain. Anything else is unsupported.
+
+    In double quotes only the escapes YAML reads as the next character (`\\"`, `\\\\`, `\\/`) are
+    supported. Any other escape (`\\x54`, `\\u0054`, `\\n`, ...) changes the value, so it is rejected
+    rather than decoded by hand: a misread `Task` would report `can_spawn_subagents` as false.
+    """
     text = text.strip()
     if not text:
         return ""
@@ -283,6 +311,8 @@ def _unquote(text: str, fail: Callable[[str], NoReturn]) -> str:
         while index < len(text):
             character = text[index]
             if quote == '"' and character == "\\" and index + 1 < len(text):
+                if text[index + 1] not in _LITERAL_ESCAPES:
+                    fail("uses a double-quoted escape other than \\\", \\\\ or \\/, which is not supported")
                 out.append(text[index + 1])
                 index += 2
                 continue
@@ -320,14 +350,26 @@ def _parse_frontmatter(text: str, display: str) -> dict[str, Any]:
             f"{display}: frontmatter {reason}; the manifest would silently omit or misread an agent field"
         )
 
-    def item_list(value: str) -> list[str]:
+    def list_item(text: str) -> str:
+        # A flow or block list item is its own YAML scalar: `[Read, null]` holds a null, not a tool.
+        if not text.strip().startswith(("'", '"')) and _plain_non_string(text):
+            fail(_NOT_A_STRING)
+        return _unquote(text, fail)
+
+    def item_list(value: str) -> list[str] | None:
+        """The entries of a one-line list value, or None when YAML reads it as null or as ""."""
         if value.startswith("["):
             if not value.endswith("]"):
                 fail("has a list that does not close on the same line")
-            value = value[1:-1]
-        elif value[:1] in "'\"":
+            return [list_item(part) for part in _split_top_level(value[1:-1], fail)]
+        if value[:1] in "'\"":
             value = _unquote(value, fail)
-            return _split_top_level(value, fail)
+            return _split_top_level(value, fail) if value.strip() else None
+        if _plain_null(value):
+            return None
+        if _plain_non_string(value):
+            fail(_NOT_A_STRING)
+        # One plain string the harness splits on commas; its parts are not separate YAML scalars.
         return [_unquote(part, fail) for part in _split_top_level(value, fail)]
 
     lines = text.removeprefix("\ufeff").splitlines()
@@ -335,6 +377,8 @@ def _parse_frontmatter(text: str, display: str) -> dict[str, Any]:
         return {}
     values: dict[str, Any] = {}
     inline: set[str] = set()
+    # Keys whose value YAML reads as null (or, for a tool list, as ""): treated as not written.
+    nulled: set[str] = set()
     current: str | None = None
     closed = False
     for line in lines[1:_MAX_FRONTMATTER_LINES]:
@@ -353,9 +397,7 @@ def _parse_frontmatter(text: str, display: str) -> dict[str, Any]:
                 fail(f"`{current}` continues on another line")
             if current not in _TOOL_LIST_KEYS:
                 fail(f"`{current}` is given a list")
-            item = _unquote(_strip_comment(stripped[1:], fail if current in _TOOL_LIST_KEYS else None), fail)
-            if item:
-                values[current].append(item)
+            values[current].append(list_item(_strip_comment(stripped[1:], fail)))
             continue
         key, separator, value = line.partition(":")
         if not separator:
@@ -372,18 +414,25 @@ def _parse_frontmatter(text: str, display: str) -> dict[str, Any]:
             fail(f"repeats `{current}`")
         value = _strip_comment(value, fail if current in _TOOL_LIST_KEYS else None).strip()
         if current in _TOOL_LIST_KEYS:
-            values[current] = item_list(value) if value else []
+            items = item_list(value) if value else []
+            values[current] = [] if items is None else items
             if value:
                 inline.add(current)
+            if items is None:
+                nulled.add(current)
         else:
             values[current] = _unquote(value, fail)
             if value:
                 inline.add(current)
+            if _plain_null(value):
+                nulled.add(current)
     if not closed:
         raise ManifestCollectionError(
             f"{display}: frontmatter has no closing --- within the first {_MAX_FRONTMATTER_LINES} lines; "
             "the manifest would silently omit fields after the cut-off"
         )
+    for key in nulled:
+        del values[key]
     for key in ("tools", "disallowedTools"):
         # `tools:` with nothing after it is null, not an empty list: the agent inherits.
         if key in values and not values[key] and key not in inline:

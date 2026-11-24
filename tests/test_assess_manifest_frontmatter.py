@@ -386,3 +386,106 @@ def test_a_line_without_a_colon_that_is_not_a_read_key_is_skipped_with_its_list(
 ) -> None:
     result = agent(tmp_path, f"tools: [Read]\n{line}\n  - Task\n- Task\n")
     assert result["tools"] == ["Read"]
+
+
+# --- scalars are read as YAML would read them, or rejected (Codex review M2) -----------------
+#
+# The reader used to drop the backslash of any double-quoted escape, so `"\x54ask"` became
+# `x54ask` instead of `Task`, and it kept YAML null, boolean and numeric scalars as tool names.
+
+
+@pytest.mark.parametrize(
+    "escape",
+    [r"\x54ask", r"\u0054ask", r"\U00000054ask", r"Ta\nsk", r"Ta\tsk", r"T\ask", r"Ta\ sk", r"Ta\0sk", r"Ta\_sk"],
+)
+@pytest.mark.parametrize("form", ["tools: [Read, \"{}\"]\n", "tools:\n  - Read\n  - \"{}\"\n", "tools: \"{}\"\n"])
+def test_an_unsupported_double_quoted_escape_in_a_tool_fails_instead_of_changing_the_name(
+    tmp_path: Path, escape: str, form: str
+) -> None:
+    message = rejected(tmp_path, form.format(escape))
+    assert "escape" in message
+
+
+@pytest.mark.parametrize("key", ["name", "permissionMode", "memory"])
+def test_an_unsupported_escape_in_a_scalar_key_fails(key: str) -> None:
+    with pytest.raises(ManifestCollectionError, match="escape"):
+        _parse_frontmatter(f'---\n{key}: "by\\x70assPermissions"\n---\n', "x.md")
+
+
+def test_an_unsupported_escape_in_disallowed_tools_fails_instead_of_keeping_task(tmp_path: Path) -> None:
+    assert "escape" in rejected(tmp_path, 'tools: [Read, Task]\ndisallowedTools: ["\\x54ask"]\n')
+
+
+def test_the_escapes_yaml_reads_literally_are_kept() -> None:
+    parsed = _parse_frontmatter(
+        '---\ntools: ["Bash(echo \\"*)", "Bash(a\\\\b)", "Read(x\\/y)"]\npermissionMode: "by\\"pass"\n'
+        'name: "a\\\\b\\/c"\n---\n',
+        "x.md",
+    )
+    assert parsed["tools"] == ['Bash(echo "*)', "Bash(a\\b)", "Read(x/y)"]
+    assert parsed["permissionMode"] == 'by"pass' and parsed["name"] == "a\\b/c"
+
+
+def test_a_backslash_in_a_single_quoted_or_plain_value_is_literal() -> None:
+    parsed = _parse_frontmatter("---\ntools: ['Bash(a\\x)', Read]\nname: a\\x54\n---\n", "x.md")
+    assert parsed == {"tools": ["Bash(a\\x)", "Read"], "name": "a\\x54"}
+
+
+@pytest.mark.parametrize(
+    "scalar",
+    ["null", "Null", "NULL", "~", "true", "True", "FALSE", "yes", "No", "on", "OFF", "y", "N",
+     "0", "12", "-3", "+4", "1.5", "1e3", ".5", "0x1F", "0o17", "0b101", ".inf", "-.Inf", ".NaN", "1_000", "1:30"],
+)
+@pytest.mark.parametrize("key", ["tools", "disallowedTools"])
+@pytest.mark.parametrize("form", ["{key}: [Read, {scalar}]\n", "{key}:\n  - Read\n  - {scalar}\n"])
+def test_a_non_string_list_item_fails_instead_of_becoming_a_tool_name(
+    tmp_path: Path, scalar: str, key: str, form: str
+) -> None:
+    message = rejected(tmp_path, form.format(key=key, scalar=scalar))
+    assert "not a string" in message
+
+
+@pytest.mark.parametrize("key", ["tools", "disallowedTools"])
+def test_an_empty_block_list_item_is_null_and_fails(tmp_path: Path, key: str) -> None:
+    assert "not a string" in rejected(tmp_path, f"{key}:\n  - Read\n  -\n")
+
+
+@pytest.mark.parametrize("scalar", ["true", "False", "12", "1.5", "0x1F", "yes"])
+@pytest.mark.parametrize("key", ["tools", "disallowedTools"])
+def test_a_whole_tools_value_that_is_not_a_string_fails(tmp_path: Path, scalar: str, key: str) -> None:
+    assert "not a string" in rejected(tmp_path, f"{key}: {scalar}\n")
+
+
+@pytest.mark.parametrize("scalar", ["true", "12", "null", "yes"])
+def test_a_quoted_scalar_is_a_string(scalar: str) -> None:
+    parsed = _parse_frontmatter(f'---\ntools: ["{scalar}", \'{scalar}\']\n---\n', "x.md")
+    assert parsed["tools"] == [scalar, scalar]
+
+
+@pytest.mark.parametrize("value", ["null", "Null", "NULL", "~", '""', "''", '"  "', "null # inherits"])
+def test_a_null_or_empty_string_tools_value_is_not_declared(value: str) -> None:
+    assert "tools" not in _parse_frontmatter(f"---\nname: a\ntools: {value}\n---\n", "x.md")
+
+
+@pytest.mark.parametrize("value", ["null", "~", '""'])
+def test_a_null_tools_value_cannot_be_continued_by_a_block_list(tmp_path: Path, value: str) -> None:
+    assert "continues on another line" in rejected(tmp_path, f"tools: {value}\n  - Task\n")
+
+
+@pytest.mark.parametrize("value", ["null", "~", "NULL"])
+@pytest.mark.parametrize("key", ["name", "permissionMode", "memory", "disallowedTools"])
+def test_a_null_scalar_key_is_absent(key: str, value: str) -> None:
+    assert key not in _parse_frontmatter(f"---\ntools: [Read]\n{key}: {value}\n---\n", "x.md")
+
+
+def test_a_null_memory_value_is_not_read_as_memory(tmp_path: Path) -> None:
+    result = agent(tmp_path, "tools: [Read]\nmemory: ~\n")
+    assert result["persistent_memory"] is False
+
+
+def test_a_null_tools_value_inherits_like_an_omitted_one(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/settings.json", json.dumps({"permissions": {"allow": ["Task"]}}))
+    write(project, ".claude/agents/n.md", "---\nname: n\ntools: null\n---\n")
+    result = {a["name"]: a for a in collect(project, tmp_path / "home").manifest["agents"]}["n"]
+    assert result["tools"] == ["Task"] and result["can_spawn_subagents"] is True

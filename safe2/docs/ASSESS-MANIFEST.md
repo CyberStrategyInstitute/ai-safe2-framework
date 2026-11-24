@@ -171,11 +171,18 @@ No manifest is written, and the bundle is kept, when:
   names that would reach the manifest, so both fail instead of guessing; quote the whole
   entry (`"Bash(echo \"*)"`) to keep it. A quote inside an unquoted entry is accepted only
   when both readings give the same entries (`Bash(git commit -m "msg")` is fine). This also
-  rejects a stray apostrophe in an unquoted tool entry. Inline `#` comments (outside quotes)
+  rejects a stray apostrophe in an unquoted tool entry. A double-quoted escape other than
+  `\"`, `\\` or `\/` (for example `"\x54ask"` or `"Task"`, which YAML reads as `Task`) is
+  rejected rather than decoded by hand. A `tools` or `disallowedTools` list item that YAML reads
+  as null, a boolean or a number (`[Read, null]`, `- true`, `- 12`, an empty `-`), or a whole
+  value that is a boolean or a number (`tools: true`), is rejected; quote it to use it as a
+  name. Inline `#` comments (outside quotes)
   are removed first. Other keys are not parsed. The frontmatter
   reader is hand-written (no YAML dependency), so it rejects rather than guesses: a dropped
   tool or permission mode would report `can_spawn_subagents` or `runs_unattended` as false.
-  `tools:` with no value is read as not declared (the agent inherits), not as no tools;
+  `tools:` with no value, `tools: null`, `tools: ~` and `tools: ""` are read as not declared
+  (the agent inherits), not as no tools; a null `name`, `permissionMode`, `memory` or
+  `disallowedTools` is read as not set;
 - `--manifest-out` is the bundle's `manifest-collection-notes.json`; or
 - the manifest does not match the vendored schema.
 
