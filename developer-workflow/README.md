@@ -144,6 +144,11 @@ Use the [evidence bridge and review-provenance
 contract](docs/EVIDENCE-BRIDGE-AND-REVIEW-PROVENANCE.md) to attach validated,
 same-revision evidence to a decision record and record known reviewer
 dependence. Attachment does not run, evaluate, or authenticate a provider.
+
+Use [adversarial software assurance](docs/ADVERSARIAL-SOFTWARE-ASSURANCE.md)
+to report property, mutation, and fuzz campaigns without hiding findings,
+skips, timeouts, failures, or unavailable tools. The evaluator reports the
+campaigns; it does not run the tools or accept residual risk.
 Installing this pack does not call an external model, add credentials, or
 change Claude or Codex settings.
 

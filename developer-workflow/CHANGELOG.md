@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Adds an adversarial-assurance receipt and evaluator for property, mutation,
+  and fuzz campaigns with explicit findings, skips, timeouts, failures, and
+  unavailable tools.
 - Adds a deterministic evidence bridge that verifies envelope schemas,
   canonical digests, subject identity, and revision before attachment.
 - Adds review-provenance records for producer identity, inputs, author

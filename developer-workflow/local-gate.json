@@ -23,7 +23,8 @@
         "scripts/discover_project.py",
         "scripts/run_local_gate.py",
         "scripts/validate_agent_handoff.py",
-        "scripts/attach_evidence.py"
+        "scripts/attach_evidence.py",
+        "scripts/evaluate_adversarial_assurance.py"
       ]
     }
   ]

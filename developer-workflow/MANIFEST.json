@@ -16,7 +16,8 @@
     "ai-safe2.ci-execution-receipt.v1",
     "ai-safe2.agent-execution-boundary.v1",
     "ai-safe2.agent-handoff.v1",
-    "ai-safe2.review-provenance.v1"
+    "ai-safe2.review-provenance.v1",
+    "ai-safe2.adversarial-assurance-receipt.v1"
   ],
   "supported_coding_providers": ["codex", "claude"],
   "authority": {
@@ -28,7 +29,7 @@
     "everyday_action": false
   },
   "validation": {
-    "contract_tests": 35,
+    "contract_tests": 39,
     "schema_validation": "passed",
     "validated_on": "2026-11-23"
   }

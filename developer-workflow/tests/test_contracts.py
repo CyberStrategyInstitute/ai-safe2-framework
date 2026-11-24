@@ -172,7 +172,7 @@ def test_local_gate_scripts_match_documented_strict_type_boundary():
     config = json.loads((ROOT / "local-gate.json").read_text(encoding="utf-8"))
     type_check = next(check for check in config["checks"] if check["id"] == "discovery-types")
     assert type_check["required"] is True
-    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py", "validate_agent_handoff.py", "attach_evidence.py"):
+    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py", "validate_agent_handoff.py", "attach_evidence.py", "evaluate_adversarial_assurance.py"):
         assert f"scripts/{script}" in type_check["command"]
 
 
@@ -395,6 +395,91 @@ def test_evidence_bridge_contracts_are_exported_without_drift():
     )
     assert (ROOT / "scripts" / "attach_evidence.py").read_text(encoding="utf-8").rstrip() == (
         ROOT / "repository-template" / "scripts" / "attach_evidence.py"
+    ).read_text(encoding="utf-8").rstrip()
+
+
+def adversarial_receipt():
+    campaigns = []
+    for method in ("property", "mutation", "fuzz"):
+        campaigns.append({
+            "campaign_id": f"{method}-critical-parser",
+            "method": method,
+            "target": "Critical parser authorization boundary",
+            "tool": {"name": f"example-{method}-tool", "version": "1.0.0"},
+            "execution_status": "produced",
+            "started_at": "2026-11-23T20:00:00Z",
+            "completed_at": "2026-11-23T20:01:00Z",
+            "counts": {"attempted": 100, "completed": 100, "findings": 0, "skipped": 0, "timed_out": 0},
+            "finding_refs": [],
+            "artifact_refs": [f"evidence/{method}.json"],
+            "failure_reason": None,
+            "limitations": ["This campaign covers only the named parser boundary."]
+        })
+    return {
+        "schema_version": "ai-safe2.adversarial-assurance-receipt.v1",
+        "receipt_id": "adversarial-pr-1@abc123",
+        "subject": {"identifier": "pr-1", "revision": "abc123", "scope": ["src/parser.py"]},
+        "required_methods": ["property", "mutation", "fuzz"],
+        "campaigns": campaigns,
+        "conclusion": {"status": "incomplete", "satisfied_methods": [], "methods_with_findings": [], "incomplete_methods": ["property", "mutation", "fuzz"]},
+        "authority": {"completion_verified": False, "merge": False, "release": False, "risk_acceptance": False},
+        "limitations": ["Tool-native artifacts require separate retention and review."]
+    }
+
+
+def test_adversarial_assurance_pass_requires_complete_nonempty_campaigns():
+    module = load_script("evaluate_adversarial_assurance.py")
+    result, errors = module.evaluate(adversarial_receipt())
+    assert errors == []
+    assert result["conclusion"] == {
+        "status": "pass",
+        "satisfied_methods": ["property", "mutation", "fuzz"],
+        "methods_with_findings": [],
+        "incomplete_methods": [],
+    }
+    schema = json.loads((ROOT / "schemas" / "adversarial-assurance-receipt-v1.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema, format_checker=FormatChecker()).validate(result)
+
+
+def test_adversarial_assurance_preserves_findings_and_unavailable_tools():
+    module = load_script("evaluate_adversarial_assurance.py")
+    receipt = adversarial_receipt()
+    receipt["campaigns"][1]["counts"]["findings"] = 1
+    receipt["campaigns"][1]["finding_refs"] = ["evidence/surviving-mutant-1.json"]
+    unavailable = receipt["campaigns"][2]
+    unavailable["execution_status"] = "unavailable"
+    unavailable["started_at"] = None
+    unavailable["completed_at"] = None
+    unavailable["counts"] = {"attempted": 0, "completed": 0, "findings": 0, "skipped": 0, "timed_out": 0}
+    unavailable["failure_reason"] = "Fuzzer is not installed on this runner."
+    result, errors = module.evaluate(receipt)
+    assert errors == []
+    assert result["conclusion"]["status"] == "findings"
+    assert result["conclusion"]["methods_with_findings"] == ["mutation"]
+    assert result["conclusion"]["incomplete_methods"] == ["fuzz"]
+
+
+def test_adversarial_assurance_rejects_impossible_or_hidden_counts():
+    module = load_script("evaluate_adversarial_assurance.py")
+    receipt = adversarial_receipt()
+    campaign = receipt["campaigns"][0]
+    campaign["counts"] = {"attempted": 10, "completed": 8, "findings": 9, "skipped": 0, "timed_out": 0}
+    _, errors = module.evaluate(receipt)
+    assert any("must equal attempted" in error for error in errors)
+    assert any("findings cannot exceed completed" in error for error in errors)
+
+    duplicate = adversarial_receipt()
+    duplicate["campaigns"].append(dict(duplicate["campaigns"][0]))
+    _, duplicate_errors = module.evaluate(duplicate)
+    assert "campaign_id values must be unique" in duplicate_errors
+
+
+def test_adversarial_assurance_contracts_are_exported_without_drift():
+    assert json.loads((ROOT / "schemas" / "adversarial-assurance-receipt-v1.schema.json").read_text(encoding="utf-8")) == json.loads(
+        (ROOT / "repository-template" / ".ai-safe2" / "schemas" / "adversarial-assurance-receipt-v1.schema.json").read_text(encoding="utf-8")
+    )
+    assert (ROOT / "scripts" / "evaluate_adversarial_assurance.py").read_text(encoding="utf-8").rstrip() == (
+        ROOT / "repository-template" / "scripts" / "evaluate_adversarial_assurance.py"
     ).read_text(encoding="utf-8").rstrip()
 
 
