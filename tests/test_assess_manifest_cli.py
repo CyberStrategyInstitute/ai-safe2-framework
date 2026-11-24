@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import socket
+import sys
 from pathlib import Path
 
 import pytest
@@ -415,3 +416,41 @@ def test_an_existing_manifest_still_removes_the_notes_written_by_the_failed_run(
     assert result.exit_code != 0
     assert (bundle / workflow.MANIFEST_FILENAME).read_bytes() == b"{}"
     assert not (bundle / workflow.NOTES_FILENAME).exists()
+
+
+# --- a project-controlled file name is encoded before it reaches the terminal (class C8) ---------
+
+_HOSTILE_NAMES = ["a\x1b[31mred", "a\n::error::forged", "a\r\n## heading", "a\u202eevil", "a\u200bzw", "a\x07bell"]
+
+
+@pytest.mark.parametrize("hostile", _HOSTILE_NAMES)
+def test_a_collection_error_never_prints_control_or_format_characters_from_a_path(
+    project: Path, tmp_path: Path, monkeypatch, hostile: str
+) -> None:
+    from safe2.manifest import workflow
+    from safe2.manifest.collect import ManifestCollectionError
+
+    def failing(*args, **kwargs):
+        raise ManifestCollectionError(f".claude/agents/{hostile}.md: frontmatter repeats `tools`")
+
+    monkeypatch.setattr(workflow, "collect_manifest", failing)
+    out = tmp_path / "bundle"
+    result = CliRunner().invoke(cli, ["assess", str(project), "--manifest", *CONSENT, "--no-wsl", "--output-dir", str(out)])
+    assert result.exit_code == 1
+    message = next(line for line in result.output.splitlines() if "frontmatter repeats" in line)
+    assert all(character.isprintable() for character in message), repr(message)
+    assert not any(line.startswith(("::", "## ")) for line in result.output.splitlines())
+    assert any(escape in message for escape in ("\\u", "\\x", "\\n"))  # escaped visibly, not dropped
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows file names cannot hold control characters")
+def test_a_hostile_agent_file_name_is_escaped_in_the_real_collection_error(project: Path, tmp_path: Path) -> None:
+    agents = project / ".claude" / "agents"
+    agents.mkdir(parents=True, exist_ok=True)
+    (agents / "a\x1b[31m\n::error::x.md").write_text('---\ntools: "\\x54ask"\n---\n', encoding="utf-8")
+    out = tmp_path / "bundle"
+    result = CliRunner().invoke(cli, ["assess", str(project), "--manifest", *CONSENT, "--no-wsl", "--output-dir", str(out)])
+    assert result.exit_code == 1
+    assert "\x1b" not in result.output
+    assert not any(line.startswith("::") for line in result.output.splitlines())
+    assert "a\\x1b[31m\\n::error::x.md" in result.output

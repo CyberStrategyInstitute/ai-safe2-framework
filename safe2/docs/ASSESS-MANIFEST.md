@@ -203,7 +203,9 @@ No manifest is written, and the bundle is kept, when:
 - `--manifest-out` is the bundle's `manifest-collection-notes.json`; or
 - the manifest does not match the vendored schema.
 
-The error names the file and reason, never a value. Rerun with a new `--output-dir`.
+The error names the file and reason, never a value. Control, format, and line-separator characters in a
+file name are printed as visible escapes (`\x1b`, `\n`, `\u202e`), so a file name cannot start
+a new log line or repaint the terminal. Rerun with a new `--output-dir`.
 
 The collection notes are written first and the manifest last, so a failure leaves no
 manifest behind. If the manifest cannot be written after the notes were, the notes written

@@ -24,6 +24,24 @@ from safe2.manifest.post import (
 from safe2.manifest.workflow import ManifestArtifact, build_and_write
 from safe2.secure_io import PublishedCleanupError
 
+_NAMED_ESCAPES = {"\n": "\\n", "\r": "\\r", "\t": "\\t"}
+
+
+def _terminal_text(value: object) -> str:
+    """Escape every control, format, or separator character visibly before it reaches a terminal.
+
+    Collection errors carry project-controlled file names. A newline could start a forged
+    `::error::` workflow command, and an escape or bidirectional override could repaint the line.
+    """
+    return "".join(
+        character
+        if character.isprintable()
+        else _NAMED_ESCAPES.get(character)
+        or (f"\\x{ord(character):02x}" if ord(character) < 0x100 else f"\\u{ord(character):04x}"
+            if ord(character) < 0x10000 else f"\\U{ord(character):08x}")
+        for character in str(value)
+    )
+
 
 @click.command("assess")
 @click.argument(
@@ -118,13 +136,14 @@ def assess_command(
             )
         except PublishedCleanupError as exc:
             raise click.ClickException(
-                f"The manifest was written to {exc.path} and is complete, but its staging file "
-                f"{exc.temporary} could not be removed ({exc.__cause__}). The collection notes were kept "
-                f"in {result['output_dir']}. Remove the leftover file by hand. Nothing was sent."
+                f"The manifest was written to {_terminal_text(exc.path)} and is complete, but its staging file "
+                f"{_terminal_text(exc.temporary)} could not be removed ({_terminal_text(exc.__cause__)}). "
+                f"The collection notes were kept in {_terminal_text(result['output_dir'])}. Remove the "
+                "leftover file by hand. Nothing was sent."
             ) from exc
         except (ManifestCollectionError, ManifestValidationError, OSError, ValueError) as exc:
             raise click.ClickException(
-                f"{exc}. The evidence bundle was kept at {result['output_dir']} and no manifest "
+                f"{_terminal_text(exc)}. The evidence bundle was kept at {_terminal_text(result['output_dir'])} and no manifest "
                 "was written; fix the cause and rerun with a new --output-dir."
             ) from exc
         if post and key is not None:
