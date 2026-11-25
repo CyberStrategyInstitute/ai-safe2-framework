@@ -4,6 +4,20 @@ The build sequence creates a release candidate. It does not qualify or publish
 one. Release qualification requires evidence for the exact candidate revision
 and stops at `ready_for_human_release_decision`.
 
+## Test before publishing
+
+- Run the package gate from the candidate checkout to test the code, schemas,
+  export, and local game fixture. The [local validation guide](LOCAL-VALIDATION-AND-TYPES.md)
+  lists the dependencies and commands.
+- Install the export on a branch in a separate game repository and open a test
+  pull request. GitHub Actions can exercise the pinned CLI, routing, and
+  artifact publication before any game deployment. Follow the
+  [game quickstart](GAME-DEVELOPER-QUICKSTART.md).
+- Keep the framework integration PR and the package release decision separate.
+  Merging the source preview into `main` leaves release qualification at
+  `hold` until the required evidence exists. Deployment-specific claims
+  require evidence from the deployed environment.
+
 ## Required release evidence
 
 Use these capabilities for the first external preview candidate:
