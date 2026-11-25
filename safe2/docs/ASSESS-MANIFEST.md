@@ -187,6 +187,8 @@ No manifest is written, and the bundle is kept, when:
   cannot be checked, for example because `~/.claude` is not searchable, or is not the expected
   type. Only a location that does not exist is treated as absent;
 - a project or user-level config file is unparseable, unreadable, or larger than `limits.max_file_bytes`;
+- a config file has more than one MCP server table (`mcpServers`, `mcp_servers`, `servers`), or
+  one that is not an object; picking one could hide every server in the other;
 - there are more than 200 agents, MCP servers, or distinct hooks, more than 500 config
   files, or an agent has more than 500 tools;
 - an agent definition's frontmatter (opened by `---` at the start of the first line; an indented

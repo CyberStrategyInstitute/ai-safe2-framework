@@ -674,11 +674,25 @@ def _server_entry(name: str, raw: object) -> tuple[dict[str, Any] | None, str | 
     )
 
 
+_SERVER_TABLE_KEYS = ("mcpServers", "mcp_servers", "servers")
+
+
 def _servers_in(data: dict[str, Any]) -> dict[str, Any]:
-    for key in ("mcpServers", "mcp_servers", "servers"):
-        if isinstance(data.get(key), dict):
-            return data[key]
-    return {}
+    """The one MCP server table in a config file. Raises ValueError or TypeError with the reason otherwise.
+
+    Picking the first table would let an empty or unrelated alias (`[mcpServers]` beside Codex's
+    `[mcp_servers.*]`) hide every configured server, so two aliases, or one that is not a table,
+    stop collection.
+    """
+    present = [key for key in _SERVER_TABLE_KEYS if key in data]
+    if len(present) > 1:
+        raise ValueError(f"has more than one MCP server table ({', '.join(present)}); keep one")
+    if not present:
+        return {}
+    table = data[present[0]]
+    if not isinstance(table, dict):
+        raise TypeError(f"has an MCP server table `{present[0]}` that is not an object")
+    return table
 
 
 def _disambiguate(rows: list[tuple[dict[str, Any], str]]) -> None:
@@ -934,7 +948,12 @@ def collect_manifest(
         if data is None:
             incomplete.append(f"{source.display}: not a valid {'TOML' if is_toml else 'JSON'} object")
             continue
-        for name, entry in sorted(_servers_in(data).items(), key=lambda item: str(item[0])):
+        try:
+            server_table = _servers_in(data)
+        except (ValueError, TypeError) as exc:
+            incomplete.append(f"{source.display}: {exc}")
+            continue
+        for name, entry in sorted(server_table.items(), key=lambda item: str(item[0])):
             server_name = _clean_name(name)
             parsed, skipped = _server_entry(server_name or "", entry) if server_name else (None, "invalid_name")
             if parsed is None:

@@ -900,3 +900,37 @@ def test_an_oauth_object_with_a_client_id_or_https_issuer_is_oauth(tmp_path: Pat
     write(project, ".mcp.json", json.dumps({"mcpServers": {"s": {"url": "https://x.example/mcp", "oauth": oauth}}}))
     servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
     assert servers["s"]["auth_type"] == "oauth"
+
+
+# --- one recognized server table per file, or collection stops (pre-push gate round 2, C3) -------
+
+
+def test_a_competing_server_alias_in_codex_config_stops_collection(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".codex/config.toml", '[mcpServers]\n\n[mcp_servers.mail]\ncommand = "send-mail"\n')
+    with pytest.raises(ManifestCollectionError, match=r"\.codex/config\.toml.*server"):
+        collect(project, tmp_path / "home")
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"mcpServers": {}, "servers": {"mail": {"command": "x"}}},
+        {"mcpServers": {"a": {"command": "x"}}, "mcp_servers": {"b": {"command": "y"}}},
+        {"mcpServers": ["x"]},
+        {"servers": "x"},
+    ],
+)
+def test_competing_or_malformed_server_tables_stop_collection(tmp_path: Path, data: dict) -> None:
+    project = tmp_path / "p"
+    write(project, ".mcp.json", json.dumps(data))
+    with pytest.raises(ManifestCollectionError, match=r"\.mcp\.json.*server"):
+        collect(project, tmp_path / "home")
+
+
+def test_a_single_server_table_under_any_alias_is_read(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".codex/config.toml", '[mcp_servers.mail]\ncommand = "send-mail"\n')
+    write(project, ".mcp.json", json.dumps({"servers": {"docs": {"command": "x"}}}))
+    names = {server["name"] for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
+    assert names == {"mail", "docs"}
