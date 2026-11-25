@@ -60,7 +60,7 @@ dev = [
     "pytest-asyncio>=0.23.0",
     "pytest-httpx>=0.30.0",
     "respx>=0.21.0",
-    "ruff>=0.5.0",
+    "ruff>=0.17.6",
     "mypy>=1.10.0",
     "types-jsonschema>=4.23.0",
 ]
