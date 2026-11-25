@@ -2570,6 +2570,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "safe2/data/external-manifest-receipt-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "safe2/data/failure-diagnosis-v1.schema.json",
       "kind": "machine-data"
     },

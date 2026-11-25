@@ -646,6 +646,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/data/environment-policy-decision-v1.schema.json](safe2/data/environment-policy-decision-v1.schema.json) | machine-data |
 | [safe2/data/environment-policy-v1.schema.json](safe2/data/environment-policy-v1.schema.json) | machine-data |
 | [safe2/data/environment-posture-v1.schema.json](safe2/data/environment-posture-v1.schema.json) | machine-data |
+| [safe2/data/external-manifest-receipt-v1.schema.json](safe2/data/external-manifest-receipt-v1.schema.json) | machine-data |
 | [safe2/data/failure-diagnosis-v1.schema.json](safe2/data/failure-diagnosis-v1.schema.json) | machine-data |
 | [safe2/data/failure-source-demo.json](safe2/data/failure-source-demo.json) | machine-data |
 | [safe2/data/failure-source-v1.schema.json](safe2/data/failure-source-v1.schema.json) | machine-data |
