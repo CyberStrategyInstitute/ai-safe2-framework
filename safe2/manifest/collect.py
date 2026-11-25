@@ -66,7 +66,11 @@ _YAML_NUMBER = re.compile(
     r"|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN)"
 )
 _SECRET_TERMS = ("token", "secret", "password", "credential", "api_key", "apikey", "api-key")
+# Folders a harness loads configuration, agents, or workflows from; a symlink to or inside one stops collection.
+_HARNESS_DIRECTORIES = {".claude", ".codex", ".github"}
 _READ_KINDS = {"agent_definition", "mcp_configuration", "harness_configuration", "environment_file"}
+# Every asset kind the collector reads or counts; a symlink of one of these kinds stops collection.
+_COLLECTED_KINDS = _READ_KINDS | {"persistent_agent_state", "scheduled_agent_operation", "ci_pipeline"}
 # Doctor's known user-level locations: (home directory, file, kind). Directories are listed
 # only for agent definitions. `~/.claude.json` is not a doctor-known location and is not read.
 _USER_FILES = ((".claude", "settings.json", "harness_configuration"), (".codex", "config.toml", "harness_configuration"))
@@ -805,6 +809,7 @@ def collect_manifest(
         ],
     }
     walk_errors: list[str] = []
+    skipped_links: list[tuple[str, str | None, bool]] = []
     inventory = inventory_assets(
         root,
         max_files=max_files,
@@ -812,6 +817,7 @@ def collect_manifest(
         max_hash_bytes=max_file_bytes,
         extra_classifier=manifest_asset_classifier,
         walk_errors=walk_errors,
+        skipped_links=skipped_links,
     )
     # A directory that cannot be listed, or an asset whose metadata cannot be read, may hold an agent,
     # settings, or MCP file; treating it as absent would report a favourable manifest.
@@ -820,6 +826,17 @@ def collect_manifest(
             f"{min(walk_errors) or '.'}: directory could not be listed ({len(walk_errors)} in total); "
             "the manifest would silently omit what it holds"
         )
+    # A symlink is never followed (nothing outside the project is read), but a harness does follow it,
+    # so a symlinked input or harness folder is not absent: collection stops rather than omit it.
+    for relative, link_type, is_directory in sorted(skipped_links):
+        parts = {part.lower() for part in PurePosixPath(relative).parts}
+        if (is_directory and parts & _HARNESS_DIRECTORIES) or link_type in _COLLECTED_KINDS:
+            raise ManifestCollectionError(
+                f"{relative}: symlink{' to a directory' if is_directory else ''} is not followed, and "
+                "the harness would load what it points to; replace it with the real file or folder"
+            )
+        if is_directory:
+            notes["not_collected"].append({"path": relative, "reason": "symlinked directory not followed"})
     if inventory["metadata_errors"]:
         raise ManifestCollectionError(
             f"{inventory['metadata_errors']} discovered file(s) had unreadable metadata; "

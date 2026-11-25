@@ -213,8 +213,9 @@ def test_symlinked_project_config_is_not_followed(tmp_path: Path) -> None:
     outside.write_text(json.dumps({"mcpServers": {"leak": {"command": "x"}}}), encoding="utf-8")
     project.mkdir()
     (project / ".mcp.json").symlink_to(outside)
-    collection = collect(project, tmp_path / "home")
-    assert collection.manifest["mcp_servers"] == []  # inventory skips symlinks; nothing outside is read
+    # Not followed (nothing outside is read), and not treated as absent: the harness would load it.
+    with pytest.raises(ManifestCollectionError, match=r"\.mcp\.json: symlink"):
+        collect(project, tmp_path / "home")
 
 
 def test_user_level_reads_stay_inside_doctors_known_locations(tmp_path: Path, monkeypatch) -> None:
@@ -809,3 +810,48 @@ def test_a_malformed_positive_auth_shape_reports_no_authentication(tmp_path: Pat
     write(project, ".mcp.json", json.dumps({"mcpServers": {"s": {"url": "https://x.example/mcp", **fields}}}))
     servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
     assert servers["s"]["auth_type"] == "none"
+
+
+# --- a symlinked input is neither followed nor treated as absent (pre-push gate, C3/C7) ----------
+
+_SYMLINKS = pytest.mark.skipif(sys.platform == "win32", reason="symlink creation needs privileges on Windows")
+
+
+@_SYMLINKS
+@pytest.mark.parametrize(
+    "relative",
+    [".claude/settings.json", ".claude/settings.local.json", ".claude/agents/a.md", ".github/agents/g.agent.md", ".env", ".github/workflows/ci.yml"],
+)
+def test_a_symlinked_input_file_stops_collection(tmp_path: Path, relative: str) -> None:
+    project = tmp_path / "p"
+    outside = tmp_path / "outside"
+    outside.write_text("{}", encoding="utf-8")
+    (project / relative).parent.mkdir(parents=True, exist_ok=True)
+    (project / relative).symlink_to(outside)
+    with pytest.raises(ManifestCollectionError, match="symlink"):
+        collect(project, tmp_path / "home")
+
+
+@_SYMLINKS
+@pytest.mark.parametrize("relative", [".claude", ".claude/agents", ".github/agents", "sub/.claude", ".codex"])
+def test_a_symlinked_harness_directory_stops_collection(tmp_path: Path, relative: str) -> None:
+    project = tmp_path / "p"
+    target = tmp_path / "shared"
+    write(target, "agents/x.md", agent_file("x", "Task"))
+    (project / relative).parent.mkdir(parents=True, exist_ok=True)
+    (project / relative).symlink_to(target, target_is_directory=True)
+    with pytest.raises(ManifestCollectionError, match="symlink"):
+        collect(project, tmp_path / "home")
+
+
+@_SYMLINKS
+def test_an_unrelated_symlink_is_recorded_not_fatal(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/a.md", agent_file("a", "Read"))
+    (tmp_path / "lib").mkdir()
+    (project / "shared-lib").symlink_to(tmp_path / "lib", target_is_directory=True)
+    (project / "notes.txt").symlink_to(tmp_path / "lib")
+    collection = collect(project, tmp_path / "home")
+    assert agents_by_name(collection)["a"]["tools"] == ["Read"]
+    reasons = {row["path"]: row["reason"] for row in collection.notes["not_collected"]}
+    assert "symlink" in reasons["shared-lib"]

@@ -174,6 +174,11 @@ to `https://mcp.agency-check.app/pro/mcp` over Streamable HTTP: one POST, no
 No manifest is written, and the bundle is kept, when:
 
 - the asset inventory reached `limits.max_files` (the manifest would silently omit agents);
+- a project file of a kind the collector reads (agent definition, MCP or harness settings,
+  `.env`, CI workflow, memory or schedule file) is a symlink, or a symlinked directory is named
+  or sits inside `.claude`, `.codex`, or `.github`. Symlinks are never followed, so nothing
+  outside the project is read, but the harness would load the target, so it is not treated as
+  absent. Other symlinked directories are not followed and are listed in the local notes;
 - a project directory cannot be listed, or a discovered file's metadata cannot be read (an
   unreadable directory could hold agents, settings, or MCP files, so it is not treated as empty);
 - a user-level location (`~/.claude/settings.json`, `~/.codex/config.toml`, `~/.claude/agents`)

@@ -101,6 +101,7 @@ def inventory_assets(
     max_hash_bytes: int = 10_000_000,
     extra_classifier: Callable[[Path, str], str | None] | None = None,
     walk_errors: list[str] | None = None,
+    skipped_links: list[tuple[str, str | None, bool]] | None = None,
 ) -> dict[str, Any]:
     """Inventory relevant filenames without reading file contents or following symlinks.
 
@@ -108,7 +109,9 @@ def inventory_assets(
     so a caller can add asset classes without changing any existing inventory.
     `walk_errors`, when given, receives the root-relative path of every directory that could not
     be listed, so a caller that must not treat unreadable as absent can fail; the returned
-    inventory is unchanged either way.
+    inventory is unchanged either way. `skipped_links`, when given, receives
+    `(relative path, asset type or None, is directory)` for every symlink the inventory did not
+    follow, so a caller can tell "not followed" from "absent".
     """
     root = root.resolve()
     assets: list[dict[str, Any]] = []
@@ -122,6 +125,11 @@ def inventory_assets(
 
     for directory, directory_names, file_names in os.walk(root, onerror=walk_error, followlinks=False):
         directory_names[:] = sorted(name for name in directory_names if _include_directory(name))
+        if skipped_links is not None:
+            for name in directory_names:
+                link = Path(directory) / name
+                if link.is_symlink():  # os.walk lists it but, with followlinks=False, never enters it
+                    skipped_links.append((link.relative_to(root).as_posix(), None, True))
         for name in sorted(file_names):
             visited += 1
             if visited > max_files:
@@ -129,6 +137,12 @@ def inventory_assets(
                 break
             path = Path(directory) / name
             if path.is_symlink():
+                if skipped_links is not None:
+                    relative_link = str(path.relative_to(root))
+                    link_type = _classify(path, relative_link)
+                    if not link_type and extra_classifier is not None:
+                        link_type = extra_classifier(path, relative_link)
+                    skipped_links.append((Path(relative_link).as_posix(), link_type, False))
                 continue
             relative = str(path.relative_to(root))
             asset_type = _classify(path, relative)
