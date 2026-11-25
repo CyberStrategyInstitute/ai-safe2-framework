@@ -26,7 +26,21 @@ def reject_symlink_ancestry(path: Path, *, include_leaf: bool = True) -> None:
 def read_regular_bounded(path: Path, *, limit: int) -> bytes:
     """Open once without following the leaf symlink, validate, and read at most limit bytes."""
     reject_symlink_ancestry(path.parent)
-    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    # Check the leaf before opening it so a FIFO, socket, or device is rejected without a
+    # potentially blocking open. O_NONBLOCK also closes the race where a regular file is
+    # replaced between this check and os.open; fstat remains the authoritative post-open check.
+    try:
+        leaf = path.lstat()
+    except OSError as exc:
+        raise ValueError(f"input is not a readable regular file: {path}") from exc
+    if not stat.S_ISREG(leaf.st_mode):
+        raise ValueError(f"input is not a regular file: {path}")
+    flags = (
+        os.O_RDONLY
+        | getattr(os, "O_BINARY", 0)
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_NONBLOCK", 0)
+    )
     try:
         descriptor = os.open(path, flags)
     except OSError as exc:
