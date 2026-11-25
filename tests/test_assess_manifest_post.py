@@ -100,6 +100,13 @@ def test_server_sent_events_framing_is_understood(project: Path, tmp_path: Path,
     assert "Snapshot: snap_abc123" in result.output
 
 
+def test_multiline_server_sent_event_data_is_joined_before_json_parsing() -> None:
+    envelope = {"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT}
+    first, second = json.dumps(envelope).split('"id":', 1)
+    payload = f"data: {first}\ndata: \"id\":{second}\n\n".encode()
+    assert post_module._interpret(200, "text/event-stream", payload, TARVIN_KEY).status == "ok"
+
+
 def test_a_non_json_event_frame_before_the_reply_is_skipped(project: Path, tmp_path: Path, monkeypatch) -> None:
     with StubServer() as stub:
         stub.content_type = "text/event-stream"

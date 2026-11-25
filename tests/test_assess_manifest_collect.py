@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -59,7 +60,37 @@ def test_only_bare_ask_rules_count_as_approval_points(tmp_path: Path) -> None:
         json.dumps({"permissions": {"ask": ["Bash(git push:*)", "Edit", "mcp__gmail__send_email"]}}),
     )
     agent = agents_by_name(collect(project, tmp_path / "home"))["a"]
-    assert agent["approval_points"] == ["before_send", "before_write"]  # Bash(...) covers only a subset
+    assert agent["approval_points"] == []  # No available tool is covered by the bare ask rules.
+
+
+def test_approval_points_require_every_available_tool_in_a_category_to_be_covered(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(
+        project,
+        ".claude/agents/mixed.md",
+        agent_file("mixed", "mcp__gmail__send_email, mcp__slack__send_message"),
+    )
+    write(
+        project,
+        ".claude/settings.json",
+        json.dumps({"permissions": {"ask": ["mcp__gmail__send_email"]}}),
+    )
+    agent = agents_by_name(collect(project, tmp_path / "home"))["mixed"]
+    assert agent["approval_points"] == []
+
+
+def test_approval_point_is_reported_when_all_available_tools_in_a_category_are_asked(
+    tmp_path: Path,
+) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/mailer.md", agent_file("mailer", "mcp__gmail__send_email"))
+    write(
+        project,
+        ".claude/settings.json",
+        json.dumps({"permissions": {"ask": ["mcp__gmail__send_email"]}}),
+    )
+    agent = agents_by_name(collect(project, tmp_path / "home"))["mailer"]
+    assert agent["approval_points"] == ["before_send"]
 
 
 def test_settings_level_bypass_mode_marks_claude_agents_unattended_but_not_other_harnesses(tmp_path: Path) -> None:
@@ -92,6 +123,56 @@ def test_an_unrecognized_mode_never_hides_a_bypass_mode_in_another_settings_file
     collection = collect(project, tmp_path / "home")
     assert agents_by_name(collection)["a"]["runs_unattended"] is True
     assert collection.manifest["permissions"]["mode"] == "bypassPermissions"
+
+
+@pytest.mark.parametrize(
+    ("where", "content"),
+    [
+        ("frontmatter", '---\nname: a\ntools: [Read]\npermissionMode: dontAsk\n---\n'),
+        ("settings", None),
+        ("frontmatter", '---\nname: a\ntools: [Read]\npermissionMode: bypassPermisions\n---\n'),
+    ],
+)
+def test_unknown_or_misspelled_permission_modes_are_unfavourable(
+    tmp_path: Path, where: str, content: str | None
+) -> None:
+    project = tmp_path / "p"
+    if where == "frontmatter":
+        write(project, ".claude/agents/a.md", content or "")
+    else:
+        write(project, ".claude/agents/a.md", agent_file("a", "Read"))
+        write(project, ".claude/settings.json", json.dumps({"permissions": {"defaultMode": "dontAsk"}}))
+    agent = agents_by_name(collect(project, tmp_path / "home"))["a"]
+    assert agent["runs_unattended"] is True
+    assert "unknown_permission_mode" in next(
+        row["unattended_signals"] for row in collect(project, tmp_path / "home").notes["agent_signals"]
+    )
+
+
+def test_known_safe_permission_mode_does_not_mark_agent_unattended(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/a.md", agent_file("a", "Read", extra="permissionMode: default\n"))
+    write(project, ".claude/settings.json", json.dumps({"permissions": {"defaultMode": "plan"}}))
+    agent = agents_by_name(collect(project, tmp_path / "home"))["a"]
+    assert agent["runs_unattended"] is False
+
+
+def test_root_equal_to_user_home_deduplicates_physical_sources_and_user_scope_wins(
+    tmp_path: Path,
+) -> None:
+    home = tmp_path / "home"
+    write(home, ".claude/agents/a.md", agent_file("a", "Read"))
+    write(home, ".claude/settings.json", json.dumps({"permissions": {"defaultMode": "default"}}))
+    write(home, ".codex/config.toml", '[mcp_servers.codex_tool]\ncommand = "npx"\n')
+    collection = collect(home, home)
+    assert [agent["name"] for agent in collection.manifest["agents"]] == ["a"]
+    assert [server["name"] for server in collection.manifest["mcp_servers"]] == ["codex_tool"]
+    assert sorted(row["path"] for row in collection.manifest["config_files"]) == [
+        "~/.claude/agents/a.md",
+        "~/.claude/settings.json",
+        "~/.codex/config.toml",
+    ]
+    assert len(collection.notes["files"]) == 3
 
 
 def test_state_files_and_headless_ci_markers_are_signals_not_silent_assumptions(tmp_path: Path) -> None:
@@ -216,6 +297,28 @@ def test_symlinked_project_config_is_not_followed(tmp_path: Path) -> None:
     # Not followed (nothing outside is read), and not treated as absent: the harness would load it.
     with pytest.raises(ManifestCollectionError, match=r"\.mcp\.json: symlink"):
         collect(project, tmp_path / "home")
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="named pipes are not supported on this platform")
+def test_named_pipe_under_collection_root_is_rejected_without_blocking(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    project.mkdir()
+    pipe = project / ".claude" / "agents" / "worker.md"
+    pipe.parent.mkdir(parents=True)
+    os.mkfifo(pipe)
+    code = "\n".join(
+        [
+            "from pathlib import Path",
+            "from safe2.manifest.collect import ManifestCollectionError, collect_manifest",
+            "try:",
+            f"    collect_manifest(Path({str(project)!r}), project_name='p', max_files=100, max_file_bytes=1000, home=Path({str(tmp_path / 'home')!r}))",
+            "except ManifestCollectionError as exc:",
+            "    print(type(exc).__name__)",
+        ]
+    )
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=2)
+    assert result.returncode == 0
+    assert "ManifestCollectionError" in result.stdout
 
 
 def test_user_level_reads_stay_inside_doctors_known_locations(tmp_path: Path, monkeypatch) -> None:

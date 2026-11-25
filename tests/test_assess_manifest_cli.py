@@ -130,14 +130,14 @@ def test_manifest_without_post_opens_no_sockets_even_with_a_key_in_the_environme
     assert TARVIN_KEY not in result.output + bundle_text(out)
 
 
-def test_post_without_a_key_prints_the_path_and_exact_call_and_exits_zero(
+def test_post_without_a_key_prints_the_path_and_exact_call_and_exits_nonzero(
     project: Path, tmp_path: Path, no_sockets
 ) -> None:
     out = tmp_path / "bundle"
     result = CliRunner().invoke(
         cli, ["assess", str(project), "--manifest", *CONSENT, "--no-wsl", "--post", "--output-dir", str(out)]
     )
-    assert result.exit_code == 0, result.output
+    assert result.exit_code == 1, result.output
     assert no_sockets == []
     manifest_path = out / "aisafe2-project-manifest-1.json"
     assert f"Manifest: {manifest_path}" in result.output
@@ -155,7 +155,7 @@ def test_post_without_a_key_in_json_format_reports_the_skip(project: Path, tmp_p
         cli,
         ["assess", str(project), "--manifest", *CONSENT, "--no-wsl", "--post", "--format", "json", "--output-dir", str(tmp_path / "b")],
     )
-    assert result.exit_code == 0, result.output
+    assert result.exit_code == 1, result.output
     payload = json.loads(result.output)
     assert payload["post"]["status"] == "skipped_no_key" and payload["post"]["sent"] is False
     assert payload["manifest"]["signed"] is False and payload["manifest"]["schema_validated"] is True
