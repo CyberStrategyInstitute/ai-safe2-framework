@@ -744,3 +744,27 @@ def test_a_real_unlistable_project_directory_stops_collection(tmp_path: Path) ->
             collect(project, tmp_path / "home")
     finally:
         (project / "nested").chmod(0o700)
+
+
+# --- disambiguated names stay distinct within the name limit (Codex review L4, Greptile P2) -----
+
+
+@pytest.mark.parametrize("length", [1, 150, 190, 200])
+def test_colliding_agent_names_stay_distinct_at_any_length(tmp_path: Path, length: int) -> None:
+    project = tmp_path / "p"
+    name = "n" * length
+    deep = "/".join(["d" * 60] * 4)
+    write(project, f"{deep}/one/.claude/agents/a.md", agent_file(name, "Read"))
+    write(project, f"{deep}/two/.claude/agents/a.md", agent_file(name, "Read"))
+    names = [agent["name"] for agent in collect(project, tmp_path / "home").manifest["agents"]]
+    assert len(names) == 2 and len(set(names)) == 2, names
+    assert all(len(value) <= 200 and value.startswith(name[:100]) for value in names)
+
+
+def test_a_disambiguated_name_that_equals_another_name_fails(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, "x/.claude/agents/a.md", agent_file("dup", "Read"))
+    write(project, "y/.claude/agents/a.md", agent_file("dup", "Read"))
+    write(project, ".claude/agents/c.md", agent_file("dup [x/.claude/agents/a.md]", "Read"))
+    with pytest.raises(ManifestCollectionError, match="share a name"):
+        collect(project, tmp_path / "home")

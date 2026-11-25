@@ -69,7 +69,7 @@ skipping it could hide a permissive setting. In particular a symlinked `~/.claud
 |---|---|
 | `generator` | Always `{"name": "safe2 assess --manifest", "version": <safe2 version>}`. The coordinated Tarvin contract change makes that name canonical and retains `safe2 assess --pro` as a pre-release compatibility alias. Any other name is `model_supplied` and is never applied over an existing CLI record. This label protects record replacement but is self-asserted, not provenance or authorization evidence. **Confirm the deployed service includes the coordinated Tarvin change before the first real `--post`.** |
 | `project.name` | `project.name` from `.safe2/config.toml`, else the directory name. `project_id` is omitted (see open decisions). |
-| `agents[]` | Name, harness, `definition_digest` (SHA-256 of the definition file), tool **names**, the flags below, and `approval_points`. |
+| `agents[]` | Name, harness, `definition_digest` (SHA-256 of the definition file), tool **names**, the flags below, and `approval_points`. Agents or MCP servers that share a name get ` [<path>]` appended, or ` [<16-hex path digest>]` when that would pass 200 characters; if names still repeat, collection stops. |
 | `mcp_servers[]` | Name, transport, `auth_type`, `pinned_digest` (a SHA-256 found in the arguments, such as `image@sha256:<hex>`; a version number is not a digest), and `config_digest`. |
 | `hooks[]` | Event name and the SHA-256 of the command. The command itself is never kept. |
 | `permissions` | Most permissive mode found, rule counts, and a digest of the rules. |

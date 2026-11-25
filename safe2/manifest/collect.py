@@ -608,11 +608,24 @@ def _servers_in(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def _disambiguate(rows: list[tuple[dict[str, Any], str]]) -> None:
-    """Give colliding names a path suffix so the server never merges two distinct subjects."""
+    """Give colliding names a path suffix so the server never merges two distinct subjects.
+
+    The suffix is never cut off: when the name plus path would pass the name limit, a 16-hex digest
+    of the path is used and the name is shortened to make room. If any names still repeat (for
+    example a name written as another one's suffixed form), collection fails.
+    """
     counts = Counter(entry["name"] for entry, _ in rows)
     for entry, display in rows:
         if counts[entry["name"]] > 1:
-            entry["name"] = f"{entry['name']} [{display}]"[:_MAX_NAME]
+            suffix = f" [{display}]"
+            if len(entry["name"]) + len(suffix) > _MAX_NAME:
+                suffix = f" [{_sha256(_text_bytes(display))[:16]}]"
+            entry["name"] = entry["name"][: _MAX_NAME - len(suffix)] + suffix
+    if len({entry["name"] for entry, _ in rows}) != len(rows):
+        raise ManifestCollectionError(
+            "two agents or MCP servers still share a name after adding their paths; rename one so the "
+            "server never merges distinct subjects"
+        )
 
 
 def _mode_rank(mode: str, order: list[str]) -> int:
