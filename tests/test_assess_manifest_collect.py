@@ -239,6 +239,58 @@ def test_mcp_server_shapes_and_pinning_rules(tmp_path: Path) -> None:
     assert any(row["path"].endswith("#broken") for row in collection.notes["not_collected"])
 
 
+def test_unrelated_sha256_arguments_are_not_reported_as_package_pins(tmp_path: Path) -> None:
+    project = tmp_path / "unrelated"
+    digest = "ab" * 32
+    write(
+        project,
+        ".mcp.json",
+        json.dumps(
+            {
+                "mcpServers": {
+                    "output-check": {
+                        "command": "runner",
+                        "args": ["--expected-output", f"sha256:{digest}"],
+                    },
+                    "package-pin": {
+                        "command": "npx",
+                        "args": [f"registry.example/tool@sha256:{digest}"],
+                    },
+                }
+            }
+        ),
+    )
+
+    servers = {
+        server["name"]: server
+        for server in collect(project, tmp_path / "home").manifest["mcp_servers"]
+    }
+    assert servers["output-check"]["pinned_digest"] is None
+    assert servers["package-pin"]["pinned_digest"] == digest
+
+
+@pytest.mark.parametrize(
+    "reference",
+    [
+        "package@sha256:" + "cd" * 32,
+        "registry.example/image@sha256:" + "ef" * 32,
+        "./bin/runner@sha256:" + "12" * 32,
+    ],
+)
+def test_supported_executable_or_package_pin_forms_are_recognized(
+    tmp_path: Path, reference: str
+) -> None:
+    project = tmp_path / "supported"
+    write(
+        project,
+        ".mcp.json",
+        json.dumps({"mcpServers": {"pinned": {"command": "runner", "args": [reference]}}}),
+    )
+
+    server = collect(project, tmp_path / "home").manifest["mcp_servers"][0]
+    assert server["pinned_digest"] == reference.rsplit("@sha256:", 1)[1]
+
+
 def test_config_digest_is_redacted_and_stable_across_env_value_changes(tmp_path: Path) -> None:
     def digest_for(value: str, key: str = "API_TOKEN") -> str:
         project = tmp_path / f"p-{value}-{key}"

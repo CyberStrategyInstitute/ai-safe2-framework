@@ -49,7 +49,13 @@ _UNDECLARED_TOOLS_REASON = (
     "such as Task, Bash, Write and the web tools), which the CLI cannot enumerate. The flag is written "
     "true until a `tools:` list is declared."
 )
-_PINNED_DIGEST = re.compile(r"(?:@sha256:|(?<![A-Za-z0-9])sha256:)([0-9a-f]{64})(?![0-9a-f])")
+# A digest is evidence of pinning only when the whole argument is an explicit
+# package/image/executable reference.  In particular, do not treat a digest
+# used by an unrelated option such as ``--expected-output sha256:...`` as a
+# supply-chain pin.
+_PINNED_REFERENCE = re.compile(
+    r"(?:@?[A-Za-z0-9]|\.{1,2}/)[A-Za-z0-9._:/-]*@sha256:([0-9a-f]{64})"
+)
 _TOOL_NAME = re.compile(r"^[A-Za-z0-9_.:*\-]{1,200}$")
 _EVENT_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]{0,63}$")
 _FRONTMATTER_KEYS = {"name", "tools", "disallowedTools", "permissionMode", "memory"}
@@ -561,7 +567,7 @@ def _pinned_digest(args: object) -> str | None:
         return None
     for argument in args:
         if isinstance(argument, str):
-            match = _PINNED_DIGEST.search(argument[:_MAX_LINE_CHARS])
+            match = _PINNED_REFERENCE.fullmatch(argument[:_MAX_LINE_CHARS])
             if match:
                 return match.group(1)
     return None
