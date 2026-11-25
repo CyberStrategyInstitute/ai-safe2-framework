@@ -507,7 +507,7 @@ def test_a_nested_agent_is_still_restricted_by_its_own_nested_settings(tmp_path:
     )
     agents = agents_by_name(collect(project, tmp_path / "home"))
     assert agents["child"]["tools"] == ["Read"] and agents["child"]["can_spawn_subagents"] is False
-    assert agents["child"]["approval_points"] == ["before_write"]
+    assert agents["child"]["approval_points"] == []
     assert agents["root"]["can_spawn_subagents"] is True and agents["root"]["approval_points"] == []
 
 
@@ -528,7 +528,7 @@ def test_an_agent_takes_its_rules_from_the_dot_claude_folder_that_holds_its_agen
     write(project, "a/.claude/b/.claude/settings.json", json.dumps({"permissions": {"ask": ["Edit"]}}))
     agent = agents_by_name(collect(project, tmp_path / "home"))["inner"]
     # a/.claude/b owns the agents folder; the root and `a` rules do not reach it.
-    assert agent["tools"] == ["Bash", "Read", "Task"] and agent["approval_points"] == ["before_write"]
+    assert agent["tools"] == ["Bash", "Read", "Task"] and agent["approval_points"] == []
 
 
 def test_dot_claude_folder_names_match_case_insensitively_like_the_asset_classifier(tmp_path: Path) -> None:
@@ -564,7 +564,7 @@ def test_user_level_deny_and_ask_rules_still_apply_to_every_claude_agent(tmp_pat
     write(home, ".claude/settings.json", json.dumps({"permissions": {"deny": ["Task"], "ask": ["Edit"]}}))
     agents = agents_by_name(collect(project, home))
     for name in ("root", "child"):
-        assert agents[name]["tools"] == ["Read"] and agents[name]["approval_points"] == ["before_write"]
+        assert agents[name]["tools"] == ["Read"] and agents[name]["approval_points"] == []
 
 
 def test_the_settings_scoping_rule_is_recorded_in_the_local_notes(tmp_path: Path) -> None:

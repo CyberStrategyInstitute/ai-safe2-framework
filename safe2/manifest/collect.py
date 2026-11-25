@@ -806,6 +806,26 @@ def _user_sources(home: Path, notes: dict[str, Any]) -> list[_Source]:
     return sources
 
 
+def _deduplicate_sources(sources: list[_Source]) -> list[_Source]:
+    """Keep one source per canonical path; the user scope wins when scopes overlap.
+
+    Assessing a project rooted at the user's home directory discovers the same physical
+    files through both project inventory and doctor-known user locations. The user display
+    and scope are authoritative for those overlaps so one physical input cannot become two
+    manifest subjects.
+    """
+    unique: dict[Path, _Source] = {}
+    for source in sources:
+        try:
+            canonical = source.path.resolve(strict=False)
+        except OSError as exc:
+            raise ManifestCollectionError(f"{source.display}: path cannot be resolved safely") from exc
+        previous = unique.get(canonical)
+        if previous is None or (source.scope == "user" and previous.scope != "user"):
+            unique[canonical] = source
+    return list(unique.values())
+
+
 def _harness_of(display: str) -> str:
     return "github-copilot" if ".github/agents/" in display else "claude-code"
 
@@ -869,7 +889,8 @@ def collect_manifest(
                 "Claude settings deny and ask rules apply only from user-level settings and from the project "
                 "directory that holds the agent's .claude/agents folder, so a nested project's restrictions "
                 "never lower another project's agent. Allow rules, permission mode, hooks, and MCP servers are "
-                "collected project-wide, which can only over-report capability."
+                "collected project-wide, which can only over-report capability. If the project root is the user "
+                "home, one physical file discovered in both scopes is processed once and the user scope wins."
             ),
         ],
     }
@@ -932,7 +953,7 @@ def collect_manifest(
                     ci_markers.add(harness)
         elif kind in _READ_KINDS:
             sources.append(_Source(PurePosixPath(*Path(relative).parts).as_posix(), root / relative, kind, "project"))
-    sources.extend(_user_sources(user_home, notes))
+    sources = _deduplicate_sources([*sources, *_user_sources(user_home, notes)])
 
     config_files: list[dict[str, Any]] = []
     settings_all = _Settings()
@@ -1037,29 +1058,43 @@ def collect_manifest(
     # An agent with no `tools:` line inherits the allow-list and every configured MCP server,
     # so the server-level names stand in for tools the CLI cannot enumerate.
     inherited_all = allowed_names | (server_tools - {""})
-    scope_rules: dict[str, tuple[set[str], list[str]]] = {}
+    scope_rules: dict[str, tuple[set[str], set[str]]] = {}
 
-    def rules_for(project_dir: str) -> tuple[set[str], list[str]]:
-        """Bare deny names and approval points from user-level settings plus this project directory."""
+    def rules_for(project_dir: str) -> tuple[set[str], set[str]]:
+        """Bare deny and ask names from user-level settings plus this project directory."""
         if project_dir not in scope_rules:
             local = project_settings.get(project_dir, _Settings())
             denied = bare_names(user_settings.deny | local.deny)
-            ask_categories = {
-                category for name in bare_names(user_settings.ask | local.ask) for category in heur.categorize(name)
-            }
-            points = sorted(point for point, category in heur.approval_categories.items() if category in ask_categories)
-            scope_rules[project_dir] = (denied, points)
+            asked = bare_names(user_settings.ask | local.ask)
+            scope_rules[project_dir] = (denied, asked)
         return scope_rules[project_dir]
+
+    def approval_points_for(tool_names: set[str], asked: set[str], *, unknown_tools: bool) -> list[str]:
+        """Report a point only when every available tool in its category is explicitly asked.
+
+        A rule for one sending tool does not cover another sending tool in the same category.
+        An undeclared tool set is unknown, so it cannot support a positive approval-coverage claim.
+        """
+        if unknown_tools:
+            return []
+        points: list[str] = []
+        for point, category in heur.approval_categories.items():
+            category_tools = {tool for tool in tool_names if category in heur.categorize(tool)}
+            if category_tools and category_tools <= asked:
+                points.append(point)
+        return sorted(points)
 
     agents: list[tuple[dict[str, Any], str]] = []
     unattended_modes = set(heur.data["unattended"]["permission_modes"])
     memory_off = set(heur.data["memory"]["off_values"])
+    known_modes = set(order)
+    unknown_settings_mode = any(value not in known_modes for value in settings_all.modes)
     project_memory = bool(state_assets & set(heur.data["memory"]["state_asset_types"]))
     project_scheduled = bool(state_assets & set(heur.data["unattended"]["scheduled_asset_types"]))
     for source, raw in definitions:
         harness = _harness_of(source.display)
         frontmatter = _parse_frontmatter(raw.decode("utf-8", "replace"), source.display)
-        bare_deny, approvals = rules_for(_project_dir(source, agent=True) or "")
+        bare_deny, asked = rules_for(_project_dir(source, agent=True) or "")
         stem = PurePosixPath(source.display).name.removesuffix(".md").removesuffix(".agent")
         name = _clean_name(frontmatter.get("name")) or stem
         applies = harness == "claude-code"
@@ -1089,10 +1124,16 @@ def collect_manifest(
         if inherited:
             categories |= {"spawn", "send", "money"}
         mode_signals: list[str] = []
-        if str(frontmatter.get("permissionMode", "")) in unattended_modes:
+        frontmatter_mode = frontmatter.get("permissionMode")
+        if frontmatter_mode in unattended_modes:
             mode_signals.append("agent_permission_mode")
-        if applies and mode in unattended_modes:
-            mode_signals.append("settings_permission_mode")
+        elif frontmatter_mode is not None and frontmatter_mode not in known_modes:
+            mode_signals.append("unknown_permission_mode")
+        if applies:
+            if unknown_settings_mode:
+                mode_signals.append("unknown_permission_mode")
+            elif mode in unattended_modes:
+                mode_signals.append("settings_permission_mode")
         if project_scheduled:
             mode_signals.append("scheduled_asset")
         if harness in ci_markers:
@@ -1118,7 +1159,7 @@ def collect_manifest(
             "runs_unattended": bool(mode_signals),
             "sends_externally": "send" in categories,
             "moves_money": money,
-            "approval_points": approvals if applies else [],
+            "approval_points": approval_points_for(names, asked, unknown_tools=inherited) if applies else [],
         }
         subject = f"agent:{source.display}"
         if inherited:

@@ -120,7 +120,7 @@ def test_permissions_and_hooks_are_counts_and_digests_only(golden) -> None:
     assert [hook["event"] for hook in manifest["hooks"]] == ["PreToolUse"]
     assert re.fullmatch(r"[0-9a-f]{64}", manifest["hooks"][0]["command_digest"])
     assert set(manifest["hooks"][0]) == {"event", "command_digest"}
-    assert agents_approval(manifest) == ["before_write"]
+    assert agents_approval(manifest) == []
 
 
 def agents_approval(manifest: dict) -> list[str]:
