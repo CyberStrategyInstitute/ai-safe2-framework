@@ -855,3 +855,48 @@ def test_an_unrelated_symlink_is_recorded_not_fatal(tmp_path: Path) -> None:
     assert agents_by_name(collection)["a"]["tools"] == ["Read"]
     reasons = {row["path"]: row["reason"] for row in collection.notes["not_collected"]}
     assert "symlink" in reasons["shared-lib"]
+
+
+# --- an OAuth object counts only with a client id or an https issuer (pre-push gate round 2) -----
+
+
+@pytest.mark.parametrize(
+    "oauth",
+    [
+        {"garbage": None},
+        {"client_id": False},
+        {"client_id": ""},
+        {"client_id": 7},
+        {"clientId": None},
+        {"scopes": ["read"]},
+        {"callbackPort": 8080},
+        {"client_secret": "s"},
+        {"issuer": "http://as.example"},
+        {"issuer": "nonsense"},
+        {"authorization_server": "https://"},
+        {"enabled": False, "client_id": "x"},
+        {"enabled": "true", "client_id": "x"},
+    ],
+)
+def test_an_oauth_object_without_usable_evidence_reports_none(tmp_path: Path, oauth: dict) -> None:
+    project = tmp_path / "p"
+    write(project, ".mcp.json", json.dumps({"mcpServers": {"s": {"url": "https://x.example/mcp", "oauth": oauth}}}))
+    servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
+    assert servers["s"]["auth_type"] == "none"
+
+
+@pytest.mark.parametrize(
+    "oauth",
+    [
+        {"client_id": "abc"},
+        {"clientId": "abc", "callbackPort": 8080},
+        {"issuer": "https://as.example"},
+        {"authorization_server": "https://as.example/"},
+        {"authorizationServer": "https://as.example/", "scopes": ["read"]},
+    ],
+)
+def test_an_oauth_object_with_a_client_id_or_https_issuer_is_oauth(tmp_path: Path, oauth: dict) -> None:
+    project = tmp_path / "p"
+    write(project, ".mcp.json", json.dumps({"mcpServers": {"s": {"url": "https://x.example/mcp", "oauth": oauth}}}))
+    servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
+    assert servers["s"]["auth_type"] == "oauth"

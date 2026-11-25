@@ -81,8 +81,9 @@ argument count, pinned digest, environment and header **names**, auth type, URL
 host). Environment values, header values, and arguments are not part of it.
 
 `auth_type` needs each kind's own evidence; presence of a key is never enough.
-`oauth` needs `"oauth": true`, an `oauth` object with a setting other than `enabled` (and
-`enabled`, if present, `true`), `"auth": "oauth"`, or an `https` `authorization_server` URL.
+`oauth` needs `"oauth": true`, `"auth": "oauth"`, an `https` `authorization_server` URL, or
+an `oauth` object (with `enabled`, if present, `true`) that names a `client_id`/`clientId` string
+or an `https` `issuer`/`authorization_server`; scopes, ports, secrets, and unknown keys alone are not evidence.
 `mtls` needs a client certificate: a `client_cert` or `client_certificate` string, or a `tls` or
 `mtls` object that names one (`cert`, `client_cert`, `cert_file`, ...); `tls: true` or a TLS
 section without a certificate is ordinary TLS. `bearer` and `api_key` need a string value for the

@@ -553,19 +553,36 @@ def _switched_on(section: dict[str, Any]) -> bool:
     return section.get("enabled", True) is True
 
 
+_OAUTH_CLIENT_KEYS = ("client_id", "clientId")
+_OAUTH_ISSUER_KEYS = ("issuer", "authorization_server", "authorizationServer")
+
+
+def _https_url(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    parts = urlsplit(value.strip())
+    return parts.scheme == "https" and bool(parts.hostname)
+
+
 def _oauth_configured(raw: dict[str, Any]) -> bool:
+    """OAuth needs `oauth: true`, `auth: "oauth"`, an https authorization server, or an `oauth`
+    object that names a client id or an https issuer. Other keys (scopes, ports, secrets) and
+    unknown keys are not evidence on their own."""
     oauth = raw.get("oauth")
     if oauth is True:
         return True
-    if isinstance(oauth, dict) and _switched_on(oauth) and any(key != "enabled" for key in oauth):
+    if (
+        isinstance(oauth, dict)
+        and _switched_on(oauth)
+        and (
+            any(_text_value(oauth.get(key)) for key in _OAUTH_CLIENT_KEYS)
+            or any(_https_url(oauth.get(key)) for key in _OAUTH_ISSUER_KEYS)
+        )
+    ):
         return True
     if isinstance(raw.get("auth"), str) and raw["auth"].strip().lower() == "oauth":
         return True
-    server = raw.get("authorization_server")
-    if isinstance(server, str):
-        parts = urlsplit(server.strip())
-        return parts.scheme == "https" and bool(parts.hostname)
-    return False
+    return _https_url(raw.get("authorization_server"))
 
 
 def _mtls_configured(raw: dict[str, Any]) -> bool:
