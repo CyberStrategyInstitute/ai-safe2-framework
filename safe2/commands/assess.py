@@ -151,7 +151,7 @@ def assess_command(
                 outcome = post_manifest(produced.manifest, key=key)
             except PostError as exc:
                 raise click.ClickException(
-                    f"{exc}. The manifest was written to {produced.path} and was not sent."
+                    f"{_terminal_text(exc)}. The manifest was written to {_terminal_text(produced.path)} and was not sent."
                 ) from exc
 
     if fmt == "json":
@@ -170,7 +170,7 @@ def assess_command(
         click.echo(
             f"Static violations: {summary['static_violations'] if summary['static_violations'] is not None else 'NOT ASSESSED'}"
         )
-        click.echo(f"Evidence bundle: {result['output_dir']}")
+        click.echo(f"Evidence bundle: {_terminal_text(result['output_dir'])}")
         if produced is not None:
             _echo_manifest(produced, post, key, outcome)
     if outcome is not None and not outcome.succeeded:
@@ -227,15 +227,15 @@ def _echo_manifest(
         f"Agents: {len(manifest['agents'])}; MCP servers: {len(manifest['mcp_servers'])}; "
         f"config files scanned: {len(manifest.get('config_files', []))}"
     )
-    click.echo(f"Manifest: {produced.path}")
-    click.echo(f"Collection notes (local only): {produced.notes_path}")
+    click.echo(f"Manifest: {_terminal_text(produced.path)}")
+    click.echo(f"Collection notes (local only): {_terminal_text(produced.notes_path)}")
     if not post:
         click.echo("Nothing was sent. Add --post to send it to hosted Tarvin.")
         return
     click.echo(UNSIGNED_NOTICE)
     if outcome is None:
         for line in manual_call_hint(produced.path):
-            click.echo(line)
+            click.echo(_terminal_text(line))
         return
     for line in describe_outcome(outcome):
-        click.echo(line)
+        click.echo(_terminal_text(line))

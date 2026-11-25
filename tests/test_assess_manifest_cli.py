@@ -454,3 +454,31 @@ def test_a_hostile_agent_file_name_is_escaped_in_the_real_collection_error(proje
     assert "\x1b" not in result.output
     assert not any(line.startswith("::") for line in result.output.splitlines())
     assert "a\\x1b[31m\\n::error::x.md" in result.output
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows file names cannot hold control characters")
+@pytest.mark.parametrize("extra", [[], ["--post"]])
+def test_hostile_output_paths_are_escaped_on_the_success_path_and_in_the_manual_call(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
+) -> None:
+    monkeypatch.delenv("SAFE2_MCP_PRO_KEY", raising=False)
+    hostile = tmp_path / "out\n::error::forged\x1b[31m"
+    hostile.mkdir()
+    bundle = tmp_path / "bundle\n## heading"
+    args = ["assess", str(project), "--manifest", *CONSENT, "--no-wsl", "--output-dir", str(bundle)]
+    result = CliRunner().invoke(cli, [*args, "--manifest-out", str(hostile / "m.json"), *extra])
+    assert result.exit_code == 0, result.output
+    lines = result.output.splitlines()
+    assert not any(line.startswith(("::", "## ")) for line in lines), result.output
+    assert "\x1b" not in result.output
+    assert "out\\n::error::forged\\x1b[31m" in result.output
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows file names cannot hold control characters")
+def test_json_output_keeps_the_raw_path_for_machines(project: Path, tmp_path: Path) -> None:
+    hostile = tmp_path / "out\nx"
+    hostile.mkdir()
+    args = ["assess", str(project), "--manifest", *CONSENT, "--no-wsl", "--output-dir", str(tmp_path / "b"), "--format", "json"]
+    result = CliRunner().invoke(cli, [*args, "--manifest-out", str(hostile / "m.json")])
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output)["manifest"]["path"] == str(hostile / "m.json")
