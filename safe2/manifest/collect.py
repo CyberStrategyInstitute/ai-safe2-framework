@@ -425,7 +425,18 @@ def _parse_frontmatter(text: str, display: str) -> dict[str, Any]:
                 fail(f"`{current}` is given a list")
             values[current].append(list_item(_strip_comment(stripped[1:], fail)))
             continue
+        # A root flow collection, explicit `?` key, or `<<` merge key can carry a read key that this
+        # line reader would never see (`{permissionMode: bypassPermissions}`), so none is accepted.
+        if stripped[0] in "{[?" or stripped.startswith("<<"):
+            fail("uses a root flow mapping or sequence, an explicit `?` key, or a `<<` merge key, which is not supported")
         key, separator, value = line.partition(":")
+        if key.lstrip().startswith(("!", "&", "*")):
+            words = key.split()
+            if words[0].startswith("*"):
+                fail("uses an alias as a key, which is not supported")
+            remainder = " ".join(word for word in words if not word.startswith(("!", "&")))
+            if remainder.strip("'\"") in _FRONTMATTER_KEYS:
+                fail(f"puts a tag or anchor on `{remainder.strip(chr(39) + chr(34))}`, which is not supported")
         if not separator:
             # Not a mapping entry. A read key written bare (`tools` then `- Bash`) is not a reading of
             # that key, and carrying it as `current` would append to a list that was never started.

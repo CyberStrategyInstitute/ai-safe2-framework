@@ -201,7 +201,9 @@ No manifest is written, and the bundle is kept, when:
   parenthesis in a tool entry (a `(` that never closes, or a `)` with no `(`, in an inline,
   flow-list or block-list entry of `tools` or `disallowedTools`; a `)` inside quotes is not
   counted, so a quoted entry may hold one), text after a quoted value, a repeated key, a read key with a stray quote (`tools"`, `'tools`;
-  `"tools"` is fine), a read key
+  `"tools"` is fine), a root flow mapping or sequence (`{permissionMode: ...}`), an explicit
+  `?` key, a `<<` merge key, an alias used as a key, a tag or anchor on a read key
+  (`!!str permissionMode: ...`), a read key
   written without a `:` (`tools` alone on a line, even before a list), a `tools` entry
   that is not a readable tool name, or a quote inside an unquoted tool entry that can be
   read two ways. For example `tools: [Bash(echo "*), Task]` read one way drops `Task`, and

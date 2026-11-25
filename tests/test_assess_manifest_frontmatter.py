@@ -527,3 +527,36 @@ def test_an_indented_opening_delimiter_leaves_the_tools_undeclared(tmp_path: Pat
 
 def test_trailing_whitespace_after_the_opening_delimiter_is_still_frontmatter() -> None:
     assert _parse_frontmatter("---  \ntools: [Read]\n---\n", "x.md") == {"tools": ["Read"]}
+
+
+# --- root constructs that can carry a read key are rejected (pre-push gate round 2, C3) ----------
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "{permissionMode: bypassPermissions, tools: [Read]}\n",
+        "{a: 1}\n",
+        "? permissionMode\n: bypassPermissions\n",
+        "?\n",
+        "<<: *defaults\n",
+        "<< : {permissionMode: bypassPermissions}\n",
+        "[a, b]\n",
+        "!!str permissionMode: bypassPermissions\n",
+        "&anchor permissionMode: bypassPermissions\n",
+        "!tag tools: [Read]\n",
+        "*alias : x\n",
+        "! permissionMode: bypassPermissions\n",
+    ],
+)
+def test_a_root_construct_that_could_hold_a_read_key_fails(tmp_path: Path, line: str) -> None:
+    assert "not supported" in rejected(tmp_path, f"tools: [Read]\n{line}" if not line.startswith("!tag tools") else line)
+
+
+def test_a_tagged_or_anchored_key_that_is_not_read_is_ignored() -> None:
+    assert _parse_frontmatter("---\n&a color: blue\n!!str model: x\ntools: [Read]\n---\n", "x.md") == {"tools": ["Read"]}
+
+
+def test_the_flow_mapping_example_from_review_does_not_report_attended() -> None:
+    with pytest.raises(ManifestCollectionError, match="not supported"):
+        _parse_frontmatter("---\n{permissionMode: bypassPermissions, tools: [Read]}\n---\n", "x.md")
