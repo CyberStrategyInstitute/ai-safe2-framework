@@ -11,7 +11,7 @@ Every surfaced path has a disposition. Current topic READMEs share a navigation 
 | Disposition | Paths |
 | --- | --- |
 | current-entrypoint | 5 |
-| current-topic-surface | 66 |
+| current-topic-surface | 67 |
 | generator-template | 1 |
 | historical-or-frozen | 24 |
 | root-owning-source | 31 |
