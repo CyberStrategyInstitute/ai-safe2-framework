@@ -44,34 +44,34 @@ one document drafted by the same agent and are not independently reviewed.
 
 ## 3. Revision-bound evidence receipt note
 
-Round 6 code and test evidence is bound to **`8d52acb`**, the exact tested code head before this
-record-only evidence refresh. The evidence file itself is committed afterward, so its record
-commit is intentionally separate; no code or test result is attributed to that later documentation
-commit. Environment: local Linux, Python 3.13 venv; hosted CI is separate and recorded in the PR
-body.
+Round 7 code and test evidence is bound to the full exact tested code head
+**`d7b5d6aba44c3149725a945b3eb34b90d3b74a69`**. The evidence file itself is committed afterward,
+so its record commit is intentionally separate; no code or test result is attributed to that later
+documentation commit. Every retained round-seven log has the same full SHA in its first line.
+Environment: local Linux, Python 3.13 venv; hosted CI is separate and recorded in the PR body.
 
 Status per required evidence id. "Supported" means the stated command was run here and the stated
 result was observed; it is not independent validation.
 
 | Evidence id | Status | Basis |
 |---|---|---|
-| `full-tests` | supported | `./.venv/bin/python -m pytest tests/ scanner/tests/ -q`: **2122 passed, 8 skipped**, exit 0 at `8d52acb`. The 8 skips are existing Windows device-namespace and capture-pytest symlinked-venv limitations; none are in the manifest regressions |
-| `targeted-validation`, `relevant-tests` | supported | `./.venv/bin/python -m pytest tests/test_assess_manifest_*.py -q` and the focused manifest/security set: pass at `8d52acb`; retained output and SHA-256 are listed below |
-| `contract-tests` | supported | schema, golden, multiline-SSE, no-key exit, FIFO, canonical-deduplication, permission-mode, and mixed-tool approval tests pass; hosted-schema parity was exercised against the available local schema checkout |
-| `red-state`, `green-state` | supported for round 6 | Tests were added in `b3d6e2d` and observed red before fixes: unknown modes, home-root duplication, approval overcoverage, FIFO open timeout, multiline SSE, and no-key exit. All pass at `8d52acb`; fix commits are `921bcad`, `e486a26`, and `8d52acb` |
-| `negative-validation`, `adversarial-tests` | partial | many fail-closed and ambiguity cases exist (the frontmatter file alone has 210 tests), authored by the same agent. No fuzzing and no independent adversary |
-| `security-validation`, `security-review` | partial | [`security-diff-review.md`](security-diff-review.md): complete file-by-file, bot-drafted, one reviewer. Not independent, no dynamic test of the hosted service |
-| `documentation-validation` | supported | `scripts/check_repo_ux.py` exit 0; `tests/test_assess_manifest_docs.py` is in the 490 |
-| `manifest-consistency` | supported | `scripts/check_agent_manifest.py` exit 0; `scripts/check_component_versions.py` exit 0 |
-| Lint / type gates (not plan ids) | supported for changed scope | Release-critical Ruff passed; `mypy safe2/manifest safe2/commands/assess.py safe2/secure_io.py` passed. Repository-wide `mypy safe2` remains non-green with 12 pre-existing errors in 9 untouched files; no unrelated files were changed to hide them |
+| `full-tests` | supported | `./.venv/bin/python -m pytest -q`: **2120 passed, 8 skipped**, exit 0 at `d7b5d6aba44c3149725a945b3eb34b90d3b74a69`; retained envelope and SHA-256 are listed below |
+| `targeted-validation`, `relevant-tests` | supported | `./.venv/bin/python -m pytest -q tests/test_assess_manifest_*.py`: **914 passed**, exit 0 at the exact full SHA |
+| `contract-tests` | supported | M1 inventory/hash, external receipt, tamper rejection, M3 unrelated-checksum rejection, and supported pin-form tests pass at the exact full SHA; schema and golden tests also pass |
+| `red-state`, `green-state` | supported for round 7 | M3's unrelated-checksum regression was red at baseline `bddf03a6d5da20f1709811f8b47f1a617859f366` and green after the fix; M1 and M3 targeted regressions are green at the exact full SHA |
+| `negative-validation`, `adversarial-tests` | partial | fail-closed and ambiguity cases remain; these tests are author-produced. No fuzzing and no independent adversary |
+| `security-validation`, `security-review` | partial | [`security-diff-review.md`](security-diff-review.md): bot-drafted review evidence. Not independent, no dynamic test of the hosted service |
+| `documentation-validation` | supported | `scripts/check_repo_ux.py` exit 0; `tests/test_assess_manifest_docs.py` pass |
+| `manifest-consistency` | supported | `scripts/check_agent_manifest.py` and `scripts/check_component_versions.py` exit 0 |
+| Lint / type gates (not plan ids) | supported for changed scope | Ruff and changed-scope mypy pass at the exact full SHA; repository-wide `mypy safe2` remains non-green with 12 pre-existing errors in 9 untouched files |
 | `threat-model` | present, unapproved | "Threat model" table in `safe2/docs/ASSESS-MANIFEST.md`; bot-drafted |
 | `design-specification` | present, unapproved | `safe2/docs/ASSESS-MANIFEST.md` |
 | `implementation-plan` | missing | no separate implementation plan was written before the work; `dev-plan-source.json` is retroactive |
-| `human-review` | **owner-pending** | no human review is recorded |
-| `human-release-decision` | **owner-pending** | not requested; no release is proposed |
+| `human-review` | **OPEN** | independent human review is not recorded |
+| `human-release-decision` | **OPEN** | no release is proposed |
 | `installed-wheel` | **not run** | no wheel build or installed-wheel check was performed in this update |
 | `release-invariants` | **not run** | no release is proposed; not exercised |
-| `dependency-audit` | **not run** | this PR adds no dependency to `pyproject.toml` (`httpx` and `jsonschema` were already declared), but no audit tool was run |
+| `dependency-audit` | **not run** | no dependency was added, but no audit tool was run |
 
 ## 4. Receipt status
 
@@ -85,7 +85,7 @@ evidence, never merge authority.
 
 Rollback: unchanged from [README.md](README.md) section 2. Decision owner: _(blank: Owner of Record)_.
 
-## 5. Round 6 artifact hashes and open human items
+## 5. Round 7 artifact hashes and open human items
 
 Retained command outputs are outside the repository working tree under
 `/workspace/cc-20261113-night/status/` and are referenced by SHA-256 in the final status
@@ -94,20 +94,21 @@ items are design approval, independent human review, and named human review of t
 `draft-unreviewed` heuristics catalog. No development receipt, human approval, merge, release,
 deployment, or risk acceptance is claimed.
 
-Process-class audit for this round: C1, C3, C6, and C7 repeated classes already present in the
-shared recurring-findings record. The required append to `/workspace/csi/issues-fixed.md` could
-not be written from this sandbox because that path is outside the worktree's writable roots; the
-repeat records are preserved here and in the final status artifact.
+Process-class audit for this round: C1 and C3 repeated classes are fixed in commits
+`188860ff015d0b088650d4e43ed67fd41b618553` and `d7b5d6aba44c3149725a945b3eb34b90d3b74a69`; C2, C4, C5, C6, C7, and C8 are clean
+for new findings in the whole PR diff. The required append to `/workspace/csi/issues-fixed.md`
+could not be written from this sandbox because that path is outside the worktree's writable roots;
+the repeat records are preserved here and in the final status artifact.
+
+Open human items remain: human design approval, independent human review, named heuristics catalog
+review, deployed-service acceptance, and the final revision-bound development receipt. No human
+approval or development receipt is claimed.
 
 | Artifact | SHA-256 | Result |
 |---|---|---|
-| `fw430r6-artifacts/full-suite-8d52acb.log` | `3b35757f03c30856b5e510771b1875ed9369125f6ef217f51c648a4b3bc70b01` | 2122 passed, 8 skipped |
-| `fw430r6-artifacts/targeted-manifest-8d52acb.log` | `d1b27d756e6fc8fb853470ba7cff779959938f227016901174e8d3d1130af759` | 910 passed |
-| `fw430r6-artifacts/ruff-8d52acb.log` | `82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18` | pass |
-| `fw430r6-artifacts/mypy-changed-8d52acb.log` | `050c52a2b0c61e8b681ef5c485e0bc03340b8d55148e0acef27d744c8be42033` | pass, 7 files |
-| `fw430r6-artifacts/agent-manifest-8d52acb.log` | `b0c268d76974914cbc8368e27ef60404fcf26cbc671e176de6b488e71c06b335` | pass |
-| `fw430r6-artifacts/component-versions-8d52acb.log` | `e6643323103ff5102edd92f4482dfb3e1d3cf722f8282904d47425f91b1ae490` | pass |
-| `fw430r6-artifacts/repo-ux-8d52acb.log` | `8ecac183c16d1acf20273a819ba42ecc5fc02d8bd064f72ee3cdec30e744b2ed` | pass |
-| `fw430r6-artifacts/navigation-8d52acb.log` | `5eecbe59b1df9f1f07082f8081f2020c3cb4ebf390d2b46d726d42cb48ef85fb` | pass |
-| `fw430r6-artifacts/node-example-security-8d52acb.log` | `e7ead0baf6c9e1dcb31c4e070d71124c979a75f88060cacf47721306ad4e5df0` | 6 passed |
-| `fw430r6-artifacts/mypy-repository-8d52acb.log` | `96b6b4b7324997ac957d5b54dcf99a44f8cc86078fa7ce3df2a19693ba18fef1` | nonzero: 12 pre-existing errors in 9 untouched files |
+| `fw430r7-artifacts/full-suite-d7b5d6aba44c3149725a945b3eb34b90d3b74a69.log` | `2cf5e18770acecc1b9ca1bb2a0c3987b431aeb37d7900f89aa6813f1421fe473` | 2120 passed, 8 skipped |
+| `fw430r7-artifacts/targeted-manifest-d7b5d6aba44c3149725a945b3eb34b90d3b74a69.log` | `92c7ed77306f63537ba0fdef913ad21e52f5876661d4a7f88595e7aecc089b9e` | 914 passed |
+| `fw430r7-artifacts/ruff-d7b5d6aba44c3149725a945b3eb34b90d3b74a69.log` | `05c4720a3bf73d0708b613b9b536403ee72520614912e3033518abaa379a0f71` | pass |
+| `fw430r7-artifacts/mypy-changed-d7b5d6aba44c3149725a945b3eb34b90d3b74a69.log` | `2696889403330a4c950a71e1206365a2e5d36e5f6059109141c166795402d5ca` | pass, 6 files |
+| `fw430r7-artifacts/repository-gates-d7b5d6aba44c3149725a945b3eb34b90d3b74a69.log` | `f49b47b9edda44e064da3cc8396a731c18c9d01e83d80cb7fafb20a77add1791` | pass |
+| `fw430r7-artifacts/mypy-repository-d7b5d6aba44c3149725a945b3eb34b90d3b74a69.log` | `65b374169f87439302e28bf61e297294b0b980afd6c70c19624eefd10e7a2c7b` | nonzero: 12 pre-existing errors in 9 untouched files |
