@@ -484,7 +484,8 @@ def test_a_missing_or_malformed_gap_list_is_shown_as_unknown(gaps: object) -> No
 
 
 def test_an_explicit_empty_gap_list_is_zero() -> None:
-    lines = describe_outcome(PostOutcome("ok", 200, structured={**SUCCESS, "gaps": []}))
+    data = {**SUCCESS, "gaps": [], "summary": {**SUCCESS["summary"], "missing": 0}}
+    lines = describe_outcome(PostOutcome("ok", 200, structured=data))
     assert "Missing controls: 0" in lines
 
 
@@ -555,3 +556,39 @@ def test_an_event_stream_skips_unrelated_messages_and_reads_the_reply() -> None:
 )
 def test_an_event_stream_without_exactly_one_valid_reply_is_a_bad_response(frames: list) -> None:
     assert _interpret(frames, "text/event-stream").status == "bad_response"
+
+
+# --- the gap count must agree with the server's own summary (pre-push gate round 2, C3) ----------
+# Tarvin's gapsOf lists exactly the rule rows whose state is "missing", so summary.missing == len(gaps).
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"summary": {**SUCCESS["summary"], "missing": 5}, "gaps": []},
+        {"summary": {**SUCCESS["summary"], "missing": 1}},
+        {"summary": {**SUCCESS["summary"], "missing": "2"}},
+        {"summary": {**SUCCESS["summary"], "missing": True}},
+        {"summary": {**SUCCESS["summary"], "missing": -2}},
+        {"summary": None},
+        {"summary": "2"},
+        {"gaps": [{**SUCCESS["gaps"][0], "state": "uncertain"}, SUCCESS["gaps"][1]]},
+        {"gaps": [{key: value for key, value in SUCCESS["gaps"][0].items() if key != "state"}, SUCCESS["gaps"][1]]},
+    ],
+)
+def test_an_inconsistent_or_unreadable_count_is_unknown_never_a_number(change: dict) -> None:
+    data = {**SUCCESS, **change}
+    lines = describe_outcome(PostOutcome("ok", 200, structured=data))
+    assert any(line.startswith("Missing controls: unknown") for line in lines), lines
+    assert not any(line.startswith(("Missing controls: 0", "Missing controls: 1", "Missing controls: 2", "Missing controls: 5")) for line in lines)
+
+
+def test_an_absent_summary_is_unknown() -> None:
+    data = {key: value for key, value in SUCCESS.items() if key != "summary"}
+    assert "Missing controls: unknown (the server reply has no readable gap list)" in describe_outcome(PostOutcome("ok", 200, structured=data))
+
+
+def test_a_consistent_count_is_shown() -> None:
+    assert "Missing controls: 2" in describe_outcome(PostOutcome("ok", 200, structured=SUCCESS))
+    empty = {**SUCCESS, "summary": {**SUCCESS["summary"], "missing": 0}, "gaps": []}
+    assert "Missing controls: 0" in describe_outcome(PostOutcome("ok", 200, structured=empty))

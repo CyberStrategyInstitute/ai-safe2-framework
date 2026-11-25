@@ -155,8 +155,9 @@ to `https://mcp.agency-check.app/pro/mcp` over Streamable HTTP: one POST, no
   Redirects are not followed, so the key never travels to another URL.
 - **Limits.** Requests over 1 MiB are refused locally. Responses over 1 MiB are rejected.
 - **Output.** Tier, missing controls, snapshot id, and whether the record was applied.
-  Missing controls are shown as `unknown` when the reply's `gaps` is absent, null, not a list,
-  or holds an entry that is not an object; only an explicit empty list is shown as `0`.
+  Missing controls are shown as a number only when `gaps` is a list of objects whose `state` is
+  `missing` and its length equals an integer `summary.missing` (Tarvin lists exactly the missing
+  controls in `gaps`). An absent, malformed, or contradictory reply is shown as `unknown`.
   The output always states that the manifest is **unsigned**.
 - **Reply binding.** A successful (2xx) reply is read only if it is JSON-RPC `"2.0"` with integer
   `id` 1 and exactly one of `result` or `error`, and an `isError` that is absent or a boolean.

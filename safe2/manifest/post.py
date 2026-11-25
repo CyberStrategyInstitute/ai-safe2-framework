@@ -313,6 +313,23 @@ def post_manifest(
         )
 
 
+def _missing_gaps(data: dict[str, Any]) -> list[dict[str, Any]] | None:
+    """The reply's missing-control gaps, or None when they cannot be trusted as a count.
+
+    Tarvin lists exactly the controls whose state is `missing` in `gaps` and counts them in
+    `summary.missing`. A count is shown only when `gaps` is a list of objects that are all
+    `missing` and its length equals a non-negative integer `summary.missing`; an absent,
+    malformed, or contradictory reply is never shown as a number.
+    """
+    raw_gaps, summary = data.get("gaps"), data.get("summary")
+    if not isinstance(raw_gaps, list) or not all(isinstance(gap, dict) and gap.get("state") == "missing" for gap in raw_gaps):
+        return None
+    declared = summary.get("missing") if isinstance(summary, dict) else None
+    if type(declared) is not int or declared < 0 or declared != len(raw_gaps):
+        return None
+    return raw_gaps
+
+
 def describe_outcome(outcome: PostOutcome) -> list[str]:
     """Human summary lines. Server-supplied text is sanitized; the key is never available here."""
     lines: list[str] = []
@@ -330,14 +347,11 @@ def describe_outcome(outcome: PostOutcome) -> list[str]:
             )
         else:
             lines.append("Applied: yes")
-        raw_gaps = data.get("gaps")
-        # Only a list of gap objects is a count. An absent, null, or malformed list, or one with an
-        # entry that is not an object, says nothing about what is missing, so it is never shown as 0.
-        if not isinstance(raw_gaps, list) or not all(isinstance(gap, dict) for gap in raw_gaps):
+        gaps = _missing_gaps(data)
+        if gaps is None:
             lines.append("Missing controls: unknown (the server reply has no readable gap list)")
-            gaps: list[dict[str, Any]] = []
+            gaps = []
         else:
-            gaps = raw_gaps
             lines.append(f"Missing controls: {len(gaps)}")
         for gap in gaps[:20]:
             lines.append(

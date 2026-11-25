@@ -218,7 +218,7 @@ SUCCESS = {
     "act_tier": "ACT-4",
     "act_basis": "spawning agent",
     "manifest": {"digest": "sha256:" + "0" * 64, "source": "cli"},
-    "summary": {"found": 0, "missing": 3, "uncertain": 5, "not_applicable": 1},
+    "summary": {"found": 0, "missing": 2, "uncertain": 5, "not_applicable": 1},
     "gaps": [
         {"control_id": "MCP-4", "name": "Pinned MCP servers", "state": "missing", "severity": "required", "subjects": ["mcp_server:filesystem"], "rule": "GR-01"},
         {"control_id": "CP.9", "name": "Delegation mandate", "state": "missing", "severity": "required", "subjects": ["agent:orchestrator"], "rule": "GR-02"},
