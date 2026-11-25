@@ -21,10 +21,10 @@
 The earlier partial review in this section was **replaced** by a complete file-by-file review:
 [security-diff-review.md](security-diff-review.md) (BOT-DRAFTED - requires Owner of Record
 confirmation). It covers every changed file under `safe2/**` (16 files), lists what was checked per
-file, and records 12 findings. Two were real defects in `safe2/manifest/collect.py` and are fixed
-with red-first tests (F1 frontmatter `KeyError`, `1812025`; F2 an unrecognized permission mode
-hiding `bypassPermissions`, `879b022`). One Medium gap is left open for an owner decision (F3:
-an agent with no `tools:` line reports all capability flags false). The condensed table below
+file, and records the earlier findings plus the round 6 Codex/Greptile findings. The current
+round's collection, file-boundary, posting, schema, approval-coverage, and SSE defects are fixed
+with red-first tests in `921bcad`, `e486a26`, and `8d52acb`. Human design approval, independent
+human review, and heuristics-catalog review remain open. The condensed table below
 remains as a summary of design-level controls and residual risks; where it differs from the new
 review, the new review governs.
 
@@ -81,9 +81,9 @@ Decision owner for rollback: _(blank: Owner of Record)_.
 
 ## 3. Test evidence
 
-The earlier test accounting (bound to `341cc45`) was superseded. Current, revision-bound results
-(code revision `879b022`: 1636 passed and 8 skipped in the full suite; 490 passed in the manifest
-tests; lint, type and manifest-check results) are in
+The earlier test accounting is superseded. Current, revision-bound results (code revision
+`8d52acb`: 2122 passed and 8 skipped in the full suite, with changed-scope typecheck and
+release-critical lint passing) are in
 [development-evidence.md](development-evidence.md) section 3, together with the per-evidence-id
 status and the items that were **not run** (installed wheel, release invariants, dependency audit).
 Hosted CI results are recorded in the PR body, not here.

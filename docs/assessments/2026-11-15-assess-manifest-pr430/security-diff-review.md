@@ -12,7 +12,7 @@
 |---|---|
 | Subject | PR #430, branch `csi/safe2-assess-pro` |
 | Base | `origin/main` = `3dd7ecc8bc0f19a0c737f01a91b9bde68d0a20d3` (fetched 2026-11-15; the branch is linear on it, so it is also the merge base) |
-| Diff reviewed | `git diff origin/main...5ee98fe` (27 files; 16 under `safe2/**`, 10 tests, 1 evidence note), plus the commits made in this review (code fixes `1812025` and `879b022`; docs `0d87a0d` and `69e9768`) |
+| Diff reviewed | `git diff origin/main...8d52acb` (the complete PR diff at the round 6 code head), including tests-first commit `b3d6e2d` and fix commits `921bcad`, `e486a26`, and `8d52acb` |
 | Plane | `agent-to-tool` (local file collection) plus one opt-in outbound request to a hosted endpoint. Evidence from one plane does not validate another. |
 
 How each file was reviewed. "Read" means read in full or, for existing files, every changed hunk
@@ -27,8 +27,7 @@ How each file was reviewed. "Read" means read in full or, for existing files, ev
 - Dynamic probes run here (scratch directories outside the repo): the frontmatter `KeyError`
   (before and after), the mode-masking case (before and after), an inheriting agent with no
   settings, and secret-pattern timing on 2 MB single lines (worst case about 1 s, linear).
-- Not done: line-by-line reading of the 10 test files (only those touched here), fuzzing of the
-  frontmatter reader, dynamic testing against the hosted service, a dependency audit, an
+- Not done: independent line-by-line review by a human, fuzzing of the frontmatter reader, dynamic testing against the hosted service, a dependency audit, an
   installed-wheel run, independent review.
 
 Dimensions: **IV** input validation, **PH** path handling, **NT** network/TLS, **DS**
@@ -47,10 +46,17 @@ deserialization, **SP** subprocess/exec, **SC** secret handling, **FM** failure 
 | F6 | Low | `post_manifest` has per-read timeouts (connect 10 s, others 30 s) but no overall deadline; a server that sends one byte per 29 s can hold the command open until the 1 MiB cap. | **Not changed.** Opt-in, user-authenticated endpoint; bounded by size. |
 | F7 | Low | The agent name falls back to the file stem unfiltered. A stem over 200 characters or a path over 512 fails schema validation (closed, with a message); control characters in a file name are JSON-escaped and sent as a name. | **Not changed.** Fails closed or sends only a name. |
 | F8 | Info | `collect.py` imports the private `scanner.scanner._KNOWN_SECRET`. `scanner` is packaged in the wheel (`pyproject.toml` `packages`), so it resolves, but a rename in `scanner` would break `assess` at import time. | Not changed. |
-| F9 | Info | `--post` with no key exits 0 and prints the manual call. Documented in `ASSESS-MANIFEST.md`. | Not changed; recorded so a reader does not assume `--post` implies sent. |
+| F9 | Info | `--post` with no key exited 0 while printing a manual call. | **Fixed** `8d52acb`: explicit `--post` returns nonzero, reports `skipped_no_key`, sends nothing, and retains the manual call. |
 | F10 | Info | A symlinked `~/.claude` (dotfile managers) fails `--manifest` closed every time. Documented. | Usability limit. |
 | F11 | Info | `httpx` honours `HTTPS_PROXY` and `SSL_CERT_FILE`. Same-host user control; documented for the proxy. | Residual. |
 | F12 | Info | `write_new_atomic`: if the staging unlink fails with an `OSError` while another exception is in flight and nothing was published, the unlink error replaces it. The behaviour predates this PR (only the published case is new). | Not changed. |
+| R6-M1 | Medium / C3 | Unknown enum-like permission modes could be the only mode and leave `runs_unattended` false. | **Fixed** `921bcad`; red-first tests cover frontmatter, settings, misspelling, and known-safe modes. |
+| R6-M2 | Medium / C7 | Project and user discovery could process one physical file twice when the root was the user home. | **Fixed** `921bcad`; canonical absolute-path deduplication gives user scope/display precedence. |
+| R6-L1 | Low / C3 | Explicit `--post` without a key could exit successfully without recording anything. | **Fixed** `8d52acb`; docs and human/JSON CLI tests agree on nonzero. |
+| R6-L2 | Low / C6 | The schema description omitted the `~/` user-level form emitted by the collector. | **Fixed** `8d52acb`; schema, parity assertion, and docs describe both forms. |
+| R6-G-P1a | High / C7 | A named pipe could block in `read_regular_bounded` before the regular-file check. | **Fixed** `e486a26`; `lstat`, `O_NONBLOCK`, post-open `fstat`, and a timed collection test reject it without hanging. |
+| R6-G-P1b | High / C3 | Ask rules were converted to whole-category approval points without checking the agent's available tools. | **Fixed** `921bcad`; approval requires every available declared tool in the category, and undeclared tools produce no positive point. |
+| R6-G-P2 | Medium / C3 | Each SSE `data:` line was parsed as a separate JSON message. | **Fixed** `8d52acb`; event data lines are joined before JSON parsing and covered by a multiline event test. |
 
 ## File-by-file
 
@@ -64,19 +70,17 @@ deserialization, **SP** subprocess/exec, **SC** secret handling, **FM** failure 
 | `safe2/discovery/assets.py` | **IV/PH** `extra_classifier` runs only for files the built-in classes do not recognize; the walk is the existing one (no symlink following, `max_files` bound). Default `None` leaves existing inventories unchanged. **FM** truncated inventory is made fatal by the caller. Other dimensions N/A. | Pass. |
 | `safe2/secure_io.py` | **PH** hard-link publish without overwrite, symlink ancestry rejected before and after `mkdir`, `O_EXCL` staging with random name, mode 0600. **FM** new `PublishedCleanupError` separates "published, cleanup failed" from "not written"; the caller keeps the output. F12. **DS/NT/SP/SC** N/A. | Pass. |
 | `safe2/manifest/__init__.py` | Docstring only. | Pass. |
-| `safe2/manifest/collect.py` | **IV** hand-written frontmatter reader rejects what it cannot read unambiguously (item-aware quote and parenthesis scans, line and tool caps); tool names constrained by regex; names printable-filtered and capped. F1 and F2 fixed here; F3, F7 open. **PH** reads go through `read_regular_bounded` (symlink leaf and ancestry rejected, size-bounded); discovery uses the bounded inventory; user-level files limited to three known locations; paths shown as `~/...` or project-relative. **NT** none. **DS** JSON/TOML parsed from bytes with `RecursionError` and decode errors mapped to "unparseable", which fails the run; no YAML, `pickle`, `eval` or `exec`. **SP** none. **SC** secret-pattern hits are counted per line and the match is never stored; `.env` content is hashed (a short file's digest is guessable offline, documented); command lines, args and env values never enter the manifest, only names and digests. **FM** incomplete collection raises `ManifestCollectionError`; truncation, over-limit counts and unreadable user files all fail closed. | **Pass after F1 and F2 fixes.** Open: F3 (Medium, owner decision), F7, F8. |
+| `safe2/manifest/collect.py` | **IV** hand-written frontmatter reader rejects what it cannot read unambiguously; unknown enum modes are unfavorable; approval points require complete declared-tool coverage. **PH** canonical source deduplication gives user scope precedence; reads go through `read_regular_bounded`; discovery uses the bounded inventory. **FM** incomplete collection raises and truncation, over-limit counts, unreadable files, and non-regular inputs fail closed. | **Pass for the reviewed code head**; remaining heuristics interpretation requires human review. |
 | `safe2/manifest/heuristics.py` | **IV** structural validation of categories, approval mapping and patterns; `re.compile` errors mapped to `HeuristicsError`. **DS** `json.loads` of packaged bytes. F5. **PH** `importlib.resources`. Others N/A. | Pass with F5. |
 | `safe2/manifest/post.py` | **IV** key must start `as2k_` and hold no whitespace, rejected without echo; request over 1 MiB refused locally. **PH** N/A. **NT** fixed `https` endpoint (`http` only for loopback, hostname parsed with `urlsplit`), no redirects, TLS verification left at the `httpx` default, connect/read timeouts, one retry only on connect failure or connect timeout, response read as a stream and capped at 1 MiB after decoding (so a compressed bomb is counted). F6, F11. **DS** reply decoded as JSON or event-stream, depth overflow mapped to `bad_response`; `applied` must be a literal boolean. **SP** none. **SC** key is only in the `Authorization` header, never in an exception message (only the exception type name is kept); every reply string, key and list item is redacted before truncation. **FM** every outcome has a status; only `applied: true` exits 0. F4. | Pass. F4 and F6 low residuals. |
 | `safe2/manifest/workflow.py` | **PH** `--manifest-out` made absolute, rejected if it equals the notes path; both writes use `write_new_atomic` (no overwrite, no symlink ancestry). **FM** notes first, manifest last; a failed manifest write removes only the notes this run created, never an earlier run's; published-but-unlinked is re-raised, not swallowed. **IV** validation before any manifest byte. **NT/DS/SP/SC** N/A. | Pass. |
 | `safe2/README.md`, `safe2/docs/README.md`, `safe2/docs/UNIFIED-ASSESSMENT.md` | One-line link or sentence additions; the `UNIFIED-ASSESSMENT.md` wording states the one opt-in network exception. All dimensions N/A. | Pass. |
-| `safe2/docs/ASSESS-MANIFEST.md` | Claims checked against code: consent order, exit codes (0 only when `applied` is true; no-key exit 0), redaction, retries, limits, fail-closed list, `tools:` inheritance, atomic-write behaviour. Mismatch found: the threat-model row "None known" for hostile server text (F4); corrected here. The list of constructs that stop collection gained the bare-key case. All code dimensions N/A. | Pass after the two edits. |
+| `safe2/docs/ASSESS-MANIFEST.md` | Claims checked against code: consent order, exit codes (0 only when `applied` is true; explicit no-key `--post` exits 1), redaction, retries, limits, fail-closed list, `tools:` inheritance, user-home deduplication, approval coverage, and atomic-write behaviour. | Pass for the reviewed code head. |
 
 ## Conclusion (self-assessment)
 
-Two real defects in `collect.py` were found and fixed with tests written red first (F1, F2). One
-Medium design gap remains open for an owner decision (F3). Nothing found in the network, key
-handling, path handling or atomic-write code required a change. This is a bounded, single-reviewer
-read of the diff; it does not replace an independent review, dynamic testing of the hosted
-service, a dependency audit, or the Owner of Record's confirmation.
+Round 6 fixed the Codex M1/M2/L1/L2 findings and Greptile P1/P2 findings with tests written red
+first. This is a bot-drafted self-assessment and does not replace independent human review,
+dynamic hosted-service testing, a dependency audit, or the Owner of Record's confirmation.
 
 Owner of Record confirmation: _(blank: for Vincent)_
