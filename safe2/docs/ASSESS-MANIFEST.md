@@ -58,7 +58,8 @@ links, and goes through the shared `safe2.secure_io` reader.
 | Project | Agent definitions (`.claude/agents/*.md`, `.github/agents/*.md`), MCP configs (`.mcp.json` and any `mcp.json`, including under `.cursor/` and `.vscode/`), harness settings (`.claude/settings.json`, `.claude/settings.local.json`, `.codex/config.toml`), `.env` and `.env.*`, and CI workflows (searched for a headless-agent marker only) |
 | User (`~`) | `~/.claude/settings.json`, `~/.claude/agents/*.md`, `~/.codex/config.toml` |
 
-`~/.claude.json` is **not** read: it is not a location `doctor` knows. A file in these
+In `.codex/config.toml` only MCP servers are read; approval, sandbox, and other settings are not
+parsed, and the local notes say so. `~/.claude.json` is **not** read: it is not a location `doctor` knows. A file in these
 locations that exists but cannot be read or parsed stops the run (see below), because
 skipping it could hide a permissive setting. In particular a symlinked `~/.claude`
 (common with dotfile managers) blocks `--manifest` until the symlink is not in the path.
@@ -187,6 +188,10 @@ No manifest is written, and the bundle is kept, when:
   cannot be checked, for example because `~/.claude` is not searchable, or is not the expected
   type. Only a location that does not exist is treated as absent;
 - a project or user-level config file is unparseable, unreadable, or larger than `limits.max_file_bytes`;
+- a Claude settings file has a `permissions` that is not an object, a `defaultMode` that is not a
+  non-empty string, `allow`/`deny`/`ask` that are not lists of strings, or a `hooks` value that
+  is not an object of event lists of hook objects (each would otherwise read as absent and could
+  hide `bypassPermissions` or a hook);
 - a config file has more than one MCP server table (`mcpServers`, `mcp_servers`, `servers`), or
   one that is not an object; picking one could hide every server in the other;
 - there are more than 200 agents, MCP servers, or distinct hooks, more than 500 config

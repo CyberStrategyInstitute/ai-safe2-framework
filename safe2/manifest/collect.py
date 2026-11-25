@@ -498,36 +498,59 @@ def _rule_list(value: object) -> list[str]:
     return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
 
 
+class _MalformedConfig(Exception):
+    """A config field that is present but has a shape that would otherwise read as absent."""
+
+
 def _hook_commands(hooks: object) -> list[tuple[str, str | None]]:
+    """Every hook as (event, command). Raises _MalformedConfig for a shape that would drop a hook unseen."""
     found: list[tuple[str, str | None]] = []
-    if not isinstance(hooks, dict):
+    if hooks is None:
         return found
+    if not isinstance(hooks, dict):
+        raise _MalformedConfig("`hooks` is not an object")
     for event, entries in hooks.items():
         # Event names are a small fixed vocabulary; anything else is reported as "other".
         event_name = str(event) if _EVENT_NAME.match(str(event)) else "other"
-        if not isinstance(entries, list):
-            continue
+        if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
+            raise _MalformedConfig("a `hooks` event is not a list of objects")
         for entry in entries:
-            if not isinstance(entry, dict):
-                continue
-            nested_hooks = entry.get("hooks")
-            inner: list[object] = nested_hooks if isinstance(nested_hooks, list) else [entry]
-            for hook in inner:
-                if isinstance(hook, dict):
-                    command = hook.get("command")
-                    found.append((event_name, command if isinstance(command, str) else None))
+            nested_hooks = entry.get("hooks", [entry])
+            if not isinstance(nested_hooks, list) or not all(isinstance(hook, dict) for hook in nested_hooks):
+                raise _MalformedConfig("a `hooks` entry's `hooks` is not a list of objects")
+            for hook in nested_hooks:
+                command = hook.get("command")
+                found.append((event_name, command if isinstance(command, str) else None))
     return found
 
 
+def _string_rules(permissions: dict[str, Any], key: str) -> list[str]:
+    value = permissions.get(key)
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(rule, str) for rule in value):
+        raise _MalformedConfig(f"`permissions.{key}` is not a list of strings")
+    return value
+
+
 def _claude_settings(data: dict[str, Any]) -> _Settings:
+    """Permissions and hooks from one Claude settings file.
+
+    A field that is present but malformed raises _MalformedConfig rather than reading as absent: a
+    `permissions` written as a list could otherwise hide `bypassPermissions`.
+    """
     settings = _Settings()
     permissions = data.get("permissions")
+    if permissions is not None and not isinstance(permissions, dict):
+        raise _MalformedConfig("`permissions` is not an object")
     if isinstance(permissions, dict):
-        settings.allow.update(_rule_list(permissions.get("allow")))
-        settings.deny.update(_rule_list(permissions.get("deny")))
-        settings.ask.update(_rule_list(permissions.get("ask")))
-        mode = permissions.get("defaultMode")
-        if isinstance(mode, str) and mode:
+        settings.allow.update(_string_rules(permissions, "allow"))
+        settings.deny.update(_string_rules(permissions, "deny"))
+        settings.ask.update(_string_rules(permissions, "ask"))
+        if "defaultMode" in permissions:
+            mode = permissions["defaultMode"]
+            if not isinstance(mode, str) or not mode.strip():
+                raise _MalformedConfig("`permissions.defaultMode` is not a non-empty string")
             settings.modes.append(mode[:64])
     settings.hooks = _hook_commands(data.get("hooks"))
     return settings
@@ -963,7 +986,11 @@ def collect_manifest(
                 normalized_server_name = re.sub(r"[^A-Za-z0-9_.:*-]", "_", server_name or "")
                 server_tools.add(_tool_name("mcp__" + normalized_server_name) or "")
         if ".claude/" in f"/{source.display.lower()}" and source.path.suffix.lower() == ".json" and source.kind == "harness_configuration":
-            parsed_settings = _claude_settings(data)
+            try:
+                parsed_settings = _claude_settings(data)
+            except _MalformedConfig as exc:
+                incomplete.append(f"{source.display}: {exc}")
+                continue
             # Per-agent decisions use deny and ask only from the scope that wrote them; allow rules,
             # mode, and hooks can only widen what is reported, so they stay project-wide.
             owner = _project_dir(source, agent=False)
@@ -980,7 +1007,14 @@ def collect_manifest(
             settings_all.allow |= parsed_settings.allow
             settings_all.modes += parsed_settings.modes
             settings_all.hooks += parsed_settings.hooks
-        elif source.kind == "harness_configuration" and ".codex" not in source.display:
+        elif source.kind == "harness_configuration" and ".codex" in source.display.lower():
+            notes["not_collected"].append(
+                {
+                    "path": source.display,
+                    "reason": "only MCP servers are read; approval, sandbox, and other settings are not parsed",
+                }
+            )
+        elif source.kind == "harness_configuration":
             notes["not_collected"].append({"path": source.display, "reason": "harness config not parsed (hash and secret count only)"})
     if incomplete:
         raise ManifestCollectionError("; ".join(incomplete))

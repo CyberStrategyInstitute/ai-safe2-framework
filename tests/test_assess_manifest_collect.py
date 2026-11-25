@@ -934,3 +934,47 @@ def test_a_single_server_table_under_any_alias_is_read(tmp_path: Path) -> None:
     write(project, ".mcp.json", json.dumps({"servers": {"docs": {"command": "x"}}}))
     names = {server["name"] for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
     assert names == {"mail", "docs"}
+
+
+# --- malformed Claude settings stop collection instead of vanishing (sibling sweep, C3) ----------
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [
+        {"permissions": ["bypassPermissions"]},
+        {"permissions": "bypassPermissions"},
+        {"permissions": {"defaultMode": ["bypassPermissions"]}},
+        {"permissions": {"defaultMode": ""}},
+        {"permissions": {"defaultMode": True}},
+        {"permissions": {"allow": "Task"}},
+        {"permissions": {"deny": {"Task": True}}},
+        {"permissions": {"ask": ["Edit", 3]}},
+        {"hooks": ["echo x"]},
+        {"hooks": {"PreToolUse": {"command": "x"}}},
+        {"hooks": {"PreToolUse": ["echo x"]}},
+        {"hooks": {"PreToolUse": [{"hooks": {"command": "x"}}]}},
+        {"hooks": {"PreToolUse": [{"hooks": ["echo x"]}]}},
+    ],
+)
+def test_malformed_claude_settings_stop_collection(tmp_path: Path, settings: dict) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/settings.json", json.dumps(settings))
+    with pytest.raises(ManifestCollectionError, match=r"\.claude/settings\.json"):
+        collect(project, tmp_path / "home")
+
+
+def test_well_formed_and_absent_settings_fields_are_still_read(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/a.md", agent_file("a", "Read"))
+    write(project, ".claude/settings.json", json.dumps({"permissions": {"defaultMode": "bypassPermissions"}, "hooks": {}}))
+    collection = collect(project, tmp_path / "home")
+    assert agents_by_name(collection)["a"]["runs_unattended"] is True
+
+
+def test_codex_config_is_listed_as_partly_collected(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".codex/config.toml", 'approval_policy = "never"\n[mcp_servers.mail]\ncommand = "x"\n')
+    collection = collect(project, tmp_path / "home")
+    reasons = {row["path"]: row["reason"] for row in collection.notes["not_collected"]}
+    assert "approval" in reasons[".codex/config.toml"]
