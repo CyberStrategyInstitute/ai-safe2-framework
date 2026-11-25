@@ -44,6 +44,10 @@ class PostError(ValueError):
     """Raised before any network activity when a post cannot be made safely."""
 
 
+# The id of the one request sent; only a reply with this id is read.
+REQUEST_ID = 1
+
+
 @dataclass(frozen=True)
 class PostOutcome:
     """Result of one post attempt. `error` holds server text that has been sanitized."""
@@ -95,7 +99,7 @@ def build_body(manifest: dict[str, Any]) -> bytes:
     """The exact JSON-RPC request: `{ "manifest": <manifest> }` as the tool arguments."""
     message = {
         "jsonrpc": "2.0",
-        "id": 1,
+        "id": REQUEST_ID,
         "method": "tools/call",
         "params": {"name": TOOL_NAME, "arguments": {"manifest": manifest}},
     }
@@ -162,23 +166,44 @@ def _send(
         return response.status_code, response.headers.get("content-type", ""), b"".join(chunks)
 
 
-def _decode(content_type: str, payload: bytes) -> dict[str, Any] | None:
+def _is_reply(message: object) -> bool:
+    """A JSON-RPC 2.0 reply to this request: version "2.0", integer id 1, and exactly one of result or error."""
+    if not isinstance(message, dict) or message.get("jsonrpc") != "2.0":
+        return False
+    identifier = message.get("id")
+    if type(identifier) is not int or identifier != REQUEST_ID:
+        return False
+    return ("result" in message) != ("error" in message)
+
+
+def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[str, Any] | None:
+    """The one reply to this request, or None.
+
+    An event stream may carry notifications and messages for other ids, which are skipped; no
+    reply, or more than one, is not a reply. A plain JSON body must itself be the reply. With
+    `strict=False` (used only to show detail for an HTTP error, never for success) any JSON object
+    with an `error` or `result` is accepted.
+    """
+    accept = _is_reply if strict else (lambda item: isinstance(item, dict) and ("result" in item or "error" in item))
     text = payload.decode("utf-8", "replace")
     try:
         if "text/event-stream" in content_type:
+            replies: list[dict[str, Any]] = []
             for line in text.splitlines():
                 if line.startswith("data:"):
                     try:
                         message = json.loads(line[5:].strip())
                     except json.JSONDecodeError:
                         continue  # a keep-alive or comment frame is not the reply
-                    if isinstance(message, dict) and ("result" in message or "error" in message):
-                        return message
-            return None
+                    if accept(message):
+                        replies.append(message)
+            return replies[0] if len(replies) == 1 or (replies and not strict) else None
         message = json.loads(text)
     except (json.JSONDecodeError, RecursionError):
         return None
-    return message if isinstance(message, dict) else None
+    if not strict:
+        return message if isinstance(message, dict) else None
+    return message if _is_reply(message) else None
 
 
 def _tool_error(result: dict[str, Any], key: str) -> dict[str, Any]:
@@ -210,7 +235,7 @@ def _tool_error(result: dict[str, Any], key: str) -> dict[str, Any]:
 def _interpret(http_status: int, content_type: str, payload: bytes, key: str) -> PostOutcome:
     if http_status in {401, 403}:
         return PostOutcome("auth_failed", http_status)
-    message = _decode(content_type, payload)
+    message = _decode(content_type, payload, strict=200 <= http_status < 300)
     if message is not None:
         message = redact(message, key)
     if not 200 <= http_status < 300:
@@ -230,6 +255,8 @@ def _interpret(http_status: int, content_type: str, payload: bytes, key: str) ->
     result = message.get("result")
     if not isinstance(result, dict):
         return PostOutcome("bad_response", http_status)
+    if "isError" in result and not isinstance(result["isError"], bool):
+        return PostOutcome("bad_response", http_status, error={"code": "is_error_not_boolean", "message": ""})
     if result.get("isError") is True:
         error = _tool_error(result, key)
         status = error["code"] if error["code"] in {"pro_required", "invalid_manifest"} else "tool_error"

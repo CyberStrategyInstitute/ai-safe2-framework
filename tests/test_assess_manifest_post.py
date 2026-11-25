@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 from assess_manifest_support import (
-    TARVIN_KEY,
     SUCCESS,
+    TARVIN_KEY,
     StubServer,
     build_golden_project,
     bundle_text,
@@ -480,9 +480,78 @@ def test_a_missing_or_malformed_gap_list_is_shown_as_unknown(gaps: object) -> No
         data["gaps"] = gaps
     lines = describe_outcome(PostOutcome("ok", 200, structured=data))
     assert "Missing controls: unknown (the server reply has no readable gap list)" in lines
-    assert not any(line.startswith("Missing controls: 0") or line.startswith("  - ") for line in lines)
+    assert not any(line.startswith(("Missing controls: 0", "  - ")) for line in lines)
 
 
 def test_an_explicit_empty_gap_list_is_zero() -> None:
     lines = describe_outcome(PostOutcome("ok", 200, structured={**SUCCESS, "gaps": []}))
     assert "Missing controls: 0" in lines
+
+
+# --- only a well-formed reply to this request can be a success (pre-push gate, C1/C3) -----------
+
+_GOOD_RESULT = {"structuredContent": {**SUCCESS}, "isError": False, "content": []}
+
+
+def _interpret(envelope: object, content_type: str = "application/json"):
+    if content_type == "text/event-stream":
+        payload = "".join(f"event: message\ndata: {json.dumps(item)}\n\n" for item in envelope).encode()
+    else:
+        payload = json.dumps(envelope).encode()
+    return post_module._interpret(200, content_type, payload, TARVIN_KEY)
+
+
+def test_a_well_formed_reply_is_still_a_success() -> None:
+    assert _interpret({"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT}).status == "ok"
+
+
+@pytest.mark.parametrize(
+    "envelope",
+    [
+        {"id": 1, "result": _GOOD_RESULT},
+        {"jsonrpc": "1.0", "id": 1, "result": _GOOD_RESULT},
+        {"jsonrpc": "2.0", "result": _GOOD_RESULT},
+        {"jsonrpc": "2.0", "id": 2, "result": _GOOD_RESULT},
+        {"jsonrpc": "2.0", "id": "1", "result": _GOOD_RESULT},
+        {"jsonrpc": "2.0", "id": True, "result": _GOOD_RESULT},
+        {"jsonrpc": "2.0", "id": 1.0, "result": _GOOD_RESULT},
+        {"jsonrpc": "2.0", "id": None, "result": _GOOD_RESULT},
+        {"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT, "error": {"code": 1, "message": "x"}},
+        {"jsonrpc": "2.0", "id": 1},
+    ],
+)
+def test_a_reply_not_bound_to_this_request_is_never_a_success(envelope: dict) -> None:
+    assert _interpret(envelope).status == "bad_response"
+
+
+@pytest.mark.parametrize("flag", ["true", "false", 1, 0, None, [], {}])
+def test_a_non_boolean_is_error_is_a_bad_response(flag: object) -> None:
+    result = {**_GOOD_RESULT, "isError": flag}
+    assert _interpret({"jsonrpc": "2.0", "id": 1, "result": result}).status == "bad_response"
+
+
+def test_an_absent_is_error_is_allowed() -> None:
+    result = {key: value for key, value in _GOOD_RESULT.items() if key != "isError"}
+    assert _interpret({"jsonrpc": "2.0", "id": 1, "result": result}).status == "ok"
+
+
+def test_an_event_stream_skips_unrelated_messages_and_reads_the_reply() -> None:
+    frames = [
+        {"jsonrpc": "2.0", "method": "notifications/progress", "params": {}},
+        {"jsonrpc": "2.0", "id": 7, "result": {"structuredContent": {"applied": True}}},
+        {"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT},
+    ]
+    assert _interpret(frames, "text/event-stream").status == "ok"
+
+
+@pytest.mark.parametrize(
+    "frames",
+    [
+        [{"jsonrpc": "2.0", "id": 7, "result": _GOOD_RESULT}],
+        [{"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT}, {"jsonrpc": "2.0", "id": 1, "error": {"code": 1, "message": "x"}}],
+        [{"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT}, {"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT}],
+        [{"id": 1, "result": _GOOD_RESULT}],
+    ],
+)
+def test_an_event_stream_without_exactly_one_valid_reply_is_a_bad_response(frames: list) -> None:
+    assert _interpret(frames, "text/event-stream").status == "bad_response"

@@ -155,6 +155,10 @@ to `https://mcp.agency-check.app/pro/mcp` over Streamable HTTP: one POST, no
   Missing controls are shown as `unknown` when the reply's `gaps` is absent, null, not a list,
   or holds an entry that is not an object; only an explicit empty list is shown as `0`.
   The output always states that the manifest is **unsigned**.
+- **Reply binding.** A successful (2xx) reply is read only if it is JSON-RPC `"2.0"` with integer
+  `id` 1 and exactly one of `result` or `error`, and an `isError` that is absent or a boolean.
+  In an event stream, notifications and messages for other ids are skipped; no such reply, or
+  more than one, is `bad_response`. An HTTP error body is read only for its message.
 - **Exit codes.** `0` only when the server recorded the manifest (`applied` is true); `1` on
   "not applied" (the server answered but recorded nothing, for example because it treated the
   manifest as model-supplied), a reply whose `applied` is missing or is anything other than a
