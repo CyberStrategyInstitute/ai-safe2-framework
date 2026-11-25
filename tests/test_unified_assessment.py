@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from click.testing import CliRunner
 from safe2.cli import cli
 from safe2.configuration import initialize_project
 from safe2.contracts import validate_artifact
-from safe2.evidence.manifest import verify_manifest
+from safe2.evidence.manifest import verify_assessment_bundle, verify_manifest
 
 
 def test_default_assessment_is_honestly_incomplete_without_content_consent(tmp_path: Path) -> None:
@@ -88,3 +89,68 @@ def test_config_inspection_requires_explicit_content_consent(tmp_path: Path) -> 
     assert result.exit_code != 0
     assert "requires explicit --scan-content consent" in result.output
     assert not (tmp_path / "out").exists()
+
+
+def _manifest_assessment_args(project: Path, output: Path, *extra: str) -> list[str]:
+    return [
+        "assess",
+        str(project),
+        "--output-dir",
+        str(output),
+        "--manifest",
+        "--scan-content",
+        "--inspect-config",
+        "--no-wsl",
+        *extra,
+    ]
+
+
+def test_manifest_files_are_in_the_canonical_inventory_and_tampering_is_rejected(
+    tmp_path: Path,
+) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    initialize_project(project, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    result = CliRunner().invoke(cli, _manifest_assessment_args(project, output))
+    assert result.exit_code == 0, result.output
+
+    inventory = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    records = {row["path"]: row for row in inventory["artifacts"]}
+    for name in (
+        "aisafe2-project-manifest-1.json",
+        "manifest-collection-notes.json",
+    ):
+        assert name in records
+        assert records[name]["sha256"] == hashlib.sha256((output / name).read_bytes()).hexdigest()
+    assert verify_assessment_bundle(output) == "valid"
+
+    notes = output / "manifest-collection-notes.json"
+    notes.write_bytes(notes.read_bytes() + b"tampered")
+    assert verify_assessment_bundle(output) == "invalid"
+
+
+def test_external_manifest_has_a_bound_receipt_and_is_verified_by_the_inventory(
+    tmp_path: Path,
+) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    initialize_project(project, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+    result = CliRunner().invoke(
+        cli, _manifest_assessment_args(project, output, "--manifest-out", str(external))
+    )
+    assert result.exit_code == 0, result.output
+
+    receipt = json.loads((output / "manifest-receipt.json").read_text(encoding="utf-8"))
+    assert receipt["manifest_path"] == str(external)
+    assert receipt["manifest_sha256"] == hashlib.sha256(external.read_bytes()).hexdigest()
+    inventory = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    records = {row["path"]: row for row in inventory["artifacts"]}
+    assert str(external) in records
+    assert records[str(external)]["sha256"] == receipt["manifest_sha256"]
+    assert verify_manifest(inventory, bundle_dir=output) == "valid"
+
+    external.write_bytes(external.read_bytes() + b"tampered")
+    assert verify_manifest(inventory, bundle_dir=output) == "invalid"

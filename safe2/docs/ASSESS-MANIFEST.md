@@ -1,7 +1,9 @@
 # Project manifest for hosted assessment (`safe2 assess --manifest`)
 
 `safe2 assess --manifest` runs the normal [unified assessment](UNIFIED-ASSESSMENT.md)
-and then writes one extra artifact, `aisafe2-project-manifest-1.json`
+and stages the hosted-assessment artifacts before sealing and publishing the
+canonical `manifest.json` inventory. It writes
+`aisafe2-project-manifest-1.json`
 (`aisafe2-project-manifest/1`): the facts about your agents, MCP servers, hooks,
 permissions, and config files that the hosted Tarvin assessment turns into a
 governance record.
@@ -23,6 +25,7 @@ That writes the usual evidence bundle plus, inside it:
 |---|---|
 | `aisafe2-project-manifest-1.json` | The manifest. Validated against the schema before it is written. |
 | `manifest-collection-notes.json` | Local only. Why each unfavourable default or omitted key was used, and which files were read or skipped. Never sent. |
+| `manifest-receipt.json` | Only with `--manifest-out`: a local binding of the external manifest path and SHA-256. |
 
 To send it, set the key in your environment and add `--post`:
 
@@ -33,7 +36,9 @@ safe2 assess . --manifest --scan-content --inspect-config --post
 
 Use `--manifest-out PATH` to write the manifest somewhere other than the bundle
 (a relative path resolves from your current directory; an existing file is never
-overwritten).
+overwritten). The bundle includes `manifest-receipt.json` with the external path
+and SHA-256, and the canonical inventory includes the external file's path and
+hash so normal bundle verification detects later tampering.
 
 ## Consent
 

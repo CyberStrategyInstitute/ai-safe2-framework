@@ -11,7 +11,6 @@ import click
 
 from safe2.assessment import AssessmentError, run_assessment
 from safe2.manifest import post as manifest_post
-from safe2.manifest.collect import ManifestCollectionError, ManifestValidationError
 from safe2.manifest.post import (
     UNSIGNED_NOTICE,
     PostError,
@@ -21,7 +20,7 @@ from safe2.manifest.post import (
     post_manifest,
     require_key,
 )
-from safe2.manifest.workflow import ManifestArtifact, build_and_write
+from safe2.manifest.workflow import ManifestArtifact, build_and_write  # noqa: F401 - compatibility patch point
 from safe2.secure_io import PublishedCleanupError
 
 _NAMED_ESCAPES = {"\n": "\\n", "\r": "\\r", "\t": "\\t"}
@@ -120,32 +119,32 @@ def assess_command(
             scan_content=scan_content,
             inspect_config=inspect_config,
             include_wsl=wsl,
+            include_manifest=manifest,
+            manifest_out=manifest_out,
         )
     except (AssessmentError, OSError, ValueError) as exc:
         raise click.ClickException(str(exc)) from exc
 
-    produced: ManifestArtifact | None = None
+    produced: ManifestArtifact | None = result.pop("manifest_artifact", None)
+    manifest_error = result.pop("manifest_error", None)
     outcome: PostOutcome | None = None
     if manifest:
-        try:
-            produced = build_and_write(
-                target.resolve(),
-                bundle_dir=Path(result["output_dir"]),
-                config_path=config_path,
-                manifest_out=manifest_out,
-            )
-        except PublishedCleanupError as exc:
+        if isinstance(manifest_error, PublishedCleanupError) and produced is not None:
             raise click.ClickException(
-                f"The manifest was written to {_terminal_text(exc.path)} and is complete, but its staging file "
-                f"{_terminal_text(exc.temporary)} could not be removed ({_terminal_text(exc.__cause__)}). "
+                f"The manifest was written to {_terminal_text(produced.path)} and is complete, but its staging file "
+                f"{_terminal_text(manifest_error.temporary)} could not be removed ({_terminal_text(manifest_error.__cause__)}). "
                 f"The collection notes were kept in {_terminal_text(result['output_dir'])}. Remove the "
                 "leftover file by hand. Nothing was sent."
-            ) from exc
-        except (ManifestCollectionError, ManifestValidationError, OSError, ValueError) as exc:
+            ) from manifest_error
+        if manifest_error is not None:
             raise click.ClickException(
-                f"{_terminal_text(exc)}. The evidence bundle was kept at {_terminal_text(result['output_dir'])} and no manifest "
+                f"{_terminal_text(manifest_error)}. The evidence bundle was kept at {_terminal_text(result['output_dir'])} and no manifest "
                 "was written; fix the cause and rerun with a new --output-dir."
-            ) from exc
+            ) from manifest_error
+        if produced is None:
+            raise click.ClickException(
+                "manifest collection produced no artifact; the evidence bundle was kept and nothing was sent"
+            )
         if post:
             if key is None:
                 outcome = PostOutcome("skipped_no_key")
@@ -191,6 +190,7 @@ def _manifest_summary(produced: ManifestArtifact) -> dict[str, Any]:
         "schema_validated": True,
         "signed": False,
         "collection_notes": str(produced.notes_path),
+        "external_receipt": str(produced.receipt_path) if produced.receipt_path else None,
     }
 
 

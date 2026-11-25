@@ -50,6 +50,8 @@ SCHEMA_CONTRACTS = {
     "safe2.friction.v1": "friction-event-v1",
     "safe2.friction-summary.v1": "friction-summary-v1",
     "safe2.run-manifest.v1": "run-manifest-v1",
+    "aisafe2-project-manifest/1": "aisafe2-project-manifest-1",
+    "safe2.external-manifest-receipt.v1": "external-manifest-receipt-v1",
     "safe2.nexus-evidence.v1": "nexus-evidence-v1",
     "safe2.skillspector-evidence.v1": "skillspector-evidence-v1",
 }
@@ -61,13 +63,42 @@ def _canonical_digest(value: dict[str, Any], excluded: str) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def verify_manifest(manifest: dict[str, Any]) -> str:
+def verify_manifest(manifest: dict[str, Any], *, bundle_dir: Path | None = None) -> str:
     digest = manifest.get("integrity_sha256")
     if digest is None:
         return "not_present"
     if not isinstance(digest, str) or len(digest) != 64:
         return "invalid"
-    return "valid" if digest == _canonical_digest(manifest, "integrity_sha256") else "invalid"
+    if digest != _canonical_digest(manifest, "integrity_sha256"):
+        return "invalid"
+    if bundle_dir is None:
+        return "valid"
+    for artifact in manifest.get("artifacts", []):
+        path_value = artifact.get("path")
+        expected = artifact.get("sha256")
+        if not isinstance(path_value, str) or not isinstance(expected, str):
+            return "invalid"
+        path = Path(path_value)
+        if not path.is_absolute():
+            path = bundle_dir / path
+        try:
+            actual = hashlib.sha256(read_regular_bounded(path, limit=20_000_000)).hexdigest()
+        except (OSError, ValueError):
+            return "invalid"
+        if actual != expected:
+            return "invalid"
+    return "valid"
+
+
+def verify_assessment_bundle(bundle_dir: Path) -> str:
+    """Verify the canonical run manifest and every byte it inventories."""
+    try:
+        manifest = json.loads((bundle_dir / "manifest.json").read_bytes())
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return "invalid"
+    if not isinstance(manifest, dict):
+        return "invalid"
+    return verify_manifest(manifest, bundle_dir=bundle_dir)
 
 
 def _artifact_record(path: Path, *, max_bytes: int) -> dict[str, Any]:

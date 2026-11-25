@@ -368,7 +368,9 @@ def test_named_pipe_under_collection_root_is_rejected_without_blocking(tmp_path:
             "    print(type(exc).__name__)",
         ]
     )
-    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=2)
+    result = subprocess.run(
+        [sys.executable, "-c", code], check=False, capture_output=True, text=True, timeout=2
+    )
     assert result.returncode == 0
     assert "ManifestCollectionError" in result.stdout
 

@@ -9,6 +9,7 @@ import shutil
 import stat
 import tempfile
 import uuid
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -139,6 +140,8 @@ def run_assessment(
     scan_content: bool,
     inspect_config: bool,
     include_wsl: bool,
+    include_manifest: bool = False,
+    manifest_out: Path | None = None,
 ) -> dict[str, Any]:
     """Run the bounded golden path and atomically publish a reviewable evidence bundle."""
     root = root.absolute()
@@ -199,12 +202,68 @@ def run_assessment(
         scan = _project_scan(root, enabled=content_enabled, max_files=config["limits"]["max_files"])
         _write_json(staging / "environment.json", discovery)
         _write_json(staging / "project-scan.json", scan)
+
+        # Hosted-manifest files must exist in staging before the canonical run
+        # inventory is created.  If collection fails, retain the ordinary
+        # assessment bundle and report the failure after publication, matching
+        # the command's existing recoverable-bundle behavior.
+        manifest_artifact = None
+        manifest_error: BaseException | None = None
+        if include_manifest:
+            from safe2.manifest.collect import ManifestCollectionError, ManifestValidationError
+            from safe2.manifest.workflow import build_and_write
+            from safe2.secure_io import PublishedCleanupError
+
+            try:
+                if manifest_out is not None and manifest_out.absolute() == (
+                    selected_output / "manifest-collection-notes.json"
+                ).absolute():
+                    raise ValueError(
+                        f"--manifest-out must not be the collection notes file {selected_output / 'manifest-collection-notes.json'}; "
+                        "the notes and the manifest are separate files"
+                    )
+                manifest_artifact = build_and_write(
+                    root,
+                    bundle_dir=staging,
+                    config_path=config_path,
+                    manifest_out=manifest_out,
+                )
+            except (ManifestCollectionError, ManifestValidationError, OSError, ValueError) as exc:
+                manifest_error = exc
+                manifest_path = staging / "aisafe2-project-manifest-1.json"
+                notes_path = staging / "manifest-collection-notes.json"
+                if isinstance(exc, PublishedCleanupError) and manifest_path.is_file() and notes_path.is_file():
+                    from safe2.manifest.workflow import ManifestArtifact
+
+                    body = manifest_path.read_bytes()
+                    manifest_artifact = ManifestArtifact(
+                        json.loads(body),
+                        manifest_path,
+                        hashlib.sha256(body).hexdigest(),
+                        notes_path,
+                        staging / "manifest-receipt.json"
+                        if (staging / "manifest-receipt.json").is_file()
+                        else None,
+                    )
+
+        inventory_paths = [staging / "environment.json", staging / "project-scan.json"]
+        if manifest_artifact is not None:
+            inventory_paths.extend(
+                [
+                    manifest_artifact.path,
+                    manifest_artifact.notes_path,
+                    *([manifest_artifact.receipt_path] if manifest_artifact.receipt_path else []),
+                ]
+            )
         manifest = create_manifest(
-            (staging / "environment.json", staging / "project-scan.json"),
+            tuple(path for path in inventory_paths if path is not None),
             subject_id=config["project"].get("name", root.name),
         )
-        for record in manifest["artifacts"]:
-            record["path"] = Path(record["path"]).name
+        for record, source in zip(manifest["artifacts"], inventory_paths, strict=True):
+            if manifest_artifact is not None and source == manifest_artifact.path and manifest_out is not None:
+                record["path"] = str(manifest_artifact.path)
+            else:
+                record["path"] = source.name
         manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
         if validate_artifact("run-manifest-v1", manifest):
             raise AssessmentError("evidence manifest failed its packaged contract")
@@ -315,7 +374,27 @@ def run_assessment(
             os.replace(staging, selected_output)
         except FileExistsError as exc:
             raise AssessmentError(f"output directory already exists: {selected_output}") from exc
-        return {"assessment": assessment, "output_dir": str(selected_output)}
+        if manifest_artifact is not None:
+            manifest_artifact = replace(
+                manifest_artifact,
+                path=(
+                    manifest_artifact.path
+                    if manifest_out is not None
+                    else selected_output / "aisafe2-project-manifest-1.json"
+                ),
+                notes_path=selected_output / "manifest-collection-notes.json",
+                receipt_path=(
+                    selected_output / "manifest-receipt.json"
+                    if manifest_artifact.receipt_path is not None
+                    else None
+                ),
+            )
+        return {
+            "assessment": assessment,
+            "output_dir": str(selected_output),
+            "manifest_artifact": manifest_artifact,
+            "manifest_error": manifest_error,
+        }
     except Exception:
         shutil.rmtree(staging, ignore_errors=True)
         raise

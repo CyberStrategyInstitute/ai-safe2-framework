@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,7 @@ from safe2.secure_io import PublishedCleanupError, write_new_atomic
 
 MANIFEST_FILENAME = "aisafe2-project-manifest-1.json"
 NOTES_FILENAME = "manifest-collection-notes.json"
+RECEIPT_FILENAME = "manifest-receipt.json"
 
 
 @dataclass(frozen=True)
@@ -26,6 +28,7 @@ class ManifestArtifact:
     path: Path
     sha256: str
     notes_path: Path
+    receipt_path: Path | None = None
 
 
 def build_and_write(
@@ -52,6 +55,7 @@ def build_and_write(
     digest = hashlib.sha256(body).hexdigest()
     manifest_path = manifest_out.absolute() if manifest_out is not None else bundle_dir / MANIFEST_FILENAME
     notes_path = bundle_dir / NOTES_FILENAME
+    receipt_path = bundle_dir / RECEIPT_FILENAME if manifest_out is not None else None
     if manifest_path.resolve() == notes_path.resolve():
         raise ValueError(
             f"--manifest-out must not be the collection notes file {notes_path}; "
@@ -62,6 +66,19 @@ def build_and_write(
     # if the manifest cannot be written. The one exception is a manifest that was published and
     # only its staging link could not be removed: the manifest then exists, so the notes that
     # explain it stay with it and the error says so.
+    receipt_body: bytes | None = None
+    if receipt_path is not None:
+        receipt: dict[str, Any] = {
+            "schema_version": "safe2.external-manifest-receipt.v1",
+            "manifest_path": str(manifest_path),
+            "manifest_sha256": digest,
+        }
+        receipt["integrity_sha256"] = hashlib.sha256(
+            json.dumps(
+                receipt, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")
+        ).hexdigest()
+        receipt_body = (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
     try:
         write_new_atomic(notes_path, render_notes(collection.notes, digest))
     except PublishedCleanupError as exc:
@@ -69,10 +86,14 @@ def build_and_write(
         notes_path.unlink(missing_ok=True)
         raise OSError(f"could not finish writing {notes_path}: {exc.__cause__}") from exc
     try:
+        if receipt_path is not None and receipt_body is not None:
+            write_new_atomic(receipt_path, receipt_body)
         write_new_atomic(manifest_path, body)
     except PublishedCleanupError:
         raise
     except BaseException:
         notes_path.unlink(missing_ok=True)
+        if receipt_path is not None:
+            receipt_path.unlink(missing_ok=True)
         raise
-    return ManifestArtifact(collection.manifest, manifest_path, digest, notes_path)
+    return ManifestArtifact(collection.manifest, manifest_path, digest, notes_path, receipt_path)
