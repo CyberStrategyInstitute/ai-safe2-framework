@@ -80,11 +80,14 @@ skipping it could hide a permissive setting. In particular a symlinked `~/.claud
 argument count, pinned digest, environment and header **names**, auth type, URL
 host). Environment values, header values, and arguments are not part of it.
 
-`auth_type` counts an authentication field only when it is positively enabled: `true`, a
-non-empty string that is not an off word (`false`, `0`, `no`, `off`, `none`, `null`,
-`disabled`), or a non-empty object whose `enabled`, if present, is `true`. `"oauth": false`,
-`"tls": null`, `"client_cert": ""`, `{}`, a header or secret-named environment entry with an
-empty or null value, and any other form report `none` rather than a positive claim.
+`auth_type` needs each kind's own evidence; presence of a key is never enough.
+`oauth` needs `"oauth": true`, an `oauth` object with a setting other than `enabled` (and
+`enabled`, if present, `true`), `"auth": "oauth"`, or an `https` `authorization_server` URL.
+`mtls` needs a client certificate: a `client_cert` or `client_certificate` string, or a `tls` or
+`mtls` object that names one (`cert`, `client_cert`, `cert_file`, ...); `tls: true` or a TLS
+section without a certificate is ordinary TLS. `bearer` and `api_key` need a string value for the
+token, header, or secret-named environment entry. `false`, null, empty strings, on/off words,
+numbers, lists, and any other shape report `none` rather than a positive claim.
 
 ### Flags are heuristics
 

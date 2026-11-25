@@ -533,38 +533,66 @@ def _mapping(value: object) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-_DISABLED_WORDS = {"", "false", "0", "no", "off", "none", "null", "disabled"}
+_DISABLED_WORDS = {"", "false", "0", "no", "off", "none", "null", "disabled", "true", "yes", "on", "enabled"}
+_CLIENT_CERT_KEYS = ("cert", "certificate", "client_cert", "client_certificate", "cert_file", "certfile", "cert_path")
 
 
-def _enabled(value: object) -> bool:
-    """Whether a config value positively turns a setting on.
+def _text_value(value: object) -> bool:
+    """A string that names something (a path, token reference, or header value), not a switch word.
 
-    Only `true`, a non-empty string that is not an off word, or a non-empty mapping whose `enabled`
-    (if present) is `true` counts. `false`, null, `0`, `""`, `{}`, a list, or any other form is not
-    evidence that authentication is configured, so it never yields a positive `auth_type`.
+    Booleans, numbers, objects, lists, empty strings, and on/off words are not evidence.
     """
-    if value is True:
+    return isinstance(value, str) and value.strip().lower() not in _DISABLED_WORDS
+
+
+def _switched_on(section: dict[str, Any]) -> bool:
+    return section.get("enabled", True) is True
+
+
+def _oauth_configured(raw: dict[str, Any]) -> bool:
+    oauth = raw.get("oauth")
+    if oauth is True:
         return True
-    if isinstance(value, str):
-        return value.strip().lower() not in _DISABLED_WORDS
-    if isinstance(value, dict):
-        return bool(value) and value.get("enabled", True) is True
+    if isinstance(oauth, dict) and _switched_on(oauth) and any(key != "enabled" for key in oauth):
+        return True
+    if isinstance(raw.get("auth"), str) and raw["auth"].strip().lower() == "oauth":
+        return True
+    server = raw.get("authorization_server")
+    if isinstance(server, str):
+        parts = urlsplit(server.strip())
+        return parts.scheme == "https" and bool(parts.hostname)
+    return False
+
+
+def _mtls_configured(raw: dict[str, Any]) -> bool:
+    """mTLS needs a client certificate. `tls: true` or a TLS section without one is ordinary TLS."""
+    if any(_text_value(raw.get(key)) for key in ("client_cert", "client_certificate")):
+        return True
+    for key in ("tls", "mtls"):
+        section = raw.get(key)
+        if (
+            isinstance(section, dict)
+            and _switched_on(section)
+            and any(_text_value(section.get(name)) for name in _CLIENT_CERT_KEYS)
+        ):
+            return True
     return False
 
 
 def _auth_type(raw: dict[str, Any], transport: str) -> str:
+    """The authentication a server entry evidences, or `none`.
+
+    Each kind has its own contract; a key that is present, `false`, null, empty, or of an unknown
+    shape is not evidence, so it never yields a positive `auth_type`.
+    """
     headers = _mapping(raw.get("headers") or raw.get("http_headers"))
-    header_names = {str(key).lower() for key, value in headers.items() if _enabled(value)}
-    env_names = {str(key).lower() for key, value in _mapping(raw.get("env")).items() if _enabled(value)}
-    if (
-        _enabled(raw.get("oauth"))
-        or str(raw.get("auth", "")).lower() == "oauth"
-        or _enabled(raw.get("authorization_server"))
-    ):
+    header_names = {str(key).lower() for key, value in headers.items() if _text_value(value)}
+    env_names = {str(key).lower() for key, value in _mapping(raw.get("env")).items() if _text_value(value)}
+    if _oauth_configured(raw):
         return "oauth"
-    if any(_enabled(raw.get(key)) for key in ("tls", "client_cert", "client_certificate", "mtls")):
+    if _mtls_configured(raw):
         return "mtls"
-    if "authorization" in header_names or any(_enabled(raw.get(key)) for key in ("bearer_token", "bearer_token_env_var")):
+    if "authorization" in header_names or any(_text_value(raw.get(key)) for key in ("bearer_token", "bearer_token_env_var")):
         return "bearer"
     if any(term in name for name in header_names for term in ("api-key", "apikey", "api_key", "token")):
         return "api_key"

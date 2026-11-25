@@ -624,7 +624,11 @@ def test_a_disabled_oauth_field_does_not_hide_a_real_bearer_header(tmp_path: Pat
     [
         ({"oauth": True}, "oauth"),
         ({"oauth": {"client_id": "x"}}, "oauth"),
-        ({"oauth": {"enabled": True}}, "oauth"),
+        ({"oauth": {"enabled": True, "client_id": "x"}}, "oauth"),
+        ({"authorization_server": "https://as.example/"}, "oauth"),
+        ({"mtls": {"client_certificate": "/c.pem"}}, "mtls"),
+        ({"tls": {"cert_file": "/c.pem", "enabled": True}}, "mtls"),
+        ({"bearer_token": "${TOKEN}"}, "bearer"),
         ({"auth": "OAuth"}, "oauth"),
         ({"authorization_server": "https://as.example"}, "oauth"),
         ({"tls": {"cert": "c"}}, "mtls"),
@@ -768,3 +772,40 @@ def test_a_disambiguated_name_that_equals_another_name_fails(tmp_path: Path) -> 
     write(project, ".claude/agents/c.md", agent_file("dup [x/.claude/agents/a.md]", "Read"))
     with pytest.raises(ManifestCollectionError, match="share a name"):
         collect(project, tmp_path / "home")
+
+
+# --- a positive authentication claim needs the field's own evidence (pre-push gate, C2/C3) -------
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"oauth": "garbage"},
+        {"oauth": "true"},
+        {"oauth": 1},
+        {"oauth": {"enabled": True}},
+        {"oauth": ["x"]},
+        {"authorization_server": "not a url"},
+        {"authorization_server": "http://as.example"},
+        {"authorization_server": True},
+        {"tls": True},
+        {"mtls": True},
+        {"tls": {"enabled": True}},
+        {"tls": {"verify": True, "ca": "/ca.pem"}},
+        {"mtls": "on"},
+        {"mtls": {"cert": ""}},
+        {"mtls": {"cert": True}},
+        {"client_cert": True},
+        {"client_cert": {"path": "/c.pem"}},
+        {"bearer_token": True},
+        {"bearer_token": {"value": "x"}},
+        {"headers": {"Authorization": True}},
+        {"headers": {"Authorization": {"value": "x"}}},
+        {"headers": {"X-Api-Key": 1}},
+    ],
+)
+def test_a_malformed_positive_auth_shape_reports_no_authentication(tmp_path: Path, fields: dict) -> None:
+    project = tmp_path / "p"
+    write(project, ".mcp.json", json.dumps({"mcpServers": {"s": {"url": "https://x.example/mcp", **fields}}}))
+    servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
+    assert servers["s"]["auth_type"] == "none"
