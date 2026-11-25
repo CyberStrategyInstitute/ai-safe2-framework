@@ -179,7 +179,8 @@ No manifest is written, and the bundle is kept, when:
 - a project or user-level config file is unparseable, unreadable, or larger than `limits.max_file_bytes`;
 - there are more than 200 agents, MCP servers, or distinct hooks, more than 500 config
   files, or an agent has more than 500 tools;
-- an agent definition's frontmatter does not close with `---` within its first 200 lines
+- an agent definition's frontmatter (opened by `---` at the start of the first line; an indented
+  opening `---` is not frontmatter, so its tools are undeclared) does not close with `---` within its first 200 lines
   (a `tools:` or `permissionMode:` line after the cut-off would be silently lost). Only a
   `---` at the start of a line closes it; an indented `---` is content, so it never ends
   the block early (an indented `---` that follows a read key is rejected as a continuation);
@@ -189,7 +190,8 @@ No manifest is written, and the bundle is kept, when:
   a nested list, a tag, anchor or alias, an unclosed quote or bracket, an unbalanced
   parenthesis in a tool entry (a `(` that never closes, or a `)` with no `(`, in an inline,
   flow-list or block-list entry of `tools` or `disallowedTools`; a `)` inside quotes is not
-  counted, so a quoted entry may hold one), text after a quoted value, a repeated key, a read key
+  counted, so a quoted entry may hold one), text after a quoted value, a repeated key, a read key with a stray quote (`tools"`, `'tools`;
+  `"tools"` is fine), a read key
   written without a `:` (`tools` alone on a line, even before a list), a `tools` entry
   that is not a readable tool name, or a quote inside an unquoted tool entry that can be
   read two ways. For example `tools: [Bash(echo "*), Task]` read one way drops `Task`, and

@@ -358,6 +358,19 @@ def _parse_frontmatter(text: str, display: str) -> dict[str, Any]:
             f"{display}: frontmatter {reason}; the manifest would silently omit or misread an agent field"
         )
 
+    def mapping_key(raw: str) -> str:
+        """A key exactly as YAML reads it: plain, or wholly single- or double-quoted.
+
+        A stray quote (`tools"`, `"tools`) makes a different key in YAML, so it is never trimmed into
+        a read key; such a key that would trim to one fails instead of being silently skipped.
+        """
+        text = raw.strip()
+        if len(text) >= 2 and text[0] in "'\"" and text[-1] == text[0]:
+            return _unquote(text, fail)
+        if text.strip("'\"") != text and text.strip("'\"") in _FRONTMATTER_KEYS:
+            fail(f"has a malformed quoted key `{text.strip(chr(39) + chr(34))}`")
+        return text
+
     def list_item(text: str) -> str:
         # A flow or block list item is its own YAML scalar: `[Read, null]` holds a null, not a tool.
         if not text.strip().startswith(("'", '"')) and _plain_non_string(text):
@@ -381,7 +394,8 @@ def _parse_frontmatter(text: str, display: str) -> dict[str, Any]:
         return [_unquote(part, fail) for part in _split_top_level(value, fail)]
 
     lines = text.removeprefix("\ufeff").splitlines()
-    if not lines or lines[0].strip() != "---":
+    # Like the closing one, the opening `---` must start at column 0; an indented one is not frontmatter.
+    if not lines or lines[0].rstrip() != "---":
         return {}
     values: dict[str, Any] = {}
     inline: set[str] = set()
@@ -415,7 +429,7 @@ def _parse_frontmatter(text: str, display: str) -> dict[str, Any]:
                 fail(f"has `{key.strip()}` without a `:`")
             current = None
             continue
-        current = key.strip().strip("'\"")
+        current = mapping_key(key)
         if current not in _FRONTMATTER_KEYS:
             continue
         if current in values:

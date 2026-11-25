@@ -494,3 +494,36 @@ def test_a_null_tools_value_inherits_like_an_omitted_one(tmp_path: Path) -> None
 def test_greptile_escaped_permission_mode_example_fails_instead_of_hiding_bypass(tmp_path: Path) -> None:
     # Greptile P1 at 9c9fea5: YAML reads this as bypassPermissions; the old reader made it bypassPermu0069ssions.
     assert "escape" in rejected(tmp_path, 'tools: [Read]\npermissionMode: "bypassPerm\\u0069ssions"\n')
+
+
+# --- keys and the opening delimiter are read exactly, never normalized (pre-push gate, C3) -------
+
+
+@pytest.mark.parametrize("key", ['tools"', "tools'", '"tools', "'tools", "\"tools'", "'tools\""])
+def test_a_malformed_quoted_read_key_fails_instead_of_becoming_the_key(tmp_path: Path, key: str) -> None:
+    assert "key" in rejected(tmp_path, f"{key}: [Read]\n")
+
+
+@pytest.mark.parametrize("key", ['"tools"', "'tools'"])
+def test_a_properly_quoted_read_key_is_that_key(key: str) -> None:
+    assert _parse_frontmatter(f"---\n{key}: [Read]\n---\n", "x.md") == {"tools": ["Read"]}
+
+
+def test_a_malformed_quoted_key_that_is_not_read_is_still_ignored() -> None:
+    assert _parse_frontmatter("---\ncolor\": blue\ntools: [Read]\n---\n", "x.md") == {"tools": ["Read"]}
+
+
+@pytest.mark.parametrize("opening", [" ---", "\t---", "  ---  "])
+def test_an_indented_opening_delimiter_is_not_frontmatter(opening: str) -> None:
+    assert _parse_frontmatter(f"{opening}\ntools: [Read]\n---\n", "x.md") == {}
+
+
+def test_an_indented_opening_delimiter_leaves_the_tools_undeclared(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/w.md", " ---\nname: w\ntools: [Read]\n---\nbody\n")
+    result = {a["name"]: a for a in collect(project, tmp_path / "home").manifest["agents"]}["w"]
+    assert result["can_spawn_subagents"] is True and result["sends_externally"] is True
+
+
+def test_trailing_whitespace_after_the_opening_delimiter_is_still_frontmatter() -> None:
+    assert _parse_frontmatter("---  \ntools: [Read]\n---\n", "x.md") == {"tools": ["Read"]}
