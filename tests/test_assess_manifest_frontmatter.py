@@ -489,3 +489,8 @@ def test_a_null_tools_value_inherits_like_an_omitted_one(tmp_path: Path) -> None
     write(project, ".claude/agents/n.md", "---\nname: n\ntools: null\n---\n")
     result = {a["name"]: a for a in collect(project, tmp_path / "home").manifest["agents"]}["n"]
     assert result["tools"] == ["Task"] and result["can_spawn_subagents"] is True
+
+
+def test_greptile_escaped_permission_mode_example_fails_instead_of_hiding_bypass(tmp_path: Path) -> None:
+    # Greptile P1 at 9c9fea5: YAML reads this as bypassPermissions; the old reader made it bypassPermu0069ssions.
+    assert "escape" in rejected(tmp_path, 'tools: [Read]\npermissionMode: "bypassPerm\\u0069ssions"\n')
