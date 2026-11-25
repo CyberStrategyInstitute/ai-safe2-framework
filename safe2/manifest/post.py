@@ -189,14 +189,26 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
     try:
         if "text/event-stream" in content_type:
             replies: list[dict[str, Any]] = []
+            data_lines: list[str] = []
+
+            def consume_event() -> None:
+                if not data_lines:
+                    return
+                try:
+                    message = json.loads("\n".join(data_lines))
+                except json.JSONDecodeError:
+                    data_lines.clear()
+                    return  # a keep-alive or comment frame is not the reply
+                data_lines.clear()
+                if accept(message):
+                    replies.append(message)
+
             for line in text.splitlines():
                 if line.startswith("data:"):
-                    try:
-                        message = json.loads(line[5:].strip())
-                    except json.JSONDecodeError:
-                        continue  # a keep-alive or comment frame is not the reply
-                    if accept(message):
-                        replies.append(message)
+                    data_lines.append(line[5:].lstrip())
+                elif not line.strip():
+                    consume_event()
+            consume_event()
             return replies[0] if len(replies) == 1 or (replies and not strict) else None
         message = json.loads(text)
     except (json.JSONDecodeError, RecursionError):

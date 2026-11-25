@@ -146,13 +146,16 @@ def assess_command(
                 f"{_terminal_text(exc)}. The evidence bundle was kept at {_terminal_text(result['output_dir'])} and no manifest "
                 "was written; fix the cause and rerun with a new --output-dir."
             ) from exc
-        if post and key is not None:
-            try:
-                outcome = post_manifest(produced.manifest, key=key)
-            except PostError as exc:
-                raise click.ClickException(
-                    f"{_terminal_text(exc)}. The manifest was written to {_terminal_text(produced.path)} and was not sent."
-                ) from exc
+        if post:
+            if key is None:
+                outcome = PostOutcome("skipped_no_key")
+            else:
+                try:
+                    outcome = post_manifest(produced.manifest, key=key)
+                except PostError as exc:
+                    raise click.ClickException(
+                        f"{_terminal_text(exc)}. The manifest was written to {_terminal_text(produced.path)} and was not sent."
+                    ) from exc
 
     if fmt == "json":
         payload = dict(result)
@@ -204,6 +207,14 @@ def _post_summary(
             "unsigned_notice": UNSIGNED_NOTICE,
             "manual_call": manual_call_hint(produced.path)[-1],
         }
+    if outcome.status == "skipped_no_key":
+        return {
+            "requested": True,
+            "sent": False,
+            "status": outcome.status,
+            "unsigned_notice": UNSIGNED_NOTICE,
+            "manual_call": manual_call_hint(produced.path)[-1],
+        }
     return {
         "requested": True,
         "sent": True,
@@ -233,7 +244,7 @@ def _echo_manifest(
         click.echo("Nothing was sent. Add --post to send it to hosted Tarvin.")
         return
     click.echo(UNSIGNED_NOTICE)
-    if outcome is None:
+    if outcome is None or outcome.status == "skipped_no_key":
         for line in manual_call_hint(produced.path):
             click.echo(_terminal_text(line))
         return

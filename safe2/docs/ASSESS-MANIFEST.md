@@ -74,7 +74,7 @@ skipping it could hide a permissive setting. In particular a symlinked `~/.claud
 | `mcp_servers[]` | Name, transport, `auth_type`, `pinned_digest` (a SHA-256 found in the arguments, such as `image@sha256:<hex>`; a version number is not a digest), and `config_digest`. |
 | `hooks[]` | Event name and the SHA-256 of the command. The command itself is never kept. |
 | `permissions` | Most permissive mode found, rule counts, and a digest of the rules. |
-| `config_files[]` | Relative path (`~/...` for user-level files), SHA-256, and `secret_findings`, a count of lines that match a secret pattern. The matched text is never kept. |
+| `config_files[]` | Project-relative path (or `~/...` for user-level files), SHA-256, and `secret_findings`, a count of lines that match a secret pattern. The matched text is never kept. When the project root is the user home, a physical file found in both scopes is processed once and the user-level `~/...` scope wins. |
 | `ci_gate` | Omitted. CI is not inspected, because collection opens no network connection. The server treats an omitted key as unknown. |
 
 `config_digest` hashes a redacted structure (name, transport, command basename,
@@ -113,8 +113,10 @@ the flags are relied on.
   for every configured MCP server); no built-in names are invented. `runs_unattended` is not a
   tool-derived flag and keeps its own signals. The local notes record `tools_status: "undeclared"`
   and the reason for each flag. Declare `tools:` on the agent to get flags derived from its names.
-- Only a bare tool name in the `ask` list counts as an approval point. `Bash(git push:*)`
-  covers a subset of uses and is not counted.
+- Only a bare tool name in the `ask` list counts as an approval point. The point is reported only
+  when every available declared tool in that category is covered by a bare ask rule; a Gmail ask
+  does not cover an available Slack sender. An undeclared tool set is unknown, so it has no positive
+  approval-point claim. `Bash(git push:*)` covers a subset of uses and is not counted.
 - Likewise only a bare name in an agent's `disallowedTools` or in a settings `deny` list removes
   a tool. `disallowedTools: [Bash(git log:*)]` restricts some uses of Bash, so `Bash` stays in
   the agent's tools.
@@ -151,7 +153,7 @@ to `https://mcp.agency-check.app/pro/mcp` over Streamable HTTP: one POST, no
   field names, and list items) before it is shortened, shown, or returned in `--format json`.
   A reply nested too deeply to check is reported as `bad_response` and not shown.
 - **No key.** The manifest path and the exact one-line call are printed and the command
-  exits 0. It does not prompt.
+  exits 1 because explicit `--post` did not record a manifest. It does not prompt or send.
 - **Retries.** One retry, only on a connect error or a connect timeout, both of which fail before any
   request byte is sent. Never on a 4xx, 5xx, or a read or write timeout.
   Redirects are not followed, so the key never travels to another URL.
@@ -170,7 +172,7 @@ to `https://mcp.agency-check.app/pro/mcp` over Streamable HTTP: one POST, no
   manifest as model-supplied), a reply whose `applied` is missing or is anything other than a
   boolean (reported as `bad_response`), `pro_required` (prints the upgrade URL), `invalid_manifest`
   (prints the schema paths), a rejected key, an HTTP error, or a network failure. The local
-  manifest is kept in every case. With no key, `--post` sends nothing and exits `0`.
+  manifest is kept in every case. With no key, explicit `--post` sends nothing and exits `1`.
 
 ## Fails closed
 

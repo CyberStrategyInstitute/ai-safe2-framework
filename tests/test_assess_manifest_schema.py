@@ -28,11 +28,9 @@ from safe2.manifest.collect import (
     validate_manifest,
 )
 
-# SHA-256 of the packaged schema. It matches the hosted schema at Tarvin main
-# 372307338aed81bd1f3ffa3349038e9093fa0e96 except for the top-level `description`, which
-# carries the unreleased CLI wording; the parity test below constrains that single
-# metadata-field delta.
-VENDORED_SHA256 = "8ba842d2e9864f038e87b4e5c766eeb6a5157ba370cbf0060fd88539a1469cee"
+# SHA-256 of the packaged schema. The hosted schema parity check below allows only the
+# coordinated CLI wording and path-form descriptions to differ as documentation metadata.
+VENDORED_SHA256 = "2d8008e565c8bc7ffb046a390887244bf02d43cf344f78e9ba23653b94666e53"
 SERVER_SCHEMA_ENV = "SAFE2_SERVER_SCHEMA"
 SERVER_SCHEMA_DEFAULT = Path("/workspace/wt-tarvin-next/schemas/aisafe2-project-manifest-1.json")
 
@@ -73,6 +71,9 @@ def test_vendored_schema_differs_from_the_hosted_schema_only_by_cli_name() -> No
     # The hosted description may still carry the pre-rename CLI wording or already match.
     assert "safe2 assess --" in hosted["description"]
     hosted["description"] = packaged["description"]
+    hosted["properties"]["config_files"]["items"]["properties"]["path"]["description"] = packaged[
+        "properties"
+    ]["config_files"]["items"]["properties"]["path"]["description"]
     assert hosted == packaged
 
 

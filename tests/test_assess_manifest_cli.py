@@ -467,7 +467,7 @@ def test_hostile_output_paths_are_escaped_on_the_success_path_and_in_the_manual_
     bundle = tmp_path / "bundle\n## heading"
     args = ["assess", str(project), "--manifest", *CONSENT, "--no-wsl", "--output-dir", str(bundle)]
     result = CliRunner().invoke(cli, [*args, "--manifest-out", str(hostile / "m.json"), *extra])
-    assert result.exit_code == 0, result.output
+    assert result.exit_code == (1 if extra else 0), result.output
     lines = result.output.splitlines()
     assert not any(line.startswith(("::", "## ")) for line in lines), result.output
     assert "\x1b" not in result.output

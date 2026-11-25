@@ -313,7 +313,7 @@
           "path": {
             "type": "string",
             "maxLength": 512,
-            "description": "Path relative to the project root."
+            "description": "Project-relative path, or a ~/ user-level path for a doctor-known file under the user's home directory."
           },
           "sha256": {
             "$ref": "#/$defs/sha256"
