@@ -5,6 +5,22 @@
 > release, deployment, exception, completion, or risk-acceptance authority. It is not a
 > `safe2 dev receipt`.
 
+## 0. Current coordinated status
+
+This page preserves older revision-bound development rounds below. Current coordinated evidence is
+newer:
+
+- Framework implementation head `aedcfd330989bc27d5364b3dc2459534ebe758c5` passed the hosted
+  2,141-test CLI/AISM suite on Python 3.11 through 3.14, with 5 documented skips per runtime.
+- Clean-wheel qualification passed on Windows, macOS, and Linux for Python 3.11 and 3.14.
+- Tarvin PR #13 merged at `65531f68572928eddd243256f85b4e87668a81b7` and the staging deploy
+  run `45627042245` passed health and MCP-initialization smoke checks.
+- A real `safe2 assess --manifest --post --post-target staging` has **not** been observed. The
+  deployed-service acceptance item therefore remains **OPEN**, not failed and not complete.
+
+The historical counts and limitations in later sections describe their named rounds. They are not
+the current release-qualification totals.
+
 ## 1. Delivery shape and plan
 
 | Item | Value |
@@ -40,7 +56,7 @@ one document drafted by the same agent and are not independently reviewed.
 | Named reviewer for `manifest-heuristics-v1.json` (`draft-unreviewed`) | **OPEN** |
 | Manifest signing / key custody | **OPEN** |
 | Local Tarvin contract accepts `safe2 assess --manifest` and keeps `safe2 assess --pro` compatible | **SUPPORTED LOCALLY** by the coordinated Tarvin contract test; not deployment evidence |
-| Confirmation that the deployed hosted service accepts `safe2 assess --manifest` | **OPEN** until the Tarvin change is merged, deployed, and exercised with a disposable project |
+| Confirmation that the deployed hosted service accepts `safe2 assess --manifest` | **PARTIAL:** the Tarvin change is merged and deployed to staging; a disposable-project post with a staging `as2k_` key remains OPEN |
 
 ## 3. Revision-bound evidence receipt note
 

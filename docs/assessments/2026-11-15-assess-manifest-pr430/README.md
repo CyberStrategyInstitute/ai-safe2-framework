@@ -16,6 +16,25 @@
 | Owner of Record decision | _(blank: for Vincent to fill in)_ |
 | Decision date | _(blank)_ |
 
+## Current release-qualification status
+
+The older round records below remain bound to the revisions they name. The current implementation
+head before this documentation-only update is
+`aedcfd330989bc27d5364b3dc2459534ebe758c5`.
+
+| Gate | Current evidence |
+|---|---|
+| Framework hosted suite | **PASS:** 2,141 passed and 5 skipped on each of Python 3.11, 3.12, 3.13, and 3.14 |
+| Installed wheel | **PASS:** clean-wheel qualification on Windows, macOS, and Linux for Python 3.11 and 3.14 |
+| Security and consistency | **PASS:** CodeQL, repository security gates, dependency review, generated freshness, repository consistency, NEXUS, MCP server, schema, documentation, and decision-evidence checks |
+| Tarvin contract revision | **MERGED:** Tarvin PR #13 at `65531f68572928eddd243256f85b4e87668a81b7` |
+| Tarvin staging deployment | **DEPLOYED:** run `45627042245`; health and MCP initialization passed; Cloudflare version `4a726595-cfa0-45b3-900d-296a4ded0d73` |
+| Live CLI manifest post | **OPEN:** requires a disposable project and a staging `as2k_` key in `SAFE2_MCP_PRO_STAGING_KEY` |
+| Production promotion | **BLOCKED:** requires successful live staging acceptance, Owner signoff on the exact Tarvin `main` revision, and the protected production workflow |
+
+Passing source, wheel, and deployment-smoke checks does not prove that Tarvin accepted a real CLI
+manifest. The live staging post remains the final integration test.
+
 ## 1. Security review of the PR diff (self-assessment)
 
 The earlier partial review in this section was **replaced** by a complete file-by-file review:
@@ -42,9 +61,10 @@ review, the new review governs.
 | Atomic write | Notes first, manifest last; failure leaves no manifest; published-but-unlinked staging file reported distinctly | `tests/test_secure_io_publish.py`, CLI tests | Leftover `.tmp` needs manual removal in the one reported case |
 | Dependencies | No new third-party dependency in the PR; `httpx` and `jsonschema` were already declared | `git diff origin/main...HEAD -- pyproject.toml` is empty | No dependency-audit tool was run |
 
-Not covered: independent review, dynamic testing against the hosted service, fuzzing of the
-frontmatter reader, a signed manifest, a dependency audit, an installed-wheel run, and any claim
-about hosted-service behaviour.
+Not covered by this self-assessment: independent human review, dynamic manifest posting against the
+hosted service, fuzzing of the frontmatter reader, a signed manifest, or a production-readiness
+claim. Hosted clean-wheel, dependency, security, and deployment-smoke evidence is recorded in the
+current release-qualification table and the PR checks, not in the older local review rounds below.
 
 ## 2. Rollback / recovery runbook
 
