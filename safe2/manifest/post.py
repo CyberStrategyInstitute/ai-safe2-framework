@@ -9,6 +9,7 @@ truncated, sanitized, or returned.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shlex
@@ -268,7 +269,81 @@ def _tool_error(result: dict[str, Any], key: str) -> dict[str, Any]:
     return error
 
 
-def _interpret(http_status: int, content_type: str, payload: bytes, key: str) -> PostOutcome:
+def _manifest_digest(manifest: dict[str, Any]) -> str:
+    """Return the digest of the exact deterministic manifest document sent to Tarvin."""
+    rendered = (json.dumps(manifest, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode()
+    return hashlib.sha256(rendered).hexdigest()
+
+
+def _success_identity_error(
+    structured: dict[str, Any], manifest: dict[str, Any]
+) -> tuple[str, dict[str, Any]] | None:
+    """Validate the server's identity echo before treating `applied` as success."""
+    echoed_manifest = structured.get("manifest")
+    echoed_project = structured.get("project")
+    has_identity = any(key in structured for key in ("manifest", "name", "project"))
+    if not has_identity:
+        return (
+            "identity_unavailable",
+            {
+                "code": "identity_contract_unavailable",
+                "message": "the server did not echo manifest identity fields",
+            },
+        )
+    if not isinstance(echoed_manifest, dict):
+        return (
+            "bad_response",
+            {"code": "manifest_identity_missing", "message": "manifest identity is missing"},
+        )
+    if not isinstance(echoed_manifest.get("digest"), str) or not isinstance(
+        echoed_manifest.get("source"), str
+    ):
+        return (
+            "bad_response",
+            {"code": "manifest_identity_missing", "message": "manifest digest or source is missing"},
+        )
+    project = manifest.get("project")
+    project_name = project.get("name") if isinstance(project, dict) else None
+    echoed_names: list[object] = []
+    if "name" in structured:
+        echoed_names.append(structured["name"])
+    if isinstance(echoed_project, dict) and "name" in echoed_project:
+        echoed_names.append(echoed_project["name"])
+    if not isinstance(project_name, str) or not echoed_names or not all(
+        isinstance(name, str) for name in echoed_names
+    ):
+        return (
+            "bad_response",
+            {"code": "manifest_identity_missing", "message": "project identity is missing"},
+        )
+    expected_digest = _manifest_digest(manifest)
+    actual_digest = echoed_manifest["digest"]
+    if actual_digest.removeprefix("sha256:").lower() != expected_digest:
+        return (
+            "bad_response",
+            {
+                "code": "manifest_identity_mismatch",
+                "message": "manifest digest does not match the submitted manifest",
+            },
+        )
+    if echoed_manifest["source"] != "cli" or any(name != project_name for name in echoed_names):
+        return (
+            "bad_response",
+            {
+                "code": "manifest_identity_mismatch",
+                "message": "manifest source or project does not match the submission",
+            },
+        )
+    return None
+
+
+def _interpret(
+    http_status: int,
+    content_type: str,
+    payload: bytes,
+    key: str,
+    manifest: dict[str, Any] | None = None,
+) -> PostOutcome:
     if http_status in {401, 403}:
         return PostOutcome("auth_failed", http_status)
     message = _decode(content_type, payload, strict=200 <= http_status < 300)
@@ -302,6 +377,11 @@ def _interpret(http_status: int, content_type: str, payload: bytes, key: str) ->
         return PostOutcome("bad_response", http_status)
     applied = structured.get("applied")
     if applied is True:
+        if manifest is not None:
+            identity_error = _success_identity_error(structured, manifest)
+            if identity_error is not None:
+                status, error = identity_error
+                return PostOutcome(status, http_status, structured=structured, error=error)
         return PostOutcome("ok", http_status, structured=structured)
     if applied is False:
         return PostOutcome("not_applied", http_status, structured=structured)
@@ -340,7 +420,7 @@ def post_manifest(
         except httpx.HTTPError as exc:
             return PostOutcome("network_error", attempts=attempts, error={"code": type(exc).__name__, "message": ""})
         try:
-            outcome = _interpret(http_status, content_type, payload, key)
+            outcome = _interpret(http_status, content_type, payload, key, manifest)
         except RecursionError:
             # A reply nested deeper than the redactor can walk is not trusted or shown.
             return PostOutcome("bad_response", http_status, attempts=attempts)

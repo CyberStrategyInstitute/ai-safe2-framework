@@ -197,12 +197,22 @@ post URLs are not accepted.
   `id` 1 and exactly one of `result` or `error`, and an `isError` that is absent or a boolean.
   In an event stream, notifications and messages for other ids are skipped; no such reply, or
   more than one, is `bad_response`. An HTTP error body is read only for its message.
-- **Exit codes.** `0` only when the server recorded the manifest (`applied` is true); `1` on
+- **Manifest identity.** A successful reply must also echo `manifest.digest` (the SHA-256 of
+  the exact deterministic manifest document), `manifest.source` (`cli`), and the submitted
+  project name as `name` or `project.name`. The client compares all three before treating
+  `applied: true` as success. The current Agency Check server checkout does not expose a
+  manifest-record tool or this identity echo contract, so an identity-free reply is reported
+  as `identity_unavailable` and is never treated as a successful post until the server contract
+  is added.
+- **Exit codes.** `0` only when the server recorded and identified the submitted manifest
+  (`applied` is true and the identity echo matches); `1` on
   "not applied" (the server answered but recorded nothing, for example because it treated the
   manifest as model-supplied), a reply whose `applied` is missing or is anything other than a
-  boolean (reported as `bad_response`), `pro_required` (prints the upgrade URL), `invalid_manifest`
-  (prints the schema paths), a rejected key, an HTTP error, or a network failure. The local
-  manifest is kept in every case. With no key, explicit `--post` sends nothing and exits `1`.
+  boolean (reported as `bad_response`), a missing or contradictory identity echo (reported as
+  `bad_response`), `identity_unavailable`, `pro_required` (prints the upgrade URL),
+  `invalid_manifest` (prints the schema paths), a rejected key, an HTTP error, or a network
+  failure. The local manifest is kept in every case. With no key, explicit `--post` sends
+  nothing and exits `1`.
 
 ## Fails closed
 
