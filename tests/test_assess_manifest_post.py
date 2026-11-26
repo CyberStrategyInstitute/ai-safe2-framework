@@ -475,6 +475,41 @@ def test_the_default_endpoint_is_the_hosted_https_url() -> None:
     assert post_module.KEY_ENV == "SAFE2_MCP_PRO_KEY"
 
 
+def test_hosted_targets_are_fixed_and_use_separate_key_variables() -> None:
+    assert post_module.endpoint_for_target("production") == "https://mcp.agency-check.app/pro/mcp"
+    assert post_module.endpoint_for_target("staging") == (
+        "https://ai-safe2-mcp-staging.strategycyber.workers.dev/pro/mcp"
+    )
+    assert post_module.key_env_for_target("production") == "SAFE2_MCP_PRO_KEY"
+    assert post_module.key_env_for_target("staging") == "SAFE2_MCP_PRO_STAGING_KEY"
+    with pytest.raises(PostError, match="production or staging"):
+        post_module.endpoint_for_target("attacker")
+
+
+def test_staging_never_falls_back_to_the_production_key() -> None:
+    production = "as2k_" + "p" * 32
+    staging = "as2k_" + "s" * 32
+    assert post_module.require_key({"SAFE2_MCP_PRO_KEY": production}, "staging") is None
+    assert (
+        post_module.require_key(
+            {
+                "SAFE2_MCP_PRO_KEY": production,
+                "SAFE2_MCP_PRO_STAGING_KEY": staging,
+            },
+            "staging",
+        )
+        == staging
+    )
+
+
+def test_staging_manual_call_names_only_the_staging_credential(tmp_path: Path) -> None:
+    lines = post_module.manual_call_hint(tmp_path / "manifest.json", target="staging")
+    rendered = "\n".join(lines)
+    assert "SAFE2_MCP_PRO_STAGING_KEY" in rendered
+    assert "ai-safe2-mcp-staging.strategycyber.workers.dev/pro/mcp" in rendered
+    assert "Authorization: Bearer $SAFE2_MCP_PRO_KEY\"" not in rendered
+
+
 # --- an absent or malformed gap list is unknown, never zero (Codex review M7) ---------------------
 
 

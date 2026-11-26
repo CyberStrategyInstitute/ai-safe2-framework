@@ -34,6 +34,15 @@ export SAFE2_MCP_PRO_KEY=as2k_...   # a Tarvin key
 safe2 assess . --manifest --scan-content --inspect-config --post
 ```
 
+To validate a release candidate against the fixed Tarvin staging deployment,
+use its separate key variable and target. A production key is never used as a
+fallback for staging:
+
+```bash
+export SAFE2_MCP_PRO_STAGING_KEY=as2k_...   # a staging Tarvin key
+safe2 assess . --manifest --scan-content --inspect-config --post --post-target staging
+```
+
 Use `--manifest-out PATH` to write the manifest somewhere other than the bundle
 (a relative path resolves from your current directory; an existing file is never
 overwritten). The bundle includes `manifest-receipt.json` with the external path
@@ -148,8 +157,11 @@ The reasons are recorded in `manifest-collection-notes.json`, never in the manif
 
 `--post` makes one MCP `tools/call` of the hosted Tarvin assessment tool with
 `{ "manifest": <manifest> }`
-to `https://mcp.agency-check.app/pro/mcp` over Streamable HTTP: one POST, no
-`initialize`, no session.
+to the fixed production target, `https://mcp.agency-check.app/pro/mcp`, over
+Streamable HTTP: one POST, no `initialize`, no session. `--post-target staging`
+selects the fixed release-candidate target,
+`https://ai-safe2-mcp-staging.strategycyber.workers.dev/pro/mcp`. Arbitrary
+post URLs are not accepted.
 
 - **Tarvin key.** `SAFE2_MCP_PRO_KEY` (`as2k_...`) from the environment only. It is never
   accepted as an option, never written to config, the bundle, notes, logs, or the
@@ -157,6 +169,10 @@ to `https://mcp.agency-check.app/pro/mcp` over Streamable HTTP: one POST, no
   `as2k_...` token are replaced with `[redacted]` in every string of the reply (values,
   field names, and list items) before it is shortened, shown, or returned in `--format json`.
   A reply nested too deeply to check is reported as `bad_response` and not shown.
+- **Staging key.** `--post-target staging` reads only
+  `SAFE2_MCP_PRO_STAGING_KEY`. It never falls back to `SAFE2_MCP_PRO_KEY`, so a
+  production credential cannot be sent to the staging host by choosing the
+  staging target.
 - **No key.** The manifest path and the exact one-line call are printed and the command
   exits 1 because explicit `--post` did not record a manifest. It does not prompt or send.
 - **Retries.** One retry, only on a connect error or a connect timeout, both of which fail before any
@@ -272,7 +288,7 @@ and checks that it equals the server's `schemas/aisafe2-project-manifest-1.json`
 |---|---|---|
 | Customer data leaves the machine without consent | Both consent flags; nothing is sent without `--post`; tests patch `socket` and assert no connection is opened | `--post` is per-run consent. `privacy.network_export` in the config is not consulted |
 | The API key leaks | Environment only; never in an option, file, log, or output; a server echo is redacted; sentinel-key tests cover success, 401/403, other HTTP errors, JSON-RPC and tool errors, event-stream replies, and a JSON-escaped echo, in human and JSON output | A process-environment reader on the same host can see it. Only the exact key and `as2k_...`-shaped tokens are redacted; a server that re-encodes or splits the key before echoing it is not detected |
-| The key is sent to the wrong place | Fixed `https` endpoint; no redirects; plain `http` only for loopback in tests | A user who changes `HTTPS_PROXY` routes the request through that proxy |
+| The key is sent to the wrong place | Fixed production and staging `https` targets; distinct environment variables; no redirects; plain `http` only for loopback in tests | A user who changes `HTTPS_PROXY` routes the request through that proxy |
 | File contents, prompts, secrets, arguments, or commands reach the manifest | Only names, flags, counts, digests; the schema rejects unknown keys; sentinel tests grep the manifest, bundle, notes, and output | A tool or agent **name** is sent as written, and a secret placed in a name would be sent |
 | A digest reveals a secret | The matched text is never kept | `config_files[].sha256` of a short `.env` is a SHA-256 of the whole file, so a low-entropy secret could be guessed offline |
 | A hostile server writes to the terminal | Server text is stripped of C0/C1 control characters and truncated | Bidirectional-override and zero-width characters are not stripped |

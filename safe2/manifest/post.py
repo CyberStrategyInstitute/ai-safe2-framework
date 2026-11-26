@@ -24,7 +24,9 @@ import httpx
 from safe2 import __version__
 
 ENDPOINT = "https://mcp.agency-check.app/pro/mcp"
+STAGING_ENDPOINT = "https://ai-safe2-mcp-staging.strategycyber.workers.dev/pro/mcp"
 KEY_ENV = "SAFE2_MCP_PRO_KEY"
+STAGING_KEY_ENV = "SAFE2_MCP_PRO_STAGING_KEY"
 KEY_PREFIX = "as2k_"
 TOOL_NAME = "assess_" + "project"
 MAX_BODY_BYTES = 1_048_576
@@ -85,13 +87,32 @@ def redact(value: Any, key: str) -> Any:
     return value
 
 
-def require_key(environ: dict[str, str]) -> str | None:
+def endpoint_for_target(target: str) -> str:
+    """Return an allowlisted hosted endpoint for a named deployment target."""
+    if target == "production":
+        return ENDPOINT
+    if target == "staging":
+        return STAGING_ENDPOINT
+    raise PostError("post target must be production or staging")
+
+
+def key_env_for_target(target: str) -> str:
+    """Keep staging and production credentials in distinct environment variables."""
+    if target == "production":
+        return KEY_ENV
+    if target == "staging":
+        return STAGING_KEY_ENV
+    raise PostError("post target must be production or staging")
+
+
+def require_key(environ: dict[str, str], target: str = "production") -> str | None:
     """Return the key from the environment, None when unset; reject a malformed one unseen."""
-    key = environ.get(KEY_ENV, "").strip()
+    key_env = key_env_for_target(target)
+    key = environ.get(key_env, "").strip()
     if not key:
         return None
     if not key.startswith(KEY_PREFIX) or any(character.isspace() for character in key):
-        raise PostError(f"{KEY_ENV} is set but is not an {KEY_PREFIX}... Tarvin key")
+        raise PostError(f"{key_env} is set but is not an {KEY_PREFIX}... Tarvin key")
     return key
 
 
@@ -109,22 +130,25 @@ def build_body(manifest: dict[str, Any]) -> bytes:
     return body
 
 
-def manual_call_hint(manifest_path: Path, endpoint: str | None = None) -> list[str]:
+def manual_call_hint(
+    manifest_path: Path, endpoint: str | None = None, *, target: str = "production"
+) -> list[str]:
     """What to print when no key is set: where the manifest is and the exact one-line call."""
-    endpoint = endpoint or ENDPOINT
+    endpoint = endpoint or endpoint_for_target(target)
+    key_env = key_env_for_target(target)
     call = (
         f"jq -n --slurpfile m {shlex.quote(str(manifest_path))} "
         f"'{{jsonrpc:\"2.0\",id:1,method:\"tools/call\",params:{{name:\"{TOOL_NAME}\","
         "arguments:{manifest:$m[0]}}}' | "
         f"curl -sS -X POST {shlex.quote(endpoint)} "
-        f'-H "Authorization: Bearer ${KEY_ENV}" '
+        f'-H "Authorization: Bearer ${key_env}" '
         "-H 'Content-Type: application/json' "
         "-H 'Accept: application/json, text/event-stream' --data-binary @-"
     )
     return [
-        f"{KEY_ENV} is not set; nothing was sent.",
+        f"{key_env} is not set; nothing was sent.",
         f"Manifest: {manifest_path}",
-        f"To send it, set {KEY_ENV} in your environment (it is never accepted as an argument) and run:",
+        f"To send it, set {key_env} in your environment (it is never accepted as an argument) and run:",
         call,
     ]
 

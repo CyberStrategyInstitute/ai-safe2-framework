@@ -20,6 +20,7 @@ from click.testing import CliRunner
 from safe2.cli import cli
 from safe2.commands.assess import assess_command
 from safe2.manifest import post as post_module
+from safe2.manifest.workflow import ManifestArtifact
 
 CONSENT = ["--scan-content", "--inspect-config"]
 CONSENT_MESSAGE = "--manifest requires explicit --scan-content and --inspect-config consent"
@@ -96,11 +97,34 @@ def test_consent_message_matches_the_existing_consent_gate_wording(project: Path
 
 def test_post_and_manifest_out_require_manifest(project: Path, tmp_path: Path) -> None:
     runner = CliRunner()
-    for extra in (["--post"], ["--manifest-out", str(tmp_path / "m.json")]):
+    for extra in (
+        ["--post"],
+        ["--manifest-out", str(tmp_path / "m.json")],
+        ["--post-target", "staging"],
+    ):
         result = runner.invoke(cli, ["assess", str(project), *CONSENT, *extra, "--output-dir", str(tmp_path / "o")])
         assert result.exit_code == 2
         assert "require --manifest" in result.output
         assert not (tmp_path / "o").exists()
+
+
+def test_staging_target_requires_post(project: Path, tmp_path: Path) -> None:
+    result = CliRunner().invoke(
+        cli,
+        [
+            "assess",
+            str(project),
+            "--manifest",
+            *CONSENT,
+            "--post-target",
+            "staging",
+            "--output-dir",
+            str(tmp_path / "o"),
+        ],
+    )
+    assert result.exit_code == 2
+    assert "--post-target staging requires --post" in result.output
+    assert not (tmp_path / "o").exists()
 
 
 def test_legacy_tier_flag_is_not_an_alias(project: Path, tmp_path: Path) -> None:
@@ -160,6 +184,79 @@ def test_post_without_a_key_in_json_format_reports_the_skip(project: Path, tmp_p
     assert payload["post"]["status"] == "skipped_no_key" and payload["post"]["sent"] is False
     assert payload["manifest"]["signed"] is False and payload["manifest"]["schema_validated"] is True
     assert payload["manifest"]["agents"] == 5 and payload["manifest"]["mcp_servers"] == 3
+
+
+def test_staging_target_uses_only_the_staging_key_and_fixed_endpoint(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    staging_key = "as2k_" + "s" * 32
+    production_key = "as2k_" + "p" * 32
+    monkeypatch.setenv("SAFE2_MCP_PRO_STAGING_KEY", staging_key)
+    monkeypatch.setenv("SAFE2_MCP_PRO_KEY", production_key)
+    observed: dict[str, object] = {}
+    manifest = {
+        "manifest_version": "aisafe2-project-manifest/1",
+        "agents": [],
+        "mcp_servers": [],
+        "config_files": [],
+    }
+    artifact = ManifestArtifact(
+        manifest=manifest,
+        path=tmp_path / "manifest.json",
+        sha256="a" * 64,
+        notes_path=tmp_path / "notes.json",
+    )
+
+    def fake_assessment(*args, **kwargs):
+        return {
+            "assessment": {
+                "summary": {
+                    "disposition": "REVIEW",
+                    "evidence_confidence": "PARTIAL",
+                    "harnesses_detected": 0,
+                    "environment_findings": 0,
+                    "static_violations": None,
+                }
+            },
+            "output_dir": str(tmp_path / "staging-bundle"),
+            "manifest_artifact": artifact,
+        }
+
+    def record_post(manifest, *, key, endpoint):
+        observed.update(manifest=manifest, key=key, endpoint=endpoint)
+        return post_module.PostOutcome(
+            "ok",
+            200,
+            structured={"applied": True, "manifest": {"source": "cli"}},
+        )
+
+    monkeypatch.setattr("safe2.commands.assess.run_assessment", fake_assessment)
+    monkeypatch.setattr("safe2.commands.assess.post_manifest", record_post)
+    result = CliRunner().invoke(
+        cli,
+        [
+            "assess",
+            str(project),
+            "--manifest",
+            *CONSENT,
+            "--no-wsl",
+            "--post",
+            "--post-target",
+            "staging",
+            "--format",
+            "json",
+            "--output-dir",
+            str(tmp_path / "staging-bundle"),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.output)
+    assert observed["key"] == staging_key
+    assert observed["key"] != production_key
+    assert observed["endpoint"] == post_module.STAGING_ENDPOINT
+    assert payload["post"]["target"] == "staging"
+    assert payload["post"]["endpoint"] == post_module.STAGING_ENDPOINT
 
 
 def test_a_malformed_key_is_rejected_before_anything_is_read_and_is_never_echoed(

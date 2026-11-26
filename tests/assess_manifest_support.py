@@ -57,7 +57,7 @@ def isolate_home(monkeypatch: pytest.MonkeyPatch, home: Path) -> Path:
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
-    for name in ("SAFE2_CONFIG", "SAFE2_MCP_PRO_KEY"):
+    for name in ("SAFE2_CONFIG", "SAFE2_MCP_PRO_KEY", "SAFE2_MCP_PRO_STAGING_KEY"):
         monkeypatch.delenv(name, raising=False)
     return home
 

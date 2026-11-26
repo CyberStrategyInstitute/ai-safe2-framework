@@ -83,6 +83,16 @@ def _terminal_text(value: object) -> str:
         "from the SAFE2_MCP_PRO_KEY environment variable."
     ),
 )
+@click.option(
+    "--post-target",
+    type=click.Choice(["production", "staging"]),
+    default="production",
+    show_default=True,
+    help=(
+        "Fixed hosted Tarvin deployment used by --post. Staging uses a separate "
+        "SAFE2_MCP_PRO_STAGING_KEY and never receives the production key."
+    ),
+)
 @click.option("--format", "fmt", type=click.Choice(["human", "json"]), default="human")
 def assess_command(
     target: Path,
@@ -94,6 +104,7 @@ def assess_command(
     manifest: bool,
     manifest_out: Path | None,
     post: bool,
+    post_target: str,
     fmt: str,
 ) -> None:
     """Create one reviewable environment and project evidence bundle."""
@@ -104,13 +115,15 @@ def assess_command(
             raise click.ClickException(
                 "--manifest requires explicit --scan-content and --inspect-config consent"
             )
+        if not post and post_target != "production":
+            raise click.UsageError("--post-target staging requires --post")
         if post:
             try:
-                key = require_key(dict(os.environ))
+                key = require_key(dict(os.environ), post_target)
             except PostError as exc:
                 raise click.ClickException(str(exc)) from exc
-    elif manifest_out is not None or post:
-        raise click.UsageError("--manifest-out and --post require --manifest")
+    elif manifest_out is not None or post or post_target != "production":
+        raise click.UsageError("--manifest-out, --post, and a staging --post-target require --manifest")
     try:
         result = run_assessment(
             target,
@@ -150,7 +163,11 @@ def assess_command(
                 outcome = PostOutcome("skipped_no_key")
             else:
                 try:
-                    outcome = post_manifest(produced.manifest, key=key)
+                    outcome = post_manifest(
+                        produced.manifest,
+                        key=key,
+                        endpoint=manifest_post.endpoint_for_target(post_target),
+                    )
                 except PostError as exc:
                     raise click.ClickException(
                         f"{_terminal_text(exc)}. The manifest was written to {_terminal_text(produced.path)} and was not sent."
@@ -160,7 +177,7 @@ def assess_command(
         payload = dict(result)
         if produced is not None:
             payload["manifest"] = _manifest_summary(produced)
-            payload["post"] = _post_summary(produced, post, key, outcome)
+            payload["post"] = _post_summary(produced, post, post_target, key, outcome)
         click.echo(json.dumps(payload, indent=2))
     else:
         summary = result["assessment"]["summary"]
@@ -174,7 +191,7 @@ def assess_command(
         )
         click.echo(f"Evidence bundle: {_terminal_text(result['output_dir'])}")
         if produced is not None:
-            _echo_manifest(produced, post, key, outcome)
+            _echo_manifest(produced, post, post_target, key, outcome)
     if outcome is not None and not outcome.succeeded:
         raise SystemExit(1)
 
@@ -195,7 +212,11 @@ def _manifest_summary(produced: ManifestArtifact) -> dict[str, Any]:
 
 
 def _post_summary(
-    produced: ManifestArtifact, post: bool, key: str | None, outcome: PostOutcome | None
+    produced: ManifestArtifact,
+    post: bool,
+    post_target: str,
+    key: str | None,
+    outcome: PostOutcome | None,
 ) -> dict[str, Any]:
     if not post:
         return {"requested": False, "sent": False}
@@ -205,7 +226,8 @@ def _post_summary(
             "sent": False,
             "status": "skipped_no_key",
             "unsigned_notice": UNSIGNED_NOTICE,
-            "manual_call": manual_call_hint(produced.path)[-1],
+            "target": post_target,
+            "manual_call": manual_call_hint(produced.path, target=post_target)[-1],
         }
     if outcome.status == "skipped_no_key":
         return {
@@ -213,12 +235,14 @@ def _post_summary(
             "sent": False,
             "status": outcome.status,
             "unsigned_notice": UNSIGNED_NOTICE,
-            "manual_call": manual_call_hint(produced.path)[-1],
+            "target": post_target,
+            "manual_call": manual_call_hint(produced.path, target=post_target)[-1],
         }
     return {
         "requested": True,
         "sent": True,
-        "endpoint": manifest_post.ENDPOINT,
+        "target": post_target,
+        "endpoint": manifest_post.endpoint_for_target(post_target),
         "status": outcome.status,
         "http_status": outcome.http_status,
         "attempts": outcome.attempts,
@@ -229,7 +253,11 @@ def _post_summary(
 
 
 def _echo_manifest(
-    produced: ManifestArtifact, post: bool, key: str | None, outcome: PostOutcome | None
+    produced: ManifestArtifact,
+    post: bool,
+    post_target: str,
+    key: str | None,
+    outcome: PostOutcome | None,
 ) -> None:
     manifest = produced.manifest
     click.echo("")
@@ -245,8 +273,11 @@ def _echo_manifest(
         return
     click.echo(UNSIGNED_NOTICE)
     if outcome is None or outcome.status == "skipped_no_key":
-        for line in manual_call_hint(produced.path):
+        for line in manual_call_hint(produced.path, target=post_target):
             click.echo(_terminal_text(line))
         return
+    click.echo(
+        f"Post target: {post_target} ({_terminal_text(manifest_post.endpoint_for_target(post_target))})"
+    )
     for line in describe_outcome(outcome):
         click.echo(_terminal_text(line))
