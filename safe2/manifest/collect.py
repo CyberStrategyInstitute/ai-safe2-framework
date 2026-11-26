@@ -577,9 +577,7 @@ def _pinned_digest(command: object, args: object) -> str | None:
 
     command_name = PurePosixPath(str(command).replace("\\", "/")).name.lower()
     reference: str | None = None
-    if len(arguments) == 1:
-        reference = arguments[0]
-    elif command_name in {"npx", "pnpx", "bunx", "uvx"}:
+    if command_name in {"npx", "pnpx", "bunx", "uvx"}:
         remaining = list(arguments)
         while remaining and remaining[0] in {"-y", "--yes", "--quiet"}:
             remaining.pop(0)

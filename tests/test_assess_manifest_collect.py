@@ -311,25 +311,42 @@ def test_digest_shaped_non_launch_arguments_do_not_make_a_server_look_pinned(
 
 
 @pytest.mark.parametrize(
-    "reference",
+    ("command", "args", "expected"),
     [
-        "package@sha256:" + "cd" * 32,
-        "registry.example/image@sha256:" + "ef" * 32,
-        "./bin/runner@sha256:" + "12" * 32,
+        ("npx", ["package@sha256:" + "cd" * 32], "cd" * 32),
+        ("uvx", ["registry.example/package@sha256:" + "ef" * 32], "ef" * 32),
+        ("docker", ["run", "./image@sha256:" + "12" * 32], "12" * 32),
+        ("podman", ["run", "registry.example/image@sha256:" + "34" * 32], "34" * 32),
     ],
 )
-def test_supported_executable_or_package_pin_forms_are_recognized(
-    tmp_path: Path, reference: str
+def test_modeled_launcher_pin_forms_are_recognized(
+    tmp_path: Path, command: str, args: list[str], expected: str
 ) -> None:
     project = tmp_path / "supported"
     write(
         project,
         ".mcp.json",
-        json.dumps({"mcpServers": {"pinned": {"command": "runner", "args": [reference]}}}),
+        json.dumps({"mcpServers": {"pinned": {"command": command, "args": args}}}),
     )
 
     server = collect(project, tmp_path / "home").manifest["mcp_servers"][0]
-    assert server["pinned_digest"] == reference.rsplit("@sha256:", 1)[1]
+    assert server["pinned_digest"] == expected
+
+
+@pytest.mark.parametrize("command", ["runner", "python"])
+def test_unmodeled_launcher_digest_arguments_are_not_pins(tmp_path: Path, command: str) -> None:
+    project = tmp_path / command
+    digest = "ab" * 32
+    write(
+        project,
+        ".mcp.json",
+        json.dumps(
+            {"mcpServers": {"unmodeled": {"command": command, "args": [f"x@sha256:{digest}"]}}}
+        ),
+    )
+
+    server = collect(project, tmp_path / "home").manifest["mcp_servers"][0]
+    assert server["pinned_digest"] is None
 
 
 def test_config_digest_is_redacted_and_stable_across_env_value_changes(tmp_path: Path) -> None:
