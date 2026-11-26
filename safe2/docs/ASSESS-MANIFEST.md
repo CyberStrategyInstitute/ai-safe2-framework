@@ -95,11 +95,15 @@ skipping it could hide a permissive setting. In particular a symlinked `~/.claud
 argument count, pinned digest, environment and header **names**, auth type, URL
 host). Environment values, header values, and arguments are not part of it.
 
-Pin detection stays conservative. A single digest-bound argument is accepted, as
-are the launched package for simple `npx`, `pnpx`, `bunx`, or `uvx` forms and the
-image in a plain `docker run IMAGE` or `podman run IMAGE` form. Complex wrapper
-arguments remain unpinned because a digest-shaped environment value, checksum,
-or child-command argument does not prove the server process itself is pinned.
+Pin detection stays conservative. Only these launcher forms are modeled: `npx`,
+`pnpx`, `bunx`, or `uvx` followed, after any leading `-y`, `--yes`, or `--quiet`,
+by a non-option package reference; and `docker` or `podman` with `run`, followed
+by the supported leading interactive/init/temporary/TTY flags, then a non-option
+image reference. A full `@sha256:<64 lowercase hex>` digest in that modeled
+package or image position is reported as the pin. All other launchers, argument
+positions, and wrapper forms remain unpinned because a digest-shaped environment
+value, checksum, or child-command argument does not prove the server process
+itself is pinned.
 
 `auth_type` needs each kind's own evidence; presence of a key is never enough.
 `oauth` needs `"oauth": true`, `"auth": "oauth"`, an `https` `authorization_server` URL, or
