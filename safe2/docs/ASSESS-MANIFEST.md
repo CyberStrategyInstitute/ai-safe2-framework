@@ -105,11 +105,14 @@ or child-command argument does not prove the server process itself is pinned.
 `oauth` needs `"oauth": true`, `"auth": "oauth"`, an `https` `authorization_server` URL, or
 an `oauth` object (with `enabled`, if present, `true`) that names a `client_id`/`clientId` string
 or an `https` `issuer`/`authorization_server`; scopes, ports, secrets, and unknown keys alone are not evidence.
-`mtls` needs a client certificate: a `client_cert` or `client_certificate` string, or a `tls` or
-`mtls` object that names one (`cert`, `client_cert`, `cert_file`, ...); `tls: true` or a TLS
-section without a certificate is ordinary TLS. `bearer` and `api_key` need a string value for the
-token, header, or secret-named environment entry. `false`, null, empty strings, on/off words,
-numbers, lists, and any other shape report `none` rather than a positive claim.
+`mtls` needs a client certificate plus private key (`client_cert`/`client_key` at the top level, or
+matching certificate/key fields in a `tls`/`mtls` object), or the explicitly documented combined
+`client_pem`/`client_pem_file` credential. `tls: true` or a TLS section with only one half of a
+credential is ordinary TLS. A bearer header must use the `Bearer` scheme (case-insensitive) and
+include credentials; Basic, Digest, and other schemes are not bearer evidence. `bearer` and
+`api_key` otherwise need a string value for the token, header, or secret-named environment entry.
+`false`, null, empty strings, on/off words, numbers, lists, and any other shape report `none`
+rather than a positive claim.
 
 ### Flags are heuristics
 

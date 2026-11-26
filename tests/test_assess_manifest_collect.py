@@ -221,7 +221,10 @@ def test_mcp_server_shapes_and_pinning_rules(tmp_path: Path) -> None:
                     "semver-only": {"command": "npx", "args": ["-y", "pkg@1.2.3"]},
                     "npm-digest": {"command": "npx", "args": [f"pkg@sha256:{digest}"]},
                     "events": {"url": "https://x.example/sse"},
-                    "mtls": {"url": "https://x.example/mcp", "tls": {"cert": "c"}},
+                    "mtls": {
+                        "url": "https://x.example/mcp",
+                        "tls": {"cert": "c", "key": "k"},
+                    },
                     "oauth": {"url": "https://x.example/mcp", "oauth": {"client_id": "cid"}},
                     "broken": {"disabled": True},
                 }
@@ -822,13 +825,14 @@ def test_a_disabled_oauth_field_does_not_hide_a_real_bearer_header(tmp_path: Pat
         ({"oauth": {"client_id": "x"}}, "oauth"),
         ({"oauth": {"enabled": True, "client_id": "x"}}, "oauth"),
         ({"authorization_server": "https://as.example/"}, "oauth"),
-        ({"mtls": {"client_certificate": "/c.pem"}}, "mtls"),
-        ({"tls": {"cert_file": "/c.pem", "enabled": True}}, "mtls"),
+        ({"mtls": {"client_certificate": "/c.pem", "client_key": "/c.key"}}, "mtls"),
+        ({"tls": {"cert_file": "/c.pem", "key_file": "/c.key", "enabled": True}}, "mtls"),
         ({"bearer_token": "${TOKEN}"}, "bearer"),
         ({"auth": "OAuth"}, "oauth"),
         ({"authorization_server": "https://as.example"}, "oauth"),
-        ({"tls": {"cert": "c"}}, "mtls"),
-        ({"client_cert": "/path/c.pem"}, "mtls"),
+        ({"tls": {"cert": "c", "key": "k"}}, "mtls"),
+        ({"client_cert": "/path/c.pem", "client_key": "/path/c.key"}, "mtls"),
+        ({"tls": {"client_pem": "/path/client.pem"}}, "mtls"),
         ({"bearer_token_env_var": "TOKEN"}, "bearer"),
         ({"headers": {"X-Api-Key": "${K}"}}, "api_key"),
     ],
@@ -838,6 +842,58 @@ def test_an_enabled_auth_field_is_still_recognized(tmp_path: Path, fields: dict,
     write(project, ".mcp.json", json.dumps({"mcpServers": {"s": {"url": "https://x.example/mcp", **fields}}}))
     servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
     assert servers["s"]["auth_type"] == expected
+
+
+@pytest.mark.parametrize(
+    ("authorization", "expected"),
+    [
+        ("Bearer token", "bearer"),
+        ("bearer token", "bearer"),
+        ("Basic token", "none"),
+        ("Digest abc", "none"),
+        ("Bearer", "none"),
+        ("", "none"),
+    ],
+)
+def test_authorization_scheme_is_classified_only_when_it_is_bearer(
+    tmp_path: Path, authorization: str, expected: str
+) -> None:
+    project = tmp_path / "auth"
+    write(
+        project,
+        ".mcp.json",
+        json.dumps(
+            {
+                "mcpServers": {
+                    "s": {
+                        "url": "https://x.example/mcp",
+                        "headers": {"Authorization": authorization},
+                    }
+                }
+            }
+        ),
+    )
+    server = collect(project, tmp_path / "home").manifest["mcp_servers"][0]
+    assert server["auth_type"] == expected
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"client_cert": "/path/c.pem"},
+        {"tls": {"cert": "/path/c.pem"}},
+        {"tls": {"key": "/path/c.key"}},
+    ],
+)
+def test_certificate_without_a_private_key_is_not_mtls(tmp_path: Path, fields: dict) -> None:
+    project = tmp_path / "cert-only"
+    write(
+        project,
+        ".mcp.json",
+        json.dumps({"mcpServers": {"s": {"url": "https://x.example/mcp", **fields}}}),
+    )
+    server = collect(project, tmp_path / "home").manifest["mcp_servers"][0]
+    assert server["auth_type"] == "none"
 
 
 @pytest.mark.parametrize("value", [None, "", False, {}])

@@ -612,6 +612,17 @@ def _mapping(value: object) -> dict[str, Any]:
 
 _DISABLED_WORDS = {"", "false", "0", "no", "off", "none", "null", "disabled", "true", "yes", "on", "enabled"}
 _CLIENT_CERT_KEYS = ("cert", "certificate", "client_cert", "client_certificate", "cert_file", "certfile", "cert_path")
+_CLIENT_KEY_KEYS = (
+    "key",
+    "client_key",
+    "private_key",
+    "key_file",
+    "keyfile",
+    "key_path",
+    "client_key_file",
+    "private_key_file",
+)
+_COMBINED_CLIENT_PEM_KEYS = ("client_pem", "client_pem_file")
 
 
 def _text_value(value: object) -> bool:
@@ -659,18 +670,37 @@ def _oauth_configured(raw: dict[str, Any]) -> bool:
 
 
 def _mtls_configured(raw: dict[str, Any]) -> bool:
-    """mTLS needs a client certificate. `tls: true` or a TLS section without one is ordinary TLS."""
-    if any(_text_value(raw.get(key)) for key in ("client_cert", "client_certificate")):
+    """mTLS needs a certificate plus key, or an explicitly named combined client PEM."""
+
+    def has_credential(section: dict[str, Any], *, top_level: bool = False) -> bool:
+        cert_keys = ("client_cert", "client_certificate") if top_level else _CLIENT_CERT_KEYS
+        key_keys = (
+            ("client_key", "client_key_file", "private_key", "private_key_file")
+            if top_level
+            else _CLIENT_KEY_KEYS
+        )
+        return (
+            any(_text_value(section.get(key)) for key in _COMBINED_CLIENT_PEM_KEYS)
+            or (
+                any(_text_value(section.get(key)) for key in cert_keys)
+                and any(_text_value(section.get(key)) for key in key_keys)
+            )
+        )
+
+    if has_credential(raw, top_level=True):
         return True
     for key in ("tls", "mtls"):
         section = raw.get(key)
-        if (
-            isinstance(section, dict)
-            and _switched_on(section)
-            and any(_text_value(section.get(name)) for name in _CLIENT_CERT_KEYS)
-        ):
+        if isinstance(section, dict) and _switched_on(section) and has_credential(section):
             return True
     return False
+
+
+def _bearer_authorization(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    parts = value.strip().split(None, 1)
+    return len(parts) == 2 and parts[0].lower() == "bearer" and bool(parts[1].strip())
 
 
 def _auth_type(raw: dict[str, Any], transport: str) -> str:
@@ -686,7 +716,9 @@ def _auth_type(raw: dict[str, Any], transport: str) -> str:
         return "oauth"
     if _mtls_configured(raw):
         return "mtls"
-    if "authorization" in header_names or any(_text_value(raw.get(key)) for key in ("bearer_token", "bearer_token_env_var")):
+    if any(str(name).lower() == "authorization" and _bearer_authorization(value) for name, value in headers.items()) or any(
+        _text_value(raw.get(key)) for key in ("bearer_token", "bearer_token_env_var")
+    ):
         return "bearer"
     if any(term in name for name in header_names for term in ("api-key", "apikey", "api_key", "token")):
         return "api_key"
