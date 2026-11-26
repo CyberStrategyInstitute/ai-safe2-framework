@@ -74,6 +74,7 @@ SCHEMAS = {
     # Hosted schema contract with a local CLI description update; the test pins and compares
     # that single allowed metadata-field delta.
     "aisafe2-project-manifest-1": "aisafe2-project-manifest-1.schema.json",
+    "manifest-collection-notes-v1": "manifest-collection-notes-v1.schema.json",
     "external-manifest-receipt-v1": "external-manifest-receipt-v1.schema.json",
 }
 

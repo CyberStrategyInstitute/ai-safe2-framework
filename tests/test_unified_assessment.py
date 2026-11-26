@@ -122,13 +122,13 @@ def test_manifest_files_are_in_the_canonical_inventory_and_tampering_is_rejected
         "manifest-collection-notes.json",
     ):
         assert name in records
+        assert records[name]["status"] == "valid"
         assert records[name]["sha256"] == hashlib.sha256((output / name).read_bytes()).hexdigest()
     assert verify_assessment_bundle(output) == "valid"
 
     notes = output / "manifest-collection-notes.json"
     notes.write_bytes(notes.read_bytes() + b"tampered")
     assert verify_assessment_bundle(output) == "invalid"
-
 
 def test_external_manifest_has_a_bound_receipt_and_is_verified_by_the_inventory(
     tmp_path: Path,

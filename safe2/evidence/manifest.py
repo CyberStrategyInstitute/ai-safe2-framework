@@ -51,6 +51,7 @@ SCHEMA_CONTRACTS = {
     "safe2.friction-summary.v1": "friction-summary-v1",
     "safe2.run-manifest.v1": "run-manifest-v1",
     "aisafe2-project-manifest/1": "aisafe2-project-manifest-1",
+    "safe2.manifest-collection-notes.v1": "manifest-collection-notes-v1",
     "safe2.external-manifest-receipt.v1": "external-manifest-receipt-v1",
     "safe2.nexus-evidence.v1": "nexus-evidence-v1",
     "safe2.skillspector-evidence.v1": "skillspector-evidence-v1",
@@ -121,6 +122,8 @@ def _artifact_record(path: Path, *, max_bytes: int) -> dict[str, Any]:
         return {**record, "error": "top_level_not_object"}
 
     declared_version = artifact.get("schema_version")
+    if declared_version is None and "manifest_version" in artifact:
+        declared_version = artifact.get("manifest_version")
     contract = SCHEMA_CONTRACTS.get(str(declared_version))
     if declared_version == "1.0" and "subject" in artifact and "cells" in artifact:
         contract = "aism-assessment-v1"
