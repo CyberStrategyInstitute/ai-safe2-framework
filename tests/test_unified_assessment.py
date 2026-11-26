@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 
+import safe2.assessment as assessment_module
 from safe2.cli import cli
 from safe2.configuration import initialize_project
 from safe2.contracts import validate_artifact
@@ -177,6 +180,86 @@ def test_external_manifest_has_a_bound_receipt_and_is_verified_by_the_inventory(
 
     external.write_bytes(external.read_bytes() + b"tampered")
     assert verify_manifest(inventory, bundle_dir=output) == "invalid"
+
+
+@pytest.mark.parametrize(
+    "manifest_out",
+    [
+        lambda output: output,
+        lambda output: output / "nested" / "manifest.json",
+        lambda output: output / "nested" / ".." / "manifest.json",
+    ],
+)
+def test_manifest_out_equal_to_or_inside_bundle_is_rejected_before_collection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, manifest_out
+) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    initialize_project(project, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    collection_started = False
+
+    def fail_if_collection_starts(*args, **kwargs):
+        nonlocal collection_started
+        collection_started = True
+        raise AssertionError("collection must not start for a colliding manifest path")
+
+    monkeypatch.setattr(assessment_module, "discover_local", fail_if_collection_starts)
+    result = CliRunner().invoke(
+        cli,
+        _manifest_assessment_args(
+            project, output, "--manifest-out", str(manifest_out(output))
+        ),
+    )
+
+    assert result.exit_code != 0
+    assert "inside the evidence bundle" in result.output
+    assert collection_started is False
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("failure_phase", ["inventory", "assessment", "bundle"])
+def test_later_failure_removes_invocation_owned_external_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure_phase: str
+) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    initialize_project(project, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+
+    if failure_phase == "inventory":
+        def fail_inventory(*args, **kwargs):
+            raise assessment_module.AssessmentError("inventory failed")
+
+        monkeypatch.setattr(assessment_module, "create_manifest", fail_inventory)
+    elif failure_phase == "assessment":
+        real_write_json = assessment_module._write_json
+
+        def fail_assessment(path: Path, value: dict) -> None:
+            if path.name == "assessment.json":
+                raise assessment_module.AssessmentError("assessment failed")
+            real_write_json(path, value)
+
+        monkeypatch.setattr(assessment_module, "_write_json", fail_assessment)
+    else:
+        real_replace = os.replace
+
+        def fail_bundle(source: str | bytes | os.PathLike, destination: str | bytes | os.PathLike) -> None:
+            if Path(destination) == output:
+                raise OSError("bundle publication failed")
+            real_replace(source, destination)
+
+        monkeypatch.setattr(assessment_module.os, "replace", fail_bundle)
+
+    result = CliRunner().invoke(
+        cli,
+        _manifest_assessment_args(project, output, "--manifest-out", str(external)),
+    )
+
+    assert result.exit_code != 0
+    assert not external.exists()
+    assert not output.exists()
 
 
 def test_bundle_verification_rejects_malformed_artifact_inventories(tmp_path: Path) -> None:

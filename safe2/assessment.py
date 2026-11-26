@@ -21,7 +21,7 @@ from safe2.discovery import assess_posture, discover_local, inventory_assets, se
 from safe2.discovery.config import inspect_inventory
 from safe2.engines.project import run_scan
 from safe2.evidence.manifest import create_manifest
-from safe2.secure_io import reject_symlink_ancestry
+from safe2.secure_io import reject_symlink_ancestry, write_new_atomic
 from scanner.scanner import SKIP_DIR_PREFIXES, SKIP_DIRS
 
 
@@ -52,6 +52,30 @@ def _write_json(path: Path, value: dict[str, Any]) -> None:
     with path.open("x", encoding="utf-8", newline="\n") as handle:
         json.dump(value, handle, indent=2, ensure_ascii=False, allow_nan=False)
         handle.write("\n")
+
+
+def _write_partial_publication_receipt(
+    manifest_path: Path, bundle_path: Path, phase: str
+) -> None:
+    """Retain a typed pointer when invocation-owned external cleanup itself fails."""
+    receipt_path = manifest_path.with_name(f"{manifest_path.name}.partial-receipt.json")
+    receipt: dict[str, Any] = {
+        "schema_version": "safe2.partial-manifest-publication-receipt.v1",
+        "status": "partial",
+        "publication_phase": phase,
+        "manifest_path": str(manifest_path),
+        "bundle_path": str(bundle_path),
+        "cleanup": "failed",
+    }
+    try:
+        write_new_atomic(
+            receipt_path,
+            (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),
+        )
+    except OSError:
+        # The original publication failure remains the authoritative error. There is no safe
+        # path to claim cleanup or receipt retention when this last-resort write also fails.
+        pass
 
 
 def _project_scan(root: Path, *, enabled: bool, max_files: int) -> dict[str, Any]:
@@ -181,6 +205,23 @@ def run_assessment(
     selected_output = selected_output.absolute()
     if selected_output.exists() or selected_output.is_symlink():
         raise AssessmentError(f"output directory already exists: {selected_output}")
+    manifest_out_path: Path | None = None
+    if manifest_out is not None:
+        try:
+            manifest_out_path = manifest_out.absolute().resolve(strict=False)
+            final_bundle_path = selected_output.resolve(strict=False)
+        except OSError as exc:
+            raise AssessmentError("--manifest-out path is not resolvable") from exc
+        if manifest_out_path == final_bundle_path or manifest_out_path.is_relative_to(final_bundle_path):
+            if manifest_out_path == final_bundle_path / "manifest-collection-notes.json":
+                raise AssessmentError(
+                    f"--manifest-out must not be the collection notes file {manifest_out_path}; "
+                    "the notes and the manifest are separate files"
+                )
+            raise AssessmentError(
+                "--manifest-out must not equal or be inside the evidence bundle path: "
+                f"{manifest_out_path}"
+            )
     try:
         reject_symlink_ancestry(selected_output.parent)
     except ValueError as exc:
@@ -188,6 +229,8 @@ def run_assessment(
     selected_output.parent.mkdir(parents=True, exist_ok=True)
 
     staging = Path(tempfile.mkdtemp(prefix=".safe2-assess-", dir=selected_output.parent))
+    publication_phase = "staging"
+    external_manifest_path: Path | None = None
     try:
         discovery = discover_local(root, include_wsl=include_wsl)
         discovery["targets"] = []
@@ -240,10 +283,20 @@ def run_assessment(
                     root,
                     bundle_dir=staging,
                     config_path=config_path,
-                    manifest_out=manifest_out,
+                    manifest_out=manifest_out_path,
                 )
+                if manifest_out_path is not None:
+                    external_manifest_path = manifest_artifact.path
+                    publication_phase = "external_manifest_published"
             except (ManifestCollectionError, ManifestValidationError, OSError, ValueError) as exc:
                 manifest_error = exc
+                if (
+                    isinstance(exc, PublishedCleanupError)
+                    and manifest_out_path is not None
+                    and exc.path == manifest_out_path
+                ):
+                    external_manifest_path = exc.path
+                    publication_phase = "external_manifest_published"
                 manifest_path = (
                     exc.path
                     if isinstance(exc, PublishedCleanupError)
@@ -281,6 +334,7 @@ def run_assessment(
             tuple(path for path in inventory_paths if path is not None),
             subject_id=config["project"].get("name", root.name),
         )
+        publication_phase = "inventory_created"
         for record, source in zip(manifest["artifacts"], inventory_paths, strict=True):
             if manifest_artifact is not None and source == manifest_artifact.path and manifest_out is not None:
                 record["path"] = str(manifest_artifact.path)
@@ -393,10 +447,12 @@ def run_assessment(
         _write_json(staging / "assessment.json", assessment)
         with (staging / "decision-card.md").open("x", encoding="utf-8", newline="\n") as handle:
             handle.write(_render_card(assessment))
+        publication_phase = "assessment_created"
         try:
             os.replace(staging, selected_output)
         except FileExistsError as exc:
             raise AssessmentError(f"output directory already exists: {selected_output}") from exc
+        publication_phase = "bundle_published"
         if manifest_artifact is not None:
             manifest_artifact = replace(
                 manifest_artifact,
@@ -419,5 +475,12 @@ def run_assessment(
             "manifest_error": manifest_error,
         }
     except Exception:
+        if external_manifest_path is not None and publication_phase != "bundle_published":
+            try:
+                external_manifest_path.unlink(missing_ok=True)
+            except OSError:
+                _write_partial_publication_receipt(
+                    external_manifest_path, selected_output, publication_phase
+                )
         shutil.rmtree(staging, ignore_errors=True)
         raise
