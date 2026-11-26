@@ -467,6 +467,67 @@ def test_a_staging_cleanup_failure_after_the_manifest_is_published_keeps_manifes
     assert "staging file is locked" in result.output
 
 
+def test_external_manifest_cleanup_failure_recovers_the_published_external_file(
+    project: Path, tmp_path: Path, monkeypatch
+) -> None:
+    from safe2.manifest import workflow
+
+    external = tmp_path / "external" / "published-manifest.json"
+    fail_removing_staging_file(monkeypatch, external.name)
+    bundle = tmp_path / "bundle"
+    result = CliRunner().invoke(
+        cli,
+        [
+            "assess",
+            str(project),
+            "--manifest",
+            *CONSENT,
+            "--no-wsl",
+            "--manifest-out",
+            str(external),
+            "--output-dir",
+            str(bundle),
+        ],
+    )
+
+    assert result.exit_code != 0
+    assert external.is_file()
+    assert (bundle / workflow.NOTES_FILENAME).is_file()
+    assert (bundle / workflow.RECEIPT_FILENAME).is_file()
+    assert "no manifest was written" not in result.output
+    assert str(external) in result.output and "staging file" in result.output
+
+
+def test_receipt_cleanup_failure_is_not_reported_as_a_published_manifest(
+    project: Path, tmp_path: Path, monkeypatch
+) -> None:
+    from safe2.manifest import workflow
+
+    external = tmp_path / "external" / "manifest.json"
+    fail_removing_staging_file(monkeypatch, workflow.RECEIPT_FILENAME)
+    bundle = tmp_path / "bundle"
+    result = CliRunner().invoke(
+        cli,
+        [
+            "assess",
+            str(project),
+            "--manifest",
+            *CONSENT,
+            "--no-wsl",
+            "--manifest-out",
+            str(external),
+            "--output-dir",
+            str(bundle),
+        ],
+    )
+
+    assert result.exit_code != 0
+    assert "no manifest was written" in result.output
+    assert not external.exists()
+    assert not (bundle / workflow.NOTES_FILENAME).exists()
+    assert not (bundle / workflow.RECEIPT_FILENAME).exists()
+
+
 def test_a_staging_cleanup_failure_on_the_notes_leaves_no_manifest_and_no_notes(
     project: Path, tmp_path: Path, monkeypatch
 ) -> None:

@@ -562,14 +562,40 @@ def _claude_settings(data: dict[str, Any]) -> _Settings:
     return settings
 
 
-def _pinned_digest(args: object) -> str | None:
+def _pinned_digest(command: object, args: object) -> str | None:
+    """Return a digest only when the launched reference is unambiguous.
+
+    A digest-shaped value elsewhere in an argument list may be an environment value,
+    checksum, or child-command argument. Treating it as the launched package or image
+    would turn an unpinned server into positive supply-chain evidence.
+    """
     if not isinstance(args, list):
         return None
-    for argument in args:
-        if isinstance(argument, str):
-            match = _PINNED_REFERENCE.fullmatch(argument[:_MAX_LINE_CHARS])
-            if match:
-                return match.group(1)
+    arguments = [argument for argument in args if isinstance(argument, str)]
+    if len(arguments) != len(args):
+        return None
+
+    command_name = PurePosixPath(str(command).replace("\\", "/")).name.lower()
+    reference: str | None = None
+    if len(arguments) == 1:
+        reference = arguments[0]
+    elif command_name in {"npx", "pnpx", "bunx", "uvx"}:
+        remaining = list(arguments)
+        while remaining and remaining[0] in {"-y", "--yes", "--quiet"}:
+            remaining.pop(0)
+        if remaining and not remaining[0].startswith("-"):
+            reference = remaining[0]
+    elif (
+        command_name in {"docker", "podman"}
+        and len(arguments) == 2
+        and arguments[0] == "run"
+    ):
+        reference = arguments[1]
+
+    if reference is not None:
+        match = _PINNED_REFERENCE.fullmatch(reference[:_MAX_LINE_CHARS])
+        if match:
+            return match.group(1)
     return None
 
 
@@ -676,7 +702,7 @@ def _server_entry(name: str, raw: object) -> tuple[dict[str, Any] | None, str | 
         return None, "no_command_or_url"
     configured_arguments = config.get("args")
     arguments: list[Any] = configured_arguments if isinstance(configured_arguments, list) else []
-    pinned = _pinned_digest(arguments) if transport == "stdio" else None
+    pinned = _pinned_digest(command, arguments) if transport == "stdio" else None
     auth = _auth_type(config, transport)
     structure = {
         "name": name,

@@ -269,6 +269,36 @@ def test_unrelated_sha256_arguments_are_not_reported_as_package_pins(tmp_path: P
     assert servers["package-pin"]["pinned_digest"] == digest
 
 
+def test_digest_shaped_non_launch_arguments_do_not_make_a_server_look_pinned(
+    tmp_path: Path,
+) -> None:
+    project = tmp_path / "misleading"
+    digest = "ab" * 32
+    write(
+        project,
+        ".mcp.json",
+        json.dumps(
+            {
+                "mcpServers": {
+                    "docker-wrapper": {
+                        "command": "docker",
+                        "args": [
+                            "run",
+                            "--env",
+                            "EXPECTED_IMAGE",
+                            f"evidence-only@sha256:{digest}",
+                            "unpinned-server:latest",
+                        ],
+                    }
+                }
+            }
+        ),
+    )
+
+    server = collect(project, tmp_path / "home").manifest["mcp_servers"][0]
+    assert server["pinned_digest"] is None
+
+
 @pytest.mark.parametrize(
     "reference",
     [

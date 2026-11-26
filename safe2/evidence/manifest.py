@@ -71,6 +71,8 @@ def verify_manifest(manifest: dict[str, Any], *, bundle_dir: Path | None = None)
         return "invalid"
     if digest != _canonical_digest(manifest, "integrity_sha256"):
         return "invalid"
+    if validate_artifact("run-manifest-v1", manifest):
+        return "invalid"
     if bundle_dir is None:
         return "valid"
     for artifact in manifest.get("artifacts", []):

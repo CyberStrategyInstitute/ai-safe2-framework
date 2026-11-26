@@ -9,7 +9,7 @@ from click.testing import CliRunner
 from safe2.cli import cli
 from safe2.configuration import initialize_project
 from safe2.contracts import validate_artifact
-from safe2.evidence.manifest import verify_assessment_bundle, verify_manifest
+from safe2.evidence.manifest import create_manifest, verify_assessment_bundle, verify_manifest
 
 
 def test_default_assessment_is_honestly_incomplete_without_content_consent(tmp_path: Path) -> None:
@@ -154,3 +154,23 @@ def test_external_manifest_has_a_bound_receipt_and_is_verified_by_the_inventory(
 
     external.write_bytes(external.read_bytes() + b"tampered")
     assert verify_manifest(inventory, bundle_dir=output) == "invalid"
+
+
+def test_bundle_verification_rejects_malformed_artifact_inventories(tmp_path: Path) -> None:
+    artifact = tmp_path / "artifact.json"
+    artifact.write_text("{}\n", encoding="utf-8")
+
+    for malformed in ([], None, ["not-an-artifact-record"]):
+        bundle = tmp_path / f"bundle-{len(str(malformed))}"
+        bundle.mkdir()
+        manifest = create_manifest((artifact,), subject_id="malformed-test")
+        manifest["artifacts"] = malformed
+        body = {key: value for key, value in manifest.items() if key != "integrity_sha256"}
+        manifest["integrity_sha256"] = hashlib.sha256(
+            json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+        (bundle / "manifest.json").write_text(
+            json.dumps(manifest), encoding="utf-8"
+        )
+
+        assert verify_assessment_bundle(bundle) == "invalid"

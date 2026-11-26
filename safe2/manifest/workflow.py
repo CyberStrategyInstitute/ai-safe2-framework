@@ -89,8 +89,18 @@ def build_and_write(
         if receipt_path is not None and receipt_body is not None:
             write_new_atomic(receipt_path, receipt_body)
         write_new_atomic(manifest_path, body)
-    except PublishedCleanupError:
-        raise
+    except PublishedCleanupError as exc:
+        if exc.path == manifest_path:
+            raise
+        # A receipt was published, but the manifest was never attempted. Remove the
+        # incomplete side artifacts and report an ordinary write failure. The leftover
+        # staging link named by the exception remains explicit for operator cleanup.
+        notes_path.unlink(missing_ok=True)
+        if receipt_path is not None:
+            receipt_path.unlink(missing_ok=True)
+        raise OSError(
+            f"could not finish writing {exc.path}: {exc.__cause__}; remove leftover staging file {exc.temporary}"
+        ) from exc
     except BaseException:
         notes_path.unlink(missing_ok=True)
         if receipt_path is not None:

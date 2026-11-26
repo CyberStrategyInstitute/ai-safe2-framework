@@ -230,7 +230,11 @@ def run_assessment(
                 )
             except (ManifestCollectionError, ManifestValidationError, OSError, ValueError) as exc:
                 manifest_error = exc
-                manifest_path = staging / "aisafe2-project-manifest-1.json"
+                manifest_path = (
+                    exc.path
+                    if isinstance(exc, PublishedCleanupError)
+                    else staging / "aisafe2-project-manifest-1.json"
+                )
                 notes_path = staging / "manifest-collection-notes.json"
                 if isinstance(exc, PublishedCleanupError) and manifest_path.is_file() and notes_path.is_file():
                     from safe2.manifest.workflow import ManifestArtifact

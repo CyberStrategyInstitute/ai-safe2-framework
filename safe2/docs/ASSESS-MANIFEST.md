@@ -85,7 +85,7 @@ skipping it could hide a permissive setting. In particular a symlinked `~/.claud
 | `generator` | Always `{"name": "safe2 assess --manifest", "version": <safe2 version>}`. The coordinated Tarvin contract change makes that name canonical and retains `safe2 assess --pro` as a pre-release compatibility alias. Any other name is `model_supplied` and is never applied over an existing CLI record. This label protects record replacement but is self-asserted, not provenance or authorization evidence. **Confirm the deployed service includes the coordinated Tarvin change before the first real `--post`.** |
 | `project.name` | `project.name` from `.safe2/config.toml`, else the directory name. `project_id` is omitted (see open decisions). |
 | `agents[]` | Name, harness, `definition_digest` (SHA-256 of the definition file), tool **names**, the flags below, and `approval_points`. Agents or MCP servers that share a name get `[<path>]` appended after a space, or `[<16-hex path digest>]` when that would pass 200 characters; if names still repeat, collection stops. |
-| `mcp_servers[]` | Name, transport, `auth_type`, `pinned_digest` (a SHA-256 found in the arguments, such as `image@sha256:<hex>`; a version number is not a digest), and `config_digest`. |
+| `mcp_servers[]` | Name, transport, `auth_type`, `pinned_digest` (a SHA-256 on the unambiguous launched package, image, or executable reference, such as `image@sha256:<hex>`; a version number or unrelated digest argument is not a pin), and `config_digest`. |
 | `hooks[]` | Event name and the SHA-256 of the command. The command itself is never kept. |
 | `permissions` | Most permissive mode found, rule counts, and a digest of the rules. |
 | `config_files[]` | Project-relative path (or `~/...` for user-level files), SHA-256, and `secret_findings`, a count of lines that match a secret pattern. The matched text is never kept. When the project root is the user home, a physical file found in both scopes is processed once and the user-level `~/...` scope wins. |
@@ -94,6 +94,12 @@ skipping it could hide a permissive setting. In particular a symlinked `~/.claud
 `config_digest` hashes a redacted structure (name, transport, command basename,
 argument count, pinned digest, environment and header **names**, auth type, URL
 host). Environment values, header values, and arguments are not part of it.
+
+Pin detection stays conservative. A single digest-bound argument is accepted, as
+are the launched package for simple `npx`, `pnpx`, `bunx`, or `uvx` forms and the
+image in a plain `docker run IMAGE` or `podman run IMAGE` form. Complex wrapper
+arguments remain unpinned because a digest-shaped environment value, checksum,
+or child-command argument does not prove the server process itself is pinned.
 
 `auth_type` needs each kind's own evidence; presence of a key is never enough.
 `oauth` needs `"oauth": true`, `"auth": "oauth"`, an `https` `authorization_server` URL, or
