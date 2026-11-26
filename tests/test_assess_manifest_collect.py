@@ -836,6 +836,28 @@ def test_a_disabled_oauth_field_does_not_hide_a_real_bearer_header(tmp_path: Pat
 
 
 @pytest.mark.parametrize(
+    "fields",
+    [
+        {"tls": {"cert": "client.crt", "key": "client.key"}},
+        {"oauth": {"client_id": "child-process-client"}},
+        {"headers": {"Authorization": "Bearer child-process-token"}},
+    ],
+)
+def test_network_auth_fields_on_stdio_do_not_claim_server_authentication(
+    tmp_path: Path, fields: dict
+) -> None:
+    project = tmp_path / "p"
+    write(
+        project,
+        ".mcp.json",
+        json.dumps({"mcpServers": {"s": {"command": "server", **fields}}}),
+    )
+    servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
+    assert servers["s"]["transport"] == "stdio"
+    assert servers["s"]["auth_type"] == "none"
+
+
+@pytest.mark.parametrize(
     ("fields", "expected"),
     [
         ({"oauth": True}, "oauth"),

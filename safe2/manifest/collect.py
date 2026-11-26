@@ -707,19 +707,21 @@ def _auth_type(raw: dict[str, Any], transport: str) -> str:
     Each kind has its own contract; a key that is present, `false`, null, empty, or of an unknown
     shape is not evidence, so it never yields a positive `auth_type`.
     """
-    headers = _mapping(raw.get("headers") or raw.get("http_headers"))
-    header_names = {str(key).lower() for key, value in headers.items() if _text_value(value)}
     env_names = {str(key).lower() for key, value in _mapping(raw.get("env")).items() if _text_value(value)}
-    if _oauth_configured(raw):
-        return "oauth"
-    if _mtls_configured(raw):
-        return "mtls"
-    if any(str(name).lower() == "authorization" and _bearer_authorization(value) for name, value in headers.items()) or any(
-        _text_value(raw.get(key)) for key in ("bearer_token", "bearer_token_env_var")
-    ):
-        return "bearer"
-    if any(term in name for name in header_names for term in ("api-key", "apikey", "api_key", "token")):
-        return "api_key"
+    if transport in {"sse", "streamable-http"}:
+        headers = _mapping(raw.get("headers") or raw.get("http_headers"))
+        header_names = {str(key).lower() for key, value in headers.items() if _text_value(value)}
+        if _oauth_configured(raw):
+            return "oauth"
+        if _mtls_configured(raw):
+            return "mtls"
+        if any(
+            str(name).lower() == "authorization" and _bearer_authorization(value)
+            for name, value in headers.items()
+        ) or any(_text_value(raw.get(key)) for key in ("bearer_token", "bearer_token_env_var")):
+            return "bearer"
+        if any(term in name for name in header_names for term in ("api-key", "apikey", "api_key", "token")):
+            return "api_key"
     if transport == "stdio" and any(term in name for name in env_names for term in _SECRET_TERMS):
         return "api_key"
     return "none"
