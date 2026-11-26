@@ -29,6 +29,19 @@ class AssessmentError(ValueError):
     """Raised when an assessment cannot preserve its declared boundaries."""
 
 
+MANIFEST_COLLECTION_STATUS_FILENAME = "manifest-collection-status.json"
+
+
+def _manifest_collection_status(error: BaseException | None) -> dict[str, Any]:
+    """Describe requested manifest collection without copying exception text into evidence."""
+    return {
+        "schema_version": "safe2.manifest-collection-status.v1",
+        "requested": True,
+        "status": "completed" if error is None else "failed",
+        "reason": None if error is None else "collection_failed",
+    }
+
+
 def _canonical_digest(value: dict[str, Any], excluded: str) -> str:
     unsigned = {key: item for key, item in value.items() if key != excluded}
     raw = json.dumps(unsigned, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -209,6 +222,7 @@ def run_assessment(
         # the command's existing recoverable-bundle behavior.
         manifest_artifact = None
         manifest_error: BaseException | None = None
+        manifest_status_path: Path | None = None
         if include_manifest:
             from safe2.manifest.collect import ManifestCollectionError, ManifestValidationError
             from safe2.manifest.workflow import build_and_write
@@ -249,8 +263,12 @@ def run_assessment(
                         if (staging / "manifest-receipt.json").is_file()
                         else None,
                     )
+            manifest_status_path = staging / MANIFEST_COLLECTION_STATUS_FILENAME
+            _write_json(manifest_status_path, _manifest_collection_status(manifest_error))
 
         inventory_paths = [staging / "environment.json", staging / "project-scan.json"]
+        if manifest_status_path is not None:
+            inventory_paths.append(manifest_status_path)
         if manifest_artifact is not None:
             inventory_paths.extend(
                 [
@@ -283,6 +301,7 @@ def run_assessment(
             scan["status"] != "completed"
             or discovery["asset_inventory"].get("truncated", False)
             or bool(config_incomplete)
+            or manifest_error is not None
         )
         has_findings = bool(posture_findings) or bool(scan_violations)
         disposition = "INCOMPLETE" if incomplete else ("REVIEW" if has_findings else "BASELINE")

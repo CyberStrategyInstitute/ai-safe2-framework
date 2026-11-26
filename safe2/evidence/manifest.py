@@ -52,6 +52,7 @@ SCHEMA_CONTRACTS = {
     "safe2.run-manifest.v1": "run-manifest-v1",
     "aisafe2-project-manifest/1": "aisafe2-project-manifest-1",
     "safe2.manifest-collection-notes.v1": "manifest-collection-notes-v1",
+    "safe2.manifest-collection-status.v1": "manifest-collection-status-v1",
     "safe2.external-manifest-receipt.v1": "external-manifest-receipt-v1",
     "safe2.nexus-evidence.v1": "nexus-evidence-v1",
     "safe2.skillspector-evidence.v1": "skillspector-evidence-v1",

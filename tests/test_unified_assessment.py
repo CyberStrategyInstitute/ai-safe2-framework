@@ -130,6 +130,29 @@ def test_manifest_files_are_in_the_canonical_inventory_and_tampering_is_rejected
     notes.write_bytes(notes.read_bytes() + b"tampered")
     assert verify_assessment_bundle(output) == "invalid"
 
+
+def test_failed_requested_manifest_is_incomplete_and_retained_bundle_is_typed(
+    tmp_path: Path,
+) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    initialize_project(project, profile="ci", project_name="demo")
+    (project / ".mcp.json").write_text("{broken", encoding="utf-8")
+    output = tmp_path / "bundle"
+
+    result = CliRunner().invoke(cli, _manifest_assessment_args(project, output))
+
+    assert result.exit_code != 0
+    assessment = json.loads((output / "assessment.json").read_text(encoding="utf-8"))
+    assert assessment["summary"]["disposition"] == "INCOMPLETE"
+    status = json.loads((output / "manifest-collection-status.json").read_text(encoding="utf-8"))
+    assert status["requested"] is True
+    assert status["status"] == "failed"
+    assert status["reason"] == "collection_failed"
+    inventory = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    records = {row["path"]: row for row in inventory["artifacts"]}
+    assert records["manifest-collection-status.json"]["status"] == "valid"
+    assert verify_assessment_bundle(output) == "valid"
 def test_external_manifest_has_a_bound_receipt_and_is_verified_by_the_inventory(
     tmp_path: Path,
 ) -> None:
