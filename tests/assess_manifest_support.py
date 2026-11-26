@@ -177,12 +177,13 @@ class StubServer:
                     request = json.loads(stub.requests[-1]["body"])
                     manifest = request["params"]["arguments"]["manifest"]
                     structured = json.loads(json.dumps(stub._structured))
-                    rendered = (json.dumps(manifest, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode()
+                    rendered = json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
                     structured["manifest"] = {
                         "digest": "sha256:" + hashlib.sha256(rendered).hexdigest(),
                         "source": "cli",
+                        **structured.get("manifest", {}),
                     }
-                    structured["name"] = manifest["project"]["name"]
+                    structured.setdefault("name", manifest["project"]["name"])
                     envelope = {
                         "jsonrpc": "2.0",
                         "id": 1,
@@ -230,8 +231,6 @@ class StubServer:
         self.body = json.dumps({"jsonrpc": "2.0", "id": 1, "result": result}).encode()
 
     def reply_success(self, structured: dict[str, Any], *, bind_manifest: bool = True) -> None:
-        self._structured = structured
-        self._bind_manifest_identity = bind_manifest
         self.reply_result(
             {"content": [{"type": "text", "text": json.dumps(structured)}], "structuredContent": structured, "isError": False}
         )
@@ -244,13 +243,11 @@ class StubServer:
         )
 
 
-SUCCESS = {
+SUCCESS: dict[str, Any] = {
     "applied": True,
     "project_id": "proj_0123456789ab",
-    "name": "golden",
     "act_tier": "ACT-4",
     "act_basis": "spawning agent",
-    "manifest": {"digest": "sha256:" + "1" * 64, "source": "cli"},
     "summary": {"found": 0, "missing": 2, "uncertain": 5, "not_applicable": 1},
     "gaps": [
         {"control_id": "MCP-4", "name": "Pinned MCP servers", "state": "missing", "severity": "required", "subjects": ["mcp_server:filesystem"], "rule": "GR-01"},

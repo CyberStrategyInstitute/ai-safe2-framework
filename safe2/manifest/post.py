@@ -3,8 +3,8 @@
 One JSON-RPC `tools/call` POST over Streamable HTTP, no session, no `initialize`.
 The API key comes only from the environment, is held in memory for the one request,
 and is never written to disk, logged, printed, or placed in an exception message. If the
-server echoes it back, every string in the decoded reply is redacted before anything is
-truncated, sanitized, or returned.
+server echoes it back, strings from the reply are redacted before they are truncated,
+sanitized, or returned.
 """
 
 from __future__ import annotations
@@ -270,70 +270,36 @@ def _tool_error(result: dict[str, Any], key: str) -> dict[str, Any]:
 
 
 def _manifest_digest(manifest: dict[str, Any]) -> str:
-    """Return the digest of the exact deterministic manifest document sent to Tarvin."""
-    rendered = (json.dumps(manifest, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode()
-    return hashlib.sha256(rendered).hexdigest()
+    """Match Tarvin's canonicalJson for manifest fields (ASCII keys, bounded integers)."""
+    canonical = json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def _success_identity_error(
     structured: dict[str, Any], manifest: dict[str, Any]
-) -> tuple[str, dict[str, Any]] | None:
+) -> dict[str, str] | None:
     """Validate the server's identity echo before treating `applied` as success."""
     echoed_manifest = structured.get("manifest")
-    echoed_project = structured.get("project")
-    has_identity = any(key in structured for key in ("manifest", "name", "project"))
-    if not has_identity:
-        return (
-            "identity_unavailable",
-            {
-                "code": "identity_contract_unavailable",
-                "message": "the server did not echo manifest identity fields",
-            },
-        )
     if not isinstance(echoed_manifest, dict):
-        return (
-            "bad_response",
-            {"code": "manifest_identity_missing", "message": "manifest identity is missing"},
-        )
-    if not isinstance(echoed_manifest.get("digest"), str) or not isinstance(
-        echoed_manifest.get("source"), str
-    ):
-        return (
-            "bad_response",
-            {"code": "manifest_identity_missing", "message": "manifest digest or source is missing"},
-        )
+        return {"code": "manifest_identity_missing", "message": "manifest identity is missing"}
+    digest, source, name = echoed_manifest.get("digest"), echoed_manifest.get("source"), structured.get("name")
+    if not all(isinstance(value, str) and value for value in (digest, source, name)):
+        return {
+            "code": "manifest_identity_missing",
+            "message": "manifest digest, source, or project name is missing or malformed",
+        }
     project = manifest.get("project")
     project_name = project.get("name") if isinstance(project, dict) else None
-    echoed_names: list[object] = []
-    if "name" in structured:
-        echoed_names.append(structured["name"])
-    if isinstance(echoed_project, dict) and "name" in echoed_project:
-        echoed_names.append(echoed_project["name"])
-    if not isinstance(project_name, str) or not echoed_names or not all(
-        isinstance(name, str) for name in echoed_names
-    ):
-        return (
-            "bad_response",
-            {"code": "manifest_identity_missing", "message": "project identity is missing"},
-        )
-    expected_digest = _manifest_digest(manifest)
-    actual_digest = echoed_manifest["digest"]
-    if actual_digest.removeprefix("sha256:").lower() != expected_digest:
-        return (
-            "bad_response",
-            {
-                "code": "manifest_identity_mismatch",
-                "message": "manifest digest does not match the submitted manifest",
-            },
-        )
-    if echoed_manifest["source"] != "cli" or any(name != project_name for name in echoed_names):
-        return (
-            "bad_response",
-            {
-                "code": "manifest_identity_mismatch",
-                "message": "manifest source or project does not match the submission",
-            },
-        )
+    if digest != _manifest_digest(manifest):
+        return {
+            "code": "manifest_identity_mismatch",
+            "message": "manifest digest does not match the submitted manifest",
+        }
+    if source != "cli" or name != project_name:
+        return {
+            "code": "manifest_identity_mismatch",
+            "message": "manifest source or project name does not match the submission",
+        }
     return None
 
 
@@ -342,17 +308,19 @@ def _interpret(
     content_type: str,
     payload: bytes,
     key: str,
-    manifest: dict[str, Any] | None = None,
+    manifest: dict[str, Any],
 ) -> PostOutcome:
     if http_status in {401, 403}:
         return PostOutcome("auth_failed", http_status)
-    message = _decode(content_type, payload, strict=200 <= http_status < 300)
-    if message is not None:
-        message = redact(message, key)
-    if not 200 <= http_status < 300:
+    http_ok = 200 <= http_status < 300
+    message = _decode(content_type, payload, strict=http_ok)
+    if not http_ok:
         detail = None
         if message and isinstance(message.get("error"), dict):
-            detail = {"code": "http_error", "message": clean_text(message["error"].get("message", ""))}
+            detail = {
+                "code": "http_error",
+                "message": clean_text(redact(message["error"].get("message", ""), key)),
+            }
         return PostOutcome("http_error", http_status, error=detail)
     if message is None:
         return PostOutcome("bad_response", http_status)
@@ -361,7 +329,7 @@ def _interpret(
         return PostOutcome(
             "tool_error",
             http_status,
-            error={"code": "rpc_error", "message": clean_text(rpc.get("message", ""))},
+            error={"code": "rpc_error", "message": clean_text(redact(rpc.get("message", ""), key))},
         )
     result = message.get("result")
     if not isinstance(result, dict):
@@ -377,14 +345,13 @@ def _interpret(
         return PostOutcome("bad_response", http_status)
     applied = structured.get("applied")
     if applied is True:
-        if manifest is not None:
-            identity_error = _success_identity_error(structured, manifest)
-            if identity_error is not None:
-                status, error = identity_error
-                return PostOutcome(status, http_status, structured=structured, error=error)
-        return PostOutcome("ok", http_status, structured=structured)
+        identity_error = _success_identity_error(structured, manifest)
+        public_result = redact(structured, key)
+        if identity_error is not None:
+            return PostOutcome("bad_response", http_status, structured=public_result, error=identity_error)
+        return PostOutcome("ok", http_status, structured=public_result)
     if applied is False:
-        return PostOutcome("not_applied", http_status, structured=structured)
+        return PostOutcome("not_applied", http_status, structured=redact(structured, key))
     # Missing, null, 0, "false", or an object is not a statement that the record was kept: fail closed.
     return PostOutcome("bad_response", http_status, error={"code": "applied_not_boolean", "message": ""})
 
