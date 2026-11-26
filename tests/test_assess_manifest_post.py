@@ -19,8 +19,10 @@ from assess_manifest_support import (
 from click.testing import CliRunner
 
 from safe2.cli import cli
+from safe2.commands.assess import _post_summary
 from safe2.manifest import post as post_module
 from safe2.manifest.post import PostError, PostOutcome, build_body, describe_outcome, post_manifest
+from safe2.manifest.workflow import ManifestArtifact
 
 ARGS = ["--manifest", "--scan-content", "--inspect-config", "--no-wsl", "--post"]
 
@@ -442,6 +444,28 @@ def test_a_repeated_connect_timeout_is_a_network_error_after_exactly_two_attempt
     )
     assert outcome.status == "network_error" and outcome.attempts == 2 and len(calls) == 2
     assert outcome.error == {"code": "ConnectTimeout", "message": ""}
+
+
+@pytest.mark.parametrize(
+    ("outcome", "sent", "delivery"),
+    [
+        (PostOutcome("network_error", attempts=2, error={"code": "ConnectError", "message": ""}), False, "not_sent"),
+        (PostOutcome("network_error", attempts=2, error={"code": "ConnectTimeout", "message": ""}), False, "not_sent"),
+        (PostOutcome("network_error", attempts=1, error={"code": "ReadTimeout", "message": ""}), None, "unknown"),
+    ],
+)
+def test_connection_failures_report_delivery_state(
+    outcome: PostOutcome, sent: bool | None, delivery: str, tmp_path: Path
+) -> None:
+    produced = ManifestArtifact(
+        {"manifest_version": "aisafe2-project-manifest/1", "agents": [], "mcp_servers": []},
+        tmp_path / "manifest.json",
+        "a" * 64,
+        tmp_path / "notes.json",
+    )
+    summary = _post_summary(produced, True, "production", "as2k_" + "a" * 32, outcome)
+    assert summary["sent"] is sent
+    assert summary["delivery"] == delivery
 
 
 def test_a_request_timeout_is_not_retried(monkeypatch: pytest.MonkeyPatch) -> None:

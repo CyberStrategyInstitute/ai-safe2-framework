@@ -238,9 +238,11 @@ def _post_summary(
             "target": post_target,
             "manual_call": manual_call_hint(produced.path, target=post_target)[-1],
         }
+    sent, delivery = _post_delivery(outcome)
     return {
         "requested": True,
-        "sent": True,
+        "sent": sent,
+        "delivery": delivery,
         "target": post_target,
         "endpoint": manifest_post.endpoint_for_target(post_target),
         "status": outcome.status,
@@ -250,6 +252,16 @@ def _post_summary(
         "result": outcome.structured,
         "error": outcome.error,
     }
+
+
+def _post_delivery(outcome: PostOutcome) -> tuple[bool | None, str]:
+    """Classify whether the transport can account for request bytes."""
+    if outcome.status != "network_error":
+        return True, "sent"
+    code = (outcome.error or {}).get("code")
+    if code in {"ConnectError", "ConnectTimeout"}:
+        return False, "not_sent"
+    return None, "unknown"
 
 
 def _echo_manifest(
