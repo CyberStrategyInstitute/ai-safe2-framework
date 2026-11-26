@@ -585,12 +585,19 @@ def _pinned_digest(command: object, args: object) -> str | None:
             remaining.pop(0)
         if remaining and not remaining[0].startswith("-"):
             reference = remaining[0]
-    elif (
-        command_name in {"docker", "podman"}
-        and len(arguments) == 2
-        and arguments[0] == "run"
-    ):
-        reference = arguments[1]
+    elif command_name in {"docker", "podman"} and arguments[:1] == ["run"]:
+        remaining = arguments[1:]
+        while remaining and remaining[0] in {
+            "-i",
+            "--interactive",
+            "--init",
+            "--rm",
+            "-t",
+            "--tty",
+        }:
+            remaining.pop(0)
+        if remaining and not remaining[0].startswith("-"):
+            reference = remaining[0]
 
     if reference is not None:
         match = _PINNED_REFERENCE.fullmatch(reference[:_MAX_LINE_CHARS])

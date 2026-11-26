@@ -289,14 +289,22 @@ def test_digest_shaped_non_launch_arguments_do_not_make_a_server_look_pinned(
                             f"evidence-only@sha256:{digest}",
                             "unpinned-server:latest",
                         ],
-                    }
+                    },
+                    "docker-pinned": {
+                        "command": "docker",
+                        "args": ["run", "-i", f"server@sha256:{digest}"],
+                    },
                 }
             }
         ),
     )
 
-    server = collect(project, tmp_path / "home").manifest["mcp_servers"][0]
-    assert server["pinned_digest"] is None
+    servers = {
+        server["name"]: server
+        for server in collect(project, tmp_path / "home").manifest["mcp_servers"]
+    }
+    assert servers["docker-wrapper"]["pinned_digest"] is None
+    assert servers["docker-pinned"]["pinned_digest"] == digest
 
 
 @pytest.mark.parametrize(
