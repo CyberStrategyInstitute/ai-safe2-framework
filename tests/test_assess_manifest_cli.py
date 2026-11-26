@@ -308,6 +308,87 @@ def test_manifest_out_writes_there_relative_to_the_caller_and_refuses_overwrite(
     assert written.read_bytes() == original
 
 
+def test_manifest_out_dangling_symlink_is_refused_without_creating_target(
+    project: Path, tmp_path: Path
+) -> None:
+    target = tmp_path / "outside" / "manifest.json"
+    link = tmp_path / "manifest-link.json"
+    link.symlink_to(target)
+    result = CliRunner().invoke(
+        cli,
+        [
+            "assess",
+            str(project),
+            "--manifest",
+            *CONSENT,
+            "--no-wsl",
+            "--manifest-out",
+            str(link),
+            "--output-dir",
+            str(tmp_path / "bundle"),
+        ],
+    )
+    assert result.exit_code != 0
+    assert not target.exists()
+    assert link.is_symlink()
+
+
+def test_manifest_out_symlinked_parent_is_refused(
+    project: Path, tmp_path: Path
+) -> None:
+    real_parent = tmp_path / "real-parent"
+    real_parent.mkdir()
+    linked_parent = tmp_path / "linked-parent"
+    linked_parent.symlink_to(real_parent, target_is_directory=True)
+    target = linked_parent / "manifest.json"
+    result = CliRunner().invoke(
+        cli,
+        [
+            "assess",
+            str(project),
+            "--manifest",
+            *CONSENT,
+            "--no-wsl",
+            "--manifest-out",
+            str(target),
+            "--output-dir",
+            str(tmp_path / "bundle"),
+        ],
+    )
+    assert result.exit_code != 0
+    assert not (real_parent / "manifest.json").exists()
+
+
+@pytest.mark.parametrize("manifest_out_kind", ["parent", "dotdot"])
+def test_manifest_out_containment_rejects_paths_resolving_into_bundle(
+    project: Path, tmp_path: Path, manifest_out_kind: str
+) -> None:
+    bundle = tmp_path / "bundle"
+    if manifest_out_kind == "parent":
+        alias = tmp_path / "bundle-alias"
+        alias.symlink_to(bundle, target_is_directory=True)
+        manifest_out = alias / "manifest.json"
+    else:
+        manifest_out = bundle / "nested" / ".." / "manifest.json"
+    result = CliRunner().invoke(
+        cli,
+        [
+            "assess",
+            str(project),
+            "--manifest",
+            *CONSENT,
+            "--no-wsl",
+            "--manifest-out",
+            str(manifest_out),
+            "--output-dir",
+            str(bundle),
+        ],
+    )
+    assert result.exit_code != 0
+    assert "inside the evidence bundle path" in result.output
+    assert not bundle.exists()
+
+
 def test_manifest_out_cannot_be_the_collection_notes_path(project: Path, tmp_path: Path) -> None:
     bundle = tmp_path / "bundle"
     notes = bundle / "manifest-collection-notes.json"

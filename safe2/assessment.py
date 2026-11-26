@@ -208,12 +208,16 @@ def run_assessment(
     manifest_out_path: Path | None = None
     if manifest_out is not None:
         try:
-            manifest_out_path = manifest_out.absolute().resolve(strict=False)
+            # Keep the caller's spelling for the write: resolving here would turn a
+            # symlink leaf or parent into its target and allow publication outside the
+            # path the caller named. Resolve only the comparison path below.
+            manifest_out_path = manifest_out.absolute()
+            resolved_manifest_out = manifest_out_path.resolve(strict=False)
             final_bundle_path = selected_output.resolve(strict=False)
         except OSError as exc:
             raise AssessmentError("--manifest-out path is not resolvable") from exc
-        if manifest_out_path == final_bundle_path or manifest_out_path.is_relative_to(final_bundle_path):
-            if manifest_out_path == final_bundle_path / "manifest-collection-notes.json":
+        if resolved_manifest_out == final_bundle_path or resolved_manifest_out.is_relative_to(final_bundle_path):
+            if resolved_manifest_out == final_bundle_path / "manifest-collection-notes.json":
                 raise AssessmentError(
                     f"--manifest-out must not be the collection notes file {manifest_out_path}; "
                     "the notes and the manifest are separate files"
