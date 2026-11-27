@@ -46,11 +46,19 @@ previously approved profile. Profile changes create a new profile digest and
 invalidate old evidence.
 
 The baseline covers execution readiness, a deployment-assured Shared Budget
-Authority, live policy parity, Key Guardian isolation, independent runtime
-verification, state and evidence recovery, evidence completeness, revocation
+Authority and Transparency Statement Issuer, live policy parity, Key Guardian
+isolation, independent runtime verification, state and evidence recovery,
+evidence completeness, revocation
 and ambiguous-state drills, sandbox readiness, network bypass prevention,
 monitoring and escalation, evidence export/deletion/legal hold, data residency,
 and accountable ownership.
+
+`scitt_statement_issuer_ready` requires an RFC 9943 issuer identity, protected
+Ed25519 signing key, published verification material and rotation procedure,
+bounded canonical payload profile, negative verification tests, and an operator
+who can distinguish issuer-signature verification from RFC 9942 transparency
+receipt verification. A statement without a verified receipt must not be
+reported as registered or transparent.
 
 ## Verification flow
 

@@ -90,6 +90,7 @@ Likelihood and impact are assessed for an enterprise running ACT-3 agents with r
 | R12 | **Consent decay.** Repeated approvals lead principals to accept progressively broader scope | High | High | APAY-02 rendering order, APAY-03 ambiguity surfacing | **High. Partially mitigated at best.** This is a human-factors failure. Making breadth legible is not the same as preventing habituation |
 | R13 | **Key residency failure.** Payment keys reachable from the agent process | Medium | Critical | APAY-06, NullCredentialBroker default | **Low** if a real signer is bound; **Critical** if someone replaces the refusing default with a permissive stub. This is the single most damaging change available in the codebase |
 | R14 | **Cross-currency ceiling evasion.** Spend routed through a currency the ceiling does not cover | Medium | High | Money refuses cross-currency comparison; unmatched currency denies | **Medium.** Requires operators to declare converted ceilings per currency; the profile makes the gap explicit rather than silently converting at an attacker-influenced rate |
+| R15 | **Transparency overclaim or disclosure.** A signed record is presented as proof that its contents are true, or sensitive payment evidence is sent to a transparency service | Medium | High | ETA-19 issuer/verifier separation, bounded payload profile, selective disclosure, explicit receipt state | **Medium.** RFC 9943 proves issuer provenance and a verified RFC 9942 receipt proves registration. Neither proves accuracy. Operators still control which payload is disclosed and which issuers and services they trust |
 
 ---
 
@@ -122,6 +123,11 @@ Restated together, because a threat model that only lists wins is marketing.
 5. **Hardware attestation availability governs R2.** Where it is unavailable, runtime binding degrades to a declared measurement, which the firewall refuses rather than accepts - meaning the honest outcome is reduced functionality, not reduced assurance.
 6. **No production rail binding is implemented.** SafePay Exact (`X402V2ExactEVMUSDCBinding`) performs narrow x402 structural checks in shadow mode without live facilitator or chain verification. Every other claim in this document about AP2, x402, TAP, Agent Pay or KYA-OS behavior describes what the binding *must* verify, not a tested production integration.
 7. **The Rego policy is not validated against a live OPA server in this repository's CI.** Its input contract is test-enforced against the Python builder; its evaluation semantics are not.
+8. **SCITT registration is not implemented.** NEXUS emits and verifies RFC 9943
+   Signed Statements. A deployment must separately register them with a
+   transparency service and verify RFC 9942 receipts before claiming inclusion
+   or transparency. Signing and registration do not establish that a statement
+   is accurate.
 
 ---
 

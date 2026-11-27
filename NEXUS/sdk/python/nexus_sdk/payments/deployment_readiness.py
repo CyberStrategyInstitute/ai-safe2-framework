@@ -35,6 +35,7 @@ DEFAULT_DEPLOYMENT_CONTROLS = frozenset({
     "state_backup_restore",
     "evidence_chain_restore",
     "evidence_completeness",
+    "scitt_statement_issuer_ready",
     "revocation_kill_drill",
     "ambiguous_recovery_drill",
     "sandbox_enforced_ready",

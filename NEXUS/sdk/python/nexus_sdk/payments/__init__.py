@@ -157,6 +157,17 @@ from nexus_sdk.payments.shared_budget import (
     PartitionedCoordinatorStateStore,
     PartitionReservation,
 )
+from nexus_sdk.payments.scitt import (
+    Ed25519SCITTSigner,
+    Ed25519SCITTVerifier,
+    SCITTError,
+    SCITTSignatureVerifier,
+    SCITTSigner,
+    SCITTSignedStatement,
+    SCITTSignedStatementIssuer,
+    SCITTStatementVerifier,
+    SCITTVerificationResult,
+)
 from nexus_sdk.payments.human_intent import (
     HumanApprovalEvidence,
     HumanApprovalEvidenceVerifier,
@@ -312,6 +323,11 @@ __all__ = [
     "InProcessHMACTestBudgetAuthenticator", "PartitionAllocation",
     "PartitionBudgetLedger", "PartitionedCoordinatorStateStore",
     "PartitionReservation",
+    # RFC 9943 payment-evidence transparency statements
+    "Ed25519SCITTSigner", "Ed25519SCITTVerifier", "SCITTError",
+    "SCITTSignatureVerifier", "SCITTSigner",
+    "SCITTSignedStatement", "SCITTSignedStatementIssuer",
+    "SCITTStatementVerifier", "SCITTVerificationResult",
     # Trusted human intent and exact approval
     "HumanApprovalEvidence", "HumanApprovalEvidenceVerifier",
     "HumanIntentAuthorityProfile", "InMemoryTestApprovalChallengeStore",

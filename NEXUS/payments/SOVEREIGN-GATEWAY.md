@@ -156,6 +156,29 @@ protected signing backend, and one authoritative ledger for each partition.
 Cloning the same holder identity or partition ledger across hosts violates this
 deployment contract and must fail readiness review.
 
+## Transparency Statement Issuer
+
+`SCITTSignedStatementIssuer` is the **Transparency Statement Issuer**. It turns
+canonical NEXUS payment evidence into an RFC 9943 Signed Statement encoded as a
+CBOR-tagged COSE_Sign1 object. Its protected header binds EdDSA, the payload
+media type, key identifier, issuer, and subject. `SCITTStatementVerifier`
+reconstructs the COSE signature input, rejects malformed or non-deterministic
+CBOR, enforces configured size limits, resolves the exact trusted issuer and
+key, and can pin the expected subject and payload type.
+
+Install `nexus-a2a-sdk[scitt]` for the Ed25519 adapter. Production deployments
+must keep the private key outside the agent process and bind the issuer to a
+deployment-assured signing service. The included adapter accepts an Ed25519 key
+object so an HSM or remote signer wrapper can preserve that boundary.
+
+Issuance is separate from transparency registration. A Signed Statement proves
+the identified issuer signed the protected header and payload. Registration
+with a transparency service and verification of an RFC 9942 receipt establish
+inclusion in that service's verifiable data structure. Neither fact proves the
+payload is accurate or grants execution authority. The reference verifier
+reports attached receipts as present but unverified until a separate receipt
+verifier is bound.
+
 ## Runtime Verifier
 
 `IndependentRuntimeVerifier` is the independent **Runtime Verifier**. It checks

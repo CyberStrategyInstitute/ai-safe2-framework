@@ -4,8 +4,8 @@
 
 Workload Identity in Multi System Environments               V. Sullivan
 Internet-Draft                                  Cyber Strategy Institute
-Intended status: Informational                          23 November 2026
-Expires: 27 May 2027
+Intended status: Informational                          27 November 2026
+Expires: 31 May 2027
 
 
        Execution-Time Authority Requirements for AI Agent Actions
@@ -44,7 +44,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 27 May 2027.
+   This Internet-Draft will expire on 31 May 2027.
 
 Copyright Notice
 
@@ -53,7 +53,7 @@ Copyright Notice
 
 
 
-Sullivan                   Expires 27 May 2027                  [Page 1]
+Sullivan                   Expires 31 May 2027                  [Page 1]
 
 Internet-Draft          Execution-Time Authority           November 2026
 
@@ -109,7 +109,7 @@ Table of Contents
 
 
 
-Sullivan                   Expires 27 May 2027                  [Page 2]
+Sullivan                   Expires 31 May 2027                  [Page 2]
 
 Internet-Draft          Execution-Time Authority           November 2026
 
@@ -165,7 +165,7 @@ Internet-Draft          Execution-Time Authority           November 2026
 
 
 
-Sullivan                   Expires 27 May 2027                  [Page 3]
+Sullivan                   Expires 31 May 2027                  [Page 3]
 
 Internet-Draft          Execution-Time Authority           November 2026
 
@@ -221,7 +221,7 @@ Internet-Draft          Execution-Time Authority           November 2026
 
 
 
-Sullivan                   Expires 27 May 2027                  [Page 4]
+Sullivan                   Expires 31 May 2027                  [Page 4]
 
 Internet-Draft          Execution-Time Authority           November 2026
 
@@ -277,7 +277,7 @@ Internet-Draft          Execution-Time Authority           November 2026
 
 
 
-Sullivan                   Expires 27 May 2027                  [Page 5]
+Sullivan                   Expires 31 May 2027                  [Page 5]
 
 Internet-Draft          Execution-Time Authority           November 2026
 
@@ -333,7 +333,7 @@ Internet-Draft          Execution-Time Authority           November 2026
 
 
 
-Sullivan                   Expires 27 May 2027                  [Page 6]
+Sullivan                   Expires 31 May 2027                  [Page 6]
 
 Internet-Draft          Execution-Time Authority           November 2026
 
@@ -389,7 +389,7 @@ Internet-Draft          Execution-Time Authority           November 2026
 
 
 
-Sullivan                   Expires 27 May 2027                  [Page 7]
+Sullivan                   Expires 31 May 2027                  [Page 7]
 
 Internet-Draft          Execution-Time Authority           November 2026
 
@@ -445,7 +445,7 @@ Internet-Draft          Execution-Time Authority           November 2026
 
 
 
-Sullivan                   Expires 27 May 2027                  [Page 8]
+Sullivan                   Expires 31 May 2027                  [Page 8]
 
 Internet-Draft          Execution-Time Authority           November 2026
 
@@ -491,32 +491,41 @@ Internet-Draft          Execution-Time Authority           November 2026
    This section is to be removed before publication as an RFC.  It
    follows [RFC7942].
 
-   The requirements were derived from the NEXUS reference implementation
-   published by the Cyber Strategy Institute under the Apache 2.0
-   license [NEXUS].  Version 0.6.0 implements the binding of ETA-1,
-   registry-bound capability tiers (ETA-14), monotonic attenuation (ETA-
-   7), aggregate containment (ETA-8), revocation epochs, the four
-   outcomes of ETA-16, and hash-chained decision records with a redacted
-   external form.  Each has tests that exercise the refusal path.
 
 
 
-Sullivan                   Expires 27 May 2027                  [Page 9]
+
+
+
+
+
+
+
+Sullivan                   Expires 31 May 2027                  [Page 9]
 
 Internet-Draft          Execution-Time Authority           November 2026
 
 
+   The requirements were derived from the NEXUS reference implementation
+   published by the Cyber Strategy Institute under the Apache 2.0
+   license [NEXUS].  Version 0.6.0 implements the binding of ETA-1,
+   registry-bound capability tiers (ETA-14), monotonic attenuation (ETA-
+   7), aggregate containment (ETA-8), pre-partitioned cross-host budgets
+   (ETA-9), revocation epochs, the four outcomes of ETA-16, hash-chained
+   decision records with a redacted external form, and RFC 9943 Signed
+   Statements (ETA-19).  Each has tests that exercise the refusal path.
+
    Limits of that implementation: posture verification is an interface
    with a test verifier, not an integration with a hardware root of
-   trust, and stale evidence is refused without being recorded
-   separately as not established (ETA-5).  The revocation epoch is kept
-   per principal, which is coarser than the per-grant epoch of ETA-10.
-   Consumption state is a single-host reference store, so ETA-9 is not
-   met across hosts.  Records are not yet emitted as SCITT Signed
-   Statements.  The implementation has not been independently evaluated
-   and has no production deployment evidence.  Its bindings to external
-   payment protocols refuse by default and have not been tested against
-   live counterparties.
+   trust.  The revocation epoch is kept per principal, which is coarser
+   than the per-grant epoch of ETA-10.  Cross-host budget safety depends
+   on exclusive pre-allocation from a durable atomic allocator and one
+   authoritative ledger per partition.  The implementation emits and
+   verifies Signed Statements but does not register them with a
+   transparency service or verify RFC 9942 receipts.  It has not been
+   independently evaluated and has no production deployment evidence.
+   Its bindings to external payment protocols refuse by default and have
+   not been tested against live counterparties.
 
 10.  References
 
@@ -540,6 +549,19 @@ Internet-Draft          Execution-Time Authority           November 2026
               2026, <https://datatracker.ietf.org/doc/draft-ietf-
               agentproto-usecases-requirements/>.
 
+
+
+
+
+
+
+
+
+Sullivan                   Expires 31 May 2027                 [Page 10]
+
+Internet-Draft          Execution-Time Authority           November 2026
+
+
    [I-D.ietf-wimse-aims]
               Kasselman, P., Lombardo, J., Rosomakho, Y., Campbell, B.,
               Steele, N., and A. Parecki, "AI Identity Management
@@ -553,14 +575,6 @@ Internet-Draft          Execution-Time Authority           November 2026
               agentproto-evaluation-state-02, October 2026,
               <https://datatracker.ietf.org/doc/draft-konda-agentproto-
               evaluation-state/>.
-
-
-
-
-Sullivan                   Expires 27 May 2027                 [Page 10]
-
-Internet-Draft          Execution-Time Authority           November 2026
-
 
    [I-D.manyfolks-agentproto-arch]
               Rosenberg, J., Sarker, Z., Reddy.K, T., Yao, K., Liu, D.,
@@ -595,6 +609,15 @@ Internet-Draft          Execution-Time Authority           November 2026
               Considerations for Internet Protocols", RFC 6973, July
               2013, <https://www.rfc-editor.org/info/rfc6973>.
 
+
+
+
+
+Sullivan                   Expires 31 May 2027                 [Page 11]
+
+Internet-Draft          Execution-Time Authority           November 2026
+
+
    [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
               Code: The Implementation Status Section", BCP 205,
               RFC 7942, July 2016,
@@ -608,15 +631,6 @@ Internet-Draft          Execution-Time Authority           November 2026
               W. Pan, "Remote ATtestation procedureS (RATS)
               Architecture", RFC 9334, January 2023,
               <https://www.rfc-editor.org/info/rfc9334>.
-
-
-
-
-
-Sullivan                   Expires 27 May 2027                 [Page 11]
-
-Internet-Draft          Execution-Time Authority           November 2026
-
 
    [RFC9943]  IETF SCITT Working Group, "An Architecture for Trustworthy
               and Transparent Digital Supply Chains", RFC 9943, June
@@ -653,6 +667,13 @@ Appendix A.  Worked Example: An Irreversible Action
        100.  The tree would reach 510.  The decision point denies and
        records the denial (ETA-8, ETA-17).
 
+
+
+Sullivan                   Expires 31 May 2027                 [Page 12]
+
+Internet-Draft          Execution-Time Authority           November 2026
+
+
    6.  The accountable authority learns that the first sub-agent's host
        was altered and advances the epoch of the root grant.  Every
        derived grant is invalid from that point without being listed
@@ -664,15 +685,6 @@ Appendix A.  Worked Example: An Irreversible Action
    8.  A payment whose submission timed out is recorded as unresolved
        and is not retried until its status is reconciled with the payee
        (ETA-16).
-
-
-
-
-
-Sullivan                   Expires 27 May 2027                 [Page 12]
-
-Internet-Draft          Execution-Time Authority           November 2026
-
 
    Step 5 is the case that per-grant limits miss.  Steps 6 and 7 are the
    case that credential expiry alone handles too slowly.
@@ -713,16 +725,4 @@ Author's Address
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-Sullivan                   Expires 27 May 2027                 [Page 13]
+Sullivan                   Expires 31 May 2027                 [Page 13]

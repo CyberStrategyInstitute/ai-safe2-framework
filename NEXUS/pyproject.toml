@@ -57,13 +57,19 @@ otel = [
     "opentelemetry-exporter-otlp>=1.24.0",
 ]
 
-# Full production stack: embeddings + OPA + OTel
+# RFC 9943 Signed Statements: Ed25519 COSE_Sign1 issuance and verification
+scitt = [
+    "cryptography>=42.0",
+]
+
+# Full production stack: embeddings + OPA + OTel + SCITT signing
 full = [
     "sentence-transformers>=2.7.0",
     "httpx>=0.27.0",
     "opentelemetry-api>=1.24.0",
     "opentelemetry-sdk>=1.24.0",
     "opentelemetry-exporter-otlp>=1.24.0",
+    "cryptography>=42.0",
 ]
 
 # Development: testing and linting
@@ -72,6 +78,7 @@ dev = [
     "pytest-cov>=5.0.0",
     "ruff>=0.4.0",
     "mypy>=1.10.0",
+    "cryptography>=42.0",
 ]
 
 [project.urls]
