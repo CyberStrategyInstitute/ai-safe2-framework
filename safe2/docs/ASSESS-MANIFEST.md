@@ -98,14 +98,16 @@ host). Environment values, header values, and arguments are not part of it.
 Pin detection stays conservative. Only these launcher forms are modeled: `npx`,
 `pnpx`, `bunx`, or `uvx` followed, after any leading `-y`, `--yes`, or `--quiet`,
 by a non-option package reference; and `docker` or `podman` with `run`, followed
-by the supported leading interactive/init/temporary/TTY flags, then a non-option
-image reference. A full `@sha256:<64 lowercase hex>` digest in that modeled
+by any leading `-i`, `--interactive`, `--init`, `--rm`, `-t`, or `--tty`, then a
+non-option image reference. A full `@sha256:<64 lowercase hex>` digest in that modeled
 package or image position is reported as the pin. All other launchers, argument
 positions, and wrapper forms remain unpinned because a digest-shaped environment
 value, checksum, or child-command argument does not prove the server process
 itself is pinned.
 
 `auth_type` needs each kind's own evidence; presence of a key is never enough.
+OAuth, mTLS, bearer, and header-based API keys apply to Streamable HTTP and SSE
+entries. For stdio, only a populated, secret-named environment entry can yield `api_key`.
 `oauth` needs `"oauth": true`, `"auth": "oauth"`, an `https` `authorization_server` URL, or
 an `oauth` object (with `enabled`, if present, `true`) that names a `client_id`/`clientId` string
 or an `https` `issuer`/`authorization_server`; scopes, ports, secrets, and unknown keys alone are not evidence.
@@ -200,7 +202,8 @@ post URLs are not accepted.
 - **Reply binding.** A successful (2xx) reply is read only if it is JSON-RPC `"2.0"` with integer
   `id` 1 and exactly one of `result` or `error`, and an `isError` that is absent or a boolean.
   In an event stream, notifications and messages for other ids are skipped; no such reply, or
-  more than one, is `bad_response`. An HTTP error body is read only for its message.
+  more than one, is `bad_response`. Duplicate JSON object fields also produce `bad_response`
+  (`duplicate_response_field`). An HTTP error body is read only for its message.
 - **Manifest identity.** Tarvin's `assess_project` reply identifies the record with
   `manifest.digest` (`sha256:` plus the SHA-256 of compact, key-sorted UTF-8 JSON),
   `manifest.source` (`cli`), and `name` (the submitted `project.name`). The client compares

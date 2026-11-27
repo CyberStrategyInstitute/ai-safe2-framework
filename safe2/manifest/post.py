@@ -201,6 +201,19 @@ def _is_reply(message: object) -> bool:
     return ("result" in message) != ("error" in message)
 
 
+class _DuplicateResponseField(ValueError):
+    pass
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    fields: dict[str, Any] = {}
+    for name, value in pairs:
+        if name in fields:
+            raise _DuplicateResponseField
+        fields[name] = value
+    return fields
+
+
 def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[str, Any] | None:
     """The one reply to this request, or None.
 
@@ -210,6 +223,7 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
     with an `error` or `result` is accepted.
     """
     accept = _is_reply if strict else (lambda item: isinstance(item, dict) and ("result" in item or "error" in item))
+    object_hook = _unique_object if strict else None
     text = payload.decode("utf-8", "replace")
     try:
         if "text/event-stream" in content_type:
@@ -220,7 +234,7 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
                 if not data_lines:
                     return
                 try:
-                    message = json.loads("\n".join(data_lines))
+                    message = json.loads("\n".join(data_lines), object_pairs_hook=object_hook)
                 except json.JSONDecodeError:
                     data_lines.clear()
                     return  # a keep-alive or comment frame is not the reply
@@ -235,7 +249,7 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
                     consume_event()
             consume_event()
             return replies[0] if len(replies) == 1 or (replies and not strict) else None
-        message = json.loads(text)
+        message = json.loads(text, object_pairs_hook=object_hook)
     except (json.JSONDecodeError, RecursionError):
         return None
     if not strict:
@@ -313,7 +327,10 @@ def _interpret(
     if http_status in {401, 403}:
         return PostOutcome("auth_failed", http_status)
     http_ok = 200 <= http_status < 300
-    message = _decode(content_type, payload, strict=http_ok)
+    try:
+        message = _decode(content_type, payload, strict=http_ok)
+    except _DuplicateResponseField:
+        return PostOutcome("bad_response", http_status, error={"code": "duplicate_response_field", "message": ""})
     if not http_ok:
         detail = None
         if message and isinstance(message.get("error"), dict):

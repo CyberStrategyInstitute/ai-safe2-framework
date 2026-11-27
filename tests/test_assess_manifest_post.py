@@ -470,6 +470,21 @@ def test_a_matching_manifest_identity_echo_is_ok(
     assert json.loads(result.output)["post"]["status"] == "ok"
 
 
+@pytest.mark.parametrize("content_type", ["application/json", "text/event-stream"])
+@pytest.mark.parametrize("contradiction", ['"applied": false, ', '"digest": "sha256:wrong", '])
+def test_contradictory_duplicate_reply_fields_are_refused(content_type: str, contradiction: str) -> None:
+    envelope = json.dumps({"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT})
+    field = contradiction.split(":", 1)[0]
+    payload = envelope.replace(field, contradiction + field, 1)
+    if content_type == "text/event-stream":
+        payload = f"data: {payload}\n\n"
+
+    outcome = post_module._interpret(200, content_type, payload.encode(), TARVIN_KEY, _SUBMITTED_MANIFEST)
+
+    assert outcome.status == "bad_response"
+    assert outcome.error == {"code": "duplicate_response_field", "message": ""}
+
+
 @pytest.mark.parametrize("fmt", ["human", "json"])
 def test_identity_is_validated_before_redaction_of_a_project_name(
     project: Path, tmp_path: Path, monkeypatch, fmt: str
