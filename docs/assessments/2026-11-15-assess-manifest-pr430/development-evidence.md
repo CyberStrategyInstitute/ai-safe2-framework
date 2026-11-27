@@ -22,8 +22,9 @@ no test result below is attributed to that later documentation commit.
 - Clean-wheel qualification passed on Windows, macOS, and Linux for Python 3.11 and 3.14.
 - Tarvin PR #13 merged at `65531f68572928eddd243256f85b4e87668a81b7` and the staging deploy
   run `45627042245` passed health and MCP-initialization smoke checks.
-- A real `safe2 assess --manifest --post --post-target staging` has **not** been observed. The
-  deployed-service acceptance item therefore remains **OPEN**, not failed and not complete.
+- A real `safe2 assess --manifest --post --post-target staging` against a disposable project
+  returned `applied: true`, `manifest.source: cli`, and a snapshot. The redacted record is
+  [staging-acceptance-2026-11-27.md](staging-acceptance-2026-11-27.md).
 
 The historical counts and limitations in later sections describe their named rounds. They are not
 the current release-qualification totals.
@@ -63,7 +64,7 @@ one document drafted by the same agent and are not independently reviewed.
 | Named reviewer for `manifest-heuristics-v1.json` (`draft-unreviewed`) | **OPEN** |
 | Manifest signing / key custody | **OPEN** |
 | Local Tarvin contract accepts `safe2 assess --manifest` and keeps `safe2 assess --pro` compatible | **SUPPORTED LOCALLY** by the coordinated Tarvin contract test; not deployment evidence |
-| Confirmation that the deployed hosted service accepts `safe2 assess --manifest` | **PARTIAL:** the Tarvin change is merged and deployed to staging; a disposable-project post with a staging `as2k_` key remains OPEN |
+| Confirmation that the deployed hosted service accepts `safe2 assess --manifest` | **SUPPORTED ON STAGING:** an entitled disposable-project request returned `applied: true`, `manifest.source: cli`, and a snapshot; production remains untested |
 
 ## 3. Revision-bound evidence receipt note
 
