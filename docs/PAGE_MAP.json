@@ -2794,6 +2794,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "safe2/data/partial-manifest-publication-receipt-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "safe2/data/project-assessment-v1.schema.json",
       "kind": "machine-data"
     },
