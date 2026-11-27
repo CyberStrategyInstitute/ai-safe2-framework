@@ -1,0 +1,45 @@
+name: Devloop Skill Library
+
+on:
+  pull_request:
+    paths:
+      - "developer-workflow/claude-plugin/**"
+      - ".claude-plugin/**"
+      - ".github/workflows/devloop.yml"
+  push:
+    branches: [main]
+    paths:
+      - "developer-workflow/claude-plugin/**"
+      - ".claude-plugin/**"
+
+permissions:
+  contents: read
+
+jobs:
+  library-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install test runner
+        run: python -m pip install "pytest>=8" "ruff>=0.6"
+      - name: Lint engine
+        run: ruff check developer-workflow/claude-plugin
+      - name: Engine and hook tests
+        run: python -m pytest developer-workflow/claude-plugin/tests -q
+      - name: Rubric floor and safety lint (no skill below 90, no blocking pattern)
+        run: python developer-workflow/claude-plugin/scripts/devloop.py eval --min-score 90
+      - name: Rubric scores as evidence
+        if: always()
+        run: python developer-workflow/claude-plugin/scripts/devloop.py eval --json > devloop-eval.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: devloop-eval
+          path: devloop-eval.json
+          retention-days: 30

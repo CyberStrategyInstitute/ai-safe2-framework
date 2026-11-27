@@ -1,0 +1,18 @@
+{
+  "extraKnownMarketplaces": {
+    "ai-safe2": {"source": {"source": "github", "repo": "CyberStrategyInstitute/ai-safe2-framework"}}
+  },
+  "enabledPlugins": {"safe2-devloop@ai-safe2": true},
+  "permissions": {
+    "deny": [
+      "Read(./.env)", "Read(./.env.*)", "Read(./**/*.pem)",
+      "Bash(git push --force:*)", "Bash(git push -f:*)",
+      "Bash(twine upload:*)", "Bash(gh release create:*)"
+    ],
+    "ask": [
+      "Edit(./.github/workflows/**)", "Edit(./.ai-safe2/**)", "Edit(./ai-safe2.manifest.json)",
+      "Edit(./developer-workflow/claude-plugin/library/rubric.json)",
+      "Edit(./developer-workflow/claude-plugin/scripts/devloop.py)"
+    ]
+  }
+}

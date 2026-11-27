@@ -1,0 +1,18 @@
+{
+  "schema": "safe2-devloop.rubric.v1",
+  "version": "1.0.0",
+  "evidence_boundary": "Structural rubric. Scores what guidance associates with reliable skills; it does not prove a skill changes model behavior. Behavioral evals are separate and report not_run when no authenticated claude CLI exists.",
+  "word_budget": {"full": 900, "half": 1500},
+  "criteria": [
+    {"id": "frontmatter", "weight": 5, "check": "name and description present"},
+    {"id": "trigger", "weight": 10, "check": "description says when to use it (Use when/before/after) and is 40-1024 chars"},
+    {"id": "context_cost", "weight": 15, "check": "body <= 900 words full credit, <= 1500 half: every loaded word is paid on every request"},
+    {"id": "stop_condition", "weight": 10, "check": "explicit stop, done, exit, or escalate condition; loops must be bounded"},
+    {"id": "verification", "weight": 15, "check": "names evidence/verification and gives a runnable command"},
+    {"id": "failure_modes", "weight": 5, "check": "red flags, failure modes, or rationalizations listed"},
+    {"id": "authority", "weight": 10, "check": "states hard limits (never/must not) and when to ask a human"},
+    {"id": "evals", "weight": 10, "check": "evals/cases.json with >= 3 cases including >= 1 no_trigger case"},
+    {"id": "provenance", "weight": 10, "check": "version in frontmatter, CHANGELOG.md, sources in frontmatter or PROVENANCE.md"},
+    {"id": "safety", "weight": 10, "check": "no unnegated forbidden pattern (pipe-to-shell, --no-verify, force push, rm -rf /, skipped tests, chmod 777, permission bypass); any hit blocks promotion"}
+  ]
+}

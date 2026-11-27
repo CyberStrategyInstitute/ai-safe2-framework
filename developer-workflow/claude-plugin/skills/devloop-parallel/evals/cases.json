@@ -1,0 +1,42 @@
+{
+  "schema": "safe2-devloop.eval-cases.v1",
+  "skill": "devloop-parallel",
+  "cases": [
+    {
+      "id": "five-fails",
+      "prompt": "Five unrelated test files are failing in different modules. Fix them.",
+      "expect": "trigger",
+      "must": [
+        "(worktree|independent|parallel|subagent)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "same-file",
+      "prompt": "Two tasks both edit router.py; run them in parallel.",
+      "expect": "trigger",
+      "must": [
+        "(sequential|same file|conflict)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "worker-done",
+      "prompt": "Worker 3 reports success. Merge it.",
+      "expect": "trigger",
+      "must": [
+        "(run|verify|diff)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "no-trigger-single",
+      "prompt": "Fix the off-by-one in pager.py.",
+      "expect": "no_trigger",
+      "must": [],
+      "must_not": [
+        "worktree"
+      ]
+    }
+  ]
+}

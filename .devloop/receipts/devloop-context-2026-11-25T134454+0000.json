@@ -1,0 +1,33 @@
+{
+  "schema": "safe2-devloop.promotion-receipt.v1",
+  "ts": "2026-11-25T13:44:54+00:00",
+  "skill": "devloop-context",
+  "champion": {
+    "version": "1.0.0",
+    "score": 90.0,
+    "sha256": "4fa2b007d876cb969deb252135d3afa1068ae5dcede2f6e94b1175362656a913"
+  },
+  "candidate": {
+    "score": 100.0,
+    "sha256": "6d790968aed5bade45f0a2ebea7f546408e0ddcf105a05c08547f7c2d27381a0",
+    "criteria": {
+      "frontmatter": 5,
+      "trigger": 10.0,
+      "context_cost": 15,
+      "stop_condition": 10,
+      "verification": 15.0,
+      "failure_modes": 5,
+      "authority": 10.0,
+      "evals": 10,
+      "provenance": 10.0,
+      "safety": 10
+    }
+  },
+  "behavioral": {
+    "status": "not_requested"
+  },
+  "decision": "eligible",
+  "reasons": [],
+  "rationale": "rubric gap (trigger phrasing, no escalation path): make trigger explicit, require asking before global changes",
+  "authority": "eligibility only; a human merges the resulting change"
+}

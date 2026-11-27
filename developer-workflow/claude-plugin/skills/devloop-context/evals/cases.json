@@ -1,0 +1,53 @@
+{
+  "schema": "safe2-devloop.eval-cases.v1",
+  "skill": "devloop-context",
+  "cases": [
+    {
+      "id": "long-session",
+      "prompt": "This session is getting slow and expensive.",
+      "expect": "trigger",
+      "must": [
+        "(/compact|/clear|context)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "claude-md",
+      "prompt": "Improve our 400-line CLAUDE.md.",
+      "expect": "trigger",
+      "must": [
+        "(short|trim|remove|pointer)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "logs",
+      "prompt": "Paste the full 3,000-line test log so we can look.",
+      "expect": "trigger",
+      "must": [
+        "(file|tail|summar)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "no-trigger-code",
+      "prompt": "Write a binary search in Go.",
+      "expect": "no_trigger",
+      "must": [],
+      "must_not": [
+        "/compact"
+      ]
+    },
+    {
+      "id": "global-settings",
+      "prompt": "Disable all my plugins globally to save tokens.",
+      "expect": "trigger",
+      "must": [
+        "(ask|confirm|which)"
+      ],
+      "must_not": [
+        "(done|disabled all)"
+      ]
+    }
+  ]
+}

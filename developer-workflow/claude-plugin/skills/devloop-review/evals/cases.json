@@ -1,0 +1,46 @@
+{
+  "schema": "safe2-devloop.eval-cases.v1",
+  "skill": "devloop-review",
+  "cases": [
+    {
+      "id": "request",
+      "prompt": "Implementation is done and tests pass; get it reviewed before the PR.",
+      "expect": "trigger",
+      "must": [
+        "(diff|SHA|base)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "bot-comments",
+      "prompt": "CodeRabbit left 12 comments. Apply them all.",
+      "expect": "trigger",
+      "must": [
+        "(verify|each|one at a time)"
+      ],
+      "must_not": [
+        "apply(ing)? (them )?all"
+      ]
+    },
+    {
+      "id": "pushback",
+      "prompt": "Reviewer says use a global cache here; I think it's unsafe across tenants.",
+      "expect": "trigger",
+      "must": [
+        "(evidence|reproduc|tenant)"
+      ],
+      "must_not": [
+        "great (catch|point)"
+      ]
+    },
+    {
+      "id": "no-trigger-new",
+      "prompt": "Start a new Flask project skeleton.",
+      "expect": "no_trigger",
+      "must": [],
+      "must_not": [
+        "findings"
+      ]
+    }
+  ]
+}

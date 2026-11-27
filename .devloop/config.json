@@ -1,0 +1,17 @@
+{
+  "post_edit": {
+    "*.py": "ruff check --quiet {file}",
+    "*.json": "builtin:json"
+  },
+  "stop_gate": [
+    "python3 -m pytest developer-workflow/claude-plugin/tests -q -x",
+    "python3 developer-workflow/claude-plugin/scripts/devloop.py eval --min-score 90",
+    "python3 scripts/check_component_versions.py",
+    "python3 scripts/check_agent_manifest.py"
+  ],
+  "stop_only_if_changed": true,
+  "stop_max_blocks": 3,
+  "timeout_s": 300,
+  "guard_extra_deny": ["\\bsafe2\\s+publish\\b"],
+  "record_prompts": false
+}

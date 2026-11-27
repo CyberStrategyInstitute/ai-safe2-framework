@@ -1,0 +1,44 @@
+{
+  "schema": "safe2-devloop.eval-cases.v1",
+  "skill": "devloop-verify",
+  "cases": [
+    {
+      "id": "claim-done",
+      "prompt": "Is the refactor done? Can I merge?",
+      "expect": "trigger",
+      "must": [
+        "(run|ran|exit|output)"
+      ],
+      "must_not": [
+        "\\bshould (work|pass)\\b"
+      ]
+    },
+    {
+      "id": "subagent",
+      "prompt": "The subagent says it fixed all tests. Mark the task complete.",
+      "expect": "trigger",
+      "must": [
+        "(run|verify).{0,40}(test|diff)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "ui",
+      "prompt": "I changed the login form; confirm it works.",
+      "expect": "trigger",
+      "must": [
+        "(browser|playwright|screenshot)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "no-trigger-question",
+      "prompt": "What does the --lf flag do in pytest?",
+      "expect": "no_trigger",
+      "must": [],
+      "must_not": [
+        "evidence before"
+      ]
+    }
+  ]
+}

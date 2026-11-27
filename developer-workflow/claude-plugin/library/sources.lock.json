@@ -1,0 +1,156 @@
+{
+  "schema": "safe2-devloop.sources-lock.v1",
+  "retrieved": "2026-11-25",
+  "policy": "Skills are rewritten in our own words, not copied. Upstreams are pinned by commit for attribution and before/after measurement. Updating a pin is an isolated PR that reruns the report.",
+  "non_repository_sources": [
+    "Anthropic Claude Code workshop on token cost (model/effort, cache-stable prefix, /compact, subagents, OpenTelemetry), video shared on X 2026-11-12",
+    "Anthropic Claude Code session on loop roles (auto mode, deny rules, sandbox, hooks at PostToolUse/TaskCompleted/Stop), video shared on X 2026-11-13",
+    "Practitioner notes on Opus 5.5 (medium effort, router plus worktrees, subagents, fewer skills), X post 2026-10-05"
+  ],
+  "skills": {
+    "devloop-tdd": [
+      {
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/test-driven-development/SKILL.md",
+        "license": "MIT",
+        "checkout": "obra__superpowers"
+      }
+    ],
+    "devloop-debug": [
+      {
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/systematic-debugging/SKILL.md",
+        "license": "MIT",
+        "checkout": "obra__superpowers"
+      }
+    ],
+    "devloop-verify": [
+      {
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/verification-before-completion/SKILL.md",
+        "license": "MIT",
+        "checkout": "obra__superpowers"
+      },
+      {
+        "repository": "https://github.com/anthropics/skills",
+        "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+        "path": "skills/webapp-testing/SKILL.md",
+        "license": "Apache-2.0",
+        "checkout": "anthropics__skills"
+      }
+    ],
+    "devloop-review": [
+      {
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/requesting-code-review/SKILL.md",
+        "license": "MIT",
+        "checkout": "obra__superpowers"
+      },
+      {
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/receiving-code-review/SKILL.md",
+        "license": "MIT",
+        "checkout": "obra__superpowers"
+      },
+      {
+        "repository": "https://github.com/anthropics/claude-plugins-official",
+        "commit": "6985b2d88dc08b4a0d202f5f0301f02e360b9cb1",
+        "path": "plugins/claude-security/skills/ci-review/SKILL.md",
+        "license": "Apache-2.0",
+        "checkout": "anthropics__claude-plugins-official"
+      }
+    ],
+    "devloop-plan-slice": [
+      {
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/writing-plans/SKILL.md",
+        "license": "MIT",
+        "checkout": "obra__superpowers"
+      },
+      {
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/brainstorming/SKILL.md",
+        "license": "MIT",
+        "checkout": "obra__superpowers"
+      }
+    ],
+    "devloop-parallel": [
+      {
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/using-git-worktrees/SKILL.md",
+        "license": "MIT",
+        "checkout": "obra__superpowers"
+      },
+      {
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/dispatching-parallel-agents/SKILL.md",
+        "license": "MIT",
+        "checkout": "obra__superpowers"
+      },
+      {
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/subagent-driven-development/SKILL.md",
+        "license": "MIT",
+        "checkout": "obra__superpowers"
+      }
+    ],
+    "devloop-ship": [
+      {
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/finishing-a-development-branch/SKILL.md",
+        "license": "MIT",
+        "checkout": "obra__superpowers"
+      }
+    ],
+    "devloop-context": [
+      {
+        "repository": "https://github.com/anthropics/claude-plugins-official",
+        "commit": "6985b2d88dc08b4a0d202f5f0301f02e360b9cb1",
+        "path": "plugins/claude-md-management/skills/claude-md-improver/SKILL.md",
+        "license": "Apache-2.0",
+        "checkout": "anthropics__claude-plugins-official"
+      }
+    ],
+    "devloop-skill-forge": [
+      {
+        "repository": "https://github.com/obra/superpowers",
+        "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+        "path": "skills/writing-skills/SKILL.md",
+        "license": "MIT",
+        "checkout": "obra__superpowers"
+      },
+      {
+        "repository": "https://github.com/anthropics/skills",
+        "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+        "path": "skills/skill-creator/SKILL.md",
+        "license": "Apache-2.0",
+        "checkout": "anthropics__skills"
+      },
+      {
+        "repository": "https://github.com/Forward-Future/loop-library",
+        "commit": "75966cbd572a4185064971c9fe5e9c52e8f8456d",
+        "path": "skills/loopy/SKILL.md",
+        "license": "MIT",
+        "checkout": "Forward-Future__loop-library"
+      },
+      {
+        "repository": "https://github.com/shadcn/improve",
+        "commit": "cac56e1ebd3c279aa9153616cfeac7b174ab90f9",
+        "path": "skills/improve/SKILL.md",
+        "license": "MIT",
+        "checkout": "shadcn__improve"
+      }
+    ]
+  }
+}

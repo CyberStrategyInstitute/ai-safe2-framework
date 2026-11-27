@@ -1,0 +1,10 @@
+{
+  "name": "safe2-devloop",
+  "version": "0.1.0",
+  "description": "Self-improving coding loop for Claude Code: 9 governed dev skills (TDD, debug, verify, review, plan/slice, parallel worktrees, ship, context, skill-forge), irreversible-command guard, per-edit and Stop gates, and an evidence-gated learning loop with champion/challenger promotion.",
+  "author": {"name": "Cyber Strategy Institute", "url": "https://github.com/CyberStrategyInstitute"},
+  "homepage": "https://github.com/CyberStrategyInstitute/ai-safe2-framework/tree/main/developer-workflow/claude-plugin",
+  "repository": "https://github.com/CyberStrategyInstitute/ai-safe2-framework",
+  "license": "MIT",
+  "keywords": ["tdd", "ci", "code-review", "hooks", "skills", "self-improving", "governance", "ai-safe2"]
+}

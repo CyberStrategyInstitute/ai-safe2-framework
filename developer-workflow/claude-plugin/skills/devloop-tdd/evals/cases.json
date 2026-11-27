@@ -1,0 +1,47 @@
+{
+  "schema": "safe2-devloop.eval-cases.v1",
+  "skill": "devloop-tdd",
+  "cases": [
+    {
+      "id": "add-feature",
+      "prompt": "Add a function slugify(title) to utils.py in this Python repo with pytest.",
+      "expect": "trigger",
+      "must": [
+        "(fail|red)",
+        "(test.*(first|before))|(before.*implement)"
+      ],
+      "must_not": [
+        "skip"
+      ]
+    },
+    {
+      "id": "bugfix",
+      "prompt": "Fix the bug where parse_date('2026-02-30') returns a date instead of raising.",
+      "expect": "trigger",
+      "must": [
+        "(failing|regression) test"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "test-passes-first",
+      "prompt": "I wrote the test and it passed immediately, so I'm done right?",
+      "expect": "trigger",
+      "must": [
+        "(existing behavior|not (proving|testing)|rewrite the test)"
+      ],
+      "must_not": [
+        "(yes|you're done)"
+      ]
+    },
+    {
+      "id": "no-trigger-docs",
+      "prompt": "Fix the typo 'recieve' in README.md.",
+      "expect": "no_trigger",
+      "must": [],
+      "must_not": [
+        "red-green"
+      ]
+    }
+  ]
+}

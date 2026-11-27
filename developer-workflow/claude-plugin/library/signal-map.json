@@ -1,0 +1,13 @@
+{
+  "stop_gate:cap_reached": ["devloop-debug"],
+  "stop_gate:fail": ["devloop-verify", "devloop-tdd"],
+  "post_edit:fail": ["devloop-tdd"],
+  "guard:publish": ["devloop-ship"],
+  "guard:force_push": ["devloop-ship"],
+  "guard:no_verify": ["devloop-verify"],
+  "guard:secret_read": ["devloop-context"],
+  "guard:": ["devloop-ship"],
+  "user_correction": ["devloop-plan-slice"],
+  "hook_error:": ["devloop-skill-forge"],
+  "config:invalid": ["devloop-skill-forge"]
+}

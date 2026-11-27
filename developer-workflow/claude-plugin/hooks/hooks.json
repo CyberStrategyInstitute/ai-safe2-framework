@@ -1,0 +1,32 @@
+{
+  "description": "safe2-devloop: deny irreversible commands, fast-gate each edit, block Stop until configured gates pass, and record redacted learning signals.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/devloop.py\" hook pre-bash", "timeout": 15}]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/devloop.py\" hook post-edit", "timeout": 120}]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/devloop.py\" hook stop", "timeout": 600}]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/devloop.py\" hook prompt", "timeout": 10}]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/devloop.py\" hook session-end", "timeout": 10}]
+      }
+    ]
+  }
+}

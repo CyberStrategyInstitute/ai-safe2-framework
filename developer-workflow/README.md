@@ -34,6 +34,15 @@ It does not replace Claude, Codex, Superpowers, tests, scanners, or human
 review. It gives those tools a common evidence contract and prevents silence,
 provider failure, or a green wrapper from becoming approval.
 
+## Claude Code plugin: safe2-devloop
+
+A self-improving, governed coding loop for Claude Code: 9 dev skills, an irreversible-command guard, edit and Stop gates, and evidence-gated skill learning. See [claude-plugin/README.md](claude-plugin/README.md).
+
+```text
+/plugin marketplace add CyberStrategyInstitute/ai-safe2-framework
+/plugin install safe2-devloop@ai-safe2
+```
+
 ## What changes after installation
 
 | Before | With the contract preview installed |

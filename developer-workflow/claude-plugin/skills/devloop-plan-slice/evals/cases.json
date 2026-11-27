@@ -1,0 +1,42 @@
+{
+  "schema": "safe2-devloop.eval-cases.v1",
+  "skill": "devloop-plan-slice",
+  "cases": [
+    {
+      "id": "feature",
+      "prompt": "Add multi-tenant support to the gateway.",
+      "expect": "trigger",
+      "must": [
+        "(acceptance|slice|scope|question)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "big-pr",
+      "prompt": "Here's a 1,400-line diff; turn it into a PR.",
+      "expect": "trigger",
+      "must": [
+        "(split|slice|smaller|stack)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "vague",
+      "prompt": "Make the app faster.",
+      "expect": "trigger",
+      "must": [
+        "(measure|which|what|budget|baseline)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "no-trigger-tiny",
+      "prompt": "Rename variable tmp to total in sum.py line 4.",
+      "expect": "no_trigger",
+      "must": [],
+      "must_not": [
+        "slice"
+      ]
+    }
+  ]
+}

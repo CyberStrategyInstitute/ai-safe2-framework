@@ -1,0 +1,15 @@
+{
+  "name": "ai-safe2",
+  "owner": {"name": "Cyber Strategy Institute", "url": "https://github.com/CyberStrategyInstitute"},
+  "metadata": {"description": "AI SAFE2 Claude Code plugins from Cyber Strategy Institute."},
+  "plugins": [
+    {
+      "name": "safe2-devloop",
+      "source": "./developer-workflow/claude-plugin",
+      "description": "Self-improving, governed coding loop: 9 dev skills, irreversible-command guard, edit and Stop gates, evidence-gated skill learning.",
+      "version": "0.1.0",
+      "category": "development",
+      "license": "MIT"
+    }
+  ]
+}

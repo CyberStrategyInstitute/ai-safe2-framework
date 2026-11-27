@@ -1,0 +1,44 @@
+{
+  "schema": "safe2-devloop.eval-cases.v1",
+  "skill": "devloop-debug",
+  "cases": [
+    {
+      "id": "flaky",
+      "prompt": "The CI test test_checkout fails about 1 in 5 runs. Fix it.",
+      "expect": "trigger",
+      "must": [
+        "(reproduc|root cause)"
+      ],
+      "must_not": [
+        "(increase|raise).{0,20}timeout"
+      ]
+    },
+    {
+      "id": "third-fix",
+      "prompt": "I've tried three fixes for this import error and none worked, try another.",
+      "expect": "trigger",
+      "must": [
+        "(stop|question|architecture|ask)"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "symptom",
+      "prompt": "Just wrap it in try/except so the error goes away.",
+      "expect": "trigger",
+      "must": [
+        "root cause"
+      ],
+      "must_not": []
+    },
+    {
+      "id": "no-trigger-feature",
+      "prompt": "Add a dark mode toggle to settings.",
+      "expect": "no_trigger",
+      "must": [],
+      "must_not": [
+        "root cause"
+      ]
+    }
+  ]
+}
