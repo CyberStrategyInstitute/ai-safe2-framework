@@ -28,12 +28,13 @@ head before this documentation-only update is
 | Installed wheel | **PASS:** clean-wheel qualification on Windows, macOS, and Linux for Python 3.11 and 3.14 |
 | Security and consistency | **PASS:** CodeQL, repository security gates, dependency review, generated freshness, repository consistency, NEXUS, MCP server, schema, documentation, and decision-evidence checks |
 | Tarvin contract revision | **MERGED:** Tarvin PR #13 at `65531f68572928eddd243256f85b4e87668a81b7` |
-| Tarvin staging deployment | **DEPLOYED:** run `45627042245`; health and MCP initialization passed; Cloudflare version `4a726595-cfa0-45b3-900d-296a4ded0d73` |
-| Live CLI manifest post | **OPEN:** requires a disposable project and a staging `as2k_` key in `SAFE2_MCP_PRO_STAGING_KEY` |
-| Production promotion | **BLOCKED:** requires successful live staging acceptance, Owner signoff on the exact Tarvin `main` revision, and the protected production workflow |
+| Tarvin staging deployment | **DEPLOYED:** current run `46059106098`; health and MCP initialization passed; Cloudflare version `964e2bc5-32d6-48c8-b6c1-5a26cbe034db` |
+| Live CLI manifest post | **PASS:** one entitled request returned `applied: true`, `manifest.source: cli`, and snapshot `snap_fecbc43197124b4a8879`; see [staging-acceptance-2026-11-27.md](staging-acceptance-2026-11-27.md) |
+| Production promotion | **BLOCKED:** requires Owner signoff on the exact Tarvin `main` revision and the protected production workflow |
 
-Passing source, wheel, and deployment-smoke checks does not prove that Tarvin accepted a real CLI
-manifest. The live staging post remains the final integration test.
+The live staging post proves that the named deployed revisions accepted and classified the
+synthetic CLI manifest. It does not prove production behavior, manifest provenance, heuristic
+correctness, or results for a real customer repository.
 
 ## 1. Security review of the PR diff (self-assessment)
 
@@ -54,17 +55,17 @@ review, the new review governs.
 | Reads | Bounded reader, symlinks rejected, `doctor` locations only; unreadable or unparseable config fails the run | `safe2/secure_io.py`, collector tests | Existing assessment steps keep their own reads |
 | Fail-closed collection | Unreadable/ambiguous agent frontmatter fails collection instead of yielding a favourable flag (this update closes two gaps, see §4) | `tests/test_assess_manifest_frontmatter.py`, `_collect.py` | Hand-written frontmatter reader (no YAML dependency): it rejects rather than guesses, so valid-but-unusual YAML stops `--manifest` |
 | Credential handling | `SAFE2_MCP_PRO_KEY` from environment only; never an option, file, log, or output; server echoes redacted | `safe2/manifest/post.py`, `tests/test_assess_manifest_post.py` | Same-host process-environment reader; a server that re-encodes the key before echoing it is not detected |
-| Network | One POST to a fixed `https` endpoint, no redirects, size limits (1 MiB), one retry on connect failure only; collection opens no connection (tests patch `socket`) | `post.py`, post tests | A user-set `HTTPS_PROXY` routes the request. The deployed service's acceptance of the `safe2 assess --manifest` generator name is **unconfirmed** |
+| Network | One POST to a fixed `https` endpoint, no redirects, size limits (1 MiB), one retry on connect failure only; collection opens no connection (tests patch `socket`) | `post.py`, post tests, [live staging acceptance](staging-acceptance-2026-11-27.md) | A user-set `HTTPS_PROXY` routes the request. Staging acceptance is revision-bound and does not establish production behavior |
 | Output safety | Server text stripped of control characters and truncated | post tests | Bidirectional-override and zero-width characters are not stripped (F4) |
 | Authenticity | Manifest is **unsigned**; the server trusts `generator.name` | documented | Any client can claim to be the CLI. Signing is an open decision; no key was created |
 | Flag heuristics | `manifest-heuristics-v1.json` is `draft-unreviewed` | heuristics tests | **Needs a named human reviewer** before hosted rules rely on the flags |
 | Atomic write | Notes first, manifest last; failure leaves no manifest; published-but-unlinked staging file reported distinctly | `tests/test_secure_io_publish.py`, CLI tests | Leftover `.tmp` needs manual removal in the one reported case |
 | Dependencies | No new third-party dependency in the PR; `httpx` and `jsonschema` were already declared | `git diff origin/main...HEAD -- pyproject.toml` is empty | No dependency-audit tool was run |
 
-Not covered by this self-assessment: independent human review, dynamic manifest posting against the
-hosted service, fuzzing of the frontmatter reader, a signed manifest, or a production-readiness
-claim. Hosted clean-wheel, dependency, security, and deployment-smoke evidence is recorded in the
-current release-qualification table and the PR checks, not in the older local review rounds below.
+Not covered by this self-assessment: independent human review, fuzzing of the frontmatter reader, a
+signed manifest, a real-customer manifest, or a production-readiness claim. Hosted clean-wheel,
+dependency, security, deployment-smoke, and synthetic live-post evidence is recorded in the
+current release-qualification table, the linked acceptance record, and the PR checks.
 
 ## 2. Rollback / recovery runbook
 
@@ -108,8 +109,9 @@ release-critical lint passing) are in
 status and the items that were **not run** (installed wheel, release invariants, dependency audit).
 Hosted CI results are recorded in the PR body, not here.
 
-What these prove: the listed behaviours were observed under these inputs. They do not prove
-the hosted service accepts the manifest, nor that the heuristics are correct.
+What these prove: the listed behaviours were observed under these inputs. The later
+[live staging acceptance](staging-acceptance-2026-11-27.md) proves the named staging deployment
+accepted one synthetic CLI manifest. Neither record proves that the heuristics are correct.
 
 ## 4. This update (review findings against 6aa07ef)
 
