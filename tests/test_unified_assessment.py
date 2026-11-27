@@ -308,6 +308,68 @@ def test_external_publication_rolls_back_before_bundle_commit(
     assert not list(tmp_path.glob(".safe2-assess-*"))
 
 
+@pytest.mark.parametrize("extra_field", [False, True], ids=["sealed-receipt", "reject-extra-field"])
+def test_external_manifest_cleanup_failure_enforces_partial_receipt_contract(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra_field: bool,
+) -> None:
+    initialize_project(tmp_path, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+    receipt_path = external.with_name("manifest.json.partial-receipt.json")
+    contract = "partial-manifest-publication-receipt-v1"
+    real_unlink = Path.unlink
+    violations = []
+
+    def fail_inventory(*args, **kwargs):
+        assert external.is_file()
+        raise assessment_module.AssessmentError("inventory failed")
+
+    def fail_external_unlink(path: Path, missing_ok: bool = False) -> None:
+        if path == external:
+            raise PermissionError("external manifest cleanup failed")
+        real_unlink(path, missing_ok=missing_ok)
+
+    def validate_with_extra_field(name, artifact):
+        if name == contract:
+            artifact["unexpected"] = True
+        errors = validate_artifact(name, artifact)
+        if name == contract:
+            violations.extend(errors)
+        return errors
+
+    monkeypatch.setattr(assessment_module, "create_manifest", fail_inventory)
+    monkeypatch.setattr(Path, "unlink", fail_external_unlink)
+    if extra_field:
+        monkeypatch.setattr(assessment_module, "validate_artifact", validate_with_extra_field)
+
+    with pytest.raises(assessment_module.AssessmentError, match="inventory failed"):
+        assessment_module.run_assessment(
+            tmp_path, output_dir=output, config_path=None, scan_content=True,
+            inspect_config=True, include_wsl=False, include_manifest=True, manifest_out=external,
+        )
+
+    assert external.is_file()
+    assert not output.exists()
+    assert not list(tmp_path.glob(".safe2-assess-*"))
+    if extra_field:
+        assert [error["validator"] for error in violations] == ["additionalProperties"]
+        assert not receipt_path.exists()
+    else:
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        assert not validate_artifact(contract, receipt)
+        integrity_sha256 = receipt.pop("integrity_sha256")
+        assert receipt == {
+            "schema_version": "safe2.partial-manifest-publication-receipt.v1",
+            "status": "partial",
+            "publication_phase": "external_manifest_published",
+            "manifest_path": str(external),
+            "bundle_path": str(output),
+            "cleanup": "failed",
+        }
+        canonical = json.dumps(receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        assert integrity_sha256 == hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def test_interrupt_at_bundle_commit_preserves_published_outputs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:

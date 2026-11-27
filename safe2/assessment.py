@@ -75,6 +75,9 @@ def _write_partial_publication_receipt(
         "cleanup": "failed",
     }
     try:
+        receipt["integrity_sha256"] = _canonical_digest(receipt, "integrity_sha256")
+        if validate_artifact("partial-manifest-publication-receipt-v1", receipt):
+            return
         write_new_atomic(
             receipt_path,
             (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),

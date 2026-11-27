@@ -77,6 +77,7 @@ SCHEMAS = {
     "manifest-collection-notes-v1": "manifest-collection-notes-v1.schema.json",
     "manifest-collection-status-v1": "manifest-collection-status-v1.schema.json",
     "external-manifest-receipt-v1": "external-manifest-receipt-v1.schema.json",
+    "partial-manifest-publication-receipt-v1": "partial-manifest-publication-receipt-v1.schema.json",
 }
 
 
