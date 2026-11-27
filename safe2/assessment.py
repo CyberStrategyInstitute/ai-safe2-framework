@@ -21,7 +21,7 @@ from safe2.discovery import assess_posture, discover_local, inventory_assets, se
 from safe2.discovery.config import inspect_inventory
 from safe2.engines.project import run_scan
 from safe2.evidence.manifest import create_manifest
-from safe2.secure_io import reject_symlink_ancestry, write_new_atomic
+from safe2.secure_io import read_regular_bounded, reject_symlink_ancestry, write_new_atomic
 from scanner.scanner import SKIP_DIR_PREFIXES, SKIP_DIRS
 
 
@@ -30,6 +30,7 @@ class AssessmentError(ValueError):
 
 
 MANIFEST_COLLECTION_STATUS_FILENAME = "manifest-collection-status.json"
+PARTIAL_RECEIPT_MAX_MANIFEST_BYTES = 100_000_000
 
 
 def _manifest_collection_status(error: BaseException | None) -> dict[str, Any]:
@@ -61,11 +62,31 @@ def _matches_file_identity(path: Path, identity: os.stat_result) -> bool:
         return False
 
 
+def _bounded_manifest_digest(path: Path, identity: os.stat_result) -> str | None:
+    """Hash only the still-owned regular file; an unconfirmed file gets no digest receipt."""
+    try:
+        if not _matches_file_identity(path, identity):
+            return None
+        body = read_regular_bounded(path, limit=PARTIAL_RECEIPT_MAX_MANIFEST_BYTES)
+        if not _matches_file_identity(path, identity):
+            return None
+    except (OSError, ValueError):
+        return None
+    return hashlib.sha256(body).hexdigest()
+
+
 def _write_partial_publication_receipt(
-    manifest_path: Path, bundle_path: Path, phase: str
+    manifest_path: Path, bundle_path: Path, phase: str, identity: os.stat_result
 ) -> None:
-    """Retain a typed pointer when invocation-owned external cleanup itself fails."""
+    """Retain a typed pointer only when the surviving external file is still invocation-owned.
+
+    If identity cannot be confirmed or the bounded read cannot complete, no receipt is written:
+    a partial receipt without a digest would not bind the surviving bytes.
+    """
     receipt_path = manifest_path.with_name(f"{manifest_path.name}.partial-receipt.json")
+    manifest_sha256 = _bounded_manifest_digest(manifest_path, identity)
+    if manifest_sha256 is None:
+        return
     receipt: dict[str, Any] = {
         "schema_version": "safe2.partial-manifest-publication-receipt.v1",
         "status": "partial",
@@ -73,6 +94,7 @@ def _write_partial_publication_receipt(
         "manifest_path": str(manifest_path),
         "bundle_path": str(bundle_path),
         "cleanup": "failed",
+        "manifest_sha256": manifest_sha256,
     }
     try:
         receipt["integrity_sha256"] = _canonical_digest(receipt, "integrity_sha256")
@@ -317,6 +339,7 @@ def run_assessment(
                     elif _matches_file_identity(manifest_out_path, external_manifest_identity):
                         # A generic error after the link is a failed publication transaction.
                         # The outer handler owns rollback even though the helper did not return.
+                        publication_phase = "external_manifest_published"
                         raise
                 manifest_error = exc
                 manifest_path = (
@@ -512,10 +535,11 @@ def run_assessment(
                 if not bundle_published:
                     reject_symlink_ancestry(manifest_out_path.parent)
                     if _matches_file_identity(manifest_out_path, external_manifest_identity):
+                        publication_phase = "external_manifest_published"
                         manifest_out_path.unlink(missing_ok=True)
             except (OSError, ValueError):
                 _write_partial_publication_receipt(
-                    manifest_out_path, selected_output, publication_phase
+                    manifest_out_path, selected_output, publication_phase, external_manifest_identity
                 )
         shutil.rmtree(staging, ignore_errors=True)
         raise

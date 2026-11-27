@@ -365,9 +365,58 @@ def test_external_manifest_cleanup_failure_enforces_partial_receipt_contract(
             "manifest_path": str(external),
             "bundle_path": str(output),
             "cleanup": "failed",
+            "manifest_sha256": hashlib.sha256(external.read_bytes()).hexdigest(),
         }
         canonical = json.dumps(receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         assert integrity_sha256 == hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def test_link_interrupt_with_cleanup_failure_seals_surviving_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    initialize_project(tmp_path, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+    receipt_path = external.with_name("manifest.json.partial-receipt.json")
+    real_link = os.link
+    real_unlink = Path.unlink
+
+    def link_then_interrupt(source, destination, *args, **kwargs):
+        real_link(source, destination, *args, **kwargs)
+        if destination == external:
+            raise KeyboardInterrupt("injected after external manifest link")
+
+    def fail_external_unlink(path: Path, missing_ok: bool = False) -> None:
+        if path == external:
+            raise PermissionError("external manifest cleanup failed")
+        real_unlink(path, missing_ok=missing_ok)
+
+    monkeypatch.setattr(os, "link", link_then_interrupt)
+    monkeypatch.setattr(Path, "unlink", fail_external_unlink)
+
+    with pytest.raises(KeyboardInterrupt, match="injected after external manifest link"):
+        assessment_module.run_assessment(
+            tmp_path, output_dir=output, config_path=None, scan_content=True,
+            inspect_config=True, include_wsl=False, include_manifest=True, manifest_out=external,
+        )
+
+    assert external.is_file()
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    assert receipt["publication_phase"] == "external_manifest_published"
+    assert receipt["manifest_sha256"] == hashlib.sha256(external.read_bytes()).hexdigest()
+    assert not validate_artifact("partial-manifest-publication-receipt-v1", receipt)
+
+
+def test_replaced_external_manifest_cannot_receive_a_digest_receipt(tmp_path: Path) -> None:
+    external = tmp_path / "external" / "manifest.json"
+    external.parent.mkdir()
+    external.write_bytes(b"original manifest")
+    identity = external.lstat()
+    replacement = tmp_path / "replacement.json"
+    replacement.write_bytes(b"replacement manifest")
+    os.replace(replacement, external)
+
+    assert assessment_module._bounded_manifest_digest(external, identity) is None
 
 
 def test_interrupt_at_bundle_commit_preserves_published_outputs(

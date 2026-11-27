@@ -10,6 +10,7 @@
     "manifest_path",
     "bundle_path",
     "cleanup",
+    "manifest_sha256",
     "integrity_sha256"
   ],
   "properties": {
@@ -21,6 +22,7 @@
     "manifest_path": {"type": "string", "minLength": 1},
     "bundle_path": {"type": "string", "minLength": 1},
     "cleanup": {"const": "failed"},
+    "manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$", "minLength": 64, "maxLength": 64},
     "integrity_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$", "minLength": 64, "maxLength": 64}
   },
   "additionalProperties": false
