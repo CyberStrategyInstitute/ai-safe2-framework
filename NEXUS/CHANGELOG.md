@@ -11,6 +11,12 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Implements ETA-19 with the human-readable Transparency Statement Issuer
+  (`SCITTSignedStatementIssuer`). It emits deterministic RFC 9943 COSE_Sign1
+  statements over canonical payment evidence and independently verifies
+  issuer, subject, key, content type, signature, encoding, and size bounds.
+  Transparency-service registration and RFC 9942 receipt verification remain
+  separate deployment evidence and are never inferred from an attached receipt.
 - Implements ETA-9 with the human-readable Shared Budget Authority
   (`BudgetPartitionIssuer`). It atomically pre-partitions a pinned parent
   ceiling into signed, holder-bound budgets, while independent ledgers enforce

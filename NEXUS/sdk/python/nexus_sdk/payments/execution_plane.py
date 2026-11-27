@@ -245,7 +245,7 @@ class NEXUSPaymentExecutionPlane:
     required_components = (
         "authority_store", "shared_budget_authority", "replay_store",
         "settlement_store", "policy_engine", "credential_broker",
-        "evidence_ledger", "attestation_verifier",
+        "evidence_ledger", "transparency_statement_issuer", "attestation_verifier",
     )
 
     def __init__(self, **components: object) -> None:

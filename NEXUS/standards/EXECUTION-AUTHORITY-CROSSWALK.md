@@ -4,7 +4,7 @@
 
 **Assessment target:** NEXUS source version 0.6.0
 
-**Assessment date:** 25 November 2026
+**Assessment date:** 27 November 2026
 
 **Evidence level:** Repository self-assessment. No independent evaluation or production deployment evidence.
 
@@ -12,9 +12,9 @@
 
 | Status | Count | Meaning |
 | --- | ---: | --- |
-| Implemented | 11 | The stated property exists in the reference implementation and has refusal-path tests |
+| Implemented | 12 | The stated property exists in the reference implementation and has refusal-path tests |
 | Partial | 8 | Some property or test exists, but the full requirement or deployment boundary is not met |
-| Gap | 1 | The requirement is not implemented as stated |
+| Gap | 0 | No requirement is wholly absent from the reference implementation |
 
 ## Requirement mapping
 
@@ -38,12 +38,15 @@
 | ETA-16 | Preserve permit, deny, escalate, and unresolved outcomes | Implemented | Payment decisions and reconciliation distinguish refusal, escalation, and ambiguous settlement without blind retry |
 | ETA-17 | Sign every decision and state how each input was established | Partial | Hash-chained receipts and signed authority records exist, but denials and per-input evaluation provenance are not uniformly signed |
 | ETA-18 | Permit verification without the agent or original session | Partial | Digest-bound evidence supports later verification, but external trust roots, retained keys, and complete independent reconstruction need deployment proof |
-| ETA-19 | Support SCITT Signed Statements | Gap | NEXUS does not emit RFC 9943 Signed Statements |
+| ETA-19 | Support SCITT Signed Statements | Implemented | The Transparency Statement Issuer emits and independently verifies deterministic RFC 9943 COSE_Sign1 statements with protected issuer, subject, key, algorithm, and content-type bindings |
 | ETA-20 | Prevent assurance downgrade across boundaries | Partial | Payment bindings enforce assurance floors and refuse unsupported paths; general cross-protocol enforcement is incomplete |
 
 ## Submission claim boundary
 
 The standards contribution is the requirement set. NEXUS supplies running code, refusal-path tests, and documented failures. It does not establish that every ETA requirement is solved, that a deployment is safe, or that another implementation must use NEXUS.
 
-The remaining gap is SCITT-compatible Signed Statements under ETA-19.
+Eight requirements remain partial. Deployment assurance, independent trust
+roots, complete signed denial provenance, revocation propagation, channel
+independence, and cross-protocol downgrade enforcement remain explicit
+obligations.
 
