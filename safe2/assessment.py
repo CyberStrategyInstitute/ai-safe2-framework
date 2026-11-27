@@ -54,6 +54,13 @@ def _write_json(path: Path, value: dict[str, Any]) -> None:
         handle.write("\n")
 
 
+def _matches_file_identity(path: Path, identity: os.stat_result) -> bool:
+    try:
+        return os.path.samestat(path.lstat(), identity)
+    except FileNotFoundError:
+        return False
+
+
 def _write_partial_publication_receipt(
     manifest_path: Path, bundle_path: Path, phase: str
 ) -> None:
@@ -72,7 +79,7 @@ def _write_partial_publication_receipt(
             receipt_path,
             (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),
         )
-    except OSError:
+    except (OSError, ValueError):
         # The original publication failure remains the authoritative error. There is no safe
         # path to claim cleanup or receipt retention when this last-resort write also fails.
         pass
@@ -234,7 +241,13 @@ def run_assessment(
 
     staging = Path(tempfile.mkdtemp(prefix=".safe2-assess-", dir=selected_output.parent))
     publication_phase = "staging"
-    external_manifest_path: Path | None = None
+    bundle_identity: os.stat_result | None = None
+    external_manifest_identity: os.stat_result | None = None
+
+    def record_external_manifest_identity(identity: os.stat_result) -> None:
+        nonlocal external_manifest_identity
+        external_manifest_identity = identity
+
     try:
         discovery = discover_local(root, include_wsl=include_wsl)
         discovery["targets"] = []
@@ -288,19 +301,21 @@ def run_assessment(
                     bundle_dir=staging,
                     config_path=config_path,
                     manifest_out=manifest_out_path,
+                    before_manifest_publish=(
+                        record_external_manifest_identity if manifest_out_path is not None else None
+                    ),
                 )
                 if manifest_out_path is not None:
-                    external_manifest_path = manifest_artifact.path
                     publication_phase = "external_manifest_published"
             except (ManifestCollectionError, ManifestValidationError, OSError, ValueError) as exc:
+                if external_manifest_identity is not None and manifest_out_path is not None:
+                    if isinstance(exc, PublishedCleanupError) and exc.path == manifest_out_path:
+                        publication_phase = "external_manifest_published"
+                    elif _matches_file_identity(manifest_out_path, external_manifest_identity):
+                        # A generic error after the link is a failed publication transaction.
+                        # The outer handler owns rollback even though the helper did not return.
+                        raise
                 manifest_error = exc
-                if (
-                    isinstance(exc, PublishedCleanupError)
-                    and manifest_out_path is not None
-                    and exc.path == manifest_out_path
-                ):
-                    external_manifest_path = exc.path
-                    publication_phase = "external_manifest_published"
                 manifest_path = (
                     exc.path
                     if isinstance(exc, PublishedCleanupError)
@@ -451,6 +466,7 @@ def run_assessment(
         _write_json(staging / "assessment.json", assessment)
         with (staging / "decision-card.md").open("x", encoding="utf-8", newline="\n") as handle:
             handle.write(_render_card(assessment))
+        bundle_identity = staging.lstat()
         publication_phase = "assessment_created"
         try:
             os.replace(staging, selected_output)
@@ -478,13 +494,25 @@ def run_assessment(
             "manifest_artifact": manifest_artifact,
             "manifest_error": manifest_error,
         }
-    except Exception:
-        if external_manifest_path is not None and publication_phase != "bundle_published":
+    except BaseException:
+        if (
+            manifest_out_path is not None
+            and external_manifest_identity is not None
+            and publication_phase != "bundle_published"
+        ):
             try:
-                external_manifest_path.unlink(missing_ok=True)
-            except OSError:
+                # The rename can succeed immediately before an interruption. A published
+                # bundle still needs the external artifact listed in its sealed inventory.
+                bundle_published = bundle_identity is not None and _matches_file_identity(
+                    selected_output, bundle_identity
+                )
+                if not bundle_published:
+                    reject_symlink_ancestry(manifest_out_path.parent)
+                    if _matches_file_identity(manifest_out_path, external_manifest_identity):
+                        manifest_out_path.unlink(missing_ok=True)
+            except (OSError, ValueError):
                 _write_partial_publication_receipt(
-                    external_manifest_path, selected_output, publication_phase
+                    manifest_out_path, selected_output, publication_phase
                 )
         shutil.rmtree(staging, ignore_errors=True)
         raise

@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import secrets
 import stat
+from collections.abc import Callable
 from pathlib import Path
 
 
@@ -73,11 +74,18 @@ class PublishedCleanupError(OSError):
         self.temporary = temporary
 
 
-def write_new_atomic(path: Path, body: bytes, *, mode: int = 0o600) -> None:
+def write_new_atomic(
+    path: Path,
+    body: bytes,
+    *,
+    mode: int = 0o600,
+    before_publish: Callable[[os.stat_result], None] | None = None,
+) -> None:
     """Durably stage bytes and publish them at a new path without overwriting.
 
     Raises PublishedCleanupError (an OSError) when publication succeeded and only removing the
     staging link failed, so a caller can tell that apart from a write that never happened.
+    A rollback owner can record the staged file's identity before the link is attempted.
     """
     reject_symlink_ancestry(path.parent)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -91,6 +99,8 @@ def write_new_atomic(path: Path, body: bytes, *, mode: int = 0o600) -> None:
             handle.write(body)
             handle.flush()
             os.fsync(handle.fileno())
+        if before_publish is not None:
+            before_publish(os.fstat(descriptor))
         os.close(descriptor)
         descriptor = None
         try:

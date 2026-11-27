@@ -405,10 +405,10 @@ def fail_writing(monkeypatch, filename: str) -> None:
 
     real = workflow.write_new_atomic
 
-    def fail(path: Path, content: bytes) -> None:
+    def fail(path: Path, content: bytes, **kwargs) -> None:
         if path.name == filename:
             raise OSError("disk full")
-        real(path, content)
+        real(path, content, **kwargs)
 
     monkeypatch.setattr(workflow, "write_new_atomic", fail)
 

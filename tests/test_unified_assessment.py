@@ -262,6 +262,100 @@ def test_later_failure_removes_invocation_owned_external_manifest(
     assert not output.exists()
 
 
+@pytest.mark.parametrize("failure_point", ["link", "helper_return", "inventory"])
+@pytest.mark.parametrize("failure", [KeyboardInterrupt, RuntimeError, OSError])
+def test_external_publication_rolls_back_before_bundle_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure_point: str, failure: type[BaseException]
+) -> None:
+    from safe2.manifest import workflow
+
+    initialize_project(tmp_path, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+
+    if failure_point == "link":
+        real_link = os.link
+
+        def link_then_fail(source, destination, *args, **kwargs):
+            real_link(source, destination, *args, **kwargs)
+            if destination == external:
+                raise failure("injected after link")
+
+        monkeypatch.setattr(os, "link", link_then_fail)
+    elif failure_point == "helper_return":
+        real_build = workflow.build_and_write
+
+        def build_then_fail(*args, **kwargs):
+            real_build(*args, **kwargs)
+            raise failure("injected before helper return")
+
+        monkeypatch.setattr(workflow, "build_and_write", build_then_fail)
+    else:
+        def fail_inventory(*args, **kwargs):
+            assert external.is_file()
+            raise failure("injected before inventory")
+
+        monkeypatch.setattr(assessment_module, "create_manifest", fail_inventory)
+
+    with pytest.raises(failure, match="injected"):
+        assessment_module.run_assessment(
+            tmp_path, output_dir=output, config_path=None, scan_content=True,
+            inspect_config=True, include_wsl=False, include_manifest=True, manifest_out=external,
+        )
+
+    assert not external.exists()
+    assert not output.exists()
+    assert not list(tmp_path.glob(".safe2-assess-*"))
+
+
+def test_interrupt_at_bundle_commit_preserves_published_outputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    initialize_project(tmp_path, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+    real_replace = os.replace
+
+    def replace_then_interrupt(source, destination, *args, **kwargs):
+        real_replace(source, destination, *args, **kwargs)
+        if destination == output:
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(os, "replace", replace_then_interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        assessment_module.run_assessment(
+            tmp_path, output_dir=output, config_path=None, scan_content=True,
+            inspect_config=True, include_wsl=False, include_manifest=True, manifest_out=external,
+        )
+
+    assert external.is_file()
+    assert verify_assessment_bundle(output) == "valid"
+
+
+def test_rollback_preserves_a_replacement_at_the_external_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    initialize_project(tmp_path, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+    replacement = tmp_path / "replacement.json"
+    replacement.write_bytes(b"other process's file")
+
+    def replace_manifest_then_fail(*args, **kwargs):
+        os.replace(replacement, external)
+        raise OSError("injected after replacement")
+
+    monkeypatch.setattr(assessment_module, "create_manifest", replace_manifest_then_fail)
+    with pytest.raises(OSError, match="injected after replacement"):
+        assessment_module.run_assessment(
+            tmp_path, output_dir=output, config_path=None, scan_content=True,
+            inspect_config=True, include_wsl=False, include_manifest=True, manifest_out=external,
+        )
+
+    assert external.read_bytes() == b"other process's file"
+    assert not output.exists()
+
+
 def test_bundle_verification_rejects_malformed_artifact_inventories(tmp_path: Path) -> None:
     artifact = tmp_path / "artifact.json"
     artifact.write_text("{}\n", encoding="utf-8")
