@@ -308,14 +308,18 @@ def test_external_publication_rolls_back_before_bundle_commit(
     assert not list(tmp_path.glob(".safe2-assess-*"))
 
 
-@pytest.mark.parametrize("extra_field", [False, True], ids=["sealed-receipt", "reject-extra-field"])
+@pytest.mark.parametrize("receipt_case", ["sealed-receipt", "reject-extra-field", "stale-sidecar"])
 def test_external_manifest_cleanup_failure_enforces_partial_receipt_contract(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra_field: bool,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, receipt_case: str,
 ) -> None:
     initialize_project(tmp_path, profile="ci", project_name="demo")
     output = tmp_path / "bundle"
     external = tmp_path / "external" / "manifest.json"
-    receipt_path = external.with_name("manifest.json.partial-receipt.json")
+    stale_receipt = external.with_name("manifest.json.partial-receipt.json")
+    stale_bytes = b'{"manifest_sha256":"' + b"0" * 64 + b'"}\n'
+    if receipt_case == "stale-sidecar":
+        external.parent.mkdir()
+        stale_receipt.write_bytes(stale_bytes)
     contract = "partial-manifest-publication-receipt-v1"
     real_unlink = Path.unlink
     violations = []
@@ -339,7 +343,7 @@ def test_external_manifest_cleanup_failure_enforces_partial_receipt_contract(
 
     monkeypatch.setattr(assessment_module, "create_manifest", fail_inventory)
     monkeypatch.setattr(Path, "unlink", fail_external_unlink)
-    if extra_field:
+    if receipt_case == "reject-extra-field":
         monkeypatch.setattr(assessment_module, "validate_artifact", validate_with_extra_field)
 
     with pytest.raises(assessment_module.AssessmentError, match="inventory failed"):
@@ -351,11 +355,17 @@ def test_external_manifest_cleanup_failure_enforces_partial_receipt_contract(
     assert external.is_file()
     assert not output.exists()
     assert not list(tmp_path.glob(".safe2-assess-*"))
-    if extra_field:
-        assert [error["validator"] for error in violations] == ["additionalProperties"]
-        assert not receipt_path.exists()
+    if receipt_case == "stale-sidecar":
+        assert stale_receipt.read_bytes() == stale_bytes
     else:
-        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        assert not stale_receipt.exists()
+    receipts = list(external.parent.glob("safe2-*.partial-receipt.json"))
+    if receipt_case == "reject-extra-field":
+        assert [error["validator"] for error in violations] == ["additionalProperties"]
+        assert receipts == []
+    else:
+        assert len(receipts) == 1
+        receipt = json.loads(receipts[0].read_text(encoding="utf-8"))
         assert not validate_artifact(contract, receipt)
         integrity_sha256 = receipt.pop("integrity_sha256")
         assert receipt == {
@@ -377,7 +387,6 @@ def test_link_interrupt_with_cleanup_failure_seals_surviving_manifest(
     initialize_project(tmp_path, profile="ci", project_name="demo")
     output = tmp_path / "bundle"
     external = tmp_path / "external" / "manifest.json"
-    receipt_path = external.with_name("manifest.json.partial-receipt.json")
     real_link = os.link
     real_unlink = Path.unlink
 
@@ -401,7 +410,9 @@ def test_link_interrupt_with_cleanup_failure_seals_surviving_manifest(
         )
 
     assert external.is_file()
-    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    receipts = list(external.parent.glob("safe2-*.partial-receipt.json"))
+    assert len(receipts) == 1
+    receipt = json.loads(receipts[0].read_text(encoding="utf-8"))
     assert receipt["publication_phase"] == "external_manifest_published"
     assert receipt["manifest_sha256"] == hashlib.sha256(external.read_bytes()).hexdigest()
     assert not validate_artifact("partial-manifest-publication-receipt-v1", receipt)

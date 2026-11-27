@@ -296,9 +296,12 @@ non-zero, names the manifest path and the leftover file, and does not `--post`. 
 is complete in that case; delete the leftover `.aisafe2-project-manifest-1.json.*.tmp` by hand.
 
 If a later interruption prevents the assessment bundle from being committed and rollback cannot
-remove the invocation-owned external manifest, a `.partial-receipt.json` is written beside it.
-That receipt is marked `external_manifest_published` and binds the surviving bytes with a SHA-256
-computed by a bounded read (at most 100,000,000 bytes) after the recorded file identity is checked.
+remove the invocation-owned external manifest, SAFE2 attempts to write a
+`safe2-<invocation-id>.partial-receipt.json` beside it. Earlier receipts can remain in the
+same directory. Match the receipt's `manifest_path` and `manifest_sha256` to the current
+manifest. The receipt is marked `external_manifest_published` and binds the surviving bytes
+with a SHA-256 computed by a bounded read (at most 100,000,000 bytes) after the recorded file
+identity is checked.
 If the path was replaced, cannot be confirmed as the recorded regular file, or cannot be read
 within the bound, no partial receipt is written: an unbound receipt would be misleading. The
 original assessment exception remains authoritative in all cases.

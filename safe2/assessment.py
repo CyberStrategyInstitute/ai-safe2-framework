@@ -83,10 +83,10 @@ def _write_partial_publication_receipt(
     If identity cannot be confirmed or the bounded read cannot complete, no receipt is written:
     a partial receipt without a digest would not bind the surviving bytes.
     """
-    receipt_path = manifest_path.with_name(f"{manifest_path.name}.partial-receipt.json")
     manifest_sha256 = _bounded_manifest_digest(manifest_path, identity)
     if manifest_sha256 is None:
         return
+    receipt_path = manifest_path.with_name(f"safe2-{uuid.uuid4().hex}.partial-receipt.json")
     receipt: dict[str, Any] = {
         "schema_version": "safe2.partial-manifest-publication-receipt.v1",
         "status": "partial",
