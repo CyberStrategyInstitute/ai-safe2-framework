@@ -387,17 +387,19 @@
       monotonic attenuation (ETA-7), aggregate containment (ETA-8),
       pre-partitioned cross-host budgets (ETA-9), revocation epochs, the four
       outcomes of ETA-16, hash-chained decision records with a redacted
-      external form, and RFC 9943 Signed Statements (ETA-19). Each has tests
-      that exercise the refusal path.</t>
+      external form, RFC 9943 Signed Statements, and RFC 9942 inclusion
+      receipt verification (ETA-19). Each has tests that exercise the refusal
+      path.</t>
       <t>Limits of that implementation: posture verification is an interface
       with a test verifier, not an integration with a hardware root of
       trust. The revocation epoch is kept per principal, which is coarser than
       the per-grant epoch of ETA-10. Cross-host budget safety depends on
       exclusive pre-allocation from a durable atomic allocator and one
-      authoritative ledger per partition. The implementation emits and
-      verifies Signed Statements but does not register them with a
-      transparency service or verify RFC 9942 receipts. It has not been
-      independently evaluated and has no production deployment evidence. Its
+      authoritative ledger per partition. The implementation includes an
+      in-memory RFC 9162 reference log and verifies RFC 9942 inclusion
+      receipts, but it does not operate a durable or independently controlled
+      transparency service, verify consistency proofs, or detect split views.
+      It has not been independently evaluated and has no production deployment evidence. Its
       bindings to external payment protocols refuse by default and have not
       been tested against live counterparties.</t>
     </section>

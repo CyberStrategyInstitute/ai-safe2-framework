@@ -11,6 +11,11 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Adds the Transparency Registration Service (`RFC9162TransparencyService`)
+  and Transparency Receipt Verifier (`SCITTReceiptVerifier`). The reference
+  service registers exact RFC 9943 Signed Statements, attaches RFC 9942
+  receipts, and independently verifies RFC 9162 SHA-256 inclusion proofs and
+  trusted-service signatures. Its in-memory log is not production assurance.
 - Implements ETA-19 with the human-readable Transparency Statement Issuer
   (`SCITTSignedStatementIssuer`). It emits deterministic RFC 9943 COSE_Sign1
   statements over canonical payment evidence and independently verifies
