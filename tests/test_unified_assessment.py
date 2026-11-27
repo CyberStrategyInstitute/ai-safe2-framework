@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 
+import safe2.assessment as assessment_module
 from safe2.cli import cli
 from safe2.configuration import initialize_project
 from safe2.contracts import validate_artifact
@@ -122,6 +125,7 @@ def test_manifest_files_are_in_the_canonical_inventory_and_tampering_is_rejected
         "manifest-collection-notes.json",
     ):
         assert name in records
+        assert records[name]["status"] == "valid"
         assert records[name]["sha256"] == hashlib.sha256((output / name).read_bytes()).hexdigest()
     assert verify_assessment_bundle(output) == "valid"
 
@@ -130,6 +134,28 @@ def test_manifest_files_are_in_the_canonical_inventory_and_tampering_is_rejected
     assert verify_assessment_bundle(output) == "invalid"
 
 
+def test_failed_requested_manifest_is_incomplete_and_retained_bundle_is_typed(
+    tmp_path: Path,
+) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    initialize_project(project, profile="ci", project_name="demo")
+    (project / ".mcp.json").write_text("{broken", encoding="utf-8")
+    output = tmp_path / "bundle"
+
+    result = CliRunner().invoke(cli, _manifest_assessment_args(project, output))
+
+    assert result.exit_code != 0
+    assessment = json.loads((output / "assessment.json").read_text(encoding="utf-8"))
+    assert assessment["summary"]["disposition"] == "INCOMPLETE"
+    status = json.loads((output / "manifest-collection-status.json").read_text(encoding="utf-8"))
+    assert status["requested"] is True
+    assert status["status"] == "failed"
+    assert status["reason"] == "collection_failed"
+    inventory = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    records = {row["path"]: row for row in inventory["artifacts"]}
+    assert records["manifest-collection-status.json"]["status"] == "valid"
+    assert verify_assessment_bundle(output) == "valid"
 def test_external_manifest_has_a_bound_receipt_and_is_verified_by_the_inventory(
     tmp_path: Path,
 ) -> None:
@@ -154,6 +180,291 @@ def test_external_manifest_has_a_bound_receipt_and_is_verified_by_the_inventory(
 
     external.write_bytes(external.read_bytes() + b"tampered")
     assert verify_manifest(inventory, bundle_dir=output) == "invalid"
+
+
+@pytest.mark.parametrize(
+    "manifest_out",
+    [
+        lambda output: output,
+        lambda output: output / "nested" / "manifest.json",
+        lambda output: output / "nested" / ".." / "manifest.json",
+    ],
+)
+def test_manifest_out_equal_to_or_inside_bundle_is_rejected_before_collection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, manifest_out
+) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    initialize_project(project, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    collection_started = False
+
+    def fail_if_collection_starts(*args, **kwargs):
+        nonlocal collection_started
+        collection_started = True
+        raise AssertionError("collection must not start for a colliding manifest path")
+
+    monkeypatch.setattr(assessment_module, "discover_local", fail_if_collection_starts)
+    result = CliRunner().invoke(
+        cli,
+        _manifest_assessment_args(
+            project, output, "--manifest-out", str(manifest_out(output))
+        ),
+    )
+
+    assert result.exit_code != 0
+    assert "inside the evidence bundle" in result.output
+    assert collection_started is False
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("failure_phase", ["inventory", "assessment", "bundle"])
+def test_later_failure_removes_invocation_owned_external_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure_phase: str
+) -> None:
+    project = tmp_path / "project"
+    project.mkdir()
+    initialize_project(project, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+
+    if failure_phase == "inventory":
+        def fail_inventory(*args, **kwargs):
+            raise assessment_module.AssessmentError("inventory failed")
+
+        monkeypatch.setattr(assessment_module, "create_manifest", fail_inventory)
+    elif failure_phase == "assessment":
+        real_write_json = assessment_module._write_json
+
+        def fail_assessment(path: Path, value: dict) -> None:
+            if path.name == "assessment.json":
+                raise assessment_module.AssessmentError("assessment failed")
+            real_write_json(path, value)
+
+        monkeypatch.setattr(assessment_module, "_write_json", fail_assessment)
+    else:
+        real_replace = os.replace
+
+        def fail_bundle(source: str | bytes | os.PathLike, destination: str | bytes | os.PathLike) -> None:
+            if Path(destination) == output:
+                raise OSError("bundle publication failed")
+            real_replace(source, destination)
+
+        monkeypatch.setattr(assessment_module.os, "replace", fail_bundle)
+
+    result = CliRunner().invoke(
+        cli,
+        _manifest_assessment_args(project, output, "--manifest-out", str(external)),
+    )
+
+    assert result.exit_code != 0
+    assert not external.exists()
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("failure_point", ["link", "helper_return", "inventory"])
+@pytest.mark.parametrize("failure", [KeyboardInterrupt, RuntimeError, OSError])
+def test_external_publication_rolls_back_before_bundle_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure_point: str, failure: type[BaseException]
+) -> None:
+    from safe2.manifest import workflow
+
+    initialize_project(tmp_path, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+
+    if failure_point == "link":
+        real_link = os.link
+
+        def link_then_fail(source, destination, *args, **kwargs):
+            real_link(source, destination, *args, **kwargs)
+            if destination == external:
+                raise failure("injected after link")
+
+        monkeypatch.setattr(os, "link", link_then_fail)
+    elif failure_point == "helper_return":
+        real_build = workflow.build_and_write
+
+        def build_then_fail(*args, **kwargs):
+            real_build(*args, **kwargs)
+            raise failure("injected before helper return")
+
+        monkeypatch.setattr(workflow, "build_and_write", build_then_fail)
+    else:
+        def fail_inventory(*args, **kwargs):
+            assert external.is_file()
+            raise failure("injected before inventory")
+
+        monkeypatch.setattr(assessment_module, "create_manifest", fail_inventory)
+
+    with pytest.raises(failure, match="injected"):
+        assessment_module.run_assessment(
+            tmp_path, output_dir=output, config_path=None, scan_content=True,
+            inspect_config=True, include_wsl=False, include_manifest=True, manifest_out=external,
+        )
+
+    assert not external.exists()
+    assert not output.exists()
+    assert not list(tmp_path.glob(".safe2-assess-*"))
+
+
+@pytest.mark.parametrize("extra_field", [False, True], ids=["sealed-receipt", "reject-extra-field"])
+def test_external_manifest_cleanup_failure_enforces_partial_receipt_contract(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra_field: bool,
+) -> None:
+    initialize_project(tmp_path, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+    receipt_path = external.with_name("manifest.json.partial-receipt.json")
+    contract = "partial-manifest-publication-receipt-v1"
+    real_unlink = Path.unlink
+    violations = []
+
+    def fail_inventory(*args, **kwargs):
+        assert external.is_file()
+        raise assessment_module.AssessmentError("inventory failed")
+
+    def fail_external_unlink(path: Path, missing_ok: bool = False) -> None:
+        if path == external:
+            raise PermissionError("external manifest cleanup failed")
+        real_unlink(path, missing_ok=missing_ok)
+
+    def validate_with_extra_field(name, artifact):
+        if name == contract:
+            artifact["unexpected"] = True
+        errors = validate_artifact(name, artifact)
+        if name == contract:
+            violations.extend(errors)
+        return errors
+
+    monkeypatch.setattr(assessment_module, "create_manifest", fail_inventory)
+    monkeypatch.setattr(Path, "unlink", fail_external_unlink)
+    if extra_field:
+        monkeypatch.setattr(assessment_module, "validate_artifact", validate_with_extra_field)
+
+    with pytest.raises(assessment_module.AssessmentError, match="inventory failed"):
+        assessment_module.run_assessment(
+            tmp_path, output_dir=output, config_path=None, scan_content=True,
+            inspect_config=True, include_wsl=False, include_manifest=True, manifest_out=external,
+        )
+
+    assert external.is_file()
+    assert not output.exists()
+    assert not list(tmp_path.glob(".safe2-assess-*"))
+    if extra_field:
+        assert [error["validator"] for error in violations] == ["additionalProperties"]
+        assert not receipt_path.exists()
+    else:
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        assert not validate_artifact(contract, receipt)
+        integrity_sha256 = receipt.pop("integrity_sha256")
+        assert receipt == {
+            "schema_version": "safe2.partial-manifest-publication-receipt.v1",
+            "status": "partial",
+            "publication_phase": "external_manifest_published",
+            "manifest_path": str(external),
+            "bundle_path": str(output),
+            "cleanup": "failed",
+            "manifest_sha256": hashlib.sha256(external.read_bytes()).hexdigest(),
+        }
+        canonical = json.dumps(receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        assert integrity_sha256 == hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def test_link_interrupt_with_cleanup_failure_seals_surviving_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    initialize_project(tmp_path, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+    receipt_path = external.with_name("manifest.json.partial-receipt.json")
+    real_link = os.link
+    real_unlink = Path.unlink
+
+    def link_then_interrupt(source, destination, *args, **kwargs):
+        real_link(source, destination, *args, **kwargs)
+        if destination == external:
+            raise KeyboardInterrupt("injected after external manifest link")
+
+    def fail_external_unlink(path: Path, missing_ok: bool = False) -> None:
+        if path == external:
+            raise PermissionError("external manifest cleanup failed")
+        real_unlink(path, missing_ok=missing_ok)
+
+    monkeypatch.setattr(os, "link", link_then_interrupt)
+    monkeypatch.setattr(Path, "unlink", fail_external_unlink)
+
+    with pytest.raises(KeyboardInterrupt, match="injected after external manifest link"):
+        assessment_module.run_assessment(
+            tmp_path, output_dir=output, config_path=None, scan_content=True,
+            inspect_config=True, include_wsl=False, include_manifest=True, manifest_out=external,
+        )
+
+    assert external.is_file()
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    assert receipt["publication_phase"] == "external_manifest_published"
+    assert receipt["manifest_sha256"] == hashlib.sha256(external.read_bytes()).hexdigest()
+    assert not validate_artifact("partial-manifest-publication-receipt-v1", receipt)
+
+
+def test_replaced_external_manifest_cannot_receive_a_digest_receipt(tmp_path: Path) -> None:
+    external = tmp_path / "external" / "manifest.json"
+    external.parent.mkdir()
+    external.write_bytes(b"original manifest")
+    identity = external.lstat()
+    replacement = tmp_path / "replacement.json"
+    replacement.write_bytes(b"replacement manifest")
+    os.replace(replacement, external)
+
+    assert assessment_module._bounded_manifest_digest(external, identity) is None
+
+
+def test_interrupt_at_bundle_commit_preserves_published_outputs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    initialize_project(tmp_path, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+    real_replace = os.replace
+
+    def replace_then_interrupt(source, destination, *args, **kwargs):
+        real_replace(source, destination, *args, **kwargs)
+        if destination == output:
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(os, "replace", replace_then_interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        assessment_module.run_assessment(
+            tmp_path, output_dir=output, config_path=None, scan_content=True,
+            inspect_config=True, include_wsl=False, include_manifest=True, manifest_out=external,
+        )
+
+    assert external.is_file()
+    assert verify_assessment_bundle(output) == "valid"
+
+
+def test_rollback_preserves_a_replacement_at_the_external_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    initialize_project(tmp_path, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    external = tmp_path / "external" / "manifest.json"
+    replacement = tmp_path / "replacement.json"
+    replacement.write_bytes(b"other process's file")
+
+    def replace_manifest_then_fail(*args, **kwargs):
+        os.replace(replacement, external)
+        raise OSError("injected after replacement")
+
+    monkeypatch.setattr(assessment_module, "create_manifest", replace_manifest_then_fail)
+    with pytest.raises(OSError, match="injected after replacement"):
+        assessment_module.run_assessment(
+            tmp_path, output_dir=output, config_path=None, scan_content=True,
+            inspect_config=True, include_wsl=False, include_manifest=True, manifest_out=external,
+        )
+
+    assert external.read_bytes() == b"other process's file"
+    assert not output.exists()
 
 
 def test_bundle_verification_rejects_malformed_artifact_inventories(tmp_path: Path) -> None:

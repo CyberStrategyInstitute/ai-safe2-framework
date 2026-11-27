@@ -3,12 +3,13 @@
 One JSON-RPC `tools/call` POST over Streamable HTTP, no session, no `initialize`.
 The API key comes only from the environment, is held in memory for the one request,
 and is never written to disk, logged, printed, or placed in an exception message. If the
-server echoes it back, every string in the decoded reply is redacted before anything is
-truncated, sanitized, or returned.
+server echoes it back, strings from the reply are redacted before they are truncated,
+sanitized, or returned.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shlex
@@ -200,6 +201,19 @@ def _is_reply(message: object) -> bool:
     return ("result" in message) != ("error" in message)
 
 
+class _DuplicateResponseField(ValueError):
+    pass
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    fields: dict[str, Any] = {}
+    for name, value in pairs:
+        if name in fields:
+            raise _DuplicateResponseField
+        fields[name] = value
+    return fields
+
+
 def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[str, Any] | None:
     """The one reply to this request, or None.
 
@@ -209,6 +223,7 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
     with an `error` or `result` is accepted.
     """
     accept = _is_reply if strict else (lambda item: isinstance(item, dict) and ("result" in item or "error" in item))
+    object_hook = _unique_object if strict else None
     text = payload.decode("utf-8", "replace")
     try:
         if "text/event-stream" in content_type:
@@ -219,7 +234,7 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
                 if not data_lines:
                     return
                 try:
-                    message = json.loads("\n".join(data_lines))
+                    message = json.loads("\n".join(data_lines), object_pairs_hook=object_hook)
                 except json.JSONDecodeError:
                     data_lines.clear()
                     return  # a keep-alive or comment frame is not the reply
@@ -234,7 +249,7 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
                     consume_event()
             consume_event()
             return replies[0] if len(replies) == 1 or (replies and not strict) else None
-        message = json.loads(text)
+        message = json.loads(text, object_pairs_hook=object_hook)
     except (json.JSONDecodeError, RecursionError):
         return None
     if not strict:
@@ -268,16 +283,61 @@ def _tool_error(result: dict[str, Any], key: str) -> dict[str, Any]:
     return error
 
 
-def _interpret(http_status: int, content_type: str, payload: bytes, key: str) -> PostOutcome:
+def _manifest_digest(manifest: dict[str, Any]) -> str:
+    """Match Tarvin's canonicalJson for manifest fields (ASCII keys, bounded integers)."""
+    canonical = json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _success_identity_error(
+    structured: dict[str, Any], manifest: dict[str, Any]
+) -> dict[str, str] | None:
+    """Validate the server's identity echo before treating `applied` as success."""
+    echoed_manifest = structured.get("manifest")
+    if not isinstance(echoed_manifest, dict):
+        return {"code": "manifest_identity_missing", "message": "manifest identity is missing"}
+    digest, source, name = echoed_manifest.get("digest"), echoed_manifest.get("source"), structured.get("name")
+    if not all(isinstance(value, str) and value for value in (digest, source, name)):
+        return {
+            "code": "manifest_identity_missing",
+            "message": "manifest digest, source, or project name is missing or malformed",
+        }
+    project = manifest.get("project")
+    project_name = project.get("name") if isinstance(project, dict) else None
+    if digest != _manifest_digest(manifest):
+        return {
+            "code": "manifest_identity_mismatch",
+            "message": "manifest digest does not match the submitted manifest",
+        }
+    if source != "cli" or name != project_name:
+        return {
+            "code": "manifest_identity_mismatch",
+            "message": "manifest source or project name does not match the submission",
+        }
+    return None
+
+
+def _interpret(
+    http_status: int,
+    content_type: str,
+    payload: bytes,
+    key: str,
+    manifest: dict[str, Any],
+) -> PostOutcome:
     if http_status in {401, 403}:
         return PostOutcome("auth_failed", http_status)
-    message = _decode(content_type, payload, strict=200 <= http_status < 300)
-    if message is not None:
-        message = redact(message, key)
-    if not 200 <= http_status < 300:
+    http_ok = 200 <= http_status < 300
+    try:
+        message = _decode(content_type, payload, strict=http_ok)
+    except _DuplicateResponseField:
+        return PostOutcome("bad_response", http_status, error={"code": "duplicate_response_field", "message": ""})
+    if not http_ok:
         detail = None
         if message and isinstance(message.get("error"), dict):
-            detail = {"code": "http_error", "message": clean_text(message["error"].get("message", ""))}
+            detail = {
+                "code": "http_error",
+                "message": clean_text(redact(message["error"].get("message", ""), key)),
+            }
         return PostOutcome("http_error", http_status, error=detail)
     if message is None:
         return PostOutcome("bad_response", http_status)
@@ -286,7 +346,7 @@ def _interpret(http_status: int, content_type: str, payload: bytes, key: str) ->
         return PostOutcome(
             "tool_error",
             http_status,
-            error={"code": "rpc_error", "message": clean_text(rpc.get("message", ""))},
+            error={"code": "rpc_error", "message": clean_text(redact(rpc.get("message", ""), key))},
         )
     result = message.get("result")
     if not isinstance(result, dict):
@@ -302,9 +362,13 @@ def _interpret(http_status: int, content_type: str, payload: bytes, key: str) ->
         return PostOutcome("bad_response", http_status)
     applied = structured.get("applied")
     if applied is True:
-        return PostOutcome("ok", http_status, structured=structured)
+        identity_error = _success_identity_error(structured, manifest)
+        public_result = redact(structured, key)
+        if identity_error is not None:
+            return PostOutcome("bad_response", http_status, structured=public_result, error=identity_error)
+        return PostOutcome("ok", http_status, structured=public_result)
     if applied is False:
-        return PostOutcome("not_applied", http_status, structured=structured)
+        return PostOutcome("not_applied", http_status, structured=redact(structured, key))
     # Missing, null, 0, "false", or an object is not a statement that the record was kept: fail closed.
     return PostOutcome("bad_response", http_status, error={"code": "applied_not_boolean", "message": ""})
 
@@ -340,7 +404,7 @@ def post_manifest(
         except httpx.HTTPError as exc:
             return PostOutcome("network_error", attempts=attempts, error={"code": type(exc).__name__, "message": ""})
         try:
-            outcome = _interpret(http_status, content_type, payload, key)
+            outcome = _interpret(http_status, content_type, payload, key, manifest)
         except RecursionError:
             # A reply nested deeper than the redactor can walk is not trusted or shown.
             return PostOutcome("bad_response", http_status, attempts=attempts)

@@ -2758,6 +2758,14 @@
       "kind": "machine-data"
     },
     {
+      "path": "safe2/data/manifest-collection-notes-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/manifest-collection-status-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "safe2/data/manifest-heuristics-v1.json",
       "kind": "machine-data"
     },
@@ -2787,6 +2795,10 @@
     },
     {
       "path": "safe2/data/operational-truth-source-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/partial-manifest-publication-receipt-v1.schema.json",
       "kind": "machine-data"
     },
     {

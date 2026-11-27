@@ -693,6 +693,8 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/data/harness-source-demo.json](safe2/data/harness-source-demo.json) | machine-data |
 | [safe2/data/harness-source-v1.schema.json](safe2/data/harness-source-v1.schema.json) | machine-data |
 | [safe2/data/installation-check-v1.schema.json](safe2/data/installation-check-v1.schema.json) | machine-data |
+| [safe2/data/manifest-collection-notes-v1.schema.json](safe2/data/manifest-collection-notes-v1.schema.json) | machine-data |
+| [safe2/data/manifest-collection-status-v1.schema.json](safe2/data/manifest-collection-status-v1.schema.json) | machine-data |
 | [safe2/data/manifest-heuristics-v1.json](safe2/data/manifest-heuristics-v1.json) | machine-data |
 | [safe2/data/mcp-profile-v3.5.json](safe2/data/mcp-profile-v3.5.json) | machine-data |
 | [safe2/data/nexus-evidence-v1.schema.json](safe2/data/nexus-evidence-v1.schema.json) | machine-data |
@@ -701,6 +703,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/data/operational-truth-manifest-v1.schema.json](safe2/data/operational-truth-manifest-v1.schema.json) | machine-data |
 | [safe2/data/operational-truth-source-demo.json](safe2/data/operational-truth-source-demo.json) | machine-data |
 | [safe2/data/operational-truth-source-v1.schema.json](safe2/data/operational-truth-source-v1.schema.json) | machine-data |
+| [safe2/data/partial-manifest-publication-receipt-v1.schema.json](safe2/data/partial-manifest-publication-receipt-v1.schema.json) | machine-data |
 | [safe2/data/project-assessment-v1.schema.json](safe2/data/project-assessment-v1.schema.json) | machine-data |
 | [safe2/data/project-scan-evidence-v1.schema.json](safe2/data/project-scan-evidence-v1.schema.json) | machine-data |
 | [safe2/data/pytest-capture-v1.schema.json](safe2/data/pytest-capture-v1.schema.json) | machine-data |

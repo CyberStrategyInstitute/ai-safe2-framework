@@ -8,6 +8,7 @@ and CLI output must never contain.
 from __future__ import annotations
 
 import json
+import hashlib
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -157,6 +158,8 @@ class StubServer:
         self.content_type = "application/json"
         self.body: bytes = b"{}"
         self.headers: dict[str, str] = {}
+        self._structured: dict[str, Any] | None = None
+        self._bind_manifest_identity = False
         stub = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -169,13 +172,38 @@ class StubServer:
                         "body": self.rfile.read(length),
                     }
                 )
+                body = stub.body
+                if stub._structured is not None and stub._bind_manifest_identity:
+                    request = json.loads(stub.requests[-1]["body"])
+                    manifest = request["params"]["arguments"]["manifest"]
+                    structured = json.loads(json.dumps(stub._structured))
+                    rendered = json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+                    structured["manifest"] = {
+                        "digest": "sha256:" + hashlib.sha256(rendered).hexdigest(),
+                        "source": "cli",
+                        **structured.get("manifest", {}),
+                    }
+                    structured.setdefault("name", manifest["project"]["name"])
+                    envelope = {
+                        "jsonrpc": "2.0",
+                        "id": 1,
+                        "result": {
+                            "content": [{"type": "text", "text": json.dumps(structured)}],
+                            "structuredContent": structured,
+                            "isError": False,
+                        },
+                    }
+                    body = json.dumps(envelope).encode()
+                    if "text/event-stream" in stub.content_type:
+                        prefix = "data: keep-alive\n\n" if b"data: keep-alive" in stub.body else ""
+                        body = f"{prefix}event: message\ndata: {body.decode()}\n\n".encode()
                 self.send_response(stub.status)
                 self.send_header("Content-Type", stub.content_type)
                 for key, value in stub.headers.items():
                     self.send_header(key, value)
-                self.send_header("Content-Length", str(len(stub.body)))
+                self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
-                self.wfile.write(stub.body)
+                self.wfile.write(body)
 
             def log_message(self, *args: object) -> None:
                 return
@@ -198,12 +226,16 @@ class StubServer:
     def reply_result(self, result: dict[str, Any]) -> None:
         self.status = 200
         self.content_type = "application/json"
+        self._structured = None
+        self._bind_manifest_identity = False
         self.body = json.dumps({"jsonrpc": "2.0", "id": 1, "result": result}).encode()
 
-    def reply_success(self, structured: dict[str, Any]) -> None:
+    def reply_success(self, structured: dict[str, Any], *, bind_manifest: bool = True) -> None:
         self.reply_result(
             {"content": [{"type": "text", "text": json.dumps(structured)}], "structuredContent": structured, "isError": False}
         )
+        self._structured = structured
+        self._bind_manifest_identity = bind_manifest
 
     def reply_error(self, code: str, message: str, **extra: Any) -> None:
         self.reply_result(
@@ -211,13 +243,11 @@ class StubServer:
         )
 
 
-SUCCESS = {
+SUCCESS: dict[str, Any] = {
     "applied": True,
     "project_id": "proj_0123456789ab",
-    "name": "golden",
     "act_tier": "ACT-4",
     "act_basis": "spawning agent",
-    "manifest": {"digest": "sha256:" + "0" * 64, "source": "cli"},
     "summary": {"found": 0, "missing": 2, "uncertain": 5, "not_applicable": 1},
     "gaps": [
         {"control_id": "MCP-4", "name": "Pinned MCP servers", "state": "missing", "severity": "required", "subjects": ["mcp_server:filesystem"], "rule": "GR-01"},
@@ -225,6 +255,6 @@ SUCCESS = {
     ],
     "conflicts": [],
     "snapshot_id": "snap_abc123",
-    "posture_digest": "0" * 64,
+    "posture_digest": "1" * 64,
     "signed": False,
 }

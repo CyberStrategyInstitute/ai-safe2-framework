@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -37,6 +39,7 @@ def build_and_write(
     bundle_dir: Path,
     config_path: Path | None,
     manifest_out: Path | None,
+    before_manifest_publish: Callable[[os.stat_result], None] | None = None,
 ) -> ManifestArtifact:
     """Collect, validate against the vendored schema, then write. Nothing is sent anywhere.
 
@@ -88,7 +91,7 @@ def build_and_write(
     try:
         if receipt_path is not None and receipt_body is not None:
             write_new_atomic(receipt_path, receipt_body)
-        write_new_atomic(manifest_path, body)
+        write_new_atomic(manifest_path, body, before_publish=before_manifest_publish)
     except PublishedCleanupError as exc:
         if exc.path == manifest_path:
             raise

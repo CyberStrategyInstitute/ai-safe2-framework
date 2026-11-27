@@ -21,6 +21,7 @@ from click.testing import CliRunner
 from jsonschema import Draft202012Validator
 
 from safe2.cli import cli
+from safe2.contracts import validate_artifact
 from safe2.manifest.collect import (
     GENERATOR_NAME,
     ManifestValidationError,
@@ -84,6 +85,30 @@ def test_schema_is_listed_and_exportable_through_the_schema_command() -> None:
     exported = runner.invoke(cli, ["schema", "export", "aisafe2-project-manifest-1"])
     assert exported.exit_code == 0
     assert exported.output.encode() == _vendored_bytes()
+
+
+def test_partial_publication_receipt_requires_a_valid_manifest_digest() -> None:
+    receipt = {
+        "schema_version": "safe2.partial-manifest-publication-receipt.v1",
+        "status": "partial",
+        "publication_phase": "external_manifest_published",
+        "manifest_path": "/tmp/manifest.json",
+        "bundle_path": "/tmp/bundle",
+        "cleanup": "failed",
+        "manifest_sha256": "a" * 64,
+    }
+    receipt["integrity_sha256"] = hashlib.sha256(
+        json.dumps(receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    ).hexdigest()
+    assert not validate_artifact("partial-manifest-publication-receipt-v1", receipt)
+
+    missing = dict(receipt)
+    missing.pop("manifest_sha256")
+    assert validate_artifact("partial-manifest-publication-receipt-v1", missing)
+
+    malformed = dict(receipt)
+    malformed["manifest_sha256"] = "not-a-sha256"
+    assert validate_artifact("partial-manifest-publication-receipt-v1", malformed)
 
 
 def test_good_manifest_validates_and_unknown_or_malformed_fields_are_rejected() -> None:

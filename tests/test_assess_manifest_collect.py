@@ -221,7 +221,10 @@ def test_mcp_server_shapes_and_pinning_rules(tmp_path: Path) -> None:
                     "semver-only": {"command": "npx", "args": ["-y", "pkg@1.2.3"]},
                     "npm-digest": {"command": "npx", "args": [f"pkg@sha256:{digest}"]},
                     "events": {"url": "https://x.example/sse"},
-                    "mtls": {"url": "https://x.example/mcp", "tls": {"cert": "c"}},
+                    "mtls": {
+                        "url": "https://x.example/mcp",
+                        "tls": {"cert": "c", "key": "k"},
+                    },
                     "oauth": {"url": "https://x.example/mcp", "oauth": {"client_id": "cid"}},
                     "broken": {"disabled": True},
                 }
@@ -308,25 +311,42 @@ def test_digest_shaped_non_launch_arguments_do_not_make_a_server_look_pinned(
 
 
 @pytest.mark.parametrize(
-    "reference",
+    ("command", "args", "expected"),
     [
-        "package@sha256:" + "cd" * 32,
-        "registry.example/image@sha256:" + "ef" * 32,
-        "./bin/runner@sha256:" + "12" * 32,
+        ("npx", ["package@sha256:" + "cd" * 32], "cd" * 32),
+        ("uvx", ["registry.example/package@sha256:" + "ef" * 32], "ef" * 32),
+        ("docker", ["run", "./image@sha256:" + "12" * 32], "12" * 32),
+        ("podman", ["run", "registry.example/image@sha256:" + "34" * 32], "34" * 32),
     ],
 )
-def test_supported_executable_or_package_pin_forms_are_recognized(
-    tmp_path: Path, reference: str
+def test_modeled_launcher_pin_forms_are_recognized(
+    tmp_path: Path, command: str, args: list[str], expected: str
 ) -> None:
     project = tmp_path / "supported"
     write(
         project,
         ".mcp.json",
-        json.dumps({"mcpServers": {"pinned": {"command": "runner", "args": [reference]}}}),
+        json.dumps({"mcpServers": {"pinned": {"command": command, "args": args}}}),
     )
 
     server = collect(project, tmp_path / "home").manifest["mcp_servers"][0]
-    assert server["pinned_digest"] == reference.rsplit("@sha256:", 1)[1]
+    assert server["pinned_digest"] == expected
+
+
+@pytest.mark.parametrize("command", ["runner", "python"])
+def test_unmodeled_launcher_digest_arguments_are_not_pins(tmp_path: Path, command: str) -> None:
+    project = tmp_path / command
+    digest = "ab" * 32
+    write(
+        project,
+        ".mcp.json",
+        json.dumps(
+            {"mcpServers": {"unmodeled": {"command": command, "args": [f"x@sha256:{digest}"]}}}
+        ),
+    )
+
+    server = collect(project, tmp_path / "home").manifest["mcp_servers"][0]
+    assert server["pinned_digest"] is None
 
 
 def test_config_digest_is_redacted_and_stable_across_env_value_changes(tmp_path: Path) -> None:
@@ -816,19 +836,42 @@ def test_a_disabled_oauth_field_does_not_hide_a_real_bearer_header(tmp_path: Pat
 
 
 @pytest.mark.parametrize(
+    "fields",
+    [
+        {"tls": {"cert": "client.crt", "key": "client.key"}},
+        {"oauth": {"client_id": "child-process-client"}},
+        {"headers": {"Authorization": "Bearer child-process-token"}},
+    ],
+)
+def test_network_auth_fields_on_stdio_do_not_claim_server_authentication(
+    tmp_path: Path, fields: dict
+) -> None:
+    project = tmp_path / "p"
+    write(
+        project,
+        ".mcp.json",
+        json.dumps({"mcpServers": {"s": {"command": "server", **fields}}}),
+    )
+    servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
+    assert servers["s"]["transport"] == "stdio"
+    assert servers["s"]["auth_type"] == "none"
+
+
+@pytest.mark.parametrize(
     ("fields", "expected"),
     [
         ({"oauth": True}, "oauth"),
         ({"oauth": {"client_id": "x"}}, "oauth"),
         ({"oauth": {"enabled": True, "client_id": "x"}}, "oauth"),
         ({"authorization_server": "https://as.example/"}, "oauth"),
-        ({"mtls": {"client_certificate": "/c.pem"}}, "mtls"),
-        ({"tls": {"cert_file": "/c.pem", "enabled": True}}, "mtls"),
+        ({"mtls": {"client_certificate": "/c.pem", "client_key": "/c.key"}}, "mtls"),
+        ({"tls": {"cert_file": "/c.pem", "key_file": "/c.key", "enabled": True}}, "mtls"),
         ({"bearer_token": "${TOKEN}"}, "bearer"),
         ({"auth": "OAuth"}, "oauth"),
         ({"authorization_server": "https://as.example"}, "oauth"),
-        ({"tls": {"cert": "c"}}, "mtls"),
-        ({"client_cert": "/path/c.pem"}, "mtls"),
+        ({"tls": {"cert": "c", "key": "k"}}, "mtls"),
+        ({"client_cert": "/path/c.pem", "client_key": "/path/c.key"}, "mtls"),
+        ({"tls": {"client_pem": "/path/client.pem"}}, "mtls"),
         ({"bearer_token_env_var": "TOKEN"}, "bearer"),
         ({"headers": {"X-Api-Key": "${K}"}}, "api_key"),
     ],
@@ -838,6 +881,58 @@ def test_an_enabled_auth_field_is_still_recognized(tmp_path: Path, fields: dict,
     write(project, ".mcp.json", json.dumps({"mcpServers": {"s": {"url": "https://x.example/mcp", **fields}}}))
     servers = {server["name"]: server for server in collect(project, tmp_path / "home").manifest["mcp_servers"]}
     assert servers["s"]["auth_type"] == expected
+
+
+@pytest.mark.parametrize(
+    ("authorization", "expected"),
+    [
+        ("Bearer token", "bearer"),
+        ("bearer token", "bearer"),
+        ("Basic token", "none"),
+        ("Digest abc", "none"),
+        ("Bearer", "none"),
+        ("", "none"),
+    ],
+)
+def test_authorization_scheme_is_classified_only_when_it_is_bearer(
+    tmp_path: Path, authorization: str, expected: str
+) -> None:
+    project = tmp_path / "auth"
+    write(
+        project,
+        ".mcp.json",
+        json.dumps(
+            {
+                "mcpServers": {
+                    "s": {
+                        "url": "https://x.example/mcp",
+                        "headers": {"Authorization": authorization},
+                    }
+                }
+            }
+        ),
+    )
+    server = collect(project, tmp_path / "home").manifest["mcp_servers"][0]
+    assert server["auth_type"] == expected
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"client_cert": "/path/c.pem"},
+        {"tls": {"cert": "/path/c.pem"}},
+        {"tls": {"key": "/path/c.key"}},
+    ],
+)
+def test_certificate_without_a_private_key_is_not_mtls(tmp_path: Path, fields: dict) -> None:
+    project = tmp_path / "cert-only"
+    write(
+        project,
+        ".mcp.json",
+        json.dumps({"mcpServers": {"s": {"url": "https://x.example/mcp", **fields}}}),
+    )
+    server = collect(project, tmp_path / "home").manifest["mcp_servers"][0]
+    assert server["auth_type"] == "none"
 
 
 @pytest.mark.parametrize("value", [None, "", False, {}])

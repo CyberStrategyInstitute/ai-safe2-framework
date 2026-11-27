@@ -10,7 +10,7 @@ from jsonschema import Draft202012Validator
 from safe2.cli import cli
 from safe2.discovery.integrity import seal_inventory
 from safe2.evidence.friction import record_event
-from safe2.evidence.manifest import create_manifest, verify_manifest
+from safe2.evidence.manifest import _artifact_record, create_manifest, verify_manifest
 from safe2.evidence.nexus import collect as collect_nexus
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -68,6 +68,14 @@ def test_manifest_binds_valid_heterogeneous_evidence(tmp_path: Path):
         files("safe2.data").joinpath("run-manifest-v1.schema.json").read_text(encoding="utf-8")
     )
     Draft202012Validator(schema).validate(result)
+
+
+def test_unknown_hosted_manifest_version_is_fail_closed(tmp_path: Path) -> None:
+    path = tmp_path / "unknown.json"
+    path.write_text(json.dumps({"manifest_version": "aisafe2-project-manifest/999"}), encoding="utf-8")
+    record = _artifact_record(path, max_bytes=100_000)
+    assert record["status"] == "invalid"
+    assert record["error"] == "unknown_schema_version"
 
 
 def test_manifest_retains_unknown_and_tampered_evidence_as_invalid(tmp_path: Path):

@@ -8,10 +8,17 @@
 ## 0. Current coordinated status
 
 This page preserves older revision-bound development rounds below. Current coordinated evidence is
-newer:
+newer and is bound to the exact full code/test head
+`d9e6aa9cdbe3d327ba9af8b197b77378b2076b05`. The record-only documentation commit is separate;
+no test result below is attributed to that later documentation commit.
 
-- Framework implementation head `aedcfd330989bc27d5364b3dc2459534ebe758c5` passed the hosted
-  2,141-test CLI/AISM suite on Python 3.11 through 3.14, with 5 documented skips per runtime.
+- The exact-head hosted CI run is
+  [45995284194](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/45995284194)
+  and completed successfully, including the CLI/AISM suite on Python 3.11 through 3.14, wheel
+  qualification, security, consistency, NEXUS, MCP, scanner, and documentation checks. Greptile,
+  Static Trust Gate Scan, and PR-Agent advisory jobs were explicitly skipped and are not treated as
+  substantive review or approval.
+- The local Linux full suite at that exact code head was **2,199 passed, 8 skipped**.
 - Clean-wheel qualification passed on Windows, macOS, and Linux for Python 3.11 and 3.14.
 - Tarvin PR #13 merged at `65531f68572928eddd243256f85b4e87668a81b7` and the staging deploy
   run `45627042245` passed health and MCP-initialization smoke checks.
@@ -60,6 +67,9 @@ one document drafted by the same agent and are not independently reviewed.
 | Confirmation that the deployed hosted service accepts `safe2 assess --manifest` | **SUPPORTED ON STAGING:** an entitled disposable-project request returned `applied: true`, `manifest.source: cli`, and a snapshot; production remains untested |
 
 ## 3. Revision-bound evidence receipt note
+
+The current exact-head validation above supersedes the stale round-7 current-head references; the
+historical round-7 evidence below remains bound to `d7b5d6aba44c3149725a945b3eb34b90d3b74a69`.
 
 Round 7 code and test evidence is bound to the full exact tested code head
 **`d7b5d6aba44c3149725a945b3eb34b90d3b74a69`**. The evidence file itself is committed afterward,

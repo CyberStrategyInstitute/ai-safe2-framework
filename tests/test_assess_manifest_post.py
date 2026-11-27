@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import socket
 from pathlib import Path
+from typing import Any
 
 import pytest
 from assess_manifest_support import (
@@ -19,10 +20,31 @@ from assess_manifest_support import (
 from click.testing import CliRunner
 
 from safe2.cli import cli
+from safe2.commands.assess import _post_summary
 from safe2.manifest import post as post_module
 from safe2.manifest.post import PostError, PostOutcome, build_body, describe_outcome, post_manifest
+from safe2.manifest.workflow import ManifestArtifact
 
 ARGS = ["--manifest", "--scan-content", "--inspect-config", "--no-wsl", "--post"]
+_SUBMITTED_MANIFEST = {
+    "manifest_version": "aisafe2-project-manifest/1",
+    "generated_at": "2026-11-26T00:00:00Z",
+    "project": {"name": "München 🧪"},
+    "agents": [],
+    "mcp_servers": [],
+    "permissions": {"deny_rules": 0, "allow_rules": 12, "mode": "default"},
+}
+# SHA-256 of Tarvin's canonicalJson(_SUBMITTED_MANIFEST) at 65531f68572928eddd243256f85b4e87668a81b7.
+_TARVIN_DIGEST = "sha256:4bbd74b962a2c904607dd697a1bddcc5ba248608e0e3c94e9e8c66f110a3de00"
+_GOOD_RESULT: dict[str, Any] = {
+    "structuredContent": {
+        **SUCCESS,
+        "name": "München 🧪",
+        "manifest": {"digest": _TARVIN_DIGEST, "source": "cli"},
+    },
+    "isError": False,
+    "content": [],
+}
 
 
 @pytest.fixture(autouse=True)
@@ -92,9 +114,8 @@ def test_success_in_json_format_carries_the_structured_summary(project: Path, tm
 
 def test_server_sent_events_framing_is_understood(project: Path, tmp_path: Path, monkeypatch) -> None:
     with StubServer() as stub:
+        stub.reply_success(SUCCESS)
         stub.content_type = "text/event-stream"
-        envelope = {"jsonrpc": "2.0", "id": 1, "result": {"structuredContent": SUCCESS, "isError": False, "content": []}}
-        stub.body = f"event: message\ndata: {json.dumps(envelope)}\n\n".encode()
         result, _ = run(project, tmp_path, stub, monkeypatch)
     assert result.exit_code == 0, result.output
     assert "Snapshot: snap_abc123" in result.output
@@ -104,14 +125,15 @@ def test_multiline_server_sent_event_data_is_joined_before_json_parsing() -> Non
     envelope = {"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT}
     first, second = json.dumps(envelope).split('"id":', 1)
     payload = f"data: {first}\ndata: \"id\":{second}\n\n".encode()
-    assert post_module._interpret(200, "text/event-stream", payload, TARVIN_KEY).status == "ok"
+    outcome = post_module._interpret(200, "text/event-stream", payload, TARVIN_KEY, _SUBMITTED_MANIFEST)
+    assert outcome.status == "ok"
 
 
 def test_a_non_json_event_frame_before_the_reply_is_skipped(project: Path, tmp_path: Path, monkeypatch) -> None:
     with StubServer() as stub:
+        stub.reply_success(SUCCESS)
         stub.content_type = "text/event-stream"
-        envelope = {"jsonrpc": "2.0", "id": 1, "result": {"structuredContent": SUCCESS, "isError": False, "content": []}}
-        stub.body = f"data: keep-alive\n\ndata: {json.dumps(envelope)}\n\n".encode()
+        stub.body = b"data: keep-alive\n\n"
         result, _ = run(project, tmp_path, stub, monkeypatch)
     assert result.exit_code == 0, result.output
     assert "Snapshot: snap_abc123" in result.output
@@ -182,7 +204,8 @@ def echo_everywhere(key: str) -> dict:
     """A structured reply a hostile or buggy server fills with the caller's key."""
     return {
         **SUCCESS,
-        "name": f"golden {key}",
+        "name": "golden",
+        "echo_name": f"golden {key}",
         "reason": f"echo {key}",
         "snapshot_id": key,
         "act_tier": key,
@@ -200,7 +223,7 @@ def test_a_key_echoed_in_a_successful_reply_is_redacted_in_every_output(project:
     assert "[redacted]" in result.output
     assert_key_nowhere(result, out)
     if fmt == "json":
-        assert json.loads(result.output)["post"]["result"]["name"] == "golden [redacted]"
+        assert json.loads(result.output)["post"]["result"]["echo_name"] == "golden [redacted]"
 
 
 @pytest.mark.parametrize("status", [400, 404, 429, 500, 503])
@@ -251,9 +274,8 @@ def test_the_known_error_statuses_still_work_after_redaction(project: Path, tmp_
 
 def test_a_key_echoed_over_server_sent_events_is_redacted(project: Path, tmp_path: Path, monkeypatch) -> None:
     with StubServer() as stub:
+        stub.reply_success(echo_everywhere(TARVIN_KEY))
         stub.content_type = "text/event-stream"
-        envelope = {"jsonrpc": "2.0", "id": 1, "result": {"structuredContent": echo_everywhere(TARVIN_KEY), "isError": False}}
-        stub.body = f"event: message\ndata: {json.dumps(envelope)}\n\n".encode()
         result, out = run(project, tmp_path, stub, monkeypatch)
     assert result.exit_code == 0, result.output
     assert "[redacted]" in result.output
@@ -335,7 +357,7 @@ def test_hostile_server_text_is_sanitized_before_printing(project: Path, tmp_pat
 
 def test_null_or_wrong_typed_response_fields_do_not_crash_the_summary(project: Path, tmp_path: Path, monkeypatch) -> None:
     with StubServer() as stub:
-        stub.reply_success({**SUCCESS, "gaps": None, "name": None, "snapshot_id": 5})
+        stub.reply_success({**SUCCESS, "gaps": None, "snapshot_id": 5})
         result, _ = run(project, tmp_path, stub, monkeypatch)
     assert result.exit_code == 0, result.output
     assert result.exception is None or isinstance(result.exception, SystemExit)
@@ -384,6 +406,108 @@ def test_only_a_literal_true_is_reported_as_applied(project: Path, tmp_path: Pat
     assert result.exit_code == 0 and "Applied: yes" in result.output
 
 
+def test_applied_true_without_manifest_identity_is_not_success(
+    project: Path, tmp_path: Path, monkeypatch
+) -> None:
+    with StubServer() as stub:
+        stub.reply_success({"applied": True}, bind_manifest=False)
+        result, _ = run(project, tmp_path, stub, monkeypatch, "--format", "json")
+    payload = json.loads(result.output)
+    assert result.exit_code == 1
+    assert payload["post"]["status"] == "bad_response"
+    assert payload["post"]["error"]["code"] == "manifest_identity_missing"
+
+
+def test_a_mismatched_manifest_digest_is_a_bad_response(
+    project: Path, tmp_path: Path, monkeypatch
+) -> None:
+    with StubServer() as stub:
+        stub.reply_success(
+            {
+                **SUCCESS,
+                "manifest": {"digest": "sha256:" + "2" * 64, "source": "cli"},
+                "name": "golden",
+            },
+            bind_manifest=False,
+        )
+        result, _ = run(project, tmp_path, stub, monkeypatch, "--format", "json")
+    payload = json.loads(result.output)
+    assert result.exit_code == 1
+    assert payload["post"]["status"] == "bad_response"
+    assert payload["post"]["error"]["code"] == "manifest_identity_mismatch"
+    assert payload["post"]["result"]["manifest"]["digest"] == "sha256:" + "2" * 64
+
+
+def test_a_wrong_manifest_source_is_a_bad_response(
+    project: Path, tmp_path: Path, monkeypatch
+) -> None:
+    with StubServer() as stub:
+        stub.reply_success({**SUCCESS, "manifest": {"source": "model_supplied"}})
+        result, _ = run(project, tmp_path, stub, monkeypatch, "--format", "json")
+    payload = json.loads(result.output)
+    assert result.exit_code == 1
+    assert payload["post"]["status"] == "bad_response"
+    assert payload["post"]["error"]["code"] == "manifest_identity_mismatch"
+
+
+def test_a_wrong_project_name_is_a_bad_response(project: Path, tmp_path: Path, monkeypatch) -> None:
+    with StubServer() as stub:
+        stub.reply_success({**SUCCESS, "name": "another project"})
+        result, _ = run(project, tmp_path, stub, monkeypatch, "--format", "json")
+    payload = json.loads(result.output)
+    assert result.exit_code == 1
+    assert payload["post"]["status"] == "bad_response"
+    assert payload["post"]["error"]["code"] == "manifest_identity_mismatch"
+
+
+def test_a_matching_manifest_identity_echo_is_ok(
+    project: Path, tmp_path: Path, monkeypatch
+) -> None:
+    with StubServer() as stub:
+        stub.reply_success(SUCCESS)
+        result, _ = run(project, tmp_path, stub, monkeypatch, "--format", "json")
+    assert result.exit_code == 0
+    assert json.loads(result.output)["post"]["status"] == "ok"
+
+
+@pytest.mark.parametrize("content_type", ["application/json", "text/event-stream"])
+@pytest.mark.parametrize("contradiction", ['"applied": false, ', '"digest": "sha256:wrong", '])
+def test_contradictory_duplicate_reply_fields_are_refused(content_type: str, contradiction: str) -> None:
+    envelope = json.dumps({"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT})
+    field = contradiction.split(":", 1)[0]
+    payload = envelope.replace(field, contradiction + field, 1)
+    if content_type == "text/event-stream":
+        payload = f"data: {payload}\n\n"
+
+    outcome = post_module._interpret(200, content_type, payload.encode(), TARVIN_KEY, _SUBMITTED_MANIFEST)
+
+    assert outcome.status == "bad_response"
+    assert outcome.error == {"code": "duplicate_response_field", "message": ""}
+
+
+@pytest.mark.parametrize("fmt", ["human", "json"])
+def test_identity_is_validated_before_redaction_of_a_project_name(
+    project: Path, tmp_path: Path, monkeypatch, fmt: str
+) -> None:
+    config = project / ".safe2" / "config.toml"
+    config.write_text(
+        config.read_text(encoding="utf-8").replace('name = "golden"', 'name = "as2k_demo"'),
+        encoding="utf-8",
+    )
+    with StubServer() as stub:
+        stub.reply_success(SUCCESS)
+        result, _ = run(project, tmp_path, stub, monkeypatch, "--format", fmt)
+    assert result.exit_code == 0, result.output
+    if fmt == "json":
+        summary = json.loads(result.output)["post"]
+        assert summary["status"] == "ok"
+        assert summary["result"]["name"] == "[redacted]"
+        assert "as2k_demo" not in json.dumps(summary)
+    else:
+        assert "Project: [redacted]" in result.output
+        assert "as2k_demo" not in result.output
+
+
 def test_a_garbage_response_is_a_failure_not_a_success(project: Path, tmp_path: Path, monkeypatch) -> None:
     with StubServer() as stub:
         stub.body = b"<html>not json</html>"
@@ -410,7 +534,7 @@ def test_a_connect_timeout_is_retried_once_then_succeeds() -> None:
     import httpx
 
     calls: list[int] = []
-    reply = {"jsonrpc": "2.0", "id": 1, "result": {"structuredContent": {**SUCCESS}}}
+    reply = {"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT}
 
     def flaky(request: httpx.Request) -> httpx.Response:
         calls.append(1)
@@ -420,7 +544,7 @@ def test_a_connect_timeout_is_retried_once_then_succeeds() -> None:
 
     sleeps: list[float] = []
     outcome = post_manifest(
-        {"manifest_version": "x"}, key=TARVIN_KEY, endpoint="https://example.test/pro/mcp",
+        _SUBMITTED_MANIFEST, key=TARVIN_KEY, endpoint="https://example.test/pro/mcp",
         transport=httpx.MockTransport(flaky), sleep=sleeps.append,
     )
     assert outcome.status == "ok" and outcome.attempts == 2 and len(calls) == 2
@@ -442,6 +566,28 @@ def test_a_repeated_connect_timeout_is_a_network_error_after_exactly_two_attempt
     )
     assert outcome.status == "network_error" and outcome.attempts == 2 and len(calls) == 2
     assert outcome.error == {"code": "ConnectTimeout", "message": ""}
+
+
+@pytest.mark.parametrize(
+    ("outcome", "sent", "delivery"),
+    [
+        (PostOutcome("network_error", attempts=2, error={"code": "ConnectError", "message": ""}), False, "not_sent"),
+        (PostOutcome("network_error", attempts=2, error={"code": "ConnectTimeout", "message": ""}), False, "not_sent"),
+        (PostOutcome("network_error", attempts=1, error={"code": "ReadTimeout", "message": ""}), None, "unknown"),
+    ],
+)
+def test_connection_failures_report_delivery_state(
+    outcome: PostOutcome, sent: bool | None, delivery: str, tmp_path: Path
+) -> None:
+    produced = ManifestArtifact(
+        {"manifest_version": "aisafe2-project-manifest/1", "agents": [], "mcp_servers": []},
+        tmp_path / "manifest.json",
+        "a" * 64,
+        tmp_path / "notes.json",
+    )
+    summary = _post_summary(produced, True, "production", "as2k_" + "a" * 32, outcome)
+    assert summary["sent"] is sent
+    assert summary["delivery"] == delivery
 
 
 def test_a_request_timeout_is_not_retried(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -533,19 +679,28 @@ def test_an_explicit_empty_gap_list_is_zero() -> None:
 
 # --- only a well-formed reply to this request can be a success (pre-push gate, C1/C3) -----------
 
-_GOOD_RESULT = {"structuredContent": {**SUCCESS}, "isError": False, "content": []}
-
-
-def _interpret(envelope: object, content_type: str = "application/json"):
+def _interpret(envelope: object, content_type: str = "application/json") -> PostOutcome:
     if content_type == "text/event-stream":
+        assert isinstance(envelope, list)
         payload = "".join(f"event: message\ndata: {json.dumps(item)}\n\n" for item in envelope).encode()
     else:
         payload = json.dumps(envelope).encode()
-    return post_module._interpret(200, content_type, payload, TARVIN_KEY)
+    return post_module._interpret(200, content_type, payload, TARVIN_KEY, _SUBMITTED_MANIFEST)
 
 
 def test_a_well_formed_reply_is_still_a_success() -> None:
     assert _interpret({"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT}).status == "ok"
+
+
+@pytest.mark.parametrize("missing", ["digest", "source", "name"])
+def test_a_partial_identity_echo_is_a_bad_response(missing: str) -> None:
+    structured = _GOOD_RESULT["structuredContent"]
+    manifest_identity = {key: value for key, value in structured["manifest"].items() if key != missing}
+    partial = {key: value for key, value in structured.items() if key != missing}
+    result = {**_GOOD_RESULT, "structuredContent": {**partial, "manifest": manifest_identity}}
+    outcome = _interpret({"jsonrpc": "2.0", "id": 1, "result": result})
+    assert outcome.status == "bad_response"
+    assert outcome.error is not None and outcome.error["code"] == "manifest_identity_missing"
 
 
 @pytest.mark.parametrize(

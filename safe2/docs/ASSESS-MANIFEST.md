@@ -95,21 +95,30 @@ skipping it could hide a permissive setting. In particular a symlinked `~/.claud
 argument count, pinned digest, environment and header **names**, auth type, URL
 host). Environment values, header values, and arguments are not part of it.
 
-Pin detection stays conservative. A single digest-bound argument is accepted, as
-are the launched package for simple `npx`, `pnpx`, `bunx`, or `uvx` forms and the
-image in a plain `docker run IMAGE` or `podman run IMAGE` form. Complex wrapper
-arguments remain unpinned because a digest-shaped environment value, checksum,
-or child-command argument does not prove the server process itself is pinned.
+Pin detection stays conservative. Only these launcher forms are modeled: `npx`,
+`pnpx`, `bunx`, or `uvx` followed, after any leading `-y`, `--yes`, or `--quiet`,
+by a non-option package reference; and `docker` or `podman` with `run`, followed
+by any leading `-i`, `--interactive`, `--init`, `--rm`, `-t`, or `--tty`, then a
+non-option image reference. A full `@sha256:<64 lowercase hex>` digest in that modeled
+package or image position is reported as the pin. All other launchers, argument
+positions, and wrapper forms remain unpinned because a digest-shaped environment
+value, checksum, or child-command argument does not prove the server process
+itself is pinned.
 
 `auth_type` needs each kind's own evidence; presence of a key is never enough.
+OAuth, mTLS, bearer, and header-based API keys apply to Streamable HTTP and SSE
+entries. For stdio, only a populated, secret-named environment entry can yield `api_key`.
 `oauth` needs `"oauth": true`, `"auth": "oauth"`, an `https` `authorization_server` URL, or
 an `oauth` object (with `enabled`, if present, `true`) that names a `client_id`/`clientId` string
 or an `https` `issuer`/`authorization_server`; scopes, ports, secrets, and unknown keys alone are not evidence.
-`mtls` needs a client certificate: a `client_cert` or `client_certificate` string, or a `tls` or
-`mtls` object that names one (`cert`, `client_cert`, `cert_file`, ...); `tls: true` or a TLS
-section without a certificate is ordinary TLS. `bearer` and `api_key` need a string value for the
-token, header, or secret-named environment entry. `false`, null, empty strings, on/off words,
-numbers, lists, and any other shape report `none` rather than a positive claim.
+`mtls` needs a client certificate plus private key (`client_cert`/`client_key` at the top level, or
+matching certificate/key fields in a `tls`/`mtls` object), or the explicitly documented combined
+`client_pem`/`client_pem_file` credential. `tls: true` or a TLS section with only one half of a
+credential is ordinary TLS. A bearer header must use the `Bearer` scheme (case-insensitive) and
+include credentials; Basic, Digest, and other schemes are not bearer evidence. `bearer` and
+`api_key` otherwise need a string value for the token, header, or secret-named environment entry.
+`false`, null, empty strings, on/off words, numbers, lists, and any other shape report `none`
+rather than a positive claim.
 
 ### Flags are heuristics
 
@@ -193,13 +202,24 @@ post URLs are not accepted.
 - **Reply binding.** A successful (2xx) reply is read only if it is JSON-RPC `"2.0"` with integer
   `id` 1 and exactly one of `result` or `error`, and an `isError` that is absent or a boolean.
   In an event stream, notifications and messages for other ids are skipped; no such reply, or
-  more than one, is `bad_response`. An HTTP error body is read only for its message.
-- **Exit codes.** `0` only when the server recorded the manifest (`applied` is true); `1` on
+  more than one, is `bad_response`. Duplicate JSON object fields also produce `bad_response`
+  (`duplicate_response_field`). An HTTP error body is read only for its message.
+- **Manifest identity.** Tarvin's `assess_project` reply identifies the record with
+  `manifest.digest` (`sha256:` plus the SHA-256 of compact, key-sorted UTF-8 JSON),
+  `manifest.source` (`cli`), and `name` (the submitted `project.name`). The client compares
+  all three before treating `applied: true` as success and redacts the reply before returning
+  it. The local file hash includes the file's formatting. Tarvin assigns `project_id` using
+  the authenticated account, while the echoed `name` comes from the submitted manifest.
+- **Exit codes.** `0` only when the server recorded and identified the submitted manifest
+  (`applied` is true and the identity echo matches); `1` on
   "not applied" (the server answered but recorded nothing, for example because it treated the
   manifest as model-supplied), a reply whose `applied` is missing or is anything other than a
-  boolean (reported as `bad_response`), `pro_required` (prints the upgrade URL), `invalid_manifest`
-  (prints the schema paths), a rejected key, an HTTP error, or a network failure. The local
-  manifest is kept in every case. With no key, explicit `--post` sends nothing and exits `1`.
+  boolean (reported as `bad_response`), a missing or contradictory identity echo
+  (`bad_response` with `manifest_identity_missing` or `manifest_identity_mismatch`),
+  `pro_required` (prints the upgrade URL),
+  `invalid_manifest` (prints the schema paths), a rejected key, an HTTP error, or a network
+  failure. The local manifest is kept in every case. With no key, explicit `--post` sends
+  nothing and exits `1`.
 
 ## Fails closed
 
@@ -274,6 +294,14 @@ One case is reported differently: if the manifest was published but its temporar
 file then could not be removed, the manifest and the notes are both kept, the command exits
 non-zero, names the manifest path and the leftover file, and does not `--post`. The manifest
 is complete in that case; delete the leftover `.aisafe2-project-manifest-1.json.*.tmp` by hand.
+
+If a later interruption prevents the assessment bundle from being committed and rollback cannot
+remove the invocation-owned external manifest, a `.partial-receipt.json` is written beside it.
+That receipt is marked `external_manifest_published` and binds the surviving bytes with a SHA-256
+computed by a bounded read (at most 100,000,000 bytes) after the recorded file identity is checked.
+If the path was replaced, cannot be confirmed as the recorded regular file, or cannot be read
+within the bound, no partial receipt is written: an unbound receipt would be misleading. The
+original assessment exception remains authoritative in all cases.
 
 ## Determinism
 

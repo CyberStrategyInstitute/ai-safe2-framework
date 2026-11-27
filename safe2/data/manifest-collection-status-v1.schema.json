@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cyberstrategyinstitute.com/schemas/safe2/manifest-collection-status-v1.schema.json",
+  "title": "AI SAFE2 Manifest Collection Status",
+  "type": "object",
+  "required": ["schema_version", "requested", "status", "reason"],
+  "properties": {
+    "schema_version": {"const": "safe2.manifest-collection-status.v1"},
+    "requested": {"const": true},
+    "status": {"enum": ["completed", "failed", "unavailable"]},
+    "reason": {"type": ["string", "null"], "maxLength": 100}
+  },
+  "additionalProperties": false
+}
