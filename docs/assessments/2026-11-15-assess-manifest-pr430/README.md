@@ -19,12 +19,15 @@
 ## Current release-qualification status
 
 The older round records below remain bound to the revisions they name. The current implementation
-head before this documentation-only update is
-`aedcfd330989bc27d5364b3dc2459534ebe758c5`.
+and test head for this evidence update is the exact full SHA
+`d9e6aa9cdbe3d327ba9af8b197b77378b2076b05`. Hosted CI for that exact head completed in
+[run 45995284194](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/45995284194);
+the documentation commit that records this update is intentionally separate from the tested code
+head.
 
 | Gate | Current evidence |
 |---|---|
-| Framework hosted suite | **PASS:** 2,141 passed and 5 skipped on each of Python 3.11, 3.12, 3.13, and 3.14 |
+| Framework hosted suite | **PASS:** the exact-head CI run above passed the required CLI/AISM, NEXUS, MCP, scanner, wheel, security, and consistency checks; local Linux full suite at the same code head: **2,199 passed, 8 skipped** |
 | Installed wheel | **PASS:** clean-wheel qualification on Windows, macOS, and Linux for Python 3.11 and 3.14 |
 | Security and consistency | **PASS:** CodeQL, repository security gates, dependency review, generated freshness, repository consistency, NEXUS, MCP server, schema, documentation, and decision-evidence checks |
 | Tarvin contract revision | **MERGED:** Tarvin PR #13 at `65531f68572928eddd243256f85b4e87668a81b7` |
@@ -42,7 +45,9 @@ The earlier partial review in this section was **replaced** by a complete file-b
 confirmation). It covers every changed file under `safe2/**` (16 files), lists what was checked per
 file, and records the earlier findings plus the round 6 Codex/Greptile findings. The current
 round's collection, file-boundary, posting, schema, approval-coverage, and SSE defects are fixed
-with red-first tests in `921bcad`, `e486a26`, and `8d52acb`. Human design approval, independent
+with red-first tests in the historical commits `921bcad`, `e486a26`, and `8d52acb`; the current
+partial-publication receipt correction is in exact-head commit
+`d9e6aa9cdbe3d327ba9af8b197b77378b2076b05`. Human design approval, independent
 human review, and heuristics-catalog review remain open. The condensed table below
 remains as a summary of design-level controls and residual risks; where it differs from the new
 review, the new review governs.
@@ -101,9 +106,9 @@ Decision owner for rollback: _(blank: Owner of Record)_.
 
 ## 3. Test evidence
 
-The earlier test accounting is superseded. Current, revision-bound results (code revision
-`8d52acb`: 2122 passed and 8 skipped in the full suite, with changed-scope typecheck and
-release-critical lint passing) are in
+The earlier test accounting is superseded. Current, revision-bound results (exact tested code
+revision `d9e6aa9cdbe3d327ba9af8b197b77378b2076b05`: **2,199 passed and 8 skipped** in the
+full local suite, with changed-scope typecheck and release-critical lint passing) are in
 [development-evidence.md](development-evidence.md) section 3, together with the per-evidence-id
 status and the items that were **not run** (installed wheel, release invariants, dependency audit).
 Hosted CI results are recorded in the PR body, not here.
