@@ -193,12 +193,17 @@ post URLs are not accepted.
   `SAFE2_MCP_PRO_STAGING_KEY`. It never falls back to `SAFE2_MCP_PRO_KEY`, so a
   production credential cannot be sent to the staging host by choosing the
   staging target.
-- **No key.** The manifest path and the exact one-line call are printed and the command
-  exits 1 because explicit `--post` did not record a manifest. It does not prompt or send.
+- **No key.** The manifest path and a one-line manual command are printed and the
+  CLI exits 1 without sending. Set the key in the environment and rerun the CLI,
+  or use the manual command with curl 8.4.0 or newer and `jq`. Curl reads the key
+  from its environment without putting the expanded value in the command arguments.
 - **Retries.** One retry, only on a connect error or a connect timeout, both of which fail before any
   request byte is sent. Never on a 4xx, 5xx, or a read or write timeout.
   Redirects are not followed, so the key never travels to another URL.
-- **Limits.** Requests over 1 MiB are refused locally. Responses over 1 MiB are rejected.
+- **Limits.** Requests over 1 MiB are refused locally. The CLI and the manual curl
+  command cap responses at 1 MiB and the transfer at 30 seconds. The CLI deadline
+  covers both connection attempts and the retry delay. When the deadline expires
+  during a transfer, delivery is unknown and the CLI does not retry.
 - **Output.** Tier, missing controls, snapshot id, and whether the record was applied.
   Missing controls are shown as a number only when `gaps` is a list of objects whose `state` is
   `missing` and its length equals an integer `summary.missing` (Tarvin lists exactly the missing

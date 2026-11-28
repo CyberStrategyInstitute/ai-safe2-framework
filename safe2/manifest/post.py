@@ -9,6 +9,7 @@ sanitized, or returned.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import math
@@ -34,6 +35,7 @@ KEY_PREFIX = "as2k_"
 TOOL_NAME = "assess_" + "project"
 MAX_BODY_BYTES = 1_048_576
 MAX_RESPONSE_BYTES = 1_048_576
+POST_DEADLINE_SECONDS = 30
 CONNECT_RETRY_DELAY_SECONDS = 0.5
 UNSIGNED_NOTICE = (
     "Manifest is UNSIGNED: the server trusts generator.name and cannot verify this CLI produced it "
@@ -143,15 +145,16 @@ def manual_call_hint(
         f"jq -n --slurpfile m {shlex.quote(str(manifest_path))} "
         f"'{{jsonrpc:\"2.0\",id:1,method:\"tools/call\",params:{{name:\"{TOOL_NAME}\","
         "arguments:{manifest:$m[0]}}}' | "
-        f"curl -sS -X POST {shlex.quote(endpoint)} "
-        f'-H "Authorization: Bearer ${key_env}" '
+        f"curl -q -sS --max-time {POST_DEADLINE_SECONDS} --max-filesize {MAX_RESPONSE_BYTES} "
+        f"--variable %{key_env} --expand-header 'Authorization: Bearer {{{{{key_env}:trim}}}}' "
+        f"-X POST {shlex.quote(endpoint)} "
         "-H 'Content-Type: application/json' "
         "-H 'Accept: application/json, text/event-stream' --data-binary @-"
     )
     return [
         f"{key_env} is not set; nothing was sent.",
         f"Manifest: {manifest_path}",
-        f"To send it, set {key_env} in your environment (it is never accepted as an argument) and run:",
+        f"Set {key_env} in your environment and rerun the CLI, or use this command with curl 8.4.0 or newer:",
         call,
     ]
 
@@ -170,7 +173,26 @@ class _ResponseTooLarge(Exception):
 
 
 def _send(
-    body: bytes, key: str, endpoint: str, transport: httpx.BaseTransport | None
+    body: bytes, key: str, endpoint: str, transport: httpx.AsyncBaseTransport | None, deadline: float
+) -> tuple[int, str, bytes]:
+    # Closing the loop without waiting for its executor keeps an already-running system
+    # DNS lookup from delaying the return after cancellation. The HTTP request is cancelled.
+    loop = asyncio.new_event_loop()
+    task = loop.create_task(_stream_response(body, key, endpoint, transport, deadline))
+    try:
+        return loop.run_until_complete(task)
+    finally:
+        try:
+            if not task.done():
+                task.cancel()
+                loop.run_until_complete(asyncio.gather(task, return_exceptions=True))
+            loop.run_until_complete(loop.shutdown_asyncgens())
+        finally:
+            loop.close()
+
+
+async def _stream_response(
+    body: bytes, key: str, endpoint: str, transport: httpx.AsyncBaseTransport | None, deadline: float
 ) -> tuple[int, str, bytes]:
     headers = {
         "Authorization": f"Bearer {key}",
@@ -179,18 +201,26 @@ def _send(
         "User-Agent": f"safe2/{__version__} assess-manifest",
     }
     timeout = httpx.Timeout(30.0, connect=10.0)
-    with (
-        httpx.Client(timeout=timeout, follow_redirects=False, transport=transport) as client,
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError
+    async with (
+        asyncio.timeout(remaining),
+        httpx.AsyncClient(timeout=timeout, follow_redirects=False, transport=transport) as client,
         client.stream("POST", endpoint, content=body, headers=headers) as response,
     ):
         chunks: list[bytes] = []
         total = 0
-        for chunk in response.iter_bytes():
+        async for chunk in response.aiter_bytes():
+            if time.monotonic() >= deadline:
+                raise TimeoutError
             total += len(chunk)
             if total > MAX_RESPONSE_BYTES:
                 raise _ResponseTooLarge
             chunks.append(chunk)
-        return response.status_code, response.headers.get("content-type", ""), b"".join(chunks)
+    if time.monotonic() >= deadline:
+        raise TimeoutError
+    return response.status_code, response.headers.get("content-type", ""), b"".join(chunks)
 
 
 def _is_reply(message: object) -> bool:
@@ -394,29 +424,32 @@ def post_manifest(
     *,
     key: str,
     endpoint: str | None = None,
-    transport: httpx.BaseTransport | None = None,
+    transport: httpx.AsyncBaseTransport | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> PostOutcome:
     """Send one request. Retries once on a connect error or connect timeout only; never on any HTTP status.
 
     Both failures happen before any request byte is sent, so the retry cannot duplicate a write.
-    A read or write timeout is not retried: the server may already have the manifest.
+    A read, write, or overall timeout is not retried: the server may already have the manifest.
     """
     target = endpoint or ENDPOINT
     _check_endpoint(target)
     body = build_body(manifest)
+    deadline = time.monotonic() + POST_DEADLINE_SECONDS
     attempts = 0
     while True:
         attempts += 1
         try:
-            http_status, content_type, payload = _send(body, key, target, transport)
+            http_status, content_type, payload = _send(body, key, target, transport, deadline)
         except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
-            if attempts >= 2:
+            if attempts >= 2 or deadline - time.monotonic() <= CONNECT_RETRY_DELAY_SECONDS:
                 return PostOutcome("network_error", attempts=attempts, error={"code": type(exc).__name__, "message": ""})
             sleep(CONNECT_RETRY_DELAY_SECONDS)
             continue
         except _ResponseTooLarge:
             return PostOutcome("bad_response", attempts=attempts, error={"code": "response_too_large", "message": ""})
+        except TimeoutError:
+            return PostOutcome("network_error", attempts=attempts, error={"code": "post_deadline_exceeded", "message": ""})
         except httpx.HTTPError as exc:
             return PostOutcome("network_error", attempts=attempts, error={"code": type(exc).__name__, "message": ""})
         try:
@@ -489,9 +522,12 @@ def describe_outcome(outcome: PostOutcome) -> list[str]:
     elif outcome.status == "auth_failed":
         lines.append(f"The server rejected the API key (HTTP {outcome.http_status}); nothing was recorded.")
     elif outcome.status == "network_error":
-        lines.append(
-            f"Could not reach the server ({error.get('code', 'error')}) after {outcome.attempts} attempt(s)."
-        )
+        if error.get("code") == "post_deadline_exceeded":
+            lines.append("The post exceeded its overall deadline. Whether the server applied it is unknown.")
+        else:
+            lines.append(
+                f"Could not reach the server ({error.get('code', 'error')}) after {outcome.attempts} attempt(s)."
+            )
     else:
         lines.append(f"The post did not succeed: {outcome.status}")
         if outcome.http_status:

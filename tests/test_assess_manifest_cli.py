@@ -169,7 +169,11 @@ def test_post_without_a_key_prints_the_path_and_exact_call_and_exits_nonzero(
     assert "UNSIGNED" in result.output
     line = next(row for row in result.output.splitlines() if row.startswith("jq -n --slurpfile"))
     assert str(manifest_path) in line
-    assert 'Authorization: Bearer $SAFE2_MCP_PRO_KEY' in line  # references the variable, never a value
+    assert "curl -q" in line
+    assert "--max-time 30" in line and "--max-filesize 1048576" in line
+    assert "--variable %SAFE2_MCP_PRO_KEY" in line
+    assert "--expand-header 'Authorization: Bearer {{SAFE2_MCP_PRO_KEY:trim}}'" in line
+    assert "$SAFE2_MCP_PRO_KEY" not in line and TARVIN_KEY not in line
     assert "https://mcp.agency-check.app/pro/mcp" in line
     assert post_module.TOOL_NAME in line and "tools/call" in line
 

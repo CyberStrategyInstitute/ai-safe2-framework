@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import hashlib
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -158,6 +159,7 @@ class StubServer:
         self.content_type = "application/json"
         self.body: bytes = b"{}"
         self.headers: dict[str, str] = {}
+        self.body_byte_delay = 0.0
         self._structured: dict[str, Any] | None = None
         self._bind_manifest_identity = False
         stub = self
@@ -203,7 +205,15 @@ class StubServer:
                     self.send_header(key, value)
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
-                self.wfile.write(body)
+                if stub.body_byte_delay:
+                    try:
+                        for byte in body:
+                            self.wfile.write(bytes([byte]))
+                            time.sleep(stub.body_byte_delay)
+                    except (BrokenPipeError, ConnectionResetError):
+                        return
+                else:
+                    self.wfile.write(body)
 
             def log_message(self, *args: object) -> None:
                 return

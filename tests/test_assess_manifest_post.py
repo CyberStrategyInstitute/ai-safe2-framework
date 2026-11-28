@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import socket
+import time
 from pathlib import Path
 from typing import Any
 
@@ -649,6 +650,29 @@ def test_an_oversized_request_is_refused_locally() -> None:
         build_body({"filler": "a" * 1_100_000})
 
 
+def test_a_slow_drip_response_exceeds_the_total_post_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(post_module, "POST_DEADLINE_SECONDS", 0.4, raising=False)
+    with StubServer() as stub:
+        stub.body = b" " * 80
+        stub.body_byte_delay = 0.025
+        started = time.monotonic()
+        outcome = post_manifest(_SUBMITTED_MANIFEST, key=TARVIN_KEY, endpoint=stub.url)
+        elapsed = time.monotonic() - started
+        assert len(stub.requests) == 1
+    assert outcome.status == "network_error" and outcome.attempts == 1
+    assert outcome.error == {"code": "post_deadline_exceeded", "message": ""}
+    assert elapsed < 1.5
+
+
+def test_over_limit_streamed_response_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(post_module, "MAX_RESPONSE_BYTES", 64)
+    with StubServer() as stub:
+        stub.body = b" " * 65
+        outcome = post_manifest(_SUBMITTED_MANIFEST, key=TARVIN_KEY, endpoint=stub.url)
+    assert outcome.status == "bad_response" and outcome.attempts == 1
+    assert outcome.error == {"code": "response_too_large", "message": ""}
+
+
 def test_the_default_endpoint_is_the_hosted_https_url() -> None:
     assert post_module.ENDPOINT == "https://mcp.agency-check.app/pro/mcp"
     assert post_module.KEY_ENV == "SAFE2_MCP_PRO_KEY"
@@ -686,7 +710,9 @@ def test_staging_manual_call_names_only_the_staging_credential(tmp_path: Path) -
     rendered = "\n".join(lines)
     assert "SAFE2_MCP_PRO_STAGING_KEY" in rendered
     assert "ai-safe2-mcp-staging.strategycyber.workers.dev/pro/mcp" in rendered
-    assert "Authorization: Bearer $SAFE2_MCP_PRO_KEY\"" not in rendered
+    assert "--variable %SAFE2_MCP_PRO_STAGING_KEY" in rendered
+    assert "{{SAFE2_MCP_PRO_STAGING_KEY:trim}}" in rendered
+    assert "SAFE2_MCP_PRO_KEY" not in rendered
 
 
 # --- an absent or malformed gap list is unknown, never zero (Codex review M7) ---------------------
