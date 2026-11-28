@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from safe2.configuration import resolve_configuration
+from safe2.evidence.manifest import EXTERNAL_MANIFEST_RECEIPT_FILENAME as RECEIPT_FILENAME
 from safe2.manifest.collect import (
     collect_manifest,
     render_manifest,
@@ -21,7 +22,6 @@ from safe2.secure_io import PublishedCleanupError, write_new_atomic
 
 MANIFEST_FILENAME = "aisafe2-project-manifest-1.json"
 NOTES_FILENAME = "manifest-collection-notes.json"
-RECEIPT_FILENAME = "manifest-receipt.json"
 
 
 @dataclass(frozen=True)

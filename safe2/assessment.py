@@ -20,7 +20,11 @@ from safe2.contracts import validate_artifact
 from safe2.discovery import assess_posture, discover_local, inventory_assets, seal_inventory
 from safe2.discovery.config import inspect_inventory
 from safe2.engines.project import run_scan
-from safe2.evidence.manifest import create_manifest
+from safe2.evidence.manifest import (
+    EXTERNAL_MANIFEST_RECEIPT_FILENAME,
+    MAX_BUNDLE_FILE_BYTES,
+    create_manifest,
+)
 from safe2.secure_io import read_regular_bounded, reject_symlink_ancestry, write_new_atomic
 from scanner.scanner import SKIP_DIR_PREFIXES, SKIP_DIRS
 
@@ -310,7 +314,7 @@ def run_assessment(
         manifest_status_path: Path | None = None
         if include_manifest:
             from safe2.manifest.collect import ManifestCollectionError, ManifestValidationError
-            from safe2.manifest.workflow import build_and_write
+            from safe2.manifest.workflow import MANIFEST_FILENAME, build_and_write
             from safe2.secure_io import PublishedCleanupError
 
             try:
@@ -345,21 +349,25 @@ def run_assessment(
                 manifest_path = (
                     exc.path
                     if isinstance(exc, PublishedCleanupError)
-                    else staging / "aisafe2-project-manifest-1.json"
+                    else staging / MANIFEST_FILENAME
                 )
                 notes_path = staging / "manifest-collection-notes.json"
-                if isinstance(exc, PublishedCleanupError) and manifest_path.is_file() and notes_path.is_file():
+                if (
+                    isinstance(exc, PublishedCleanupError)
+                    and manifest_path in (staging / MANIFEST_FILENAME, manifest_out_path)
+                    and manifest_path.is_file()
+                    and notes_path.is_file()
+                ):
                     from safe2.manifest.workflow import ManifestArtifact
 
-                    body = manifest_path.read_bytes()
+                    body = read_regular_bounded(manifest_path, limit=MAX_BUNDLE_FILE_BYTES)
+                    receipt_path = staging / EXTERNAL_MANIFEST_RECEIPT_FILENAME
                     manifest_artifact = ManifestArtifact(
                         json.loads(body),
                         manifest_path,
                         hashlib.sha256(body).hexdigest(),
                         notes_path,
-                        staging / "manifest-receipt.json"
-                        if (staging / "manifest-receipt.json").is_file()
-                        else None,
+                        receipt_path if receipt_path.is_file() else None,
                     )
             manifest_status_path = staging / MANIFEST_COLLECTION_STATUS_FILENAME
             _write_json(manifest_status_path, _manifest_collection_status(manifest_error))

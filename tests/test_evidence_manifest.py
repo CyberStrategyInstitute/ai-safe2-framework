@@ -4,13 +4,21 @@ import json
 from importlib.resources import files
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 from jsonschema import Draft202012Validator
 
+import safe2.evidence.manifest as evidence_manifest
 from safe2.cli import cli
 from safe2.discovery.integrity import seal_inventory
 from safe2.evidence.friction import record_event
-from safe2.evidence.manifest import _artifact_record, create_manifest, verify_manifest
+from safe2.evidence.manifest import (
+    _artifact_record,
+    _canonical_digest,
+    create_manifest,
+    verify_assessment_bundle,
+    verify_manifest,
+)
 from safe2.evidence.nexus import collect as collect_nexus
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -68,6 +76,75 @@ def test_manifest_binds_valid_heterogeneous_evidence(tmp_path: Path):
         files("safe2.data").joinpath("run-manifest-v1.schema.json").read_text(encoding="utf-8")
     )
     Draft202012Validator(schema).validate(result)
+
+
+def _write_assessment_inventory(bundle: Path, source: Path, inventoried_path: str) -> Path:
+    inventory = create_manifest((source,), subject_id="bundle-test")
+    inventory["artifacts"][0]["path"] = inventoried_path
+    inventory["integrity_sha256"] = _canonical_digest(inventory, "integrity_sha256")
+    return _write(bundle / "manifest.json", inventory)
+
+
+@pytest.mark.parametrize("reference", ["relative", "parent", "absolute", "symlink", "symlink-parent"])
+def test_assessment_bundle_contains_artifact_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reference: str
+) -> None:
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    outside = _write(tmp_path / "outside.json", _discovery(tmp_path))
+    source = outside
+    if reference == "relative":
+        source = _write(bundle / "nested.json", _discovery(bundle))
+        path = source.name
+    elif reference == "parent":
+        path = "../outside.json"
+    elif reference == "absolute":
+        path = str(outside)
+    else:
+        link = bundle / "link"
+        try:
+            link.symlink_to(
+                outside if reference == "symlink" else tmp_path,
+                target_is_directory=reference == "symlink-parent",
+            )
+        except (NotImplementedError, OSError):
+            pytest.skip("symbolic links are unavailable")
+        path = link.name if reference == "symlink" else "link/outside.json"
+    _write_assessment_inventory(bundle, source, path)
+    real_read = evidence_manifest.read_regular_bounded
+
+    def read_without_leaving_bundle(path: Path, *, limit: int) -> bytes:
+        assert path.resolve().is_relative_to(bundle.resolve())
+        return real_read(path, limit=limit)
+
+    monkeypatch.setattr(evidence_manifest, "read_regular_bounded", read_without_leaving_bundle)
+    assert verify_assessment_bundle(bundle) == ("valid" if reference == "relative" else "invalid")
+
+
+def test_assessment_bundle_rejects_oversized_root_manifest(tmp_path: Path) -> None:
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    source = _write(bundle / "discovery.json", _discovery(bundle))
+    manifest = _write_assessment_inventory(bundle, source, source.name)
+    with manifest.open("ab") as handle:
+        handle.write(b" " * (20_000_000 - manifest.stat().st_size))
+    assert verify_assessment_bundle(bundle) == "valid"
+    with manifest.open("ab") as handle:
+        handle.write(b" ")
+    assert verify_assessment_bundle(bundle) == "invalid"
+
+
+def test_assessment_bundle_rejects_symlinked_root_manifest(tmp_path: Path) -> None:
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    source = _write(bundle / "discovery.json", _discovery(bundle))
+    manifest = _write_assessment_inventory(bundle, source, source.name)
+    outside = manifest.rename(tmp_path / "outside.json")
+    try:
+        manifest.symlink_to(outside)
+    except (NotImplementedError, OSError):
+        pytest.skip("symbolic links are unavailable")
+    assert verify_assessment_bundle(bundle) == "invalid"
 
 
 def test_unknown_hosted_manifest_version_is_fail_closed(tmp_path: Path) -> None:

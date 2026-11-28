@@ -46,8 +46,11 @@ safe2 assess . --manifest --scan-content --inspect-config --post --post-target s
 Use `--manifest-out PATH` to write the manifest somewhere other than the bundle
 (a relative path resolves from your current directory; an existing file is never
 overwritten). The bundle includes `manifest-receipt.json` with the external path
-and SHA-256, and the canonical inventory includes the external file's path and
-hash so normal bundle verification detects later tampering.
+and SHA-256. Bundle verification bounds the inventory read, keeps relative
+artifact paths inside the bundle, and checks the inventoried receipt's schema,
+integrity seal, path and digest before reading the external manifest. The
+receipt and inventory are unsigned and provide byte-consistency evidence.
+Verification of external manifests assumes a trusted bundle source.
 
 ## Consent
 

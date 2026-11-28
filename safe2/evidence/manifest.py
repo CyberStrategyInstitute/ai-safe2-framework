@@ -11,10 +11,15 @@ from pathlib import Path
 from typing import Any
 
 from safe2 import __version__
+from safe2.challenge.io import parse_json, safe_path
 from safe2.contracts import validate_artifact
 from safe2.discovery.integrity import verify_inventory
 from safe2.evidence.friction import verify_event
 from safe2.secure_io import read_regular_bounded
+
+MAX_BUNDLE_FILE_BYTES = 20_000_000
+_MAX_EXTERNAL_RECEIPT_BYTES = 100_000
+EXTERNAL_MANIFEST_RECEIPT_FILENAME = "manifest-receipt.json"
 
 SCHEMA_CONTRACTS = {
     "safe2.adapter.v1": "adapter-descriptor-v1",
@@ -71,38 +76,92 @@ def verify_manifest(manifest: dict[str, Any], *, bundle_dir: Path | None = None)
         return "not_present"
     if not isinstance(digest, str) or len(digest) != 64:
         return "invalid"
-    if digest != _canonical_digest(manifest, "integrity_sha256"):
+    try:
+        if digest != _canonical_digest(manifest, "integrity_sha256"):
+            return "invalid"
+        if validate_artifact("run-manifest-v1", manifest):
+            return "invalid"
+        if bundle_dir is not None and not _verify_bundle_files(safe_path(bundle_dir), manifest):
+            return "invalid"
+    except (OSError, ValueError, RuntimeError):
         return "invalid"
-    if validate_artifact("run-manifest-v1", manifest):
-        return "invalid"
-    if bundle_dir is None:
-        return "valid"
-    for artifact in manifest.get("artifacts", []):
-        path_value = artifact.get("path")
-        expected = artifact.get("sha256")
-        if not isinstance(path_value, str) or not isinstance(expected, str):
-            return "invalid"
-        path = Path(path_value)
-        if not path.is_absolute():
-            path = bundle_dir / path
-        try:
-            actual = hashlib.sha256(read_regular_bounded(path, limit=20_000_000)).hexdigest()
-        except (OSError, ValueError):
-            return "invalid"
-        if actual != expected:
-            return "invalid"
     return "valid"
+
+
+def _read_bundle_file(root: Path, relative: Path, *, limit: int) -> bytes:
+    if relative.anchor:
+        raise ValueError("Bundle file path must be relative")
+    path = root / relative
+    normalized = safe_path(path)
+    resolved = path.resolve(strict=True)
+    if not resolved.is_relative_to(root) or normalized != resolved:
+        raise ValueError("Bundle file path is outside the bundle or uses a link")
+    return read_regular_bounded(resolved, limit=limit)
+
+
+def _verify_external_manifest(artifact: dict[str, Any], receipt_bytes: bytes) -> bool:
+    receipt = parse_json(receipt_bytes)
+    if validate_artifact("external-manifest-receipt-v1", receipt):
+        return False
+    if (
+        receipt["integrity_sha256"] != _canonical_digest(receipt, "integrity_sha256")
+        or receipt["manifest_path"] != artifact["path"]
+        or receipt["manifest_sha256"] != artifact["sha256"]
+        or artifact.get("contract") != "aisafe2-project-manifest-1"
+    ):
+        return False
+
+    path = Path(artifact["path"])
+    safe_path(path)
+    body = read_regular_bounded(path, limit=MAX_BUNDLE_FILE_BYTES)
+    return (
+        not validate_artifact("aisafe2-project-manifest-1", parse_json(body))
+        and hashlib.sha256(body).hexdigest() == receipt["manifest_sha256"]
+    )
+
+
+def _verify_bundle_files(root: Path, manifest: dict[str, Any]) -> bool:
+    external = None
+    receipt_bytes = None
+    for artifact in manifest["artifacts"]:
+        path_value = artifact["path"]
+        expected = artifact.get("sha256")
+        if expected is None:
+            return False
+        path = Path(path_value)
+        if path.is_absolute():
+            if external is not None:
+                return False
+            external = artifact
+            continue
+
+        is_receipt = path_value == EXTERNAL_MANIFEST_RECEIPT_FILENAME
+        raw = _read_bundle_file(
+            root, path, limit=_MAX_EXTERNAL_RECEIPT_BYTES if is_receipt else MAX_BUNDLE_FILE_BYTES
+        )
+        if hashlib.sha256(raw).hexdigest() != expected:
+            return False
+        if is_receipt:
+            if receipt_bytes is not None:
+                return False
+            receipt_bytes = raw
+
+    # Verify all in-bundle bytes, including the inventoried receipt, before reading outside.
+    return external is None or (
+        receipt_bytes is not None and _verify_external_manifest(external, receipt_bytes)
+    )
 
 
 def verify_assessment_bundle(bundle_dir: Path) -> str:
     """Verify the canonical run manifest and every byte it inventories."""
     try:
-        manifest = json.loads((bundle_dir / "manifest.json").read_bytes())
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        root = safe_path(bundle_dir)
+        manifest = parse_json(
+            _read_bundle_file(root, Path("manifest.json"), limit=MAX_BUNDLE_FILE_BYTES)
+        )
+    except (OSError, ValueError, RuntimeError):
         return "invalid"
-    if not isinstance(manifest, dict):
-        return "invalid"
-    return verify_manifest(manifest, bundle_dir=bundle_dir)
+    return verify_manifest(manifest, bundle_dir=root)
 
 
 def _artifact_record(path: Path, *, max_bytes: int) -> dict[str, Any]:
@@ -199,7 +258,7 @@ def _artifact_record(path: Path, *, max_bytes: int) -> dict[str, Any]:
 
 
 def create_manifest(
-    paths: tuple[Path, ...], *, subject_id: str, max_bytes: int = 20_000_000
+    paths: tuple[Path, ...], *, subject_id: str, max_bytes: int = MAX_BUNDLE_FILE_BYTES
 ) -> dict[str, Any]:
     if not subject_id.strip():
         raise ValueError("subject_id must not be empty")

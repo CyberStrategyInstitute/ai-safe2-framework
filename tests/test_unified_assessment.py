@@ -9,10 +9,16 @@ import pytest
 from click.testing import CliRunner
 
 import safe2.assessment as assessment_module
+import safe2.evidence.manifest as evidence_manifest
 from safe2.cli import cli
 from safe2.configuration import initialize_project
 from safe2.contracts import validate_artifact
-from safe2.evidence.manifest import create_manifest, verify_assessment_bundle, verify_manifest
+from safe2.evidence.manifest import (
+    _canonical_digest,
+    create_manifest,
+    verify_assessment_bundle,
+    verify_manifest,
+)
 
 
 def test_default_assessment_is_honestly_incomplete_without_content_consent(tmp_path: Path) -> None:
@@ -156,8 +162,12 @@ def test_failed_requested_manifest_is_incomplete_and_retained_bundle_is_typed(
     records = {row["path"]: row for row in inventory["artifacts"]}
     assert records["manifest-collection-status.json"]["status"] == "valid"
     assert verify_assessment_bundle(output) == "valid"
-def test_external_manifest_has_a_bound_receipt_and_is_verified_by_the_inventory(
-    tmp_path: Path,
+@pytest.mark.parametrize(
+    "change",
+    ["valid", "missing", "uninventoried", "path", "digest", "seal", "contract", "large"],
+)
+def test_external_manifest_requires_a_validated_receipt(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
 ) -> None:
     project = tmp_path / "project"
     project.mkdir()
@@ -169,17 +179,54 @@ def test_external_manifest_has_a_bound_receipt_and_is_verified_by_the_inventory(
     )
     assert result.exit_code == 0, result.output
 
-    receipt = json.loads((output / "manifest-receipt.json").read_text(encoding="utf-8"))
+    receipt_path = output / "manifest-receipt.json"
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
     assert receipt["manifest_path"] == str(external)
     assert receipt["manifest_sha256"] == hashlib.sha256(external.read_bytes()).hexdigest()
-    inventory = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    inventory_path = output / "manifest.json"
+    inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
     records = {row["path"]: row for row in inventory["artifacts"]}
     assert str(external) in records
     assert records[str(external)]["sha256"] == receipt["manifest_sha256"]
-    assert verify_manifest(inventory, bundle_dir=output) == "valid"
+    if change == "valid":
+        assert verify_manifest(inventory, bundle_dir=output) == "valid"
+        assert verify_assessment_bundle(output) == "valid"
+        external.write_bytes(external.read_bytes() + b"tampered")
+        assert verify_manifest(inventory, bundle_dir=output) == "invalid"
+        return
 
-    external.write_bytes(external.read_bytes() + b"tampered")
-    assert verify_manifest(inventory, bundle_dir=output) == "invalid"
+    if change == "missing":
+        receipt_path.unlink()
+    elif change == "uninventoried":
+        inventory["artifacts"].remove(records[receipt_path.name])
+        inventory["summary"]["artifacts"] -= 1
+        inventory["summary"]["valid"] -= 1
+    else:
+        if change == "path":
+            receipt["manifest_path"] = str(external.with_name("other.json"))
+        elif change == "digest":
+            receipt["manifest_sha256"] = "0" * 64
+        elif change == "contract":
+            receipt["unexpected"] = True
+        receipt["integrity_sha256"] = (
+            "0" * 64 if change == "seal" else _canonical_digest(receipt, "integrity_sha256")
+        )
+        raw = json.dumps(receipt).encode()
+        if change == "large":
+            raw += b" " * 100_000
+        receipt_path.write_bytes(raw)
+        records[receipt_path.name].update(sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw))
+    inventory["integrity_sha256"] = _canonical_digest(inventory, "integrity_sha256")
+    inventory_path.write_text(json.dumps(inventory), encoding="utf-8")
+
+    real_read = evidence_manifest.read_regular_bounded
+
+    def read_without_leaving_bundle(path: Path, *, limit: int) -> bytes:
+        assert path.resolve().is_relative_to(output.resolve())
+        return real_read(path, limit=limit)
+
+    monkeypatch.setattr(evidence_manifest, "read_regular_bounded", read_without_leaving_bundle)
+    assert verify_assessment_bundle(output) == "invalid"
 
 
 @pytest.mark.parametrize(
