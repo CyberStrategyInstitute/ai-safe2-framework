@@ -233,6 +233,12 @@ post URLs are not accepted.
 
 ## Fails closed
 
+Bounded file reads and atomic file publication pin each ancestor directory for
+the operation. On systems with directory descriptors, filesystem operations use
+names relative to the opened directory, even if it moves. Windows uses open
+handles that reject reparse points and exclude write and delete sharing. Systems
+without either mechanism refuse these operations.
+
 No manifest is written, and the bundle is kept, when:
 
 - the asset inventory reached `limits.max_files` (the manifest would silently omit agents);

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
 import sys
 from pathlib import Path
@@ -525,14 +526,15 @@ def test_ordinary_assess_output_and_options_are_unchanged_without_manifest(
 
 def fail_removing_staging_file(monkeypatch, final_name: str) -> None:
     """Make removing the staging hard link of `final_name` fail, after the real publish succeeded."""
-    real = Path.unlink
+    real = os.unlink
 
-    def unlink(self: Path, missing_ok: bool = False) -> None:
-        if self.name.startswith(f".{final_name}.") and self.name.endswith(".tmp"):
+    def unlink(path, *, dir_fd=None) -> None:
+        name = Path(path).name
+        if name.startswith(f".{final_name}.") and name.endswith(".tmp"):
             raise PermissionError("staging file is locked")
-        real(self, missing_ok=missing_ok)
+        real(path, dir_fd=dir_fd)
 
-    monkeypatch.setattr(Path, "unlink", unlink)
+    monkeypatch.setattr(os, "unlink", unlink)
 
 
 def test_a_staging_cleanup_failure_after_the_manifest_is_published_keeps_manifest_and_notes(

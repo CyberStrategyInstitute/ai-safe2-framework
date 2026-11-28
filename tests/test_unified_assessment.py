@@ -309,6 +309,12 @@ def test_later_failure_removes_invocation_owned_external_manifest(
     assert not output.exists()
 
 
+def _link_destination_matches(destination: str | Path, directory_fd: int | None, expected: Path) -> bool:
+    if directory_fd is None:
+        return Path(destination) == expected
+    return destination == expected.name and os.path.samestat(os.fstat(directory_fd), expected.parent.stat())
+
+
 @pytest.mark.parametrize("failure_point", ["link", "helper_return", "inventory"])
 @pytest.mark.parametrize("failure", [KeyboardInterrupt, RuntimeError, OSError])
 def test_external_publication_rolls_back_before_bundle_commit(
@@ -325,7 +331,7 @@ def test_external_publication_rolls_back_before_bundle_commit(
 
         def link_then_fail(source, destination, *args, **kwargs):
             real_link(source, destination, *args, **kwargs)
-            if destination == external:
+            if _link_destination_matches(destination, kwargs.get("dst_dir_fd"), external):
                 raise failure("injected after link")
 
         monkeypatch.setattr(os, "link", link_then_fail)
@@ -439,7 +445,7 @@ def test_link_interrupt_with_cleanup_failure_seals_surviving_manifest(
 
     def link_then_interrupt(source, destination, *args, **kwargs):
         real_link(source, destination, *args, **kwargs)
-        if destination == external:
+        if _link_destination_matches(destination, kwargs.get("dst_dir_fd"), external):
             raise KeyboardInterrupt("injected after external manifest link")
 
     def fail_external_unlink(path: Path, missing_ok: bool = False) -> None:
