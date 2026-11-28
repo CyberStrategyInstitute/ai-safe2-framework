@@ -104,6 +104,73 @@ def test_settings_level_bypass_mode_marks_claude_agents_unattended_but_not_other
     assert agents["review"]["runs_unattended"] is False
 
 
+@pytest.mark.parametrize(
+    ("display", "harness"),
+    [
+        (".GitHub/Agents/review.agent.md", "github-copilot"),
+        (r".GitHub\Agents\review.agent.md", "github-copilot"),
+        (r".github\agents/review.agent.md", "github-copilot"),
+        (r".CLAUDE\AGENTS\review.md", "claude-code"),
+        ("docs/review.md", "claude-code"),
+        ("nested/.github/agents/.CLAUDE/Agents/review.md", "claude-code"),
+    ],
+)
+def test_agent_harness_matches_discovery_path_rules(display: str, harness: str) -> None:
+    assert collect_module._harness_of(display) == harness
+
+
+def test_mixed_case_github_agent_keeps_its_capabilities_with_claude_settings(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    tools = "Task, mcp__gmail__send_email"
+    write(project, ".GitHub/Agents/review.agent.md", agent_file("review", tools))
+    write(project, ".CLAUDE/AGENTS/helper.md", agent_file("helper", tools))
+    write(
+        project,
+        ".CLAUDE/SETTINGS.JSON",
+        json.dumps({
+            "permissions": {
+                "deny": ["Task"],
+                "ask": ["mcp__gmail__send_email"],
+                "defaultMode": "bypassPermissions",
+            },
+        }),
+    )
+
+    agents = agents_by_name(collect(project, tmp_path / "home"))
+    github = agents["review"]
+    assert github["harness"] == "github-copilot"
+    assert github["tools"] == ["Task", "mcp__gmail__send_email"]
+    assert github["can_spawn_subagents"] is True
+    assert github["runs_unattended"] is False
+    assert github["approval_points"] == []
+    claude = agents["helper"]
+    assert claude["harness"] == "claude-code"
+    assert claude["tools"] == ["mcp__gmail__send_email"]
+    assert claude["can_spawn_subagents"] is False
+    assert claude["runs_unattended"] is True
+    assert claude["approval_points"] == ["before_send"]
+
+
+@pytest.mark.parametrize("relative", [".GitHub/Agents/Review.AGENT.MD", ".CLAUDE/AGENTS/Review.MD"])
+def test_unnamed_agent_keeps_the_filename_stem_with_mixed_case_suffixes(tmp_path: Path, relative: str) -> None:
+    project = tmp_path / "p"
+    write(project, relative, "# Review agent\n")
+
+    assert set(agents_by_name(collect(project, tmp_path / "home"))) == {"Review"}
+
+
+def test_harness_settings_require_whole_directory_names(tmp_path: Path) -> None:
+    project = tmp_path / "p"
+    write(project, ".claude/agents/review.md", agent_file("review", "Read"))
+    write(project, "backup.claude/settings.json", json.dumps({"permissions": {"defaultMode": "bypassPermissions"}}))
+    write(project, ".grok/.codex-backup/config.toml", "approval_policy = 'never'\n")
+
+    collection = collect(project, tmp_path / "home")
+    assert agents_by_name(collection)["review"]["runs_unattended"] is False
+    reasons = {row["path"]: row["reason"] for row in collection.notes["not_collected"]}
+    assert reasons[".grok/.codex-backup/config.toml"].startswith("harness config not parsed")
+
+
 def test_most_permissive_mode_across_settings_files_is_reported(tmp_path: Path) -> None:
     project = tmp_path / "p"
     write(project, ".claude/settings.json", json.dumps({"permissions": {"defaultMode": "plan"}}))

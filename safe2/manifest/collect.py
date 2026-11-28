@@ -121,10 +121,14 @@ class _Settings:
     hooks: list[tuple[str, str | None]] = field(default_factory=list)
 
 
+def _path_parts(display: str) -> tuple[str, ...]:
+    """Split either separator for matching while preserving the spelling of scope keys."""
+    return PurePosixPath(display.replace("\\", "/")).parts
+
+
 def manifest_asset_classifier(path: Path, relative: str) -> str | None:
     """Classify the extra files `--manifest` needs; the default asset classes are unchanged."""
-    lower = relative.lower().replace("\\", "/")
-    parts = PurePosixPath(lower).parts
+    parts = _path_parts(relative.lower())
     name = path.name.lower()
     if name.endswith(".md") and any(
         parts[index : index + 2] == (".claude", "agents") for index in range(len(parts) - 1)
@@ -898,7 +902,11 @@ def _deduplicate_sources(sources: list[_Source]) -> list[_Source]:
 
 
 def _harness_of(display: str) -> str:
-    return "github-copilot" if ".github/agents/" in display else "claude-code"
+    parts = _path_parts(display.lower())
+    # GitHub agent discovery is rooted at the project's .github/agents directory.
+    if len(parts) > 2 and parts[:2] == (".github", "agents"):
+        return "github-copilot"
+    return "claude-code"
 
 
 def _project_dir(source: _Source, *, agent: bool) -> str | None:
@@ -913,7 +921,7 @@ def _project_dir(source: _Source, *, agent: bool) -> str | None:
     """
     if source.scope == "user":
         return ""
-    parts = PurePosixPath(source.display.replace("\\", "/")).parts
+    parts = _path_parts(source.display)
     lower = [part.lower() for part in parts]
     if agent:
         owners = [index for index in range(len(parts) - 1) if lower[index : index + 2] == [".claude", "agents"]]
@@ -986,7 +994,7 @@ def collect_manifest(
     # A symlink is never followed (nothing outside the project is read), but a harness does follow it,
     # so a symlinked input or harness folder is not absent: collection stops rather than omit it.
     for relative, link_type, is_directory in sorted(skipped_links):
-        parts = {part.lower() for part in PurePosixPath(relative).parts}
+        parts = set(_path_parts(relative.lower()))
         if (is_directory and parts & _HARNESS_DIRECTORIES) or link_type in _COLLECTED_KINDS:
             raise ManifestCollectionError(
                 f"{relative}: symlink{' to a directory' if is_directory else ''} is not followed, and "
@@ -1058,7 +1066,8 @@ def collect_manifest(
             continue
         if source.kind == "environment_file":
             continue
-        is_toml = source.path.suffix.lower() == ".toml"
+        suffix = source.path.suffix.lower()
+        is_toml = suffix == ".toml"
         data = _parse_toml(raw) if is_toml else _parse_json(raw)
         if data is None:
             incomplete.append(f"{source.display}: not a valid {'TOML' if is_toml else 'JSON'} object")
@@ -1077,7 +1086,8 @@ def collect_manifest(
                 servers.append((parsed, source.display))
                 normalized_server_name = re.sub(r"[^A-Za-z0-9_.:*-]", "_", server_name or "")
                 server_tools.add(_tool_name("mcp__" + normalized_server_name) or "")
-        if ".claude/" in f"/{source.display.lower()}" and source.path.suffix.lower() == ".json" and source.kind == "harness_configuration":
+        directories = _path_parts(source.display.lower())[:-1]
+        if source.kind == "harness_configuration" and ".claude" in directories and suffix == ".json":
             try:
                 parsed_settings = _claude_settings(data)
             except _MalformedConfig as exc:
@@ -1099,7 +1109,7 @@ def collect_manifest(
             settings_all.allow |= parsed_settings.allow
             settings_all.modes += parsed_settings.modes
             settings_all.hooks += parsed_settings.hooks
-        elif source.kind == "harness_configuration" and ".codex" in source.display.lower():
+        elif source.kind == "harness_configuration" and ".codex" in directories:
             notes["not_collected"].append(
                 {
                     "path": source.display,
@@ -1166,7 +1176,10 @@ def collect_manifest(
         harness = _harness_of(source.display)
         frontmatter = _parse_frontmatter(raw.decode("utf-8", "replace"), source.display)
         bare_deny, asked = rules_for(_project_dir(source, agent=True) or "")
-        stem = PurePosixPath(source.display).name.removesuffix(".md").removesuffix(".agent")
+        stem = _path_parts(source.display)[-1]
+        for suffix in (".md", ".agent"):
+            if stem.lower().endswith(suffix):
+                stem = stem[:-len(suffix)]
         name = _clean_name(frontmatter.get("name")) or stem
         applies = harness == "claude-code"
         declared = frontmatter.get("tools")
