@@ -5,10 +5,12 @@ from __future__ import annotations
 import json
 from collections.abc import Iterator
 from importlib.resources import files
+from pathlib import Path
 from typing import Any
 
 import pytest
 
+from safe2.manifest import heuristics as heuristics_module
 from safe2.manifest.collect import count_secret_findings
 from safe2.manifest.heuristics import (
     CATEGORIES,
@@ -204,3 +206,33 @@ def test_validation_error_reports_the_path_without_reflecting_the_bad_value() ->
     with pytest.raises(HeuristicsError, match=r"unattended\.ci_markers\.claude-code\.0") as error:
         parse_heuristics(json.dumps(document).encode())
     assert "unexpected" not in str(error.value)
+
+
+@pytest.mark.parametrize("damage", ["open-root", "duplicate-key", "bad-reference", "external-reference"])
+def test_damaged_packaged_schema_fails_closed_offline(
+    damage: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    filename = "manifest-heuristics-v1.schema.json"
+    schema = files("safe2.data").joinpath(filename).read_text(encoding="utf-8")
+    if damage == "open-root":
+        schema = "{}"
+    elif damage == "duplicate-key":
+        schema = schema.replace('"type": "object"', '"type": "array", "type": "object"', 1)
+    elif damage == "bad-reference":
+        schema = schema.replace('"#/$defs/nonempty_string"', '"#/$defs/missing"', 1)
+    else:
+        schema = schema.replace('"#/$defs/nonempty_string"', '"https://example.invalid/schema"', 1)
+
+    def deny_network(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("heuristics schema validation attempted to retrieve a remote reference")
+
+    document = _packaged_document()
+    (tmp_path / filename).write_text(schema, encoding="utf-8")
+    monkeypatch.setattr(heuristics_module, "files", lambda _package: tmp_path)
+    monkeypatch.setattr("jsonschema.validators.urlopen", deny_network, raising=False)
+    heuristics_module._schema_validator.cache_clear()
+    try:
+        with pytest.raises(HeuristicsError, match="packaged heuristics schema"):
+            parse_heuristics(json.dumps(document).encode())
+    finally:
+        heuristics_module._schema_validator.cache_clear()

@@ -12,6 +12,8 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
+from referencing import Registry
+from referencing.exceptions import Unresolvable
 
 HEURISTICS_FILE = "manifest-heuristics-v1.json"
 HEURISTICS_SCHEMA = "safe2.manifest-heuristics.v1"
@@ -51,16 +53,6 @@ def tool_tokens(name: str) -> frozenset[str]:
     return frozenset(piece.lower() for piece in pieces if piece)
 
 
-@lru_cache(maxsize=1)
-def _schema_validator() -> Draft202012Validator:
-    try:
-        schema = json.loads(files("safe2.data").joinpath(_SCHEMA_FILE).read_text(encoding="utf-8"))
-        Draft202012Validator.check_schema(schema)
-    except (OSError, ValueError, SchemaError) as exc:
-        raise HeuristicsError("packaged heuristics schema is unreadable or invalid") from exc
-    return Draft202012Validator(schema)
-
-
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
@@ -68,6 +60,23 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             raise HeuristicsError("heuristics contain a duplicate JSON key")
         result[key] = value
     return result
+
+
+@lru_cache(maxsize=1)
+def _schema_validator() -> Draft202012Validator:
+    try:
+        raw = files("safe2.data").joinpath(_SCHEMA_FILE).read_text(encoding="utf-8")
+        schema = json.loads(raw, object_pairs_hook=_unique_object)
+        Draft202012Validator.check_schema(schema)
+    except (OSError, ValueError, SchemaError, RecursionError) as exc:
+        raise HeuristicsError("packaged heuristics schema is unreadable or invalid") from exc
+    if (
+        not isinstance(schema, dict)
+        or schema.get("type") != "object"
+        or schema.get("additionalProperties") is not False
+    ):
+        raise HeuristicsError("packaged heuristics schema must define a closed object")
+    return Draft202012Validator(schema, registry=Registry())
 
 
 def parse_heuristics(raw: bytes) -> Heuristics:
@@ -79,7 +88,10 @@ def parse_heuristics(raw: bytes) -> Heuristics:
     except (ValueError, RecursionError) as exc:
         raise HeuristicsError("heuristics are not valid UTF-8 JSON") from exc
 
-    error = next(_schema_validator().iter_errors(data), None)
+    try:
+        error = next(_schema_validator().iter_errors(data), None)
+    except (Unresolvable, RecursionError) as exc:
+        raise HeuristicsError("packaged heuristics schema could not be resolved") from exc
     if error is not None:
         # With a closed schema the path contains only declared keys and array indices.
         # The validator's message can include arbitrary keys or values from the rejected data.
