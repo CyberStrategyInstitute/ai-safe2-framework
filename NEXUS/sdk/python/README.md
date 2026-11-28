@@ -23,7 +23,10 @@ published SDK. See [component versions](../../../docs/COMPONENT-VERSIONS.md).
 ```bash
 pip install nexus-a2a-sdk
 
-# Full production stack (embeddings + OPA client + OpenTelemetry)
+# RFC 9943 Signed Statements and Ed25519 verification
+pip install "nexus-a2a-sdk[scitt]"
+
+# Full production stack (embeddings + OPA + OpenTelemetry + SCITT signing)
 pip install "nexus-a2a-sdk[full]"
 ```
 
@@ -38,6 +41,15 @@ pip install "nexus-a2a-sdk[full]"
 | `nexus_sdk.agbom` | Dynamic Agent Bill of Materials: real-time, hash-chained |
 | `nexus_sdk.bridges` | Protocol bridges: MCP, ACS, A2A, LangChain, CrewAI, n8n, REST |
 | `nexus_sdk.payments` | Sovereign Payment Gateway contracts, deterministic controls, evidence, and readiness gates |
+| `nexus_sdk.payments.scitt` | RFC 9943 payment-evidence Signed Statements and independent issuer verification |
+
+The human-readable **Transparency Statement Issuer**, technically
+`SCITTSignedStatementIssuer`, creates COSE_Sign1 statements from canonical
+evidence. Bind it to a protected Ed25519 signing service in production. Its
+verifier reports issuer-signature validity separately from transparency-service
+receipt verification, so an attached but unverified receipt cannot become a
+false registration claim. See the
+[Sovereign Payment Gateway](../../payments/SOVEREIGN-GATEWAY.md#transparency-statement-issuer).
 
 ## Quick Example
 

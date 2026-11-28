@@ -127,6 +127,58 @@ the configured receipt issuer. Key Guardian additionally requires a non-empty
 policy snapshot digest pinned by policy identifier, so a policy label cannot
 silently stand in for different rules or configuration.
 
+## Shared Budget Authority
+
+`BudgetPartitionIssuer` is the **Shared Budget Authority**. It atomically
+divides one parent ceiling into signed partitions before independent decision
+points receive spending authority. The allocator pins the parent scope,
+currency, and original ceiling on its first allocation. It refuses duplicate
+holders, changed parent ceilings, and allocations whose sum would exceed the
+parent budget.
+
+Each `BudgetPartition` binds its holder, currency, exclusive ceiling, parent
+ceiling, allocation sequence, cumulative allocated amount, validity window,
+and issuer. `PartitionBudgetLedger` then enforces reservation, replay,
+commitment, release, and expiry within that partition. Two hosts with distinct
+partitions can operate without a shared runtime counter because neither can
+spend the other's allocation.
+
+`PartitionedCoordinatorStateStore` connects that partition to the Sovereign
+Payment Coordinator. It rejects caller-supplied ceilings that differ from the
+signed partition, reserves partition exposure before gateway state advances,
+commits exposure before settlement is recorded, and releases it only after an
+authoritative non-settlement. A state conflict may retain capacity, but cannot
+restore spendable authority or create an overspend path.
+
+The included allocator and HMAC proof backend provide reference and adversarial
+test behavior. Production use requires a durable atomic allocation store, a
+protected signing backend, and one authoritative ledger for each partition.
+Cloning the same holder identity or partition ledger across hosts violates this
+deployment contract and must fail readiness review.
+
+## Transparency Statement Issuer
+
+`SCITTSignedStatementIssuer` is the **Transparency Statement Issuer**. It turns
+canonical NEXUS payment evidence into an RFC 9943 Signed Statement encoded as a
+CBOR-tagged COSE_Sign1 object. Its protected header binds EdDSA, the payload
+media type, key identifier, issuer, and subject. `SCITTStatementVerifier`
+reconstructs the COSE signature input, rejects malformed or non-deterministic
+CBOR, enforces configured size limits, resolves the exact trusted issuer and
+key, and can pin the expected subject and payload type.
+
+Install `nexus-a2a-sdk[scitt]` for the Ed25519 adapter. Production deployments
+must keep the private key outside the agent process and bind the issuer to a
+deployment-assured signing service. The included adapter accepts an Ed25519 key
+object so an HSM or remote signer wrapper can preserve that boundary.
+
+Issuance is separate from transparency registration. A Signed Statement proves
+the identified issuer signed the protected header and payload. Registration
+with a transparency service and verification of an RFC 9942 receipt establish
+inclusion in that service's verifiable data structure. Neither fact proves the
+payload is accurate or grants execution authority. The reference verifier
+reports attached receipts as present but unverified until a separate receipt
+verifier is bound.
+
 ## Runtime Verifier
 
 `IndependentRuntimeVerifier` is the independent **Runtime Verifier**. It checks

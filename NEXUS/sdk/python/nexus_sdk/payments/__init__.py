@@ -143,6 +143,31 @@ from nexus_sdk.payments.runtime_verifier import (
     RuntimeVerificationDecision,
     RuntimeVerifierProfile,
 )
+from nexus_sdk.payments.shared_budget import (
+    AtomicPartitionStore,
+    BudgetPartition,
+    BudgetPartitionAuthenticator,
+    BudgetPartitionConflictError,
+    BudgetPartitionIssuer,
+    BudgetPartitionUnavailableError,
+    InMemoryAtomicPartitionStore,
+    InProcessHMACTestBudgetAuthenticator,
+    PartitionAllocation,
+    PartitionBudgetLedger,
+    PartitionedCoordinatorStateStore,
+    PartitionReservation,
+)
+from nexus_sdk.payments.scitt import (
+    Ed25519SCITTSigner,
+    Ed25519SCITTVerifier,
+    SCITTError,
+    SCITTSignatureVerifier,
+    SCITTSigner,
+    SCITTSignedStatement,
+    SCITTSignedStatementIssuer,
+    SCITTStatementVerifier,
+    SCITTVerificationResult,
+)
 from nexus_sdk.payments.human_intent import (
     HumanApprovalEvidence,
     HumanApprovalEvidenceVerifier,
@@ -291,6 +316,18 @@ __all__ = [
     # Independent runtime attestation verification
     "FinalityFreshnessPolicy", "IndependentRuntimeVerifier", "RuntimeReceiptIssuer",
     "RuntimeVerificationDecision", "RuntimeVerifierProfile",
+    # Shared or pre-partitioned authority budgets
+    "AtomicPartitionStore", "BudgetPartition", "BudgetPartitionAuthenticator",
+    "BudgetPartitionConflictError", "BudgetPartitionIssuer",
+    "BudgetPartitionUnavailableError", "InMemoryAtomicPartitionStore",
+    "InProcessHMACTestBudgetAuthenticator", "PartitionAllocation",
+    "PartitionBudgetLedger", "PartitionedCoordinatorStateStore",
+    "PartitionReservation",
+    # RFC 9943 payment-evidence transparency statements
+    "Ed25519SCITTSigner", "Ed25519SCITTVerifier", "SCITTError",
+    "SCITTSignatureVerifier", "SCITTSigner",
+    "SCITTSignedStatement", "SCITTSignedStatementIssuer",
+    "SCITTStatementVerifier", "SCITTVerificationResult",
     # Trusted human intent and exact approval
     "HumanApprovalEvidence", "HumanApprovalEvidenceVerifier",
     "HumanIntentAuthorityProfile", "InMemoryTestApprovalChallengeStore",

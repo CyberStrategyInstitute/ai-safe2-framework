@@ -1,7 +1,7 @@
 {
   "format": "nexus-execution-authority-crosswalk",
   "format_version": "1.0.0",
-  "assessment_date": "2026-11-25",
+  "assessment_date": "2026-11-27",
   "target": {
     "component": "NEXUS",
     "source_version": "0.6.0",
@@ -91,11 +91,13 @@
     },
     {
       "id": "ETA-9",
-      "status": "gap",
+      "status": "implemented",
       "evidence": [
-        "sdk/python/nexus_sdk/payments/sqlite_state.py"
+        "sdk/python/nexus_sdk/payments/shared_budget.py",
+        "sdk/python/tests/test_shared_budget.py",
+        "payments/SOVEREIGN-GATEWAY.md"
       ],
-      "gap": "The reference store is single-host and does not share or pre-partition budgets across decision points."
+      "gap": null
     },
     {
       "id": "ETA-10",
@@ -182,11 +184,13 @@
     },
     {
       "id": "ETA-19",
-      "status": "gap",
+      "status": "implemented",
       "evidence": [
-        "sdk/python/nexus_sdk/payments/evidence.py"
+        "sdk/python/nexus_sdk/payments/scitt.py",
+        "sdk/python/tests/test_scitt.py",
+        "payments/SOVEREIGN-GATEWAY.md"
       ],
-      "gap": "NEXUS does not emit RFC 9943 Signed Statements."
+      "gap": null
     },
     {
       "id": "ETA-20",

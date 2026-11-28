@@ -385,20 +385,21 @@
       Apache 2.0 license <xref target="NEXUS"/>. Version 0.6.0 implements
       the binding of ETA-1, registry-bound capability tiers (ETA-14),
       monotonic attenuation (ETA-7), aggregate containment (ETA-8),
-      revocation epochs, the four outcomes of ETA-16, and hash-chained
-      decision records with a redacted external form. Each has tests that
-      exercise the refusal path.</t>
+      pre-partitioned cross-host budgets (ETA-9), revocation epochs, the four
+      outcomes of ETA-16, hash-chained decision records with a redacted
+      external form, and RFC 9943 Signed Statements (ETA-19). Each has tests
+      that exercise the refusal path.</t>
       <t>Limits of that implementation: posture verification is an interface
       with a test verifier, not an integration with a hardware root of
-      trust, and stale evidence is refused without being recorded separately
-      as not established (ETA-5). The revocation epoch is kept per principal,
-      which is coarser than the per-grant epoch of ETA-10. Consumption state
-      is a single-host reference store, so ETA-9 is not met across hosts.
-      Records are not yet emitted as SCITT Signed Statements.
-      The implementation has not been independently evaluated and has no
-      production deployment evidence. Its bindings to external payment
-      protocols refuse by default and have not been tested against live
-      counterparties.</t>
+      trust. The revocation epoch is kept per principal, which is coarser than
+      the per-grant epoch of ETA-10. Cross-host budget safety depends on
+      exclusive pre-allocation from a durable atomic allocator and one
+      authoritative ledger per partition. The implementation emits and
+      verifies Signed Statements but does not register them with a
+      transparency service or verify RFC 9942 receipts. It has not been
+      independently evaluated and has no production deployment evidence. Its
+      bindings to external payment protocols refuse by default and have not
+      been tested against live counterparties.</t>
     </section>
   </middle>
 
