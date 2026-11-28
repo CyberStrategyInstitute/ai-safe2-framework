@@ -11,11 +11,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import shlex
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -214,6 +216,14 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return fields
 
 
+def _finite_float(token: str) -> float:
+    """Reject non-JSON constants and finite literals that overflow a Python float."""
+    number = float(token)
+    if not math.isfinite(number):
+        raise ValueError("non-finite response number")
+    return number
+
+
 def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[str, Any] | None:
     """The one reply to this request, or None.
 
@@ -223,9 +233,13 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
     with an `error` or `result` is accepted.
     """
     accept = _is_reply if strict else (lambda item: isinstance(item, dict) and ("result" in item or "error" in item))
-    object_hook = _unique_object if strict else None
-    text = payload.decode("utf-8", "replace")
+    load = (
+        partial(json.loads, object_pairs_hook=_unique_object, parse_constant=_finite_float, parse_float=_finite_float)
+        if strict
+        else json.loads
+    )
     try:
+        text = payload.decode("utf-8", "strict" if strict else "replace")
         if "text/event-stream" in content_type:
             replies: list[dict[str, Any]] = []
             data_lines: list[str] = []
@@ -234,7 +248,7 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
                 if not data_lines:
                     return
                 try:
-                    message = json.loads("\n".join(data_lines), object_pairs_hook=object_hook)
+                    message = load("\n".join(data_lines))
                 except json.JSONDecodeError:
                     data_lines.clear()
                     return  # a keep-alive or comment frame is not the reply
@@ -249,8 +263,10 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
                     consume_event()
             consume_event()
             return replies[0] if len(replies) == 1 or (replies and not strict) else None
-        message = json.loads(text, object_pairs_hook=object_hook)
-    except (json.JSONDecodeError, RecursionError):
+        message = load(text)
+    except _DuplicateResponseField:
+        raise
+    except (ValueError, RecursionError):
         return None
     if not strict:
         return message if isinstance(message, dict) else None

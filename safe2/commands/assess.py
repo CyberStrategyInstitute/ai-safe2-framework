@@ -178,7 +178,11 @@ def assess_command(
         if produced is not None:
             payload["manifest"] = _manifest_summary(produced)
             payload["post"] = _post_summary(produced, post, post_target, key, outcome)
-        click.echo(json.dumps(payload, indent=2))
+        try:
+            encoded = json.dumps(payload, indent=2, allow_nan=False)
+        except ValueError as exc:
+            raise click.ClickException("Assessment output cannot be represented as JSON") from exc
+        click.echo(encoded)
     else:
         summary = result["assessment"]["summary"]
         click.echo("AI SAFE2 Project Assessment")

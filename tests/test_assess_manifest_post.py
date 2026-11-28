@@ -516,6 +516,39 @@ def test_a_garbage_response_is_a_failure_not_a_success(project: Path, tmp_path: 
     assert_key_nowhere(result, out)
 
 
+@pytest.mark.parametrize("content_type", ["application/json", "text/event-stream"])
+@pytest.mark.parametrize("number", [float("nan"), float("inf"), float("-inf")])
+def test_non_finite_post_results_fail_with_valid_json_output(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content_type: str, number: float
+) -> None:
+    with StubServer() as stub:
+        stub.reply_success({**SUCCESS, "measurement": [number]})
+        stub.content_type = content_type
+        result, _ = run(project, tmp_path, stub, monkeypatch, "--format", "json")
+
+    assert result.exit_code == 1
+    payload = json.loads(result.stdout, parse_constant=lambda token: pytest.fail(f"Unexpected {token}"))
+    assert payload["post"]["status"] == "bad_response"
+    assert payload["post"]["result"] is None
+
+
+def test_json_output_refuses_non_finite_numbers_even_if_they_reach_the_serializer(
+    project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from safe2.commands import assess
+
+    monkeypatch.setattr(
+        assess, "post_manifest", lambda *args, **kwargs: PostOutcome("ok", 200, {"measurement": float("nan")})
+    )
+    result = CliRunner().invoke(
+        cli, ["assess", str(project), *ARGS, "--format", "json", "--output-dir", str(tmp_path / "bundle")]
+    )
+
+    assert result.exit_code == 1
+    assert result.stdout == ""
+    assert "Assessment output cannot be represented as JSON" in result.stderr
+
+
 def test_connect_errors_retry_exactly_once(monkeypatch: pytest.MonkeyPatch) -> None:
     probe = socket.socket()
     probe.bind(("127.0.0.1", 0))
@@ -688,8 +721,56 @@ def _interpret(envelope: object, content_type: str = "application/json") -> Post
     return post_module._interpret(200, content_type, payload, TARVIN_KEY, _SUBMITTED_MANIFEST)
 
 
-def test_a_well_formed_reply_is_still_a_success() -> None:
-    assert _interpret({"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT}).status == "ok"
+@pytest.mark.parametrize("content_type", ["application/json", "text/event-stream"])
+def test_a_well_formed_reply_is_still_a_success(content_type: str) -> None:
+    structured = {**_GOOD_RESULT["structuredContent"], "measurement": 1.25}
+    envelope = {"jsonrpc": "2.0", "id": 1, "result": {**_GOOD_RESULT, "structuredContent": structured}}
+    body = json.dumps(envelope, ensure_ascii=False).encode("utf-8")
+    outcome = post_module._interpret(200, content_type, _post_body(body, content_type), TARVIN_KEY, _SUBMITTED_MANIFEST)
+    assert outcome.status == "ok"
+    assert outcome.structured == structured
+
+
+def _post_body(body: bytes, content_type: str) -> bytes:
+    return b"data: " + body + b"\n\n" if content_type == "text/event-stream" else body
+
+
+@pytest.mark.parametrize("content_type", ["application/json", "text/event-stream"])
+def test_malformed_utf8_in_a_post_reply_is_a_bad_response(content_type: str) -> None:
+    envelope = {"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT, "extra": "invalid UTF-8"}
+    body = json.dumps(envelope).encode().replace(b"invalid UTF-8", b"\xff")
+    outcome = post_module._interpret(200, content_type, _post_body(body, content_type), TARVIN_KEY, _SUBMITTED_MANIFEST)
+    assert outcome.status == "bad_response"
+    assert outcome.structured is None
+
+
+@pytest.mark.parametrize("content_type", ["application/json", "text/event-stream"])
+@pytest.mark.parametrize("number", [b"NaN", b"Infinity", b"-Infinity", b"1e400", b"-1e400"])
+def test_non_finite_post_numbers_are_a_bad_response(content_type: str, number: bytes) -> None:
+    envelope = {"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT}
+    valid_body = json.dumps(envelope).encode()
+    for body in (number, valid_body[:-1] + b', "extra": ' + number + b"}"):
+        outcome = post_module._interpret(
+            200, content_type, _post_body(body, content_type), TARVIN_KEY, _SUBMITTED_MANIFEST
+        )
+        assert outcome.status == "bad_response"
+        assert outcome.structured is None
+
+
+@pytest.mark.parametrize("invalid_frame", [b": \xff\n\n", b'data: {"id": 7, "result": Infinity}\n\n'])
+def test_an_invalid_event_frame_cannot_be_ignored_before_a_valid_reply(invalid_frame: bytes) -> None:
+    envelope = {"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT}
+    payload = invalid_frame + _post_body(json.dumps(envelope).encode(), "text/event-stream")
+    outcome = post_module._interpret(200, "text/event-stream", payload, TARVIN_KEY, _SUBMITTED_MANIFEST)
+    assert outcome.status == "bad_response"
+    assert outcome.structured is None
+
+
+def test_lenient_http_error_details_cannot_be_successful() -> None:
+    payload = b'{"error": {"message": "bad \xff encoding", "number": Infinity}}'
+    outcome = post_module._interpret(500, "application/json", payload, TARVIN_KEY, _SUBMITTED_MANIFEST)
+    assert outcome.status == "http_error"
+    assert outcome.structured is None
 
 
 @pytest.mark.parametrize("missing", ["digest", "source", "name"])
