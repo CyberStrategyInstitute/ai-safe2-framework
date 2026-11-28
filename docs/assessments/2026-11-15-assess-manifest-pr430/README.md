@@ -16,38 +16,53 @@
 | Owner of Record decision | _(blank: for Vincent to fill in)_ |
 | Decision date | _(blank)_ |
 
-## Current release-qualification status
+## Current release-qualification status (code head `512a3ee`)
 
-The older round records below remain bound to the revisions they name. The current implementation
-and test head for this evidence update is the exact full SHA
-`d9e6aa9cdbe3d327ba9af8b197b77378b2076b05`. Hosted CI for that exact head completed in
-[run 45995284194](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/45995284194);
-the documentation commit that records this update is intentionally separate from the tested code
-head.
+This entry documents the exact full code head
+`512a3ee953a3d467d8e7e158f804f700f495f952`. The documentation commit that records this
+entry is intentionally separate from that tested code head. Hosted run head SHAs were verified
+with `gh run view`; the PR check snapshot for this exact head reported 39 passes and 3 skips.
 
-| Gate | Current evidence |
+| Gate | Evidence bound to `512a3ee953a3d467d8e7e158f804f700f495f952` |
 |---|---|
-| Framework hosted suite | **PASS:** the exact-head CI run above passed the required CLI/AISM, NEXUS, MCP, scanner, wheel, security, and consistency checks; local Linux full suite at the same code head: **2,199 passed, 8 skipped** |
-| Installed wheel | **PASS:** clean-wheel qualification on Windows, macOS, and Linux for Python 3.11 and 3.14 |
-| Security and consistency | **PASS:** CodeQL, repository security gates, dependency review, generated freshness, repository consistency, NEXUS, MCP server, schema, documentation, and decision-evidence checks |
-| Tarvin contract revision | **MERGED:** Tarvin PR #13 at `65531f68572928eddd243256f85b4e87668a81b7` |
-| Tarvin staging deployment | **DEPLOYED:** current run `46059106098`; health and MCP initialization passed; Cloudflare version `964e2bc5-32d6-48c8-b6c1-5a26cbe034db` |
-| Live CLI manifest post | **PASS:** one entitled request returned `applied: true`, `manifest.source: cli`, and snapshot `snap_fecbc43197124b4a8879`; see [staging-acceptance-2026-11-27.md](staging-acceptance-2026-11-27.md) |
+| Framework hosted suite | **PASS:** [CI run 46147625141](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625141) completed successfully for this head; the required local Linux suite was **2,401 passed, 8 skipped** with `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs tests/ scanner/tests/` |
+| Installed wheel | **PASS:** [CLI release qualification run 46147625134](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625134) passed clean-wheel checks on Windows, macOS, and Linux for Python 3.11 and 3.14 |
+| Security and consistency | **PASS:** [security gates run 46147625135](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625135) and [framework consistency run 46147625157](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625157) passed; the exact-head PR checks also show the documentation, schema, NEXUS, MCP, CodeQL, and advisory-review results |
+| Repository-wide typecheck | **NOT GREEN:** `mypy safe2` reports 12 pre-existing errors in 9 untouched files; this documentation-only update makes no typecheck pass claim |
+| Tarvin contract revision | **SEPARATE RECORD:** Tarvin PR #13 at `65531f68572928eddd243256f85b4e87668a81b7`; not evidence about this framework SHA |
+| Tarvin staging deployment | **NOT RE-RUN AT THIS HEAD:** the linked staging record names framework `b33bf53f9b0240391f1e66f680f9aac2a235b1fd` and validated implementation `aedcfd330989bc27d5364b3dc2459534ebe758c5` |
+| Live CLI manifest post | **NOT RE-RUN AT THIS HEAD:** see [staging-acceptance-2026-11-27.md](staging-acceptance-2026-11-27.md), which is bound to its named older revisions |
 | Production promotion | **BLOCKED:** requires Owner signoff on the exact Tarvin `main` revision and the protected production workflow |
 
-The live staging post proves that the named deployed revisions accepted and classified the
-synthetic CLI manifest. It does not prove production behavior, manifest provenance, heuristic
-correctness, or results for a real customer repository.
+The current hosted and local results prove only the checks and behaviours observed for the
+listed inputs at the exact framework code head. The older staging record proves that its named
+deployed revisions accepted and classified one synthetic CLI manifest; it does not prove
+staging or production behavior for `512a3ee`, manifest provenance, heuristic correctness, or
+results for a real customer repository.
+
+## Historical release-qualification record (code head `d9e6aa9`)
+
+The following record is retained as historical evidence and is not current status. It was bound
+to exact code/test head `d9e6aa9cdbe3d327ba9af8b197b77378b2076b05`; its hosted evidence was
+[run 45995284194](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/45995284194),
+and its local Linux full suite was **2,199 passed, 8 skipped**. At that head, the hosted run also
+reported the clean-wheel matrix and the listed security and consistency checks as passing.
+Those results remain valid only for `d9e6aa9`, not for the later code head documented above.
+
+The Tarvin staging acceptance was a separate, later integration record: its own file names
+framework `b33bf53f9b0240391f1e66f680f9aac2a235b1fd` and validated implementation
+`aedcfd330989bc27d5364b3dc2459534ebe758c5`. It must not be attributed to `d9e6aa9` or
+`512a3ee`.
 
 ## 1. Security review of the PR diff (self-assessment)
 
 The earlier partial review in this section was **replaced** by a complete file-by-file review:
 [security-diff-review.md](security-diff-review.md) (BOT-DRAFTED - requires Owner of Record
 confirmation). It covers every changed file under `safe2/**` (16 files), lists what was checked per
-file, and records the earlier findings plus the round 6 Codex/Greptile findings. The current
+file, and records the earlier findings plus the round 6 Codex/Greptile findings. The reviewed
 round's collection, file-boundary, posting, schema, approval-coverage, and SSE defects are fixed
-with red-first tests in the historical commits `921bcad`, `e486a26`, and `8d52acb`; the current
-partial-publication receipt correction is in exact-head commit
+with red-first tests in the historical commits `921bcad`, `e486a26`, and `8d52acb`; the
+partial-publication receipt correction is recorded in historical exact-head commit
 `d9e6aa9cdbe3d327ba9af8b197b77378b2076b05`. Human design approval, independent
 human review, and heuristics-catalog review remain open. The condensed table below
 remains as a summary of design-level controls and residual risks; where it differs from the new
@@ -69,8 +84,9 @@ review, the new review governs.
 
 Not covered by this self-assessment: independent human review, fuzzing of the frontmatter reader, a
 signed manifest, a real-customer manifest, or a production-readiness claim. Hosted clean-wheel,
-dependency, security, deployment-smoke, and synthetic live-post evidence is recorded in the
-current release-qualification table, the linked acceptance record, and the PR checks.
+dependency, security, and consistency evidence for the current framework code head is recorded in
+the current release-qualification table and exact-head PR checks. The deployment-smoke and
+synthetic live-post evidence remains the separate, older revision-bound acceptance record.
 
 ## 2. Rollback / recovery runbook
 
@@ -107,18 +123,21 @@ Decision owner for rollback: _(blank: Owner of Record)_.
 
 ## 3. Test evidence
 
-The earlier test accounting is superseded. Current, revision-bound results (exact tested code
-revision `d9e6aa9cdbe3d327ba9af8b197b77378b2076b05`: **2,199 passed and 8 skipped** in the
-full local suite, with changed-scope typecheck and release-critical lint passing) are in
-[development-evidence.md](development-evidence.md) section 3, together with the per-evidence-id
-status and the items that were **not run** (installed wheel, release invariants, dependency audit).
-Hosted CI results are recorded in the PR body, not here.
+Current, revision-bound results for exact code head
+`512a3ee953a3d467d8e7e158f804f700f495f952` are **2,401 passed and 8 skipped** in the
+required local suite and are detailed in [development-evidence.md](development-evidence.md)
+section 0. Hosted CI and clean-wheel results for that same code head are linked in the current
+release-qualification table above. The repository-wide typecheck remains non-green with the
+pre-existing errors listed there; no typecheck pass is claimed.
+
+The historical `d9e6aa9` counts and limitations remain in the historical record in
+[development-evidence.md](development-evidence.md), and must not be read as current results.
 
 What these prove: the listed behaviours were observed under these inputs. The later
 [live staging acceptance](staging-acceptance-2026-11-27.md) proves the named staging deployment
 accepted one synthetic CLI manifest. Neither record proves that the heuristics are correct.
 
-## 4. This update (review findings against 6aa07ef)
+## 4. Historical update (review findings against 6aa07ef)
 
 | Finding | Source | Result |
 |---|---|---|

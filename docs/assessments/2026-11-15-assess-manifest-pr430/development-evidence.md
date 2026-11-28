@@ -5,29 +5,44 @@
 > release, deployment, exception, completion, or risk-acceptance authority. It is not a
 > `safe2 dev receipt`.
 
-## 0. Current coordinated status
+## 0. Current coordinated status (code head `512a3ee`)
 
-This page preserves older revision-bound development rounds below. Current coordinated evidence is
-newer and is bound to the exact full code/test head
-`d9e6aa9cdbe3d327ba9af8b197b77378b2076b05`. The record-only documentation commit is separate;
+This page preserves older revision-bound development rounds below. Current coordinated framework
+evidence is bound to the exact full code/test head
+`512a3ee953a3d467d8e7e158f804f700f495f952`. The record-only documentation commit is separate;
 no test result below is attributed to that later documentation commit.
 
-- The exact-head hosted CI run is
-  [45995284194](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/45995284194)
-  and completed successfully, including the CLI/AISM suite on Python 3.11 through 3.14, wheel
-  qualification, security, consistency, NEXUS, MCP, scanner, and documentation checks. Greptile,
-  Static Trust Gate Scan, and PR-Agent advisory jobs were explicitly skipped and are not treated as
-  substantive review or approval.
-- The local Linux full suite at that exact code head was **2,199 passed, 8 skipped**.
-- Clean-wheel qualification passed on Windows, macOS, and Linux for Python 3.11 and 3.14.
-- Tarvin PR #13 merged at `65531f68572928eddd243256f85b4e87668a81b7` and the staging deploy
-  run `45627042245` passed health and MCP-initialization smoke checks.
-- A real `safe2 assess --manifest --post --post-target staging` against a disposable project
-  returned `applied: true`, `manifest.source: cli`, and a snapshot. The redacted record is
-  [staging-acceptance-2026-11-27.md](staging-acceptance-2026-11-27.md).
+- [CI run 46147625141](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625141),
+  [CLI release qualification run 46147625134](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625134),
+  [security gates run 46147625135](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625135),
+  and [framework consistency run 46147625157](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625157)
+  all report this exact head and completed successfully. The PR check snapshot for this head
+  reported 39 passes and 3 skips; skipped advisory scans are not treated as substantive review or
+  approval.
+- The required local Linux full suite was run as
+  `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs tests/ scanner/tests/` and
+  produced **2,401 passed, 8 skipped**.
+- The exact-head hosted clean-wheel matrix passed on Windows, macOS, and Linux for Python 3.11
+  and 3.14.
+- Repository-wide `mypy safe2` is **not green** at this head: it reports 12 pre-existing errors in
+  9 untouched files. This documentation-only update makes no repository-wide typecheck pass claim.
+- Tarvin staging and live-post evidence was **not re-run at this head**. The retained acceptance
+  record names framework `b33bf53f9b0240391f1e66f680f9aac2a235b1fd`, validated implementation
+  `aedcfd330989bc27d5364b3dc2459534ebe758c5`, and its separate Tarvin deployment; it is not
+  evidence for `512a3ee`.
 
-The historical counts and limitations in later sections describe their named rounds. They are not
-the current release-qualification totals.
+### Historical coordinated status: code head `d9e6aa9`
+
+The following is retained as a historical, revision-bound record. It is not current coordinated
+status. At exact code/test head `d9e6aa9cdbe3d327ba9af8b197b77378b2076b05`, hosted
+[run 45995284194](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/45995284194)
+completed successfully, the local Linux full suite was **2,199 passed, 8 skipped**, and the
+hosted clean-wheel matrix passed on Windows, macOS, and Linux for Python 3.11 and 3.14. The
+security and consistency results recorded for that run remain evidence only for `d9e6aa9`.
+
+The staging acceptance was a separate record, not evidence for `d9e6aa9`: its file identifies
+framework `b33bf53f9b0240391f1e66f680f9aac2a235b1fd` and validated implementation
+`aedcfd330989bc27d5364b3dc2459534ebe758c5`.
 
 ## 1. Delivery shape and plan
 
