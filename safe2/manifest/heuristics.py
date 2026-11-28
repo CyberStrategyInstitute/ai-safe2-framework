@@ -10,8 +10,12 @@ from functools import lru_cache
 from importlib.resources import files
 from typing import Any
 
+from jsonschema import Draft202012Validator
+from jsonschema.exceptions import SchemaError
+
 HEURISTICS_FILE = "manifest-heuristics-v1.json"
 HEURISTICS_SCHEMA = "safe2.manifest-heuristics.v1"
+_SCHEMA_FILE = "manifest-heuristics-v1.schema.json"
 CATEGORIES = ("spawn", "memory", "send", "money", "write", "exec", "delete")
 _CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 _NON_ALNUM = re.compile(r"[^A-Za-z0-9]+")
@@ -47,48 +51,61 @@ def tool_tokens(name: str) -> frozenset[str]:
     return frozenset(piece.lower() for piece in pieces if piece)
 
 
-def _string_list(value: object, label: str) -> frozenset[str]:
-    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
-        raise HeuristicsError(f"{label} must be a list of strings")
-    return frozenset(value)
+@lru_cache(maxsize=1)
+def _schema_validator() -> Draft202012Validator:
+    try:
+        schema = json.loads(files("safe2.data").joinpath(_SCHEMA_FILE).read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+    except (OSError, ValueError, SchemaError) as exc:
+        raise HeuristicsError("packaged heuristics schema is unreadable or invalid") from exc
+    return Draft202012Validator(schema)
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise HeuristicsError("heuristics contain a duplicate JSON key")
+        result[key] = value
+    return result
 
 
 def parse_heuristics(raw: bytes) -> Heuristics:
     """Validate the heuristics structure; fail closed on anything unexpected."""
     try:
-        data = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
+    except HeuristicsError:
+        raise
+    except (ValueError, RecursionError) as exc:
         raise HeuristicsError("heuristics are not valid UTF-8 JSON") from exc
-    if not isinstance(data, dict) or data.get("schema_version") != HEURISTICS_SCHEMA:
-        raise HeuristicsError(f"heuristics schema_version must be {HEURISTICS_SCHEMA}")
-    categories = data.get("tool_categories")
-    if not isinstance(categories, dict) or set(categories) != set(CATEGORIES):
-        raise HeuristicsError(f"tool_categories must define exactly: {', '.join(CATEGORIES)}")
-    for name in CATEGORIES:
-        entry = categories[name]
-        if not isinstance(entry, dict) or not {"exact", "tokens"} <= set(entry):
-            raise HeuristicsError(f"tool_categories.{name} must define both exact and tokens")
-    exact = {name: _string_list(categories[name]["exact"], f"{name}.exact") for name in CATEGORIES}
-    tokens = {name: _string_list(categories[name]["tokens"], f"{name}.tokens") for name in CATEGORIES}
-    approval = data.get("approval_point_categories")
-    if not isinstance(approval, dict) or not all(
-        isinstance(point, str) and category in CATEGORIES for point, category in approval.items()
-    ):
-        raise HeuristicsError("approval_point_categories must map approval points to categories")
-    patterns = data.get("secret_patterns")
-    if not isinstance(patterns, dict):
-        raise HeuristicsError("secret_patterns is required")
+
+    error = next(_schema_validator().iter_errors(data), None)
+    if error is not None:
+        # With a closed schema the path contains only declared keys and array indices.
+        # The validator's message can include arbitrary keys or values from the rejected data.
+        path = list(error.absolute_path)
+        label = ".".join(map(str, path)) or "root"
+        if path == ["schema_version"]:
+            raise HeuristicsError(f"heuristics schema_version must be {HEURISTICS_SCHEMA}")
+        if error.validator == "required" and len(path) == 2 and path[0] == "tool_categories":
+            raise HeuristicsError(f"{label} must define both exact and tokens")
+        raise HeuristicsError(f"invalid heuristics at {label} ({error.validator})")
+
+    categories = data["tool_categories"]
+    patterns = data["secret_patterns"]
     try:
-        assignment = re.compile(str(patterns["assignment"]))
-        private_key = re.compile(str(patterns["private_key_header"]))
-    except (KeyError, re.error) as exc:
-        raise HeuristicsError("secret_patterns are missing or not valid regular expressions") from exc
+        assignment = re.compile(patterns["assignment"])
+        private_key = re.compile(patterns["private_key_header"])
+    except (re.error, OverflowError, RecursionError) as exc:
+        raise HeuristicsError("secret_patterns are not valid regular expressions") from exc
+    if assignment.groups < 1:
+        raise HeuristicsError("secret_patterns.assignment must capture the assigned value")
     return Heuristics(
         digest=hashlib.sha256(raw).hexdigest(),
         data=data,
-        exact=exact,
-        tokens=tokens,
-        approval_categories=dict(approval),
+        exact={name: frozenset(categories[name]["exact"]) for name in CATEGORIES},
+        tokens={name: frozenset(categories[name]["tokens"]) for name in CATEGORIES},
+        approval_categories=dict(data["approval_point_categories"]),
         secret_assignment=assignment,
         secret_private_key=private_key,
     )

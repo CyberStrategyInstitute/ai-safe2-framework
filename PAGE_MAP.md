@@ -696,6 +696,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/data/manifest-collection-notes-v1.schema.json](safe2/data/manifest-collection-notes-v1.schema.json) | machine-data |
 | [safe2/data/manifest-collection-status-v1.schema.json](safe2/data/manifest-collection-status-v1.schema.json) | machine-data |
 | [safe2/data/manifest-heuristics-v1.json](safe2/data/manifest-heuristics-v1.json) | machine-data |
+| [safe2/data/manifest-heuristics-v1.schema.json](safe2/data/manifest-heuristics-v1.schema.json) | machine-data |
 | [safe2/data/mcp-profile-v3.5.json](safe2/data/mcp-profile-v3.5.json) | machine-data |
 | [safe2/data/nexus-evidence-v1.schema.json](safe2/data/nexus-evidence-v1.schema.json) | machine-data |
 | [safe2/data/onboarding-plan-v1.schema.json](safe2/data/onboarding-plan-v1.schema.json) | machine-data |

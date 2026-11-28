@@ -128,6 +128,8 @@ rather than a positive claim.
 The rules that turn tool names and settings into flags live in
 [`safe2/data/manifest-heuristics-v1.json`](../data/manifest-heuristics-v1.json),
 marked `draft-unreviewed`, with a test table in `tests/test_assess_manifest_heuristics.py`.
+The CLI validates the packaged rules against their [closed schema](../data/manifest-heuristics-v1.schema.json)
+and stops collection if the rules are malformed.
 The hosted rules trust these flags, so a named reviewer should sign that file before
 the flags are relied on.
 

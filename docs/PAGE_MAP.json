@@ -2770,6 +2770,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "safe2/data/manifest-heuristics-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "safe2/data/mcp-profile-v3.5.json",
       "kind": "machine-data"
     },

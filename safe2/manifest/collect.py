@@ -28,7 +28,7 @@ from safe2 import __version__
 from safe2.contracts import validate_artifact
 from safe2.discovery.assets import inventory_assets
 from safe2.discovery.local import HARNESSES
-from safe2.manifest.heuristics import Heuristics, load_heuristics
+from safe2.manifest.heuristics import Heuristics, HeuristicsError, load_heuristics
 from safe2.secure_io import read_regular_bounded
 from scanner.scanner import _KNOWN_SECRET
 
@@ -157,6 +157,8 @@ def count_secret_findings(text: str, *, markdown: bool, heuristics: Heuristics) 
             continue
         for match in heuristics.secret_assignment.finditer(line):
             value = match.group(1)
+            if not value:
+                raise HeuristicsError("secret_patterns.assignment matched without an assigned value")
             lowered = value.lower()
             if value.startswith(prefixes) or any(word in lowered for word in words):
                 continue

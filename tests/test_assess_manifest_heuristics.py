@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from importlib.resources import files
+from typing import Any
 
 import pytest
 
+from safe2.manifest.collect import count_secret_findings
 from safe2.manifest.heuristics import (
     CATEGORIES,
     HeuristicsError,
@@ -36,6 +39,35 @@ CASES = {
     "Read": set(),
     "Grep": set(),
 }
+
+
+def _packaged_document() -> dict[str, Any]:
+    return json.loads(files("safe2.data").joinpath("manifest-heuristics-v1.json").read_bytes())
+
+
+def _object_fields(
+    document: dict[str, Any], parent: tuple[str, ...] = ()
+) -> Iterator[tuple[tuple[str, ...], object]]:
+    for key, value in document.items():
+        path = (*parent, key)
+        yield path, value
+        if isinstance(value, dict):
+            yield from _object_fields(value, path)
+
+
+FIELDS = dict(_object_fields(_packaged_document()))
+OBJECT_PATHS = [(), *(path for path, value in FIELDS.items() if isinstance(value, dict))]
+ARRAY_PATHS = [path for path, value in FIELDS.items() if isinstance(value, list)]
+
+
+def _at(document: dict[str, Any], path: tuple[str, ...]) -> Any:
+    for key in path:
+        document = document[key]
+    return document
+
+
+def _path_id(path: tuple[str, ...]) -> str:
+    return ".".join(path) or "root"
 
 
 @pytest.mark.parametrize(("tool", "expected"), sorted(CASES.items()))
@@ -97,3 +129,78 @@ def test_a_category_that_is_not_an_object_fails_closed_without_crashing() -> Non
     broken["tool_categories"]["send"] = ["exact"]
     with pytest.raises(HeuristicsError, match=r"tool_categories\.send"):
         parse_heuristics(json.dumps(broken).encode())
+
+
+@pytest.mark.parametrize("path", FIELDS, ids=_path_id)
+@pytest.mark.parametrize("damage", ["missing", "wrong-type"])
+def test_every_packaged_field_is_required_and_typed(path: tuple[str, ...], damage: str) -> None:
+    document = _packaged_document()
+    parent = _at(document, path[:-1])
+    if damage == "missing":
+        del parent[path[-1]]
+    else:
+        parent[path[-1]] = False
+    with pytest.raises(HeuristicsError):
+        parse_heuristics(json.dumps(document).encode())
+
+
+@pytest.mark.parametrize("path", ARRAY_PATHS, ids=_path_id)
+def test_every_packaged_array_rejects_wrong_item_types(path: tuple[str, ...]) -> None:
+    document = _packaged_document()
+    _at(document, path).append({})
+    with pytest.raises(HeuristicsError):
+        parse_heuristics(json.dumps(document).encode())
+
+
+@pytest.mark.parametrize("path", OBJECT_PATHS, ids=_path_id)
+def test_every_packaged_object_rejects_unknown_fields(path: tuple[str, ...]) -> None:
+    document = _packaged_document()
+    _at(document, path)["unknown_field"] = "not in the contract"
+    with pytest.raises(HeuristicsError):
+        parse_heuristics(json.dumps(document).encode())
+
+
+@pytest.mark.parametrize("raw", [b"", b'{"tool_categories":{"send":'])
+def test_heuristics_reject_malformed_json(raw: bytes) -> None:
+    with pytest.raises(HeuristicsError):
+        parse_heuristics(raw)
+
+
+def test_heuristics_reject_duplicate_keys() -> None:
+    document = json.dumps(_packaged_document())
+    broken = document.replace('"permission_mode_order":', '"permission_mode_order": null, "permission_mode_order":', 1)
+    with pytest.raises(HeuristicsError):
+        parse_heuristics(broken.encode())
+
+
+@pytest.mark.parametrize("field", ["placeholder_prefixes", "placeholder_words"])
+def test_placeholder_strings_cannot_be_empty(field: str) -> None:
+    document = _packaged_document()
+    document["secret_patterns"][field].append("")
+    with pytest.raises(HeuristicsError):
+        parse_heuristics(json.dumps(document).encode())
+
+
+def test_secret_assignment_pattern_requires_the_consumed_capture_group() -> None:
+    document = _packaged_document()
+    document["secret_patterns"]["assignment"] = "no_capture_group"
+    with pytest.raises(HeuristicsError):
+        parse_heuristics(json.dumps(document).encode())
+
+
+def test_secret_assignment_match_requires_a_captured_value() -> None:
+    document = _packaged_document()
+    document["secret_patterns"]["assignment"] = "(present)?missing_group"
+    heuristics = parse_heuristics(json.dumps(document).encode())
+    with pytest.raises(HeuristicsError):
+        count_secret_findings("missing_group", markdown=False, heuristics=heuristics)
+
+
+def test_validation_error_reports_the_path_without_reflecting_the_bad_value() -> None:
+    document = _packaged_document()
+    document["unattended"]["ci_markers"]["claude-code"] = [
+        {"\n::error::unexpected": "unexpected-value"},
+    ]
+    with pytest.raises(HeuristicsError, match=r"unattended\.ci_markers\.claude-code\.0") as error:
+        parse_heuristics(json.dumps(document).encode())
+    assert "unexpected" not in str(error.value)
