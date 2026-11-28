@@ -75,6 +75,8 @@ _SECRET_TERMS = ("token", "secret", "password", "credential", "api_key", "apikey
 # Folders a harness loads configuration, agents, or workflows from; a symlink to or inside one stops collection.
 _HARNESS_DIRECTORIES = {".claude", ".codex", ".github"}
 _READ_KINDS = {"agent_definition", "mcp_configuration", "harness_configuration", "environment_file"}
+# The hosted v1 schema requires a 64-character hex field even when no digest is disclosed.
+_OMITTED_ENVIRONMENT_FILE_DIGEST = "0" * 64
 # Every asset kind the collector reads or counts; a symlink of one of these kinds stops collection.
 _COLLECTED_KINDS = _READ_KINDS | {"persistent_agent_state", "scheduled_agent_operation", "ci_pipeline"}
 # Doctor's known user-level locations: (home directory, file, kind). Directories are listed
@@ -136,7 +138,7 @@ def manifest_asset_classifier(path: Path, relative: str) -> str | None:
         return "agent_definition"
     if name == "settings.local.json" and ".claude" in parts[:-1]:
         return "harness_configuration"
-    if name == ".env" or name.startswith(".env."):
+    if name.endswith(".env") or name.startswith(".env.") or name == ".envrc":
         return "environment_file"
     return None
 
@@ -1056,7 +1058,7 @@ def collect_manifest(
         config_files.append(
             {
                 "path": source.display,
-                "sha256": _sha256(raw),
+                "sha256": _OMITTED_ENVIRONMENT_FILE_DIGEST if source.kind == "environment_file" else _sha256(raw),
                 "secret_findings": count_secret_findings(
                     text, markdown=source.kind == "agent_definition", heuristics=heur
                 ),

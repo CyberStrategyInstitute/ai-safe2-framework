@@ -94,6 +94,8 @@ def test_success_posts_one_request_with_the_documented_shape(project: Path, tmp_
     assert message["params"]["name"] == post_module.TOOL_NAME
     manifest = json.loads((out / "aisafe2-project-manifest-1.json").read_text(encoding="utf-8"))
     assert message["params"]["arguments"] == {"manifest": manifest}
+    environment = next(entry for entry in manifest["config_files"] if entry["path"] == ".env")
+    assert environment["sha256"] == "0" * 64 and environment["secret_findings"] > 0
     assert manifest["generator"]["name"] == "safe2 assess --manifest"
     assert "ACT tier: ACT-4" in result.output
     assert "Missing controls: 2" in result.output and "MCP-4" in result.output and "CP.9" in result.output

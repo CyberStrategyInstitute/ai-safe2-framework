@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -19,7 +20,7 @@ from assess_manifest_support import (
 )
 
 from safe2.manifest import collect as collect_module
-from safe2.manifest.collect import ManifestCollectionError, collect_manifest, count_secret_findings
+from safe2.manifest.collect import ManifestCollectionError, collect_manifest, count_secret_findings, validate_manifest
 from safe2.manifest.heuristics import load_heuristics
 
 
@@ -32,6 +33,27 @@ def collect(project: Path, home: Path, **overrides):
 
 def agents_by_name(collection) -> dict[str, dict]:
     return {agent["name"]: agent for agent in collection.manifest["agents"]}
+
+
+@pytest.mark.parametrize("name", [".env", "sub/.ENV.production", ".envrc", "sub/service.env"])
+def test_environment_file_presence_and_findings_are_preserved_without_a_content_digest(
+    tmp_path: Path, name: str
+) -> None:
+    project, home = tmp_path / "p", tmp_path / "home"
+    original = "API_KEY=fictional-alpha-1234\n"
+    write(project, name, original)
+    settings = '{"permissions":{"defaultMode":"default"}}'
+    write(project, ".claude/settings.json", settings)
+
+    first = collect(project, home).manifest
+    validate_manifest(first)
+    records = {row["path"]: row for row in first["config_files"]}
+    assert records[name] == {"path": name, "sha256": "0" * 64, "secret_findings": 1}
+    assert hashlib.sha256(original.encode()).hexdigest() not in json.dumps(first)
+    assert records[".claude/settings.json"]["sha256"] == hashlib.sha256(settings.encode()).hexdigest()
+
+    write(project, name, "API_KEY=fictional-bravo-567890\n")
+    assert collect(project, home).manifest["config_files"] == first["config_files"]
 
 
 def test_agent_without_a_tools_list_inherits_the_settings_allow_list_names_only(tmp_path: Path) -> None:

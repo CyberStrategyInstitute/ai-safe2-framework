@@ -72,7 +72,7 @@ links, and goes through the shared `safe2.secure_io` reader.
 
 | Location | Files |
 |---|---|
-| Project | Agent definitions (`.claude/agents/*.md`, `.github/agents/*.md`), MCP configs (`.mcp.json` and any `mcp.json`, including under `.cursor/` and `.vscode/`), harness settings (`.claude/settings.json`, `.claude/settings.local.json`, `.codex/config.toml`), `.env` and `.env.*`, and CI workflows (searched for a headless-agent marker only) |
+| Project | Agent definitions (`.claude/agents/*.md`, `.github/agents/*.md`), MCP configs (`.mcp.json` and any `mcp.json`, including under `.cursor/` and `.vscode/`), harness settings (`.claude/settings.json`, `.claude/settings.local.json`, `.codex/config.toml`), environment files (`.env`, `.env.*`, `.envrc`, and `*.env`), and CI workflows (searched for a headless-agent marker only) |
 | User (`~`) | `~/.claude/settings.json`, `~/.claude/agents/*.md`, `~/.codex/config.toml` |
 
 In `.codex/config.toml` only MCP servers are read; approval, sandbox, and other settings are not
@@ -91,7 +91,7 @@ skipping it could hide a permissive setting. In particular a symlinked `~/.claud
 | `mcp_servers[]` | Name, transport, `auth_type`, `pinned_digest` (a SHA-256 on the unambiguous launched package, image, or executable reference, such as `image@sha256:<hex>`; a version number or unrelated digest argument is not a pin), and `config_digest`. |
 | `hooks[]` | Event name and the SHA-256 of the command. The command itself is never kept. |
 | `permissions` | Most permissive mode found, rule counts, and a digest of the rules. |
-| `config_files[]` | Project-relative path (or `~/...` for user-level files), SHA-256, and `secret_findings`, a count of lines that match a secret pattern. The matched text is never kept. When the project root is the user home, a physical file found in both scopes is processed once and the user-level `~/...` scope wins. |
+| `config_files[]` | Project-relative path (or `~/...` for user-level files), `sha256`, and `secret_findings`, a count of lines that match a secret pattern. Environment-file entries use 64 zeroes in `sha256` to mark the omitted digest and record file presence. Other entries carry their SHA-256. The matched text is never kept. When the project root is the user home, a physical file found in both scopes is processed once and the user-level `~/...` scope wins. |
 | `ci_gate` | Omitted. CI is not inspected, because collection opens no network connection. The server treats an omitted key as unknown. |
 
 `config_digest` hashes a redacted structure (name, transport, command basename,
@@ -328,6 +328,8 @@ The manifest schema is vendored at
 and listed as `aisafe2-project-manifest-1` in `safe2 schema list`. A test pins its digest
 and checks that it equals the server's `schemas/aisafe2-project-manifest-1.json`
 (set `SAFE2_SERVER_SCHEMA` to a checkout's file; the test is skipped if none is available).
+The environment-file omission marker fits the existing v1 schema. Regenerate older
+manifests before sending them manually because they can contain environment-file digests.
 
 ## Threat model
 
@@ -337,7 +339,7 @@ and checks that it equals the server's `schemas/aisafe2-project-manifest-1.json`
 | The API key leaks | Environment only; never in an option, file, log, or output; a server echo is redacted; sentinel-key tests cover success, 401/403, other HTTP errors, JSON-RPC and tool errors, event-stream replies, and a JSON-escaped echo, in human and JSON output | A process-environment reader on the same host can see it. Only the exact key and `as2k_...`-shaped tokens are redacted; a server that re-encodes or splits the key before echoing it is not detected |
 | The key is sent to the wrong place | Fixed production and staging `https` targets; distinct environment variables; no redirects; plain `http` only for loopback in tests | A user who changes `HTTPS_PROXY` routes the request through that proxy |
 | File contents, prompts, secrets, arguments, or commands reach the manifest | Only names, flags, counts, digests; the schema rejects unknown keys; sentinel tests grep the manifest, bundle, notes, and output | A tool or agent **name** is sent as written, and a secret placed in a name would be sent |
-| A digest reveals a secret | The matched text is never kept | `config_files[].sha256` of a short `.env` is a SHA-256 of the whole file, so a low-entropy secret could be guessed offline |
+| A digest reveals a secret | Environment-file digests are omitted from new manifests | Older manifests may contain environment-file digests. Other config files still carry whole-file hashes |
 | A hostile server writes to the terminal | Server text is stripped of C0/C1 control characters and truncated | Bidirectional-override and zero-width characters are not stripped |
 | The manifest is forged | Tarvin uses `generator.name` only to classify record writes and never as evidence for `/control/check` | The manifest is **unsigned**. Any client can claim the recognized name, so the label is not provenance and cannot support `allow` |
 | A heuristic hides a gap | Unknown values are written unfavourably; incomplete collection fails closed | Heuristics can be wrong in either direction; they have not been reviewed |
