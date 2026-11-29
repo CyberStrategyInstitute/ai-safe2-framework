@@ -235,9 +235,11 @@ post URLs are not accepted.
 
 Bounded file reads and atomic file publication pin each ancestor directory for
 the operation. On systems with directory descriptors, filesystem operations use
-names relative to the opened directory, even if it moves. Windows uses open
-handles that reject reparse points and exclude write and delete sharing. Systems
-without either mechanism refuse these operations.
+names relative to the opened directory, even if it moves. Windows opens each
+component without following reparse points, allows the write sharing required
+for child publication, and withholds delete sharing so held ancestors cannot be
+renamed or replaced during the operation. This does not block concurrent writes
+to existing input files. Systems without either mechanism refuse these operations.
 
 No manifest is written, and the bundle is kept, when:
 
