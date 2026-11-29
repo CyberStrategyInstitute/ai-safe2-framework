@@ -17,6 +17,9 @@ and stops at `ready_for_human_release_decision`.
   Merging the source preview into `main` leaves release qualification at
   `hold` until the required evidence exists. Deployment-specific claims
   require evidence from the deployed environment.
+- If the candidate enables scoped CI, retain hosted route results and one
+  failure scenario. Keep the owner decision and rollback setting with the
+  results. See [scoped CI deployment](ADOPTION-GUIDE.md#deploy-scoped-pull-request-checks).
 
 ## Required release evidence
 

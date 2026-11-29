@@ -84,3 +84,25 @@ do not establish defect detection or independence.
 6. Adversarial software assurance.
 7. Documentation ownership and generation.
 8. Setup experience, specialized profiles, and release qualification.
+
+## Upgrade an existing installation
+
+1. Record the installed workflow revision, CLI pin, local profile and adapters,
+   and current required checks. Save the observed job results from a low-risk
+   PR and a solution PR as the comparison baseline.
+2. Review upstream changes in a separate upgrade PR. Preserve local policy,
+   paths, provider settings, and human approval rules. Keep the existing CLI
+   pin for the scoped CI rollout unless a separate compatibility update needs
+   to change it.
+3. Use the [deployment steps](ADOPTION-GUIDE.md#deploy-scoped-pull-request-checks)
+   to run the new routing in shadow mode. Compare job outcomes and runtimes.
+   Check that the CLI output and human decision record still bind to the
+   candidate revision. Review missing, failed, or stale evidence explicitly.
+4. Enable job skipping only after the repository owner verifies the new
+   verdict and makes it required. Confirm the first scoped runs agree with
+   the policy, including mixed changes and failures.
+5. To roll back, disable scoped execution and rerun full checks for the
+   affected revision. In the framework repository, unset
+   `AI_SAFE2_ROUTED_CI` or set it to `false`. If reverting the verdict
+   workflow itself, coordinate the required-check change with the owner
+   first so PRs do not wait on a check that can no longer run.

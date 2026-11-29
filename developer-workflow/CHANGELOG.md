@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Documents scoped PR checks, deployment in shadow mode, and the upgrade and
+  rollback procedure. The framework repository is the reference implementation.
 - Binds evidence attachment to the recorded policy and preserves human
   decisions. Rejects handoffs that report writes without a write boundary.
 - Includes the evidence envelope schema in the repository export.
