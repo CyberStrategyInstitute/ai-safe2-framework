@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from nexus_sdk.payments import scitt_receipts
@@ -17,12 +19,12 @@ from nexus_sdk.payments.scitt import (
     _signature_structure,
 )
 from nexus_sdk.payments.scitt_receipts import (
+    COSE_HEADER_VDP,
+    RFC9162_INCLUSION_PROOF,
     RFC9162TransparencyService,
     SCITTReceiptVerifier,
-    _inclusion_path,
     _leaf_hash,
     _root_from_inclusion,
-    _tree_hash,
 )
 
 
@@ -69,6 +71,29 @@ def _receipt_from(transparent_statement: bytes) -> bytes:
     decoded = _Decoder(transparent_statement).decode()
     assert isinstance(decoded, _CBORTag)
     return decoded.value[1][COSE_HEADER_RECEIPTS][0]
+
+
+def _reference_tree_hash(entries: list[bytes]) -> bytes:
+    # Direct RFC 9162 recursion provides an oracle independent of the frontier.
+    if len(entries) == 1:
+        return hashlib.sha256(b"\x00" + entries[0]).digest()
+    split = 1 << ((len(entries) - 1).bit_length() - 1)
+    left = _reference_tree_hash(entries[:split])
+    right = _reference_tree_hash(entries[split:])
+    return hashlib.sha256(b"\x01" + left + right).digest()
+
+
+def _reference_inclusion_path(entries: list[bytes], index: int) -> list[bytes]:
+    if len(entries) == 1:
+        return []
+    split = 1 << ((len(entries) - 1).bit_length() - 1)
+    if index < split:
+        return _reference_inclusion_path(entries[:split], index) + [
+            _reference_tree_hash(entries[split:])
+        ]
+    return _reference_inclusion_path(entries[split:], index - split) + [
+        _reference_tree_hash(entries[:split])
+    ]
 
 
 def test_registers_attaches_and_verifies_inclusion_receipt(transparency_stack) -> None:
@@ -190,7 +215,7 @@ def test_receipt_enforces_critical_headers(transparency_stack, critical, valid) 
     headers[2] = critical
     decoded.value[0] = _encode(headers)
     decoded.value[3] = service.signer.sign(
-        _signature_structure(decoded.value[0], _tree_hash([statement]))
+        _signature_structure(decoded.value[0], _reference_tree_hash([statement]))
     )
 
     assert verifier.verify(signed_statement=statement, receipt=_encode(decoded)).verified is valid
@@ -268,16 +293,86 @@ def test_oversized_attachment_output_leaves_log_unchanged(transparency_stack) ->
     assert result.verified and result.tree_size == 1
 
 
+@pytest.mark.parametrize("method", ["register", "register_and_attach"])
+def test_registration_enforces_original_statement_profile(transparency_stack, method) -> None:
+    issuer, statement_verifier, service, verifier = transparency_stack
+    statement = _issue(issuer).encoded
+    envelope = _Decoder(statement).decode()
+    envelope.value[1]["unrecognized-metadata"] = "fixture"
+    outside_profile = _encode(envelope)
+    assert not statement_verifier.verify(outside_profile).statement_valid
+
+    with pytest.raises(SCITTError, match="rejected invalid signed statement"):
+        getattr(service, method)(outside_profile)
+
+    result = verifier.verify(signed_statement=statement, receipt=service.register(statement))
+    assert result.verified and result.tree_size == 1
+
+
+def test_registration_hashes_each_statement_once(transparency_stack, monkeypatch) -> None:
+    issuer, _, service, _ = transparency_stack
+    original_hash = scitt_receipts._leaf_hash
+    leaf_calls = 0
+
+    def count_leaf(entry):
+        nonlocal leaf_calls
+        leaf_calls += 1
+        return original_hash(entry)
+
+    monkeypatch.setattr(scitt_receipts, "_leaf_hash", count_leaf)
+    for number in range(1, 66):
+        service.register(_issue(issuer, number).encoded)
+
+    assert leaf_calls == 65
+
+
+def test_cached_frontier_preserves_roots_and_proofs(transparency_stack) -> None:
+    issuer, _, service, verifier = transparency_stack
+    entries = []
+    for size in range(1, 130):
+        entry = _issue(issuer, size).encoded
+        entries.append(entry)
+        receipt = service.register(entry)
+        envelope = _Decoder(receipt).decode()
+        proof = envelope.value[1][COSE_HEADER_VDP][RFC9162_INCLUSION_PROOF][0]
+        assert _Decoder(proof).decode() == [
+            size,
+            size - 1,
+            _reference_inclusion_path(entries, size - 1),
+        ]
+        result = verifier.verify(signed_statement=entry, receipt=receipt)
+        assert result.verified and result.root_hash == _reference_tree_hash(entries)
+
+
+def test_failed_signing_preserves_cached_subtrees(transparency_stack, monkeypatch) -> None:
+    issuer, _, service, verifier = transparency_stack
+    entries = [_issue(issuer, number).encoded for number in range(1, 9)]
+    for entry in entries[:-1]:
+        service.register(entry)
+
+    def unavailable(_message):
+        raise SCITTError("test signer unavailable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service.signer, "sign", unavailable)
+        with pytest.raises(SCITTError, match="test signer unavailable"):
+            service.register(entries[-1])
+
+    result = verifier.verify(signed_statement=entries[-1], receipt=service.register(entries[-1]))
+    assert result.verified and result.tree_size == 8
+    assert result.root_hash == _reference_tree_hash(entries)
+
+
 def test_rfc9162_proofs_cover_every_leaf_position() -> None:
     for tree_size in range(1, 33):
         entries = [f"entry-{index}".encode() for index in range(tree_size)]
-        expected_root = _tree_hash(entries)
+        expected_root = _reference_tree_hash(entries)
         for leaf_index, entry in enumerate(entries):
             assert _root_from_inclusion(
                 _leaf_hash(entry),
                 tree_size=tree_size,
                 leaf_index=leaf_index,
-                path=_inclusion_path(entries, leaf_index),
+                path=_reference_inclusion_path(entries, leaf_index),
             ) == expected_root
 
 

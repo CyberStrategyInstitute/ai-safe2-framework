@@ -84,30 +84,32 @@ def _node_hash(left: bytes, right: bytes) -> bytes:
     return hashlib.sha256(b"\x01" + left + right).digest()
 
 
-def _split(size: int) -> int:
-    if size <= 1:
-        raise SCITTError("Merkle subtree must contain at least two entries")
-    return 1 << ((size - 1).bit_length() - 1)
+@dataclass(frozen=True)
+class _MerkleFrontier:
+    """RFC 9162 complete subtree roots, ordered from largest to smallest."""
 
+    size: int = 0
+    subtrees: tuple[bytes, ...] = ()
 
-def _tree_hash(entries: list[bytes]) -> bytes:
-    if not entries:
-        return hashlib.sha256(b"").digest()
-    if len(entries) == 1:
-        return _leaf_hash(entries[0])
-    split = _split(len(entries))
-    return _node_hash(_tree_hash(entries[:split]), _tree_hash(entries[split:]))
+    def append(self, leaf_hash: bytes) -> tuple[_MerkleFrontier, bytes, list[bytes]]:
+        """Compute the next frontier, root, and proof for the new rightmost leaf."""
 
+        path = list(reversed(self.subtrees))
+        joined = leaf_hash
+        merge_count = 0
+        remaining_size = self.size
+        # Each trailing 1 in the old size identifies an equal-sized left subtree.
+        while remaining_size & 1:
+            joined = _node_hash(path[merge_count], joined)
+            remaining_size >>= 1
+            merge_count += 1
 
-def _inclusion_path(entries: list[bytes], index: int) -> list[bytes]:
-    if not 0 <= index < len(entries):
-        raise SCITTError("leaf index is outside the transparency log")
-    if len(entries) == 1:
-        return []
-    split = _split(len(entries))
-    if index < split:
-        return _inclusion_path(entries[:split], index) + [_tree_hash(entries[split:])]
-    return _inclusion_path(entries[split:], index - split) + [_tree_hash(entries[:split])]
+        keep = len(self.subtrees) - merge_count
+        frontier = _MerkleFrontier(self.size + 1, (*self.subtrees[:keep], joined))
+        root = joined
+        for sibling in path[merge_count:]:
+            root = _node_hash(sibling, root)
+        return frontier, root, path
 
 
 def _root_from_inclusion(
@@ -201,7 +203,7 @@ class RFC9162TransparencyService:
         self.statement_verifier = statement_verifier
         self.max_entries = max_entries
         self.max_attached_receipts = max_attached_receipts
-        self._entries: list[bytes] = []
+        self._tree = _MerkleFrontier()
         self._lock = Lock()
 
     @property
@@ -216,31 +218,34 @@ class RFC9162TransparencyService:
 
     def _register(self, signed_statement: bytes, *, attach: bool) -> bytes:
         max_bytes = self.statement_verifier.max_statement_bytes
+        _check_statement_bytes(signed_statement, max_bytes)
+        verified = self.statement_verifier.verify(signed_statement)
+        if not verified.statement_valid:
+            raise SCITTError("transparency service rejected invalid signed statement")
         statement = _signed_entry(
             signed_statement, max_bytes=max_bytes, max_receipts=self.max_attached_receipts
         )
         if attach and len(statement.receipts) >= self.max_attached_receipts:
             raise SCITTError("statement exceeds configured attached receipt limit")
-        verified = self.statement_verifier.verify(statement.entry, expected_subject=statement.subject)
-        if not verified.statement_valid:
-            raise SCITTError("transparency service rejected invalid signed statement")
+        leaf = _leaf_hash(statement.entry)
         with self._lock:
-            if len(self._entries) >= self.max_entries:
+            if self._tree.size >= self.max_entries:
                 raise SCITTError("transparency service entry limit reached")
-            entries = [*self._entries, statement.entry]
-            result = self._issue_receipt(entries, statement.subject)
+            tree, root, path = self._tree.append(leaf)
+            result = self._issue_receipt(
+                tree_size=tree.size, root=root, path=path, subject=statement.subject
+            )
             if attach:
                 statement.envelope[1][COSE_HEADER_RECEIPTS] = [*statement.receipts, result]
                 result = _encode(_CBORTag(COSE_SIGN1_TAG, statement.envelope))
                 _check_statement_bytes(result, max_bytes)
-            self._entries.append(statement.entry)
+            self._tree = tree
         return result
 
-    def _issue_receipt(self, entries: list[bytes], subject: str) -> bytes:
-        tree_size = len(entries)
+    def _issue_receipt(
+        self, *, tree_size: int, root: bytes, path: list[bytes], subject: str
+    ) -> bytes:
         leaf_index = tree_size - 1
-        path = _inclusion_path(entries, leaf_index)
-        root = _tree_hash(entries)
         protected = _encode(
             {
                 COSE_HEADER_ALG: COSE_ALG_EDDSA,

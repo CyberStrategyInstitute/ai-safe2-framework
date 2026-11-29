@@ -59,7 +59,9 @@ the exact Signed Statement and returns an RFC 9942 inclusion receipt. The
 the RFC 9162 Merkle proof and trusted service signature. By default it accepts
 statement envelopes up to 1,200,000 bytes and at most 16 attached receipts.
 Registration uses the statement verifier's envelope limit and defaults to
-the same receipt count. Production assurance requires a durable,
+the same receipt count. The reference log caches Merkle subtree hashes.
+Keep the signed statement and receipt for later verification.
+Production assurance requires a durable,
 independently operated service and protected keys.
 
 ## Quick Example

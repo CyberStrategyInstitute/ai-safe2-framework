@@ -192,6 +192,11 @@ before decoding and default to at most 16 attached receipts per statement.
 The reference log reports `REFERENCE` assurance even with a deployment-grade
 signing adapter.
 
+Registration checks the original statement before clearing its unprotected
+header for the log. The log keeps the entry count and complete Merkle subtree
+hashes in memory. Retain the signed statement and receipt together for later
+verification.
+
 The reference log does not provide durable storage, authenticated remote
 registration, split-view detection, consistency proofs, service discovery,
 monitoring, or independent operation. Deployments need those controls before
