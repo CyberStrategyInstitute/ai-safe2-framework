@@ -109,6 +109,13 @@ def test_platform_without_dir_fd_uses_a_safe_fallback(tmp_path: Path, monkeypatc
     target = tmp_path / "new" / "out.json"
     monkeypatch.setattr(secure_io, "_DIR_FD_IO", False)
     if os.name == "nt":
+        real_link = os.link
+
+        def windows_link_without_unsupported_keywords(source, destination, **kwargs) -> None:
+            assert kwargs == {}
+            real_link(source, destination)
+
+        monkeypatch.setattr(os, "link", windows_link_without_unsupported_keywords)
         write_new_atomic(target, b"payload")
         assert read_regular_bounded(target, limit=7) == b"payload"
     else:

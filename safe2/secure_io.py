@@ -223,7 +223,18 @@ def write_new_atomic(
             finally:
                 os.close(descriptor)
             try:
-                os.link(staged, destination, src_dir_fd=dir_fd, dst_dir_fd=dir_fd, follow_symlinks=dir_fd is None)
+                if dir_fd is None:
+                    # Windows has no directory-relative link operation. Python 3.14 also
+                    # rejects the otherwise redundant follow_symlinks=True keyword here.
+                    os.link(staged, destination)
+                else:
+                    os.link(
+                        staged,
+                        destination,
+                        src_dir_fd=dir_fd,
+                        dst_dir_fd=dir_fd,
+                        follow_symlinks=False,
+                    )
             except FileExistsError as exc:
                 raise FileExistsError(f"output already exists: {path}") from exc
             published = True
