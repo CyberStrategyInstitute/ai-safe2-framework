@@ -197,7 +197,7 @@ class StubServer:
                     }
                     body = json.dumps(envelope).encode()
                     if "text/event-stream" in stub.content_type:
-                        prefix = "data: keep-alive\n\n" if b"data: keep-alive" in stub.body else ""
+                        prefix = ": keep-alive\n\n" if b": keep-alive" in stub.body else ""
                         body = f"{prefix}event: message\ndata: {body.decode()}\n\n".encode()
                 self.send_response(stub.status)
                 self.send_header("Content-Type", stub.content_type)

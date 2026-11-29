@@ -136,10 +136,32 @@ def test_a_non_json_event_frame_before_the_reply_is_skipped(project: Path, tmp_p
     with StubServer() as stub:
         stub.reply_success(SUCCESS)
         stub.content_type = "text/event-stream"
-        stub.body = b"data: keep-alive\n\n"
+        stub.body = b": keep-alive\n\n"
         result, _ = run(project, tmp_path, stub, monkeypatch)
     assert result.exit_code == 0, result.output
     assert "Snapshot: snap_abc123" in result.output
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b'data: {"jsonrpc":\n\n'
+        b'data: {"jsonrpc":"2.0","id":1,"result":{}}\n\n',
+        b'data: {"jsonrpc":"2.0","id":1,"result":{}}\n\n'
+        b'data: {"jsonrpc":\n\n',
+        b'data: {"jsonrpc":"2.0","id":1,"result":{}',
+    ],
+)
+def test_malformed_or_truncated_data_event_invalidates_the_whole_stream(payload: bytes) -> None:
+    outcome = post_module._interpret(200, "text/event-stream", payload, TARVIN_KEY, _SUBMITTED_MANIFEST)
+    assert outcome.status == "bad_response"
+
+
+def test_sse_comment_and_empty_keep_alive_events_are_ignored() -> None:
+    envelope = json.dumps({"jsonrpc": "2.0", "id": 1, "result": _GOOD_RESULT})
+    payload = f": keep-alive\n\n\n\ndata: {envelope}\n\n".encode()
+    outcome = post_module._interpret(200, "text/event-stream", payload, TARVIN_KEY, _SUBMITTED_MANIFEST)
+    assert outcome.status == "ok"
 
 
 def test_server_access_required_prints_the_url_exits_nonzero_and_does_not_retry(

@@ -250,11 +250,7 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
             def consume_event() -> None:
                 if not data_lines:
                     return
-                try:
-                    message = strict_json_loads("\n".join(data_lines))
-                except json.JSONDecodeError:
-                    data_lines.clear()
-                    return  # a keep-alive or comment frame is not the reply
+                message = strict_json_loads("\n".join(data_lines))
                 data_lines.clear()
                 if accept(message):
                     replies.append(message)
