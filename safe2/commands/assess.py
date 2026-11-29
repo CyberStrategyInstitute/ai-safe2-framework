@@ -121,7 +121,7 @@ def assess_command(
             try:
                 key = require_key(dict(os.environ), post_target)
             except PostError as exc:
-                raise click.ClickException(str(exc)) from exc
+                raise click.ClickException(_terminal_text(exc)) from exc
     elif manifest_out is not None or post or post_target != "production":
         raise click.UsageError("--manifest-out, --post, and a staging --post-target require --manifest")
     try:
@@ -136,7 +136,7 @@ def assess_command(
             manifest_out=manifest_out,
         )
     except (AssessmentError, OSError, ValueError) as exc:
-        raise click.ClickException(str(exc)) from exc
+        raise click.ClickException(_terminal_text(exc)) from exc
 
     produced: ManifestArtifact | None = result.pop("manifest_artifact", None)
     manifest_error = result.pop("manifest_error", None)

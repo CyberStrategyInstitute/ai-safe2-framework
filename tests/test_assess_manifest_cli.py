@@ -688,6 +688,27 @@ def test_a_collection_error_never_prints_control_or_format_characters_from_a_pat
     assert any(escape in message for escape in ("\\u", "\\x", "\\n"))  # escaped visibly, not dropped
 
 
+def test_duplicate_key_recovery_error_with_hostile_path_is_encoded_at_cli_boundary(
+    project: Path, tmp_path: Path, monkeypatch
+) -> None:
+    from safe2.manifest.collect import parse_json_object
+
+    hostile = "agent\n::workflow-command\x1b[31m"
+
+    def failing(*args, **kwargs):
+        parse_json_object(b'{"tools": 1, "tools": 2}', hostile)
+
+    monkeypatch.setattr("safe2.commands.assess.run_assessment", failing)
+    result = CliRunner().invoke(
+        cli, ["assess", str(project), "--manifest", *CONSENT, "--no-wsl", "--output-dir", str(tmp_path / "out")]
+    )
+    assert result.exit_code == 1
+    message = next(line for line in result.output.splitlines() if "not a valid JSON object" in line)
+    assert "agent\\n::workflow-command\\x1b[31m" in message
+    assert "\x1b" not in result.output
+    assert not any(line.startswith("::workflow-command") for line in result.output.splitlines())
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows file names cannot hold control characters")
 def test_a_hostile_agent_file_name_is_escaped_in_the_real_collection_error(project: Path, tmp_path: Path) -> None:
     agents = project / ".claude" / "agents"
