@@ -5,31 +5,36 @@
 > release, deployment, exception, completion, or risk-acceptance authority. It is not a
 > `safe2 dev receipt`.
 
-## 0. Current coordinated status (code head `512a3ee`)
+## 0. Current coordinated status (last code revision `fc46b5e`)
 
 This page preserves older revision-bound development rounds below. Current coordinated framework
 evidence is bound to the exact full code/test head
-`512a3ee953a3d467d8e7e158f804f700f495f952`. The record-only documentation commit is separate;
-no test result below is attributed to that later documentation commit.
+`fc46b5ef03f91691b382c532b4b0038702312c86`, produced after the M1 fix. This is the last
+code revision assessed here. The record-only documentation commit is separate and later;
+it does not change the code revision or any code result below.
 
-- [CI run 46147625141](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625141),
-  [CLI release qualification run 46147625134](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625134),
-  [security gates run 46147625135](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625135),
-  and [framework consistency run 46147625157](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625157)
-  all report this exact head and completed successfully. The PR check snapshot for this head
-  reported 39 passes and 3 skips; skipped advisory scans are not treated as substantive review or
-  approval.
+- M1 red/green evidence: at baseline `1cbe99e`, the valid external-record case passed but six
+  resealed metadata-tampering cases returned `valid`; at the last code revision, the focused
+  command `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q tests/test_evidence_manifest.py -k 'external_manifest_record' -rs`
+  produced **7 passed, 22 deselected**.
+- The focused manifest command
+  `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q tests/test_evidence_manifest.py tests/test_assess_manifest_*.py -rs`
+  produced **1,198 passed**.
 - The required local Linux full suite was run as
   `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs tests/ scanner/tests/` and
-  produced **2,401 passed, 8 skipped**.
-- The exact-head hosted clean-wheel matrix passed on Windows, macOS, and Linux for Python 3.11
-  and 3.14.
+  produced **2,442 passed, 8 skipped**. The eight skips are the tracked Windows-device and
+  symlinked-venv limitations reported by pytest.
+- `PATH="$PWD/.venv/bin:$PATH" .venv/bin/ruff check safe2/evidence/manifest.py tests/test_evidence_manifest.py`,
+  changed-scope `mypy` on those same files, and `git diff --check` passed.
 - Repository-wide `mypy safe2` is **not green** at this head: it reports 12 pre-existing errors in
-  9 untouched files. This documentation-only update makes no repository-wide typecheck pass claim.
+  9 untouched files. No repository-wide typecheck pass is claimed.
+- Hosted checks for this newly pushed code revision are not claimed in this local record until
+  they are observed through the PR checks. Skipped advisory scans are not substantive review or
+  approval.
 - Tarvin staging and live-post evidence was **not re-run at this head**. The retained acceptance
   record names framework `b33bf53f9b0240391f1e66f680f9aac2a235b1fd`, validated implementation
   `aedcfd330989bc27d5364b3dc2459534ebe758c5`, and its separate Tarvin deployment; it is not
-  evidence for `512a3ee`.
+  evidence for `fc46b5e`.
 
 ### Historical coordinated status: code head `d9e6aa9`
 

@@ -12,7 +12,7 @@
 |---|---|
 | Subject | PR #430, branch `csi/safe2-assess-pro` |
 | Base | `origin/main` = `3dd7ecc8bc0f19a0c737f01a91b9bde68d0a20d3` (fetched 2026-11-15; the branch is linear on it, so it is also the merge base) |
-| Diff reviewed | `git diff origin/main...8d52acb` (the complete PR diff at the round 6 code head), including tests-first commit `b3d6e2d` and fix commits `921bcad`, `e486a26`, and `8d52acb` |
+| Diff reviewed | **Historical round-6 review:** `git diff origin/main...8d52acb` (the complete PR diff at that code head), including tests-first commit `b3d6e2d` and fix commits `921bcad`, `e486a26`, and `8d52acb` |
 | Plane | `agent-to-tool` (local file collection) plus one opt-in outbound request to a hosted endpoint. Evidence from one plane does not validate another. |
 
 How each file was reviewed. "Read" means read in full or, for existing files, every changed hunk
@@ -29,6 +29,37 @@ How each file was reviewed. "Read" means read in full or, for existing files, ev
   settings, and secret-pattern timing on 2 MB single lines (worst case about 1 s, linear).
 - Not done: independent line-by-line review by a human, fuzzing of the frontmatter reader, dynamic testing against the hosted service, a dependency audit, an
   installed-wheel run, independent review.
+
+## Current code review refresh (last code revision `fc46b5e`)
+
+This refresh is bound to full code SHA
+`fc46b5ef03f91691b382c532b4b0038702312c86`, produced after the M1 fix. It is the last code
+revision assessed here; the later documentation-only commit does not change the code. This is a
+BOT-DRAFTED self-review, not independent human review, signing, production acceptance, merge
+approval, or a conformance claim.
+
+- Strict SSE handling remains fail-closed: multiline `data:` event fields are joined before JSON
+  decoding, while comments and empty keep-alives remain accepted; malformed or truncated events
+  produce `bad_response`. The existing SSE regression tests pass in the full suite.
+- Bundle verification still checks receipt integrity, external-manifest contract, and the bounded
+  external byte digest. M1 now also recomputes the complete external artifact record from those
+  same bounded bytes, preserves the absolute display path, and rejects any record mismatch. The
+  valid external-record test and tampering cases for `bytes`, `status`, `schema_version`,
+  `structural_validation`, `validation_error_count`, and `integrity_verification` pass after the
+  run-manifest summary and seal are recomputed.
+- CLI terminal encoding remains enforced at the exception boundaries for hostile paths, newlines,
+  workflow-command text, and terminal escapes. The existing CLI regression tests pass; M1 does not
+  alter this boundary.
+- Current validation was observed with `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q
+  tests/test_evidence_manifest.py -k 'external_manifest_record' -rs` (**7 passed, 22 deselected**),
+  the focused manifest suite (**1,198 passed**), and the required full suite (**2,442 passed, 8
+  skipped**). Ruff, changed-scope mypy, and `git diff --check` also passed. Repository-wide mypy
+  remains non-green with 12 pre-existing errors in 9 untouched files.
+
+No additional Critical, High, or Medium code finding was identified in this bot-drafted refresh.
+Open asks remain: independent human review, named review of `manifest-heuristics-v1.json`
+(`draft-unreviewed`), human design approval, manifest signing/key custody, hosted production
+acceptance, and the final revision-bound development receipt.
 
 Dimensions: **IV** input validation, **PH** path handling, **NT** network/TLS, **DS**
 deserialization, **SP** subprocess/exec, **SC** secret handling, **FM** failure modes.

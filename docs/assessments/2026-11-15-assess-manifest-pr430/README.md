@@ -16,19 +16,21 @@
 | Owner of Record decision | _(blank: for Vincent to fill in)_ |
 | Decision date | _(blank)_ |
 
-## Current release-qualification status (code head `512a3ee`)
+## Current release-qualification status (last code revision `fc46b5e`)
 
 This entry documents the exact full code head
-`512a3ee953a3d467d8e7e158f804f700f495f952`. The documentation commit that records this
-entry is intentionally separate from that tested code head. Hosted run head SHAs were verified
-with `gh run view`; the PR check snapshot for this exact head reported 39 passes and 3 skips.
+`fc46b5ef03f91691b382c532b4b0038702312c86`, produced after M1. This is the last code revision
+assessed here. The documentation commit that records this entry is intentionally separate and
+later; it does not change that code revision. Hosted results for this newly pushed code revision
+are not claimed until observed through the PR checks.
 
-| Gate | Evidence bound to `512a3ee953a3d467d8e7e158f804f700f495f952` |
+| Gate | Evidence bound to `fc46b5ef03f91691b382c532b4b0038702312c86` |
 |---|---|
-| Framework hosted suite | **PASS:** [CI run 46147625141](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625141) completed successfully for this head; the required local Linux suite was **2,401 passed, 8 skipped** with `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs tests/ scanner/tests/` |
-| Installed wheel | **PASS:** [CLI release qualification run 46147625134](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625134) passed clean-wheel checks on Windows, macOS, and Linux for Python 3.11 and 3.14 |
-| Security and consistency | **PASS:** [security gates run 46147625135](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625135) and [framework consistency run 46147625157](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/46147625157) passed; the exact-head PR checks also show the documentation, schema, NEXUS, MCP, CodeQL, and advisory-review results |
-| Repository-wide typecheck | **NOT GREEN:** `mypy safe2` reports 12 pre-existing errors in 9 untouched files; this documentation-only update makes no typecheck pass claim |
+| Framework local suite | **PASS:** `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs tests/ scanner/tests/` produced **2,442 passed, 8 skipped**; the eight skips are tracked platform limitations |
+| External-record regression | **PASS:** the valid external record and six resealed tampering cases produced **7 passed, 22 deselected**; the baseline red result is recorded in [development-evidence.md](development-evidence.md) section 0 |
+| Changed-scope lint/typecheck | **PASS:** Ruff and mypy passed for `safe2/evidence/manifest.py` and `tests/test_evidence_manifest.py`; `git diff --check` passed |
+| Repository-wide typecheck | **NOT GREEN:** `mypy safe2` reports 12 pre-existing errors in 9 untouched files; no repository-wide typecheck pass is claimed |
+| Hosted CI, installed wheel, security/consistency gates | **PENDING OBSERVATION:** no result for this newly pushed code revision is claimed in this local record |
 | Tarvin contract revision | **SEPARATE RECORD:** Tarvin PR #13 at `65531f68572928eddd243256f85b4e87668a81b7`; not evidence about this framework SHA |
 | Tarvin staging deployment | **NOT RE-RUN AT THIS HEAD:** the linked staging record names framework `b33bf53f9b0240391f1e66f680f9aac2a235b1fd` and validated implementation `aedcfd330989bc27d5364b3dc2459534ebe758c5` |
 | Live CLI manifest post | **NOT RE-RUN AT THIS HEAD:** see [staging-acceptance-2026-11-27.md](staging-acceptance-2026-11-27.md), which is bound to its named older revisions |
@@ -37,8 +39,15 @@ with `gh run view`; the PR check snapshot for this exact head reported 39 passes
 The current hosted and local results prove only the checks and behaviours observed for the
 listed inputs at the exact framework code head. The older staging record proves that its named
 deployed revisions accepted and classified one synthetic CLI manifest; it does not prove
-staging or production behavior for `512a3ee`, manifest provenance, heuristic correctness, or
+staging or production behavior for `fc46b5e`, manifest provenance, heuristic correctness, or
 results for a real customer repository.
+
+## Historical release-qualification record (code head `512a3ee`)
+
+The prior current section was bound to
+`512a3ee953a3d467d8e7e158f804f700f495f952` and is retained as historical evidence only. Its
+hosted CI, clean-wheel, security, and consistency results, and its **2,401 passed, 8 skipped**
+local suite, do not establish results for the later M1 code revision `fc46b5e`.
 
 ## Historical release-qualification record (code head `d9e6aa9`)
 
@@ -52,7 +61,7 @@ Those results remain valid only for `d9e6aa9`, not for the later code head docum
 The Tarvin staging acceptance was a separate, later integration record: its own file names
 framework `b33bf53f9b0240391f1e66f680f9aac2a235b1fd` and validated implementation
 `aedcfd330989bc27d5364b3dc2459534ebe758c5`. It must not be attributed to `d9e6aa9` or
-`512a3ee`.
+`512a3ee`; this is historical and not current status.
 
 ## 1. Security review of the PR diff (self-assessment)
 
@@ -124,11 +133,10 @@ Decision owner for rollback: _(blank: Owner of Record)_.
 ## 3. Test evidence
 
 Current, revision-bound results for exact code head
-`512a3ee953a3d467d8e7e158f804f700f495f952` are **2,401 passed and 8 skipped** in the
+`fc46b5ef03f91691b382c532b4b0038702312c86` are **2,442 passed and 8 skipped** in the
 required local suite and are detailed in [development-evidence.md](development-evidence.md)
-section 0. Hosted CI and clean-wheel results for that same code head are linked in the current
-release-qualification table above. The repository-wide typecheck remains non-green with the
-pre-existing errors listed there; no typecheck pass is claimed.
+section 0. The valid external record and six resealed tampering cases pass at that code head;
+the repository-wide typecheck remains non-green with the pre-existing errors listed there.
 
 The historical `d9e6aa9` counts and limitations remain in the historical record in
 [development-evidence.md](development-evidence.md), and must not be read as current results.
