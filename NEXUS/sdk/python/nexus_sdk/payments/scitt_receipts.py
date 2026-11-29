@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
-from typing import Protocol
+from threading import Lock
+from typing import Any, Protocol
 
 from nexus_sdk.payments.execution_plane import ComponentAssurance
 from nexus_sdk.payments.scitt import (
+    _DEFAULT_MAX_STATEMENT_BYTES,
+    _STATEMENT_HEADERS,
     COSE_ALG_EDDSA,
     COSE_HEADER_ALG,
     COSE_HEADER_CWT_CLAIMS,
@@ -26,8 +29,10 @@ from nexus_sdk.payments.scitt import (
     SCITTSigner,
     SCITTStatementVerifier,
     _CBORTag,
+    _check_statement_bytes,
     _Decoder,
     _encode,
+    _protected_headers,
     _signature_structure,
 )
 
@@ -42,12 +47,17 @@ COSE_HEADER_VDS = 395
 COSE_HEADER_VDP = 396
 RFC9162_SHA256 = 1
 RFC9162_INCLUSION_PROOF = -1
+_DEFAULT_MAX_ATTACHED_RECEIPTS = 16
+_RECEIPT_HEADERS = frozenset(
+    {COSE_HEADER_ALG, COSE_HEADER_KID, COSE_HEADER_VDS, COSE_HEADER_CWT_CLAIMS}
+)
 
 
 class TransparencyRegistrationClient(Protocol):
     """Registration boundary for an external transparency service adapter."""
 
-    assurance: ComponentAssurance
+    @property
+    def assurance(self) -> ComponentAssurance: ...
 
     def register(self, signed_statement: bytes) -> bytes: ...
 
@@ -101,11 +111,11 @@ def _inclusion_path(entries: list[bytes], index: int) -> list[bytes]:
 
 
 def _root_from_inclusion(
-    entry: bytes, *, tree_size: int, leaf_index: int, path: list[bytes]
+    leaf_hash: bytes, *, tree_size: int, leaf_index: int, path: list[bytes]
 ) -> bytes:
     if tree_size <= 0 or not 0 <= leaf_index < tree_size:
         raise SCITTError("inclusion proof has invalid tree coordinates")
-    root = _leaf_hash(entry)
+    root = leaf_hash
     fn = leaf_index
     sn = tree_size - 1
     for sibling in path:
@@ -127,26 +137,38 @@ def _root_from_inclusion(
     return root
 
 
-def _signed_entry(encoded: bytes) -> tuple[bytes, str]:
+@dataclass(frozen=True)
+class _StatementEntry:
+    envelope: list[Any]
+    receipts: list[bytes]
+    entry: bytes
+    subject: str
+
+
+def _signed_entry(encoded: bytes, *, max_bytes: int, max_receipts: int) -> _StatementEntry:
+    _check_statement_bytes(encoded, max_bytes)
     decoded = _Decoder(encoded).decode()
     if not isinstance(decoded, _CBORTag) or decoded.tag != COSE_SIGN1_TAG:
         raise SCITTError("statement is not tagged COSE_Sign1")
     if not isinstance(decoded.value, list) or len(decoded.value) != 4:
         raise SCITTError("COSE_Sign1 must contain four elements")
     protected, unprotected, payload, signature = decoded.value
-    if not isinstance(unprotected, dict):
-        raise SCITTError("unprotected header must be a map")
-    receipts = unprotected.get(COSE_HEADER_RECEIPTS)
-    if receipts is not None and (
-        not isinstance(receipts, list) or not all(isinstance(item, bytes) for item in receipts)
-    ):
+    protected_map = _protected_headers(protected, unprotected, understood=_STATEMENT_HEADERS)
+    receipts = unprotected.get(COSE_HEADER_RECEIPTS, [])
+    if not isinstance(receipts, list) or not all(isinstance(item, bytes) for item in receipts):
         raise SCITTError("SCITT receipts header is malformed")
-    protected_map = _Decoder(protected).decode()
-    claims = protected_map.get(COSE_HEADER_CWT_CLAIMS) if isinstance(protected_map, dict) else None
+    if len(receipts) > max_receipts:
+        raise SCITTError("statement exceeds configured attached receipt limit")
+    if payload is not None and not isinstance(payload, bytes):
+        raise SCITTError("statement payload must be bytes or detached")
+    if not isinstance(signature, bytes) or not signature:
+        raise SCITTError("statement signature must be non-empty bytes")
+    claims = protected_map.get(COSE_HEADER_CWT_CLAIMS)
     subject = claims.get(CWT_CLAIM_SUBJECT) if isinstance(claims, dict) else None
     if not isinstance(subject, str) or not subject:
         raise SCITTError("protected subject claim is missing")
-    return _encode(_CBORTag(COSE_SIGN1_TAG, [protected, {}, payload, signature])), subject
+    entry = _encode(_CBORTag(COSE_SIGN1_TAG, [protected, {}, payload, signature]))
+    return _StatementEntry(decoded.value, receipts, entry, subject)
 
 
 class RFC9162TransparencyService:
@@ -163,6 +185,7 @@ class RFC9162TransparencyService:
         signer: SCITTSigner,
         statement_verifier: SCITTStatementVerifier,
         max_entries: int = 100_000,
+        max_attached_receipts: int = _DEFAULT_MAX_ATTACHED_RECEIPTS,
     ) -> None:
         if not service or not isinstance(service, str):
             raise SCITTError("transparency service identity is required")
@@ -170,31 +193,54 @@ class RFC9162TransparencyService:
             raise SCITTError("transparency service key_id must be non-empty bytes")
         if signer.algorithm != COSE_ALG_EDDSA or signer.assurance is ComponentAssurance.UNBOUND:
             raise SCITTError("transparency service signer must be bound EdDSA")
-        if max_entries <= 0:
-            raise SCITTError("max_entries must be positive")
+        if max_entries <= 0 or max_attached_receipts <= 0:
+            raise SCITTError("entry and attached receipt limits must be positive")
         self.service = service
         self.key_id = key_id
         self.signer = signer
         self.statement_verifier = statement_verifier
         self.max_entries = max_entries
+        self.max_attached_receipts = max_attached_receipts
         self._entries: list[bytes] = []
+        self._lock = Lock()
 
     @property
     def assurance(self) -> ComponentAssurance:
-        return self.signer.assurance
+        return ComponentAssurance.REFERENCE
 
     def register(self, signed_statement: bytes) -> bytes:
-        entry, subject = _signed_entry(signed_statement)
-        verified = self.statement_verifier.verify(entry, expected_subject=subject)
+        return self._register(signed_statement, attach=False)
+
+    def register_and_attach(self, signed_statement: bytes) -> bytes:
+        return self._register(signed_statement, attach=True)
+
+    def _register(self, signed_statement: bytes, *, attach: bool) -> bytes:
+        max_bytes = self.statement_verifier.max_statement_bytes
+        statement = _signed_entry(
+            signed_statement, max_bytes=max_bytes, max_receipts=self.max_attached_receipts
+        )
+        if attach and len(statement.receipts) >= self.max_attached_receipts:
+            raise SCITTError("statement exceeds configured attached receipt limit")
+        verified = self.statement_verifier.verify(statement.entry, expected_subject=statement.subject)
         if not verified.statement_valid:
             raise SCITTError("transparency service rejected invalid signed statement")
-        if len(self._entries) >= self.max_entries:
-            raise SCITTError("transparency service entry limit reached")
-        self._entries.append(entry)
-        leaf_index = len(self._entries) - 1
-        tree_size = len(self._entries)
-        path = _inclusion_path(self._entries, leaf_index)
-        root = _tree_hash(self._entries)
+        with self._lock:
+            if len(self._entries) >= self.max_entries:
+                raise SCITTError("transparency service entry limit reached")
+            entries = [*self._entries, statement.entry]
+            result = self._issue_receipt(entries, statement.subject)
+            if attach:
+                statement.envelope[1][COSE_HEADER_RECEIPTS] = [*statement.receipts, result]
+                result = _encode(_CBORTag(COSE_SIGN1_TAG, statement.envelope))
+                _check_statement_bytes(result, max_bytes)
+            self._entries.append(statement.entry)
+        return result
+
+    def _issue_receipt(self, entries: list[bytes], subject: str) -> bytes:
+        tree_size = len(entries)
+        leaf_index = tree_size - 1
+        path = _inclusion_path(entries, leaf_index)
+        root = _tree_hash(entries)
         protected = _encode(
             {
                 COSE_HEADER_ALG: COSE_ALG_EDDSA,
@@ -211,20 +257,6 @@ class RFC9162TransparencyService:
         signature = self.signer.sign(_signature_structure(protected, root))
         return _encode(_CBORTag(COSE_SIGN1_TAG, [protected, unprotected, None, signature]))
 
-    def register_and_attach(self, signed_statement: bytes) -> bytes:
-        receipt = self.register(signed_statement)
-        decoded = _Decoder(signed_statement).decode()
-        if not isinstance(decoded, _CBORTag) or not isinstance(decoded.value, list):
-            raise SCITTError("statement is not tagged COSE_Sign1")
-        unprotected = decoded.value[1]
-        if not isinstance(unprotected, dict):
-            raise SCITTError("unprotected header must be a map")
-        existing = unprotected.get(COSE_HEADER_RECEIPTS, [])
-        if not isinstance(existing, list) or not all(isinstance(item, bytes) for item in existing):
-            raise SCITTError("SCITT receipts header is malformed")
-        unprotected[COSE_HEADER_RECEIPTS] = [*existing, receipt]
-        return _encode(decoded)
-
 
 class SCITTReceiptVerifier:
     """Transparency Receipt Verifier (`SCITTReceiptVerifier`)."""
@@ -238,12 +270,16 @@ class SCITTReceiptVerifier:
         trusted_services: dict[tuple[str, bytes], SCITTSignatureVerifier],
         max_receipt_bytes: int = 262_144,
         max_tree_size: int = 10_000_000,
+        max_statement_bytes: int = _DEFAULT_MAX_STATEMENT_BYTES,
+        max_attached_receipts: int = _DEFAULT_MAX_ATTACHED_RECEIPTS,
     ) -> None:
-        if max_receipt_bytes <= 0 or max_tree_size <= 0:
+        if min(max_receipt_bytes, max_tree_size, max_statement_bytes, max_attached_receipts) <= 0:
             raise SCITTError("receipt limits must be positive")
         self.trusted_services = dict(trusted_services)
         self.max_receipt_bytes = max_receipt_bytes
         self.max_tree_size = max_tree_size
+        self.max_statement_bytes = max_statement_bytes
+        self.max_attached_receipts = max_attached_receipts
 
     def verify(
         self,
@@ -252,12 +288,36 @@ class SCITTReceiptVerifier:
         receipt: bytes,
         expected_subject: str | None = None,
     ) -> SCITTReceiptVerificationResult:
+        try:
+            statement = _signed_entry(
+                signed_statement,
+                max_bytes=self.max_statement_bytes,
+                max_receipts=self.max_attached_receipts,
+            )
+        except SCITTError as exc:
+            return SCITTReceiptVerificationResult(
+                False, None, None, None, None, None, None, (str(exc),)
+            )
+        return self._verify_receipt(
+            receipt,
+            leaf_hash=_leaf_hash(statement.entry),
+            statement_subject=statement.subject,
+            expected_subject=expected_subject,
+        )
+
+    def _verify_receipt(
+        self,
+        receipt: bytes,
+        *,
+        leaf_hash: bytes,
+        statement_subject: str,
+        expected_subject: str | None,
+    ) -> SCITTReceiptVerificationResult:
         problems: list[str] = []
         service = subject = None
         key_id = root = None
         tree_size = leaf_index = None
         try:
-            entry, statement_subject = _signed_entry(signed_statement)
             if expected_subject is not None and statement_subject != expected_subject:
                 raise SCITTError("statement subject does not match expected artifact")
             if not isinstance(receipt, bytes) or not receipt or len(receipt) > self.max_receipt_bytes:
@@ -274,12 +334,11 @@ class SCITTReceiptVerifier:
                 raise SCITTError("RFC 9162 receipt payload must be detached")
             if not isinstance(signature, bytes) or len(signature) != 64:
                 raise SCITTError("receipt signature is invalid")
-            protected_map = _Decoder(protected).decode()
-            if _encode(protected_map) != protected or not isinstance(protected_map, dict):
-                raise SCITTError("receipt protected header is not canonical")
+            protected_map = _protected_headers(protected, unprotected, understood=_RECEIPT_HEADERS)
             if protected_map.get(COSE_HEADER_ALG) != COSE_ALG_EDDSA:
                 problems.append("unsupported receipt signature algorithm")
-            if protected_map.get(COSE_HEADER_VDS) != RFC9162_SHA256:
+            vds = protected_map.get(COSE_HEADER_VDS)
+            if type(vds) is not int or vds != RFC9162_SHA256:
                 problems.append("unsupported receipt VDS algorithm")
             key_value = protected_map.get(COSE_HEADER_KID)
             key_id = key_value if isinstance(key_value, bytes) and key_value else None
@@ -305,7 +364,9 @@ class SCITTReceiptVerifier:
                 raise SCITTError("receipt tree size is invalid or exceeds configured limit")
             if not isinstance(leaf_index, int) or isinstance(leaf_index, bool) or not isinstance(path, list):
                 raise SCITTError("receipt inclusion coordinates are malformed")
-            root = _root_from_inclusion(entry, tree_size=tree_size, leaf_index=leaf_index, path=path)
+            root = _root_from_inclusion(
+                leaf_hash, tree_size=tree_size, leaf_index=leaf_index, path=path
+            )
             verifier = self.trusted_services.get((service, key_id)) if service and key_id else None
             if verifier is None:
                 problems.append("transparency service and key identifier are not trusted")
@@ -336,22 +397,20 @@ class SCITTReceiptVerifier:
     ) -> tuple[SCITTReceiptVerificationResult, ...]:
         """Verify every attached receipt without treating absence as success."""
 
-        decoded = _Decoder(transparent_statement).decode()
-        if not isinstance(decoded, _CBORTag) or decoded.tag != COSE_SIGN1_TAG:
-            raise SCITTError("statement is not tagged COSE_Sign1")
-        if not isinstance(decoded.value, list) or len(decoded.value) != 4:
-            raise SCITTError("COSE_Sign1 must contain four elements")
-        unprotected = decoded.value[1]
-        receipts = unprotected.get(COSE_HEADER_RECEIPTS) if isinstance(unprotected, dict) else None
-        if not isinstance(receipts, list) or not receipts:
+        statement = _signed_entry(
+            transparent_statement,
+            max_bytes=self.max_statement_bytes,
+            max_receipts=self.max_attached_receipts,
+        )
+        if not statement.receipts:
             raise SCITTError("transparent statement has no attached receipts")
-        if not all(isinstance(receipt, bytes) for receipt in receipts):
-            raise SCITTError("SCITT receipts header is malformed")
+        leaf_hash = _leaf_hash(statement.entry)
         return tuple(
-            self.verify(
-                signed_statement=transparent_statement,
-                receipt=receipt,
+            self._verify_receipt(
+                receipt,
+                leaf_hash=leaf_hash,
+                statement_subject=statement.subject,
                 expected_subject=expected_subject,
             )
-            for receipt in receipts
+            for receipt in statement.receipts
         )

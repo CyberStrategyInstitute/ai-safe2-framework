@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from nexus_sdk.payments import scitt_receipts
 from nexus_sdk.payments.execution_plane import ComponentAssurance
 from nexus_sdk.payments.scitt import (
     COSE_HEADER_RECEIPTS,
@@ -13,11 +14,13 @@ from nexus_sdk.payments.scitt import (
     _CBORTag,
     _Decoder,
     _encode,
+    _signature_structure,
 )
 from nexus_sdk.payments.scitt_receipts import (
     RFC9162TransparencyService,
     SCITTReceiptVerifier,
     _inclusion_path,
+    _leaf_hash,
     _root_from_inclusion,
     _tree_hash,
 )
@@ -178,13 +181,100 @@ def test_attached_verification_refuses_missing_receipts(transparency_stack) -> N
         receipt_verifier.verify_attached(_issue(issuer).encoded)
 
 
+@pytest.mark.parametrize("critical, valid", [([395], True), ([], False), ([99], False)])
+def test_receipt_enforces_critical_headers(transparency_stack, critical, valid) -> None:
+    issuer, _, service, verifier = transparency_stack
+    statement = _issue(issuer).encoded
+    decoded = _Decoder(service.register(statement)).decode()
+    headers = _Decoder(decoded.value[0]).decode()
+    headers[2] = critical
+    decoded.value[0] = _encode(headers)
+    decoded.value[3] = service.signer.sign(
+        _signature_structure(decoded.value[0], _tree_hash([statement]))
+    )
+
+    assert verifier.verify(signed_statement=statement, receipt=_encode(decoded)).verified is valid
+
+
+def test_statement_byte_limit_precedes_decoding(transparency_stack) -> None:
+    _, statement_verifier, service, _ = transparency_stack
+    statement_verifier.max_statement_bytes = 4
+    verifier = SCITTReceiptVerifier(trusted_services={}, max_statement_bytes=4)
+    oversized = bytes(5)
+
+    with pytest.raises(SCITTError, match="statement exceeds configured size limit"):
+        service.register(oversized)
+    with pytest.raises(SCITTError, match="statement exceeds configured size limit"):
+        verifier.verify_attached(oversized)
+    result = verifier.verify(signed_statement=oversized, receipt=b"receipt")
+    assert result.problems == ("statement exceeds configured size limit",)
+
+
+def test_attached_receipt_cap_applies_before_registration(transparency_stack) -> None:
+    issuer, _, service, verifier = transparency_stack
+    service.max_attached_receipts = 1
+    statement = _issue(issuer).encoded
+    transparent = service.register_and_attach(statement)
+
+    with pytest.raises(SCITTError, match="attached receipt limit"):
+        service.register_and_attach(transparent)
+
+    result = verifier.verify(signed_statement=statement, receipt=service.register(statement))
+    assert result.verified and result.tree_size == 2
+    decoded = _Decoder(transparent).decode()
+    decoded.value[1][COSE_HEADER_RECEIPTS] *= 2
+    limited = SCITTReceiptVerifier(
+        trusted_services=verifier.trusted_services, max_attached_receipts=1
+    )
+    with pytest.raises(SCITTError, match="attached receipt limit"):
+        limited.verify_attached(_encode(decoded))
+
+
+def test_reference_service_does_not_inherit_deployment_assurance(transparency_stack) -> None:
+    _, _, service, _ = transparency_stack
+    service.signer.assurance = ComponentAssurance.DEPLOYMENT
+
+    assert service.assurance is ComponentAssurance.REFERENCE
+
+
+def test_attached_verification_reuses_the_statement_parse(transparency_stack, monkeypatch) -> None:
+    issuer, _, service, verifier = transparency_stack
+    statement = _issue(issuer).encoded
+    first = service.register_and_attach(statement)
+    second = service.register_and_attach(first)
+    parse_statement = scitt_receipts._signed_entry
+    parsed = []
+
+    def record_parse(encoded, **limits):
+        parsed.append(encoded)
+        return parse_statement(encoded, **limits)
+
+    monkeypatch.setattr(scitt_receipts, "_signed_entry", record_parse)
+
+    results = verifier.verify_attached(second)
+    assert [result.tree_size for result in results if result.verified] == [1, 2]
+    assert parsed == [second]
+
+
+def test_oversized_attachment_output_leaves_log_unchanged(transparency_stack) -> None:
+    issuer, statement_verifier, service, verifier = transparency_stack
+    statement = _issue(issuer).encoded
+    statement_verifier.max_statement_bytes = len(statement)
+
+    with pytest.raises(SCITTError, match="statement exceeds configured size limit"):
+        service.register_and_attach(statement)
+
+    result = verifier.verify(signed_statement=statement, receipt=service.register(statement))
+    assert result.verified and result.tree_size == 1
+
+
 def test_rfc9162_proofs_cover_every_leaf_position() -> None:
     for tree_size in range(1, 33):
         entries = [f"entry-{index}".encode() for index in range(tree_size)]
         expected_root = _tree_hash(entries)
         for leaf_index, entry in enumerate(entries):
             assert _root_from_inclusion(
-                entry,
+                _leaf_hash(entry),
                 tree_size=tree_size,
                 leaf_index=leaf_index,
                 path=_inclusion_path(entries, leaf_index),
@@ -194,5 +284,5 @@ def test_rfc9162_proofs_cover_every_leaf_position() -> None:
 def test_rfc9162_proof_rejects_trailing_hashes() -> None:
     with pytest.raises(SCITTError, match="trailing hashes"):
         _root_from_inclusion(
-            b"entry", tree_size=1, leaf_index=0, path=[b"x" * 32]
+            _leaf_hash(b"entry"), tree_size=1, leaf_index=0, path=[b"x" * 32]
         )

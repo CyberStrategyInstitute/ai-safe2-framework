@@ -53,6 +53,9 @@ Found by the four-area battery in `tests/battery/`. Assessment record:
 
 ### Fixed
 
+- Enforces COSE critical headers for SCITT statements and receipts, bounds
+  statement size and attached receipt count, and keeps the in-memory log at
+  reference assurance regardless of the signing adapter.
 - Repairs the Compose gateway build context and SDK packaging-root installation,
   declares the FastAPI runtime, and adds image-build and health smoke coverage
   in CI for issue #416.

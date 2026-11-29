@@ -186,6 +186,12 @@ then verifies the trusted service signature. A receipt attached under COSE
 header `394` becomes a Transparent Statement without changing the issuer's
 signature.
 
+The verifiers reject malformed or unsupported COSE critical headers.
+Registration and receipt verification check the statement envelope size
+before decoding and default to at most 16 attached receipts per statement.
+The reference log reports `REFERENCE` assurance even with a deployment-grade
+signing adapter.
+
 The reference log does not provide durable storage, authenticated remote
 registration, split-view detection, consistency proofs, service discovery,
 monitoring, or independent operation. Deployments need those controls before

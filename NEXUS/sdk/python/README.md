@@ -56,8 +56,11 @@ The **Transparency Registration Service**, technically
 `RFC9162TransparencyService`, is an in-memory reference service that registers
 the exact Signed Statement and returns an RFC 9942 inclusion receipt. The
 **Transparency Receipt Verifier**, technically `SCITTReceiptVerifier`, verifies
-the RFC 9162 Merkle proof and trusted service signature. Production assurance
-requires a durable, independently operated service and protected keys.
+the RFC 9162 Merkle proof and trusted service signature. By default it accepts
+statement envelopes up to 1,200,000 bytes and at most 16 attached receipts.
+Registration uses the statement verifier's envelope limit and defaults to
+the same receipt count. Production assurance requires a durable,
+independently operated service and protected keys.
 
 ## Quick Example
 
