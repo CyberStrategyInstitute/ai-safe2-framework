@@ -13,13 +13,14 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from safe2.aism.ingest import create_assessment
 from safe2.challenge.adapters import example_source, import_source
+from safe2.challenge.bundle import quickstart
 from safe2.challenge.compare import compare_runs
 from safe2.challenge.integrity import seal, sign_run
 from safe2.challenge.io import parse_json, read_json, write_json
 from safe2.challenge.model import validate_run, verify_comparison, verify_run
 from safe2.challenge.runner import run_challenge
 from safe2.contracts import validate_artifact
-from safe2.evidence.manifest import create_manifest
+from safe2.evidence.manifest import _canonical_digest, create_manifest, verify_manifest
 
 
 @pytest.fixture
@@ -136,6 +137,41 @@ def test_manifest_and_aism_keep_scope_and_reject_tampering(run, tmp_path):
     assert create_manifest((path,), subject_id="fixture")["summary"]["invalid"] == 1
     with pytest.raises(ValueError):
         create_assessment([run], subject_id="fixture", subject_name="Test fixture")
+
+
+@pytest.mark.parametrize("artifact_kind", ["run", "comparison", "bundle"])
+def test_challenge_artifacts_round_trip_through_run_manifest(run, tmp_path, artifact_kind):
+    if artifact_kind == "run":
+        artifact_path = tmp_path / "run.json"
+        write_json(artifact_path, run)
+    elif artifact_kind == "comparison":
+        artifact_path = tmp_path / "comparison.json"
+        comparison = compare_runs(run, import_source(example_source(), "tenir"))
+        write_json(artifact_path, comparison)
+    else:
+        bundle_path = tmp_path / "bundle"
+        quickstart(bundle_path)
+        artifact_path = bundle_path / "bundle.json"
+
+    manifest = create_manifest((artifact_path,), subject_id="fixture")
+    assert validate_artifact("run-manifest-v1", manifest) == []
+    assert verify_manifest(manifest) == "valid"
+
+
+@pytest.mark.parametrize("mutation", ["unexpected", "ill_typed"])
+def test_challenge_verification_is_closed_and_typed(run, tmp_path, mutation):
+    artifact_path = tmp_path / "run.json"
+    write_json(artifact_path, run)
+    manifest = create_manifest((artifact_path,), subject_id="fixture")
+    verification = manifest["artifacts"][0]["challenge_verification"]
+    if mutation == "unexpected":
+        verification["unexpected"] = True
+    else:
+        verification["valid"] = "true"
+    manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
+
+    assert validate_artifact("run-manifest-v1", manifest)
+    assert verify_manifest(manifest) == "invalid"
 
 
 def test_comparison_revalidation_rejects_resealed_scores(run):

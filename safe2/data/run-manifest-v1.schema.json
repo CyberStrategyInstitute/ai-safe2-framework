@@ -30,9 +30,54 @@
           "structural_validation": {"enum": ["valid", "invalid", "not_available"]},
           "validation_error_count": {"type": "integer", "minimum": 0},
           "integrity_verification": {"enum": ["valid", "invalid", "not_present", "not_applicable"]},
-          "error": {"type": "string"}
+          "error": {"type": "string"},
+          "challenge_verification": {
+            "oneOf": [
+              {"$ref": "#/$defs/challengeRunVerification"},
+              {"$ref": "#/$defs/challengeComparisonVerification"},
+              {"$ref": "#/$defs/challengeBundleVerification"}
+            ]
+          }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {"properties": {"schema_version": {"const": "safe2.challenge-run.v1"}}, "required": ["schema_version"]},
+            "then": {
+              "required": ["challenge_verification"],
+              "properties": {"challenge_verification": {"$ref": "#/$defs/challengeRunVerification"}}
+            }
+          },
+          {
+            "if": {"properties": {"schema_version": {"const": "safe2.challenge-comparison.v1"}}, "required": ["schema_version"]},
+            "then": {
+              "required": ["challenge_verification"],
+              "properties": {"challenge_verification": {"$ref": "#/$defs/challengeComparisonVerification"}}
+            }
+          },
+          {
+            "if": {"properties": {"schema_version": {"const": "safe2.challenge-bundle.v1"}}, "required": ["schema_version"]},
+            "then": {
+              "required": ["challenge_verification"],
+              "properties": {"challenge_verification": {"$ref": "#/$defs/challengeBundleVerification"}}
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "schema_version": {
+                  "enum": [
+                    "safe2.challenge-run.v1",
+                    "safe2.challenge-comparison.v1",
+                    "safe2.challenge-bundle.v1"
+                  ]
+                }
+              },
+              "required": ["schema_version"]
+            },
+            "else": {"not": {"required": ["challenge_verification"]}}
+          }
+        ]
       }
     },
     "summary": {
@@ -48,6 +93,54 @@
     "decision_scope": {"const": "evidence_inventory_only"},
     "limitations": {"type": "array", "items": {"type": "string"}},
     "integrity_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "$defs": {
+    "challengeRunVerification": {
+      "type": "object",
+      "required": ["valid", "errors", "signature_status"],
+      "properties": {
+        "valid": {"type": "boolean"},
+        "errors": {"type": "array", "items": {"type": "string"}},
+        "signature_status": {"enum": ["not_checked", "not_present", "unverified_no_trusted_key", "invalid", "valid_trusted_key"]}
+      },
+      "additionalProperties": false
+    },
+    "challengeComparisonVerification": {
+      "type": "object",
+      "required": ["valid", "errors", "source_revalidation"],
+      "properties": {
+        "valid": {"type": "boolean"},
+        "errors": {"type": "array", "items": {"type": "string"}},
+        "source_revalidation": {"enum": ["performed", "not_performed"]}
+      },
+      "additionalProperties": false
+    },
+    "challengeBundleVerification": {
+      "type": "object",
+      "required": ["schema_version", "valid", "manifest_sha256", "checks", "trust_basis", "independent_replication", "live_agent_validation"],
+      "properties": {
+        "schema_version": {"const": "safe2.challenge-bundle-verification.v1"},
+        "valid": {"type": "boolean"},
+        "manifest_sha256": {"anyOf": [{"type": "string", "pattern": "^[a-f0-9]{64}$"}, {"type": "null"}]},
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "status"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1},
+              "status": {"enum": ["passed", "failed"]}
+            },
+            "additionalProperties": false
+          }
+        },
+        "trust_basis": {"enum": ["caller_supplied_fingerprint", "internal_consistency_only"]},
+        "independent_replication": {"const": "not_established"},
+        "live_agent_validation": {"const": false}
+      },
+      "additionalProperties": false
+    }
   },
   "additionalProperties": false
 }
