@@ -46,6 +46,7 @@ if sys.platform == "win32":
     _FILE_READ_ATTRIBUTES = 0x0080
     _GENERIC_READ = 0x80000000
     _FILE_SHARE_READ = 0x0001
+    _FILE_SHARE_WRITE = 0x0002
     _OPEN_EXISTING = 3
     _FILE_FLAG_BACKUP_SEMANTICS = 0x02000000
     _FILE_FLAG_OPEN_REPARSE_POINT = 0x00200000
@@ -53,11 +54,13 @@ if sys.platform == "win32":
     _INVALID_HANDLE_VALUE = ctypes.c_void_p(-1).value
 
     def _open_windows_path(path: Path, *, directory: bool) -> int:
-        # Walk paths with one handle per component and exclude write/delete sharing while
-        # they are held. Opening the reparse point itself allows checking the opened object.
+        # Walk paths with one handle per component. Child publication needs write sharing
+        # on Windows, while withholding delete sharing keeps each ancestor from being
+        # renamed or replaced during the operation. Opening the reparse point itself lets
+        # us validate the opened object instead of a later path lookup.
         access = (_FILE_LIST_DIRECTORY | _FILE_READ_ATTRIBUTES) if directory else _GENERIC_READ
         handle = _create_file(
-            str(path), access, _FILE_SHARE_READ, None, _OPEN_EXISTING,
+            str(path), access, _FILE_SHARE_READ | _FILE_SHARE_WRITE, None, _OPEN_EXISTING,
             _FILE_FLAG_BACKUP_SEMANTICS | _FILE_FLAG_OPEN_REPARSE_POINT, None,
         )
         if handle == _INVALID_HANDLE_VALUE:

@@ -74,6 +74,16 @@ def qualify(expected_version: str) -> None:
         bundle = Path(temporary).resolve() / "bundle"
         run("acceptance", "run", os.fspath(bundle), "--strict")
         run("acceptance", "verify", os.fspath(bundle))
+    with tempfile.TemporaryDirectory(prefix="safe2-secure-io-") as temporary:
+        # Exercise the installed wheel's security-sensitive writer on every release OS.
+        # Windows directory handles must allow child publication while still preventing
+        # ancestor rename/replacement. Import here so uninstall verification stays valid.
+        from safe2.secure_io import read_regular_bounded, write_new_atomic
+
+        target = Path(temporary).resolve() / "nested" / "record.json"
+        write_new_atomic(target, b'{"status":"ok"}\n')
+        if read_regular_bounded(target, limit=64) != b'{"status":"ok"}\n':
+            raise RuntimeError("installed secure-I/O round trip changed the published bytes")
     for command in ("assess", "doctor", "evidence", "challenge", "aism"):
         run(command, "--help")
 
