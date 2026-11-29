@@ -56,6 +56,19 @@ replace it.
    candidate revision. They must remain at `hold` while required evidence is
    absent.
 
+### Scope checks to the change
+
+Use the starter's risk profile to decide which capabilities the repository
+requires. For the job-level routing pattern used in AI SAFE2, see the
+[PR Decision-Evidence Workflow](../../docs/engineering/PR-DECISION-EVIDENCE-WORKFLOW.md#ci-rollout).
+Map editorial files to link and asset checks, allowlisted static pages to local
+page and preview checks, and executable changes to the relevant product suites.
+Keep deployment policy, authentication, and workflow changes on the higher-risk
+route. Start by reporting what would run alongside existing CI. Validate the
+result with hosted PRs before requiring the routing verdict or skipping suites.
+The repository template's contract check continues to produce the CLI result
+and human decision record across risk tiers.
+
 ## Step 2 — Generate a goal-based setup plan
 
 The repository template includes a setup assistant. It asks about outcomes,

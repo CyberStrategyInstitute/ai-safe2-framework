@@ -22,7 +22,9 @@ on:
       - "ai-safe2.manifest.json"
       - "scripts/check_agent_manifest.py"
       - ".github/workflows/ci.yml"
+      - ".github/workflows/pr-test-route.yml"
       - ".github/workflows/cli-release-qualification.yml"
+      - "scripts/classify_pr_change.py"
       - "scripts/check_release_installation.py"
   pull_request:
     branches: [main]
@@ -37,7 +39,12 @@ permissions:
   contents: read
 
 jobs:
+  route:
+    uses: ./.github/workflows/pr-test-route.yml
+
   safe2-cli:
+    needs: route
+    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: SAFE2 CLI / AISM (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
@@ -103,6 +110,8 @@ jobs:
         run: python -I scripts/check_receipt_distribution.py
 
   test:
+    needs: route
+    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: NEXUS Tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
@@ -140,6 +149,8 @@ jobs:
           retention-days: 7
 
   compliance:
+    needs: route
+    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: AI SAFE2 v3.1 / NEXUS Compliance (v0.3 control checks)
     runs-on: ubuntu-latest
     needs: test
@@ -177,6 +188,8 @@ jobs:
           python NEXUS/compliance/scoring/nexus-score.py --check-env
 
   mcp-server:
+    needs: route
+    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: AI SAFE2 MCP knowledge server (install, start, auth)
     runs-on: ubuntu-latest
 
@@ -199,6 +212,8 @@ jobs:
         run: python -m pytest tests -q -rs
 
   lint:
+    needs: route
+    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: Python Correctness Lint
     runs-on: ubuntu-latest
 
@@ -229,6 +244,8 @@ jobs:
             scripts/
 
   examples:
+    needs: route
+    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: NEXUS Examples Smoke Test
     runs-on: ubuntu-latest
     needs: test
@@ -263,6 +280,8 @@ jobs:
         run: python NEXUS/examples/personal_agent.py
 
   schema-lint:
+    needs: route
+    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: NEXUS Schema Validation
     runs-on: ubuntu-latest
 
@@ -285,4 +304,56 @@ jobs:
                   json.load(handle)
               print("  OK")
           print(f"Validated {len(schemas)} NEXUS schema(s).")
+          PY
+
+  static-web:
+    needs: route
+    if: needs.route.outputs.route == 'static_web'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify local page routes
+        run: python3 scripts/review_repository_surfaces.py --check
+
+  scope-verdict:
+    name: AI SAFE2 / Routed CI verdict
+    if: always()
+    needs: [route, safe2-cli, test, compliance, mcp-server, lint, examples, schema-lint, static-web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check applicable job results
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          ROUTED_CI: ${{ vars.AI_SAFE2_ROUTED_CI }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          jobs = json.loads(os.environ["RESULTS"])
+          route_job = jobs.pop("route")
+          route = route_job["outputs"].get("route")
+          if route_job["result"] != "success" or route not in {"content", "static_web", "framework", "solution"}:
+              raise SystemExit("The candidate route could not be verified.")
+          shadow = os.environ["ROUTED_CI"] != "true"
+          errors = []
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
+              print(f"## CI scope for `{route}`", file=summary)
+              print(f"Mode: {'shadow' if shadow else 'scoped'}", file=summary)
+              for job, value in jobs.items():
+                  scoped = route == "static_web" if job == "static-web" else route == "solution"
+                  applies = scoped or (shadow and job != "static-web")
+                  planned = "run" if scoped else "skip"
+                  expected = "success" if applies else "skipped"
+                  observed = value["result"]
+                  print(f"- {job}: {observed} (expected {expected}, scoped policy: {planned})", file=summary)
+                  if observed != expected:
+                      errors.append(job)
+          if errors:
+              raise SystemExit("Unexpected result for: " + ", ".join(errors))
           PY

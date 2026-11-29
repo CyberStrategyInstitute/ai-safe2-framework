@@ -52,7 +52,7 @@ jobs:
         run: cat "$EVIDENCE_DIR/change-review.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Enforce lightweight changed-artifact validation
-        if: steps.route.outputs.route == 'content' && steps.route.outputs.validation_passed != 'true'
+        if: steps.route.outputs.route != 'solution' && steps.route.outputs.validation_passed != 'true'
         run: |
           cat "${{ runner.temp }}/review-evidence/change-review.md"
           exit 1
