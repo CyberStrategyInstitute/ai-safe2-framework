@@ -125,10 +125,13 @@ def _verify_external_manifest(artifact: dict[str, Any], receipt_bytes: bytes) ->
     path = Path(artifact["path"])
     safe_path(path)
     body = read_regular_bounded(path, limit=MAX_BUNDLE_FILE_BYTES)
-    return (
-        not validate_artifact("aisafe2-project-manifest-1", parse_json(body))
-        and hashlib.sha256(body).hexdigest() == receipt["manifest_sha256"]
-    )
+    if (
+        validate_artifact("aisafe2-project-manifest-1", parse_json(body))
+        or hashlib.sha256(body).hexdigest() != receipt["manifest_sha256"]
+    ):
+        return False
+    expected_record = _artifact_record_from_bytes(path, body, display_path=artifact["path"])
+    return artifact == expected_record
 
 
 def _verify_bundle_files(root: Path, manifest: dict[str, Any]) -> bool:

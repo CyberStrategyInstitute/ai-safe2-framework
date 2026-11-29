@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from importlib.resources import files
 from pathlib import Path
+from typing import Any
 
 import pytest
 from click.testing import CliRunner
@@ -147,12 +149,45 @@ def test_assessment_bundle_rejects_symlinked_root_manifest(tmp_path: Path) -> No
     assert verify_assessment_bundle(bundle) == "invalid"
 
 
-def _write_verified_bundle(tmp_path: Path) -> tuple[Path, dict[str, object]]:
+def _write_verified_bundle(tmp_path: Path) -> tuple[Path, dict[str, Any]]:
     bundle = tmp_path / "verified-bundle"
     bundle.mkdir()
     artifact = _write(bundle / "artifact.json", _discovery(bundle))
     manifest = create_manifest((artifact,), subject_id="verified-bundle")
     manifest["artifacts"][0]["path"] = artifact.name
+    manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
+    _write(bundle / "manifest.json", manifest)
+    return bundle, manifest
+
+
+def _write_verified_external_bundle(tmp_path: Path) -> tuple[Path, dict[str, Any]]:
+    bundle = tmp_path / "verified-external-bundle"
+    bundle.mkdir()
+    external = tmp_path / "external-manifest.json"
+    external.write_text(
+        json.dumps(
+            {
+                "manifest_version": "aisafe2-project-manifest/1",
+                "generated_at": "2026-11-29T00:00:00+00:00",
+                "project": {"name": "external-project"},
+                "agents": [],
+                "mcp_servers": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    external_bytes = external.read_bytes()
+    receipt = {
+        "schema_version": "safe2.external-manifest-receipt.v1",
+        "manifest_path": str(external),
+        "manifest_sha256": hashlib.sha256(external_bytes).hexdigest(),
+    }
+    receipt["integrity_sha256"] = _canonical_digest(receipt, "integrity_sha256")
+    receipt_path = bundle / "manifest-receipt.json"
+    receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+
+    manifest = create_manifest((receipt_path, external), subject_id="external-bundle")
+    manifest["artifacts"][0]["path"] = receipt_path.name
     manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
     _write(bundle / "manifest.json", manifest)
     return bundle, manifest
@@ -189,6 +224,40 @@ def test_bundle_verification_recomputes_derived_artifact_fields(
     record = manifest["artifacts"][0]
     record[field] = {"status": "invalid", "bytes": record["bytes"] + 1,
                      "contract": "forged-contract", "structural_validation": "invalid"}[field]
+    manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
+    _write(bundle / "manifest.json", manifest)
+    assert verify_assessment_bundle(bundle) == "invalid"
+
+
+def test_external_manifest_record_verifies_against_bounded_bytes(tmp_path: Path) -> None:
+    bundle, _ = _write_verified_external_bundle(tmp_path)
+    assert verify_assessment_bundle(bundle) == "valid"
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("bytes", 1),
+        ("status", "invalid"),
+        ("schema_version", "aisafe2-project-manifest/999"),
+        ("structural_validation", "invalid"),
+        ("validation_error_count", 1),
+        ("integrity_verification", "invalid"),
+    ],
+)
+def test_external_manifest_record_tampering_is_rejected_after_resealing(
+    tmp_path: Path, field: str, value: object
+) -> None:
+    bundle, manifest = _write_verified_external_bundle(tmp_path)
+    external_record = next(
+        record for record in manifest["artifacts"] if Path(record["path"]).is_absolute()
+    )
+    external_record[field] = value
+    manifest["summary"] = {
+        "artifacts": len(manifest["artifacts"]),
+        "valid": sum(record["status"] == "valid" for record in manifest["artifacts"]),
+        "invalid": sum(record["status"] == "invalid" for record in manifest["artifacts"]),
+    }
     manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
     _write(bundle / "manifest.json", manifest)
     assert verify_assessment_bundle(bundle) == "invalid"
