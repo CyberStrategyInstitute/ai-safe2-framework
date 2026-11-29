@@ -30,7 +30,24 @@ How each file was reviewed. "Read" means read in full or, for existing files, ev
 - Not done: independent line-by-line review by a human, fuzzing of the frontmatter reader, dynamic testing against the hosted service, a dependency audit, an
   installed-wheel run, independent review.
 
-## Current code review refresh (last code revision `fc46b5e`)
+## Current code review refresh (code head `915cc0a`)
+
+This refresh is bound to full code SHA
+`915cc0a0d8c3deda507f72e5cbac256b97403afd`. The final delta corrects Windows secure file
+publication while preserving the no-replacement ancestor guarantee: directory handles allow child
+write sharing but continue to withhold delete sharing. The Windows hard-link path avoids the
+unsupported `follow_symlinks` keyword on Python 3.14, while POSIX retains directory-relative,
+no-follow publication.
+
+The installed-wheel qualification now performs a secure write/read round trip on Windows, Linux,
+and macOS. Hosted qualification passed for Windows Python 3.11 and 3.14, and the complete hosted
+CLI/AISM, CodeQL, security, packaging, and consistency matrix passed at this code head. The
+[final-head staging acceptance](staging-acceptance-2026-11-29.md) then completed the same Windows
+manifest path and received an applied Tarvin staging result. No Critical, High, or Medium finding
+was introduced by this correction. This remains bot-drafted review evidence, not independent human
+approval.
+
+### Historical code review refresh (code head `fc46b5e`)
 
 This refresh is bound to full code SHA
 `fc46b5ef03f91691b382c532b4b0038702312c86`, produced after the M1 fix. It is the last code

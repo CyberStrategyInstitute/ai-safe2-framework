@@ -16,31 +16,33 @@
 | Owner of Record decision | _(blank: for Vincent to fill in)_ |
 | Decision date | _(blank)_ |
 
-## Current release-qualification status (last code revision `fc46b5e`)
+## Current release-qualification status (code head `915cc0a`)
 
-This entry documents the exact full code head
-`fc46b5ef03f91691b382c532b4b0038702312c86`, produced after M1. This is the last code revision
-assessed here. The documentation commit that records this entry is intentionally separate and
-later; it does not change that code revision. Hosted results for this newly pushed code revision
-are not claimed until observed through the PR checks.
+This entry documents exact full code head
+`915cc0a0d8c3deda507f72e5cbac256b97403afd`. The documentation commit that records this entry is
+separate and later; it does not change that code revision.
 
-| Gate | Evidence bound to `fc46b5ef03f91691b382c532b4b0038702312c86` |
+| Gate | Evidence bound to `915cc0a0d8c3deda507f72e5cbac256b97403afd` |
 |---|---|
-| Framework local suite | **PASS:** `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs tests/ scanner/tests/` produced **2,442 passed, 8 skipped**; the eight skips are tracked platform limitations |
-| External-record regression | **PASS:** the valid external record and six resealed tampering cases produced **7 passed, 22 deselected**; the baseline red result is recorded in [development-evidence.md](development-evidence.md) section 0 |
-| Changed-scope lint/typecheck | **PASS:** Ruff and mypy passed for `safe2/evidence/manifest.py` and `tests/test_evidence_manifest.py`; `git diff --check` passed |
+| Hosted CLI/AISM suite | **PASS:** Python 3.11, 3.12, 3.13, and 3.14 in run `46292717212` |
+| Installed wheel | **PASS:** Windows, Linux, and macOS on Python 3.11 and 3.14 in run `46292717203`; the qualification includes the secure-I/O write/read path that failed before `b5278af` and the Python 3.14 hard-link correction in `915cc0a` |
+| Security and consistency | **PASS:** CodeQL, dependency review, secret history, repository guardrails, decision evidence, generated freshness, repository UX, schemas, and NEXUS checks |
+| Focused Windows validation | **PASS:** secure-I/O publication, no-post manifest collection, installed-wheel qualification, Ruff, and `git diff --check`; three symlink cases were not executable in the managed local Windows session because it lacks symlink privilege |
 | Repository-wide typecheck | **NOT GREEN:** `mypy safe2` reports 12 pre-existing errors in 9 untouched files; no repository-wide typecheck pass is claimed |
-| Hosted CI, installed wheel, security/consistency gates | **PENDING OBSERVATION:** no result for this newly pushed code revision is claimed in this local record |
 | Tarvin contract revision | **SEPARATE RECORD:** Tarvin PR #13 at `65531f68572928eddd243256f85b4e87668a81b7`; not evidence about this framework SHA |
-| Tarvin staging deployment | **NOT RE-RUN AT THIS HEAD:** the linked staging record names framework `b33bf53f9b0240391f1e66f680f9aac2a235b1fd` and validated implementation `aedcfd330989bc27d5364b3dc2459534ebe758c5` |
-| Live CLI manifest post | **NOT RE-RUN AT THIS HEAD:** see [staging-acceptance-2026-11-27.md](staging-acceptance-2026-11-27.md), which is bound to its named older revisions |
+| Live CLI manifest post | **PASS:** [final-head staging acceptance](staging-acceptance-2026-11-29.md) returned HTTP 200, `status: ok`, `applied: true`, `manifest.source: cli`, and a snapshot; the retained bundle verified `valid` and contained no token-shaped value |
 | Production promotion | **BLOCKED:** requires Owner signoff on the exact Tarvin `main` revision and the protected production workflow |
 
-The current hosted and local results prove only the checks and behaviours observed for the
-listed inputs at the exact framework code head. The older staging record proves that its named
-deployed revisions accepted and classified one synthetic CLI manifest; it does not prove
-staging or production behavior for `fc46b5e`, manifest provenance, heuristic correctness, or
-results for a real customer repository.
+These results prove only the checks and behavior observed for the listed inputs at the exact
+framework code head. They do not prove production behavior, manifest provenance, heuristic
+correctness, or results for a real customer repository.
+
+## Historical release-qualification record (code head `fc46b5e`)
+
+The prior current section was bound to
+`fc46b5ef03f91691b382c532b4b0038702312c86`. Its local Linux suite was **2,442 passed, 8
+skipped**, but hosted results and final-head staging acceptance had not yet been observed. Those
+results do not establish the later Windows corrections at `915cc0a`.
 
 ## Historical release-qualification record (code head `512a3ee`)
 
@@ -84,7 +86,7 @@ review, the new review governs.
 | Reads | Bounded reader, symlinks rejected, `doctor` locations only; unreadable or unparseable config fails the run | `safe2/secure_io.py`, collector tests | Existing assessment steps keep their own reads |
 | Fail-closed collection | Unreadable/ambiguous agent frontmatter fails collection instead of yielding a favourable flag (this update closes two gaps, see §4) | `tests/test_assess_manifest_frontmatter.py`, `_collect.py` | Hand-written frontmatter reader (no YAML dependency): it rejects rather than guesses, so valid-but-unusual YAML stops `--manifest` |
 | Credential handling | `SAFE2_MCP_PRO_KEY` from environment only; never an option, file, log, or output; server echoes redacted | `safe2/manifest/post.py`, `tests/test_assess_manifest_post.py` | Same-host process-environment reader; a server that re-encodes the key before echoing it is not detected |
-| Network | One POST to a fixed `https` endpoint, no redirects, size limits (1 MiB), one retry on connect failure only; collection opens no connection (tests patch `socket`) | `post.py`, post tests, [live staging acceptance](staging-acceptance-2026-11-27.md) | A user-set `HTTPS_PROXY` routes the request. Staging acceptance is revision-bound and does not establish production behavior |
+| Network | One POST to a fixed `https` endpoint, no redirects, size limits (1 MiB), one retry on connect failure only; collection opens no connection (tests patch `socket`) | `post.py`, post tests, [final-head staging acceptance](staging-acceptance-2026-11-29.md) | A user-set `HTTPS_PROXY` routes the request. Staging acceptance is revision-bound and does not establish production behavior |
 | Output safety | Server text stripped of control characters and truncated | post tests | Bidirectional-override and zero-width characters are not stripped (F4) |
 | Authenticity | Manifest is **unsigned**; the server trusts `generator.name` | documented | Any client can claim to be the CLI. Signing is an open decision; no key was created |
 | Flag heuristics | `manifest-heuristics-v1.json` is `draft-unreviewed` | heuristics tests | **Needs a named human reviewer** before hosted rules rely on the flags |
@@ -142,7 +144,7 @@ The historical `d9e6aa9` counts and limitations remain in the historical record 
 [development-evidence.md](development-evidence.md), and must not be read as current results.
 
 What these prove: the listed behaviours were observed under these inputs. The later
-[live staging acceptance](staging-acceptance-2026-11-27.md) proves the named staging deployment
+[final-head staging acceptance](staging-acceptance-2026-11-29.md) proves the named staging endpoint
 accepted one synthetic CLI manifest. Neither record proves that the heuristics are correct.
 
 ## 4. Historical update (review findings against 6aa07ef)

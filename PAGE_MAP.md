@@ -340,6 +340,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [docs/assessments/2026-11-15-assess-manifest-pr430/development-plan.json](docs/assessments/2026-11-15-assess-manifest-pr430/development-plan.json) | machine-data |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md](docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-27.md](docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-27.md) | document |
+| [docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-29.md](docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-29.md) | document |
 | [docs/assessments/2026-11-19-v35-update/README.md](docs/assessments/2026-11-19-v35-update/README.md) | document |
 | [docs/assessments/2026-11-20-v35-release/README.md](docs/assessments/2026-11-20-v35-release/README.md) | document |
 | [docs/assessments/2026-11-23-evidence-boundary/README.md](docs/assessments/2026-11-23-evidence-boundary/README.md) | document |

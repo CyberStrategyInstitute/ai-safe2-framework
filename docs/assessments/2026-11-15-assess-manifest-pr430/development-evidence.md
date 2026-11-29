@@ -5,7 +5,28 @@
 > release, deployment, exception, completion, or risk-acceptance authority. It is not a
 > `safe2 dev receipt`.
 
-## 0. Current coordinated status (last code revision `fc46b5e`)
+## 0. Current coordinated status (code head `915cc0a`)
+
+Current coordinated evidence is bound to exact code head
+`915cc0a0d8c3deda507f72e5cbac256b97403afd`.
+
+- Hosted CLI/AISM tests passed on Python 3.11 through 3.14 in run `46292717212`.
+- Clean-wheel qualification passed on Windows, Linux, and macOS with Python 3.11 and 3.14 in
+  run `46292717203`. The installed-wheel check now exercises secure file publication and bounded
+  reading on every release operating system.
+- The final-head [staging acceptance](staging-acceptance-2026-11-29.md) returned HTTP 200,
+  `status: ok`, `applied: true`, a CLI-source identity, and a snapshot. The retained bundle
+  verified `valid`, no token-shaped value was retained, and the process removed the staging key.
+- The local Windows focused suite passed the corrected publication and CLI path. Three symlink
+  tests could not execute because the managed account lacks Windows symlink privilege; hosted
+  cross-platform results are listed separately rather than treating those local limitations as
+  passes.
+- Repository-wide `mypy safe2` remains non-green with the 12 pre-existing errors in 9 untouched
+  files. No repository-wide typecheck pass is claimed.
+- Human design approval, independent human review, named heuristics review, signing/key custody,
+  production acceptance, and the final development receipt remain owner-controlled items.
+
+### Historical coordinated status: code head `fc46b5e`
 
 This page preserves older revision-bound development rounds below. Current coordinated framework
 evidence is bound to the exact full code/test head
