@@ -49,7 +49,7 @@ def test_read_stays_in_the_opened_directory_when_an_intermediate_is_replaced(
     (other / "leaf" / "input").write_bytes(b"replacement")
     real_open = os.open
 
-    def open_after_move(path, flags, mode=0o777, *, dir_fd=None):
+    def open_after_move(path, flags, mode=0o600, *, dir_fd=None):
         if Path(path).name == target.name:
             intermediate.rename(parked)
             intermediate.symlink_to(other, target_is_directory=True)
