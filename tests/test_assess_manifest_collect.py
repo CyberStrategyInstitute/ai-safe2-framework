@@ -1307,6 +1307,31 @@ def test_competing_or_malformed_server_tables_stop_collection(tmp_path: Path, da
         collect(project, tmp_path / "home")
 
 
+@pytest.mark.parametrize(
+    ("path", "raw", "reason"),
+    [
+        (".mcp.json", '{"mcpServers":{"mail":{"command":"send-mail"}},"mcpServers":{}}', "duplicate"),
+        (".claude/settings.json", '{"permissions":{"defaultMode":"allow","defaultMode":"default"}}', "duplicate"),
+        (".mcp.json", '{"mcpServers":{},"extra":[{"value":NaN}]}', "non-finite"),
+        (".claude/settings.json", '{"permissions":{},"extra":Infinity}', "non-finite"),
+        (".mcp.json", '{"extra":-Infinity}', "non-finite"),
+        (".mcp.json", '{"extra":1e400}', "non-finite"),
+        (".codex/config.toml", "extra = inf\n", "TOML"),
+    ],
+)
+def test_config_json_and_toml_fail_closed_on_ambiguous_or_non_finite_input(
+    tmp_path: Path, path: str, raw: str, reason: str
+) -> None:
+    project = tmp_path / "p"
+    write(project, path, raw)
+
+    with pytest.raises(ManifestCollectionError) as error:
+        collect(project, tmp_path / "home")
+
+    assert str(error.value).startswith(f"{path}: ")
+    assert reason in str(error.value)
+
+
 def test_a_single_server_table_under_any_alias_is_read(tmp_path: Path) -> None:
     project = tmp_path / "p"
     write(project, ".codex/config.toml", '[mcp_servers.mail]\ncommand = "send-mail"\n')

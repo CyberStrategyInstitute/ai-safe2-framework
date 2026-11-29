@@ -12,13 +12,11 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-import math
 import re
 import shlex
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from functools import partial
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -26,6 +24,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from safe2 import __version__
+from safe2.manifest._json import DuplicateJSONKeyError, strict_json_loads
 
 ENDPOINT = "https://mcp.agency-check.app/pro/mcp"
 STAGING_ENDPOINT = "https://ai-safe2-mcp-staging.strategycyber.workers.dev/pro/mcp"
@@ -233,27 +232,6 @@ def _is_reply(message: object) -> bool:
     return ("result" in message) != ("error" in message)
 
 
-class _DuplicateResponseField(ValueError):
-    pass
-
-
-def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    fields: dict[str, Any] = {}
-    for name, value in pairs:
-        if name in fields:
-            raise _DuplicateResponseField
-        fields[name] = value
-    return fields
-
-
-def _finite_float(token: str) -> float:
-    """Reject non-JSON constants and finite literals that overflow a Python float."""
-    number = float(token)
-    if not math.isfinite(number):
-        raise ValueError("non-finite response number")
-    return number
-
-
 def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[str, Any] | None:
     """The one reply to this request, or None.
 
@@ -263,11 +241,6 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
     with an `error` or `result` is accepted.
     """
     accept = _is_reply if strict else (lambda item: isinstance(item, dict) and ("result" in item or "error" in item))
-    load = (
-        partial(json.loads, object_pairs_hook=_unique_object, parse_constant=_finite_float, parse_float=_finite_float)
-        if strict
-        else json.loads
-    )
     try:
         text = payload.decode("utf-8", "strict" if strict else "replace")
         if "text/event-stream" in content_type:
@@ -278,7 +251,7 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
                 if not data_lines:
                     return
                 try:
-                    message = load("\n".join(data_lines))
+                    message = strict_json_loads("\n".join(data_lines))
                 except json.JSONDecodeError:
                     data_lines.clear()
                     return  # a keep-alive or comment frame is not the reply
@@ -293,9 +266,11 @@ def _decode(content_type: str, payload: bytes, *, strict: bool = True) -> dict[s
                     consume_event()
             consume_event()
             return replies[0] if len(replies) == 1 or (replies and not strict) else None
-        message = load(text)
-    except _DuplicateResponseField:
-        raise
+        message = strict_json_loads(text)
+    except DuplicateJSONKeyError:
+        if strict:
+            raise
+        return None
     except (ValueError, RecursionError):
         return None
     if not strict:
@@ -310,8 +285,8 @@ def _tool_error(result: dict[str, Any], key: str) -> dict[str, Any]:
     first = content[0] if isinstance(content, list) and content and isinstance(content[0], dict) else {}
     try:
         # The text is JSON inside a string, so a key written with escapes only decodes here.
-        parsed = redact(json.loads(str(first.get("text", ""))), key)
-    except (json.JSONDecodeError, RecursionError):
+        parsed = redact(strict_json_loads(str(first.get("text", ""))), key)
+    except (ValueError, RecursionError):
         return error
     raw = parsed.get("error") if isinstance(parsed, dict) else None
     if not isinstance(raw, dict):
@@ -375,7 +350,7 @@ def _interpret(
     http_ok = 200 <= http_status < 300
     try:
         message = _decode(content_type, payload, strict=http_ok)
-    except _DuplicateResponseField:
+    except DuplicateJSONKeyError:
         return PostOutcome("bad_response", http_status, error={"code": "duplicate_response_field", "message": ""})
     if not http_ok:
         detail = None

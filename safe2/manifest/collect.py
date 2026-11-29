@@ -28,6 +28,7 @@ from safe2 import __version__
 from safe2.contracts import validate_artifact
 from safe2.discovery.assets import inventory_assets
 from safe2.discovery.local import HARNESSES
+from safe2.manifest._json import DuplicateJSONKeyError, NonFiniteNumberError, finite_float, strict_json_loads
 from safe2.manifest.heuristics import Heuristics, HeuristicsError, load_heuristics
 from safe2.secure_io import read_regular_bounded
 from scanner.scanner import _KNOWN_SECRET
@@ -493,18 +494,23 @@ def _parse_frontmatter(text: str, display: str) -> dict[str, Any]:
     return values
 
 
-def _parse_json(raw: bytes) -> dict[str, Any] | None:
+def parse_json_object(raw: bytes, path: str | Path) -> dict[str, Any]:
+    """Read one strict JSON object and report its source without exposing its contents."""
     try:
-        data = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError):
-        return None
-    return data if isinstance(data, dict) else None
+        data = strict_json_loads(raw)
+    except (DuplicateJSONKeyError, NonFiniteNumberError) as exc:
+        raise ManifestCollectionError(f"{path}: not a valid JSON object ({exc})") from exc
+    except (ValueError, RecursionError) as exc:
+        raise ManifestCollectionError(f"{path}: not a valid JSON object") from exc
+    if not isinstance(data, dict):
+        raise ManifestCollectionError(f"{path}: not a valid JSON object")
+    return data
 
 
 def _parse_toml(raw: bytes) -> dict[str, Any] | None:
     try:
-        return tomllib.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, tomllib.TOMLDecodeError, RecursionError):
+        return tomllib.loads(raw.decode("utf-8"), parse_float=finite_float)
+    except (ValueError, RecursionError):
         return None
 
 
@@ -1072,9 +1078,13 @@ def collect_manifest(
             continue
         suffix = source.path.suffix.lower()
         is_toml = suffix == ".toml"
-        data = _parse_toml(raw) if is_toml else _parse_json(raw)
+        try:
+            data = _parse_toml(raw) if is_toml else parse_json_object(raw, source.display)
+        except ManifestCollectionError as exc:
+            incomplete.append(str(exc))
+            continue
         if data is None:
-            incomplete.append(f"{source.display}: not a valid {'TOML' if is_toml else 'JSON'} object")
+            incomplete.append(f"{source.display}: not a valid TOML object")
             continue
         try:
             server_table = _servers_in(data)

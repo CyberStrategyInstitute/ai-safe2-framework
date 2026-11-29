@@ -208,7 +208,7 @@ def test_validation_error_reports_the_path_without_reflecting_the_bad_value() ->
     assert "unexpected" not in str(error.value)
 
 
-@pytest.mark.parametrize("damage", ["open-root", "duplicate-key", "bad-reference", "external-reference"])
+@pytest.mark.parametrize("damage", ["open-root", "duplicate-key", "non-finite", "bad-reference", "external-reference"])
 def test_damaged_packaged_schema_fails_closed_offline(
     damage: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -218,6 +218,8 @@ def test_damaged_packaged_schema_fails_closed_offline(
         schema = "{}"
     elif damage == "duplicate-key":
         schema = schema.replace('"type": "object"', '"type": "array", "type": "object"', 1)
+    elif damage == "non-finite":
+        schema = schema.replace("{", '{"unusedKeyword": Infinity, ', 1)
     elif damage == "bad-reference":
         schema = schema.replace('"#/$defs/nonempty_string"', '"#/$defs/missing"', 1)
     else:

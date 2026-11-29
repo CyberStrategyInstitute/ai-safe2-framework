@@ -312,6 +312,22 @@ def test_a_key_hidden_behind_json_escapes_inside_the_tool_error_text_is_redacted
     assert_key_nowhere(result, out)
 
 
+@pytest.mark.parametrize(
+    "inner",
+    [
+        '{"error":{"code":"tool_failed","code":"pro_required"}}',
+        '{"error":{"code":"pro_required","extra":NaN}}',
+    ],
+)
+def test_ambiguous_tool_error_text_only_reports_a_generic_failure(inner: str) -> None:
+    envelope = {"jsonrpc": "2.0", "id": 1, "result": {"isError": True, "content": [{"text": inner}]}}
+
+    outcome = _interpret(envelope)
+
+    assert outcome.status == "tool_error"
+    assert outcome.error == {"code": "tool_error", "message": ""}
+
+
 def test_redaction_survives_a_pathologically_deep_reply(monkeypatch: pytest.MonkeyPatch) -> None:
     import httpx
 

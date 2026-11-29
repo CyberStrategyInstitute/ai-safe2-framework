@@ -313,7 +313,7 @@ def run_assessment(
         manifest_error: BaseException | None = None
         manifest_status_path: Path | None = None
         if include_manifest:
-            from safe2.manifest.collect import ManifestCollectionError, ManifestValidationError
+            from safe2.manifest.collect import ManifestCollectionError, ManifestValidationError, parse_json_object
             from safe2.manifest.workflow import MANIFEST_FILENAME, build_and_write
             from safe2.secure_io import PublishedCleanupError
 
@@ -363,7 +363,7 @@ def run_assessment(
                     body = read_regular_bounded(manifest_path, limit=MAX_BUNDLE_FILE_BYTES)
                     receipt_path = staging / EXTERNAL_MANIFEST_RECEIPT_FILENAME
                     manifest_artifact = ManifestArtifact(
-                        json.loads(body),
+                        parse_json_object(body, manifest_path),
                         manifest_path,
                         hashlib.sha256(body).hexdigest(),
                         notes_path,

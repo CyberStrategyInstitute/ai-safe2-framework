@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 from dataclasses import dataclass
 from functools import lru_cache
@@ -14,6 +13,8 @@ from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
 from referencing import Registry
 from referencing.exceptions import Unresolvable
+
+from safe2.manifest._json import DuplicateJSONKeyError, strict_json_loads
 
 HEURISTICS_FILE = "manifest-heuristics-v1.json"
 HEURISTICS_SCHEMA = "safe2.manifest-heuristics.v1"
@@ -53,20 +54,11 @@ def tool_tokens(name: str) -> frozenset[str]:
     return frozenset(piece.lower() for piece in pieces if piece)
 
 
-def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in result:
-            raise HeuristicsError("heuristics contain a duplicate JSON key")
-        result[key] = value
-    return result
-
-
 @lru_cache(maxsize=1)
 def _schema_validator() -> Draft202012Validator:
     try:
         raw = files("safe2.data").joinpath(_SCHEMA_FILE).read_text(encoding="utf-8")
-        schema = json.loads(raw, object_pairs_hook=_unique_object)
+        schema = strict_json_loads(raw)
         Draft202012Validator.check_schema(schema)
     except (OSError, ValueError, SchemaError, RecursionError) as exc:
         raise HeuristicsError("packaged heuristics schema is unreadable or invalid") from exc
@@ -82,9 +74,9 @@ def _schema_validator() -> Draft202012Validator:
 def parse_heuristics(raw: bytes) -> Heuristics:
     """Validate the heuristics structure; fail closed on anything unexpected."""
     try:
-        data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
-    except HeuristicsError:
-        raise
+        data = strict_json_loads(raw)
+    except DuplicateJSONKeyError as exc:
+        raise HeuristicsError("heuristics contain a duplicate JSON key") from exc
     except (ValueError, RecursionError) as exc:
         raise HeuristicsError("heuristics are not valid UTF-8 JSON") from exc
 

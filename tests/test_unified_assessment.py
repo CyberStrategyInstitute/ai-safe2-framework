@@ -162,6 +162,33 @@ def test_failed_requested_manifest_is_incomplete_and_retained_bundle_is_typed(
     records = {row["path"]: row for row in inventory["artifacts"]}
     assert records["manifest-collection-status.json"]["status"] == "valid"
     assert verify_assessment_bundle(output) == "valid"
+
+
+def test_recovering_a_published_manifest_rejects_ambiguous_json(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from safe2.manifest import workflow
+    from safe2.manifest.collect import ManifestCollectionError
+    from safe2.secure_io import PublishedCleanupError
+
+    initialize_project(tmp_path, profile="ci", project_name="demo")
+    output = tmp_path / "bundle"
+    build = workflow.build_and_write
+
+    def corrupt_after_build(*args, **kwargs):
+        path = build(*args, **kwargs).path
+        body = path.read_bytes()
+        path.write_bytes(body.replace(b"{", b'{"manifest_version":"ambiguous",', 1))
+        raise PublishedCleanupError(path, path.with_suffix(".tmp"), OSError("injected cleanup failure"))
+
+    monkeypatch.setattr(workflow, "build_and_write", corrupt_after_build)
+
+    with pytest.raises(ManifestCollectionError, match=r"aisafe2-project-manifest-1\.json: .*duplicate"):
+        assessment_module.run_assessment(
+            tmp_path, output_dir=output, config_path=None, scan_content=True,
+            inspect_config=True, include_wsl=False, include_manifest=True,
+        )
+    assert not output.exists()
+
+
 @pytest.mark.parametrize(
     "change",
     ["valid", "missing", "uninventoried", "path", "digest", "seal", "contract", "large"],
