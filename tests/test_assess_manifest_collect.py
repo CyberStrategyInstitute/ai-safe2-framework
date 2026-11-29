@@ -52,7 +52,7 @@ def test_environment_file_presence_and_findings_are_preserved_without_a_content_
     assert hashlib.sha256(original.encode()).hexdigest() not in json.dumps(first)
     assert records[".claude/settings.json"]["sha256"] == hashlib.sha256(settings.encode()).hexdigest()
 
-    write(project, name, "API_KEY=fictional-bravo-567890\n")
+    write(project, name, "API_KEY=bbbbbbbbbbbbbbbb\n")
     assert collect(project, home).manifest["config_files"] == first["config_files"]
 
 
