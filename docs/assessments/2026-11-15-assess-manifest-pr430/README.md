@@ -16,21 +16,19 @@
 | Owner of Record decision | _(blank: for Vincent to fill in)_ |
 | Decision date | _(blank)_ |
 
-## Current release-qualification status (code head `915cc0a`)
+## Current code-revision validation (code head `13e0903`)
 
-This entry documents exact full code head
-`915cc0a0d8c3deda507f72e5cbac256b97403afd`. The documentation commit that records this entry is
-separate and later; it does not change that code revision.
+This entry documents the last code revision at exact full SHA
+`13e09036e7d60c2158d8e39e5e767202e4b4c56c`. Later documentation-only commits do not change
+that code revision.
 
-| Gate | Evidence bound to `915cc0a0d8c3deda507f72e5cbac256b97403afd` |
+| Gate | Evidence observed at or explicitly bound to `13e09036e7d60c2158d8e39e5e767202e4b4c56c` |
 |---|---|
-| Hosted CLI/AISM suite | **PASS:** Python 3.11, 3.12, 3.13, and 3.14 in run `46292717212` |
-| Installed wheel | **PASS:** Windows, Linux, and macOS on Python 3.11 and 3.14 in run `46292717203`; the qualification includes the secure-I/O write/read path that failed before `b5278af` and the Python 3.14 hard-link correction in `915cc0a` |
-| Security and consistency | **PASS:** CodeQL, dependency review, secret history, repository guardrails, decision evidence, generated freshness, repository UX, schemas, and NEXUS checks |
-| Focused Windows validation | **PASS:** secure-I/O publication, no-post manifest collection, installed-wheel qualification, Ruff, and `git diff --check`; three symlink cases were not executable in the managed local Windows session because it lacks symlink privilege |
-| Repository-wide typecheck | **NOT GREEN:** `mypy safe2` reports 12 pre-existing errors in 9 untouched files; no repository-wide typecheck pass is claimed |
-| Tarvin contract revision | **SEPARATE RECORD:** Tarvin PR #13 at `65531f68572928eddd243256f85b4e87668a81b7`; not evidence about this framework SHA |
-| Live CLI manifest post | **PASS:** [final-head staging acceptance](staging-acceptance-2026-11-29.md) returned HTTP 200, `status: ok`, `applied: true`, `manifest.source: cli`, and a snapshot; the retained bundle verified `valid` and contained no token-shaped value |
+| Required local suite | **PASS:** `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs tests/ scanner/tests/` produced **2447 passed, 8 skipped**. |
+| Repository-wide typecheck | **NOT GREEN:** `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m mypy safe2` reported 12 pre-existing errors in 9 untouched files; no repository-wide typecheck pass is claimed. |
+| M1 contract regression | **PASS:** `tests/test_challenge_integrity.py` round-trips challenge run, comparison, and bundle artifacts through the run-manifest schema added in `13e0903`. |
+| Hosted checks | **NOT CLAIMED HERE:** hosted evidence previously recorded at `915cc0a` is historical until checks for `13e0903` or a later docs-only head are observed. |
+| Staging acceptance | **HISTORICAL:** [staging acceptance](staging-acceptance-2026-11-29.md) is bound to `915cc0a`; it is not evidence for `13e0903`. |
 | Production promotion | **BLOCKED:** requires Owner signoff on the exact Tarvin `main` revision and the protected production workflow |
 
 These results prove only the checks and behavior observed for the listed inputs at the exact
@@ -39,17 +37,19 @@ correctness, or results for a real customer repository.
 
 ## Historical release-qualification record (code head `fc46b5e`)
 
-The prior current section was bound to
+An earlier record was bound to
 `fc46b5ef03f91691b382c532b4b0038702312c86`. Its local Linux suite was **2,442 passed, 8
 skipped**, but hosted results and final-head staging acceptance had not yet been observed. Those
-results do not establish the later Windows corrections at `915cc0a`.
+results are historical only and do not establish the later Windows corrections at `915cc0a` or
+the last code revision `13e0903`.
 
 ## Historical release-qualification record (code head `512a3ee`)
 
-The prior current section was bound to
+An earlier record was bound to
 `512a3ee953a3d467d8e7e158f804f700f495f952` and is retained as historical evidence only. Its
 hosted CI, clean-wheel, security, and consistency results, and its **2,401 passed, 8 skipped**
-local suite, do not establish results for the later M1 code revision `fc46b5e`.
+local suite, do not establish results for the later code revisions `fc46b5e`, `915cc0a`, or
+`13e0903`.
 
 ## Historical release-qualification record (code head `d9e6aa9`)
 
@@ -67,17 +67,14 @@ framework `b33bf53f9b0240391f1e66f680f9aac2a235b1fd` and validated implementatio
 
 ## 1. Security review of the PR diff (self-assessment)
 
-The earlier partial review in this section was **replaced** by a complete file-by-file review:
-[security-diff-review.md](security-diff-review.md) (BOT-DRAFTED - requires Owner of Record
-confirmation). It covers every changed file under `safe2/**` (16 files), lists what was checked per
-file, and records the earlier findings plus the round 6 Codex/Greptile findings. The reviewed
-round's collection, file-boundary, posting, schema, approval-coverage, and SSE defects are fixed
-with red-first tests in the historical commits `921bcad`, `e486a26`, and `8d52acb`; the
-partial-publication receipt correction is recorded in historical exact-head commit
-`d9e6aa9cdbe3d327ba9af8b197b77378b2076b05`. Human design approval, independent
-human review, and heuristics-catalog review remain open. The condensed table below
-remains as a summary of design-level controls and residual risks; where it differs from the new
-review, the new review governs.
+The earlier round-six review is wholly historical. The current bot-drafted review is
+[security-diff-review.md](security-diff-review.md), pinned to merge base
+`64e816688941606ce0b37fca60a4ffa2ede87395` and last code revision
+`13e09036e7d60c2158d8e39e5e767202e4b4c56c`. It enumerates all **25** changed `safe2/**` paths
+and all **14** changed `scripts/`/`tests/` paths, with a security note for each. The owner’s
+later documentation commits do not change that code scope. Human design approval, independent
+human review, and heuristics-catalog review remain open. The condensed table below is a summary;
+the pinned review governs its current-scope details.
 
 | Area | Observation | Evidence | Residual risk |
 |---|---|---|---|
@@ -95,9 +92,9 @@ review, the new review governs.
 
 Not covered by this self-assessment: independent human review, fuzzing of the frontmatter reader, a
 signed manifest, a real-customer manifest, or a production-readiness claim. Hosted clean-wheel,
-dependency, security, and consistency evidence for the current framework code head is recorded in
-the current release-qualification table and exact-head PR checks. The deployment-smoke and
-synthetic live-post evidence remains the separate, older revision-bound acceptance record.
+dependency, security, and consistency evidence recorded for `915cc0a` remains bound to that
+historical code revision. The deployment-smoke and synthetic live-post evidence is the separate,
+older revision-bound acceptance record.
 
 ## 2. Rollback / recovery runbook
 
@@ -134,11 +131,11 @@ Decision owner for rollback: _(blank: Owner of Record)_.
 
 ## 3. Test evidence
 
-Current, revision-bound results for exact code head
-`fc46b5ef03f91691b382c532b4b0038702312c86` are **2,442 passed and 8 skipped** in the
-required local suite and are detailed in [development-evidence.md](development-evidence.md)
-section 0. The valid external record and six resealed tampering cases pass at that code head;
-the repository-wide typecheck remains non-green with the pre-existing errors listed there.
+Current, revision-bound local results for exact code head
+`13e09036e7d60c2158d8e39e5e767202e4b4c56c` are **2447 passed and 8 skipped** in the required
+suite and are detailed in [development-evidence.md](development-evidence.md) section 0. The
+challenge run-manifest round-trip regression passes at that code head; the repository-wide
+typecheck remains non-green with the pre-existing errors listed there.
 
 The historical `d9e6aa9` counts and limitations remain in the historical record in
 [development-evidence.md](development-evidence.md), and must not be read as current results.

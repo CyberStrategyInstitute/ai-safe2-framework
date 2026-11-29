@@ -71,4 +71,3 @@ files.
   the exact retained bytes; the two values serve different purposes.
 - The heuristics catalog still requires its named human reviewer.
 - Merge, production promotion, package publication, and release remain separate owner decisions.
-

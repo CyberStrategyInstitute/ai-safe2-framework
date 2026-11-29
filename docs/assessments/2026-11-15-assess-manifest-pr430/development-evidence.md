@@ -5,37 +5,45 @@
 > release, deployment, exception, completion, or risk-acceptance authority. It is not a
 > `safe2 dev receipt`.
 
-## 0. Current coordinated status (code head `915cc0a`)
+## 0. Current coordinated status (last code head `13e0903`)
 
-Current coordinated evidence is bound to exact code head
-`915cc0a0d8c3deda507f72e5cbac256b97403afd`.
+Current local evidence is bound to exact code head
+`13e09036e7d60c2158d8e39e5e767202e4b4c56c`. Later commits in this PR are documentation-only
+and do not change the code revision.
 
-- Hosted CLI/AISM tests passed on Python 3.11 through 3.14 in run `46292717212`.
-- Clean-wheel qualification passed on Windows, Linux, and macOS with Python 3.11 and 3.14 in
-  run `46292717203`. The installed-wheel check now exercises secure file publication and bounded
-  reading on every release operating system.
-- The final-head [staging acceptance](staging-acceptance-2026-11-29.md) returned HTTP 200,
-  `status: ok`, `applied: true`, a CLI-source identity, and a snapshot. The retained bundle
-  verified `valid`, no token-shaped value was retained, and the process removed the staging key.
-- The local Windows focused suite passed the corrected publication and CLI path. Three symlink
-  tests could not execute because the managed account lacks Windows symlink privilege; hosted
-  cross-platform results are listed separately rather than treating those local limitations as
-  passes.
-- Repository-wide `mypy safe2` remains non-green with the 12 pre-existing errors in 9 untouched
-  files. No repository-wide typecheck pass is claimed.
+- The required local command `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs
+  tests/ scanner/tests/` produced **2447 passed, 8 skipped** and exited 0.
+- The eight skips are four Windows device-namespace cases and four tracked symlinked-venv
+  capture limitations. They are not treated as passes.
+- The M1 regression in `tests/test_challenge_integrity.py` round-trips challenge run,
+  comparison, and bundle artifacts through the run-manifest schema and rejects typed
+  verification tampering.
+- `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m mypy safe2` exited 1 with 12 pre-existing
+  errors in 9 untouched files. No repository-wide typecheck pass is claimed.
 - Human design approval, independent human review, named heuristics review, signing/key custody,
   production acceptance, and the final development receipt remain owner-controlled items.
 
+### Historical coordinated status: code head `915cc0a`
+
+The hosted CLI/AISM, installed-wheel, security, and staging records below are bound to exact
+code head `915cc0a0d8c3deda507f72e5cbac256b97403afd`. They are historical evidence and do not
+refresh the last code revision `13e0903`.
+
+- Hosted CLI/AISM tests passed on Python 3.11 through 3.14 in run `46292717212`.
+- Clean-wheel qualification passed on Windows, Linux, and macOS with Python 3.11 and 3.14 in
+  run `46292717203`.
+- The [staging acceptance](staging-acceptance-2026-11-29.md) returned HTTP 200,
+  `status: ok`, `applied: true`, a CLI-source identity, and a snapshot. It remains a record
+  for `915cc0a`, not for `13e0903`.
+
 ### Historical coordinated status: code head `fc46b5e`
 
-This page preserves older revision-bound development rounds below. Current coordinated framework
-evidence is bound to the exact full code/test head
-`fc46b5ef03f91691b382c532b4b0038702312c86`, produced after the M1 fix. This is the last
-code revision assessed here. The record-only documentation commit is separate and later;
-it does not change the code revision or any code result below.
+This page preserves older revision-bound development rounds below. Evidence bound to exact code
+head `fc46b5ef03f91691b382c532b4b0038702312c86` is historical only; it is not the last code
+revision and does not establish results for `915cc0a` or `13e0903`.
 
 - M1 red/green evidence: at baseline `1cbe99e`, the valid external-record case passed but six
-  resealed metadata-tampering cases returned `valid`; at the last code revision, the focused
+  resealed metadata-tampering cases returned `valid`; at `fc46b5e`, the focused
   command `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q tests/test_evidence_manifest.py -k 'external_manifest_record' -rs`
   produced **7 passed, 22 deselected**.
 - The focused manifest command
