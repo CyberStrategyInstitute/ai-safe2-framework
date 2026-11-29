@@ -21,7 +21,7 @@
         "type": "object",
         "required": ["path", "status"],
         "properties": {
-          "path": {"type": "string"},
+          "path": {"type": "string", "minLength": 1},
           "status": {"enum": ["valid", "invalid"]},
           "bytes": {"type": "integer", "minimum": 0},
           "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
@@ -42,7 +42,8 @@
         "artifacts": {"type": "integer", "minimum": 1},
         "valid": {"type": "integer", "minimum": 0},
         "invalid": {"type": "integer", "minimum": 0}
-      }
+      },
+      "additionalProperties": false
     },
     "decision_scope": {"const": "evidence_inventory_only"},
     "limitations": {"type": "array", "items": {"type": "string"}},

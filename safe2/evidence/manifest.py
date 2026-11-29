@@ -81,6 +81,17 @@ def verify_manifest(manifest: dict[str, Any], *, bundle_dir: Path | None = None)
             return "invalid"
         if validate_artifact("run-manifest-v1", manifest):
             return "invalid"
+        artifacts = manifest["artifacts"]
+        summary = manifest["summary"]
+        if len({artifact["path"] for artifact in artifacts}) != len(artifacts):
+            return "invalid"
+        if (
+            summary["artifacts"] != len(artifacts)
+            or summary["valid"] + summary["invalid"] != len(artifacts)
+            or summary["valid"] != sum(artifact["status"] == "valid" for artifact in artifacts)
+            or summary["invalid"] != sum(artifact["status"] == "invalid" for artifact in artifacts)
+        ):
+            return "invalid"
         if bundle_dir is not None and not _verify_bundle_files(safe_path(bundle_dir), manifest):
             return "invalid"
     except (OSError, ValueError, RuntimeError):
@@ -141,6 +152,9 @@ def _verify_bundle_files(root: Path, manifest: dict[str, Any]) -> bool:
         )
         if hashlib.sha256(raw).hexdigest() != expected:
             return False
+        expected_record = _artifact_record_from_bytes(path, raw, display_path=path_value)
+        if artifact != expected_record:
+            return False
         if is_receipt:
             if receipt_bytes is not None:
                 return False
@@ -164,15 +178,14 @@ def verify_assessment_bundle(bundle_dir: Path) -> str:
     return verify_manifest(manifest, bundle_dir=root)
 
 
-def _artifact_record(path: Path, *, max_bytes: int) -> dict[str, Any]:
-    record: dict[str, Any] = {"path": str(path), "status": "invalid"}
-    if path.is_symlink():
-        return {**record, "error": "symbolic_link_rejected"}
-    try:
-        raw = read_regular_bounded(path, limit=max_bytes)
-        record["bytes"] = len(raw)
-    except (OSError, ValueError) as exc:
-        return {**record, "error": type(exc).__name__}
+def _artifact_record_from_bytes(
+    path: Path, raw: bytes, *, display_path: str | None = None
+) -> dict[str, Any]:
+    record: dict[str, Any] = {
+        "path": str(path) if display_path is None else display_path,
+        "status": "invalid",
+        "bytes": len(raw),
+    }
     record["sha256"] = hashlib.sha256(raw).hexdigest()
     try:
         artifact = json.loads(raw)
@@ -255,6 +268,17 @@ def _artifact_record(path: Path, *, max_bytes: int) -> dict[str, Any]:
         "valid" if not violations and record["integrity_verification"] != "invalid" else "invalid"
     )
     return record
+
+
+def _artifact_record(path: Path, *, max_bytes: int) -> dict[str, Any]:
+    record: dict[str, Any] = {"path": str(path), "status": "invalid"}
+    if path.is_symlink():
+        return {**record, "error": "symbolic_link_rejected"}
+    try:
+        raw = read_regular_bounded(path, limit=max_bytes)
+    except (OSError, ValueError) as exc:
+        return {**record, "error": type(exc).__name__}
+    return _artifact_record_from_bytes(path, raw)
 
 
 def create_manifest(

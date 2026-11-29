@@ -147,6 +147,53 @@ def test_assessment_bundle_rejects_symlinked_root_manifest(tmp_path: Path) -> No
     assert verify_assessment_bundle(bundle) == "invalid"
 
 
+def _write_verified_bundle(tmp_path: Path) -> tuple[Path, dict[str, object]]:
+    bundle = tmp_path / "verified-bundle"
+    bundle.mkdir()
+    artifact = _write(bundle / "artifact.json", _discovery(bundle))
+    manifest = create_manifest((artifact,), subject_id="verified-bundle")
+    manifest["artifacts"][0]["path"] = artifact.name
+    manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
+    _write(bundle / "manifest.json", manifest)
+    return bundle, manifest
+
+
+@pytest.mark.parametrize("change", ["artifacts", "valid", "invalid"])
+def test_bundle_verification_rejects_contradictory_summary_counts(
+    tmp_path: Path, change: str
+) -> None:
+    bundle, manifest = _write_verified_bundle(tmp_path)
+    manifest["summary"][change] += 1
+    manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
+    _write(bundle / "manifest.json", manifest)
+    assert verify_assessment_bundle(bundle) == "invalid"
+
+
+def test_bundle_verification_rejects_duplicate_artifact_paths(tmp_path: Path) -> None:
+    bundle = tmp_path / "duplicate-bundle"
+    bundle.mkdir()
+    artifact = _write(bundle / "artifact.json", _discovery(bundle))
+    manifest = create_manifest((artifact, artifact), subject_id="duplicate-bundle")
+    for record in manifest["artifacts"]:
+        record["path"] = artifact.name
+    manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
+    _write(bundle / "manifest.json", manifest)
+    assert verify_assessment_bundle(bundle) == "invalid"
+
+
+@pytest.mark.parametrize("field", ["status", "bytes", "contract", "structural_validation"])
+def test_bundle_verification_recomputes_derived_artifact_fields(
+    tmp_path: Path, field: str
+) -> None:
+    bundle, manifest = _write_verified_bundle(tmp_path)
+    record = manifest["artifacts"][0]
+    record[field] = {"status": "invalid", "bytes": record["bytes"] + 1,
+                     "contract": "forged-contract", "structural_validation": "invalid"}[field]
+    manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
+    _write(bundle / "manifest.json", manifest)
+    assert verify_assessment_bundle(bundle) == "invalid"
+
+
 def test_unknown_hosted_manifest_version_is_fail_closed(tmp_path: Path) -> None:
     path = tmp_path / "unknown.json"
     path.write_text(json.dumps({"manifest_version": "aisafe2-project-manifest/999"}), encoding="utf-8")
