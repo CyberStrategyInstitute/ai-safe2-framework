@@ -104,14 +104,28 @@ The feature is additive and opt-in. Nothing runs unless a user passes `--manifes
 Reverting is deleting the branch; no deployed artifact exists.
 
 **After merge, before a release.** Revert the merge (or squash) commit through a new PR
-(`git revert -m 1 <sha>` for a merge commit, plain `git revert <sha>` for a squash commit). The change touches `safe2/commands/assess.py`, `safe2/cli.py`,
-`safe2/contracts.py`, `safe2/discovery/assets.py`, `safe2/secure_io.py`, and adds
-`safe2/manifest/`, one schema, one heuristics file, docs, and tests. Edits to existing modules, checked
-against `git diff origin/main`: the `assess` command (registration renamed from `assess_project` to
-`assess_command`, plus the new options; its diff is reviewed in full in [security-diff-review.md](security-diff-review.md)), an optional
-`extra_classifier` parameter in `safe2/discovery/assets.py` (default off, so existing inventories are unchanged),
-one schema-registry entry in `safe2/contracts.py`, a `PublishedCleanupError` subclass of `OSError` in
-`safe2/secure_io.py`, and doc paragraphs.
+(`git revert -m 1 <sha>` for a merge commit, plain `git revert <sha>` for a squash commit).
+The entire commit defines the rollback scope. From the PR branch, run
+`git diff --name-only 64e816688941606ce0b37fca60a4ffa2ede87395..HEAD` to list the files in each
+of the affected groups below.
+
+- CLI and assessment modules in `safe2/assessment.py`, `safe2/cli.py`,
+  `safe2/commands/assess.py`, `safe2/contracts.py`, `safe2/secure_io.py`, and
+  `safe2/discovery/assets.py`.
+- Collection, publication, and evidence modules in `safe2/manifest/` and `safe2/evidence/`.
+- The `safe2/data/` changes include seven schemas and the draft-unreviewed heuristics catalog.
+  - `aisafe2-project-manifest-1.schema.json`
+  - `external-manifest-receipt-v1.schema.json`
+  - `manifest-collection-notes-v1.schema.json`
+  - `manifest-collection-status-v1.schema.json`
+  - `manifest-heuristics-v1.schema.json`
+  - `partial-manifest-publication-receipt-v1.schema.json`
+  - `run-manifest-v1.schema.json`
+  - `manifest-heuristics-v1.json`
+- Documentation, assessment records, and navigation in `safe2/docs/`, `safe2/README.md`,
+  `docs/`, and `PAGE_MAP.md`.
+- Release verification in `scripts/`, regression coverage in `tests/`, and the fixture
+  exception in `.gitleaksignore`.
 
 **After a CLI release.** Publish a fixed or reverted version through the normal release owner; do
 not delete or overwrite a published package version. Users can stop using the feature without a
