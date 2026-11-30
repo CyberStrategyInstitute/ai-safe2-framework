@@ -86,6 +86,7 @@ def cli():
     safe2 aism score assessment.json         human Decision Card
     safe2 example verify aism-decision-card  executable reference validation
     safe2 mcp wrap-stdio -- python -m server runtime injection scanning
+    safe2 mcp pin-executable . --server NAME --command PATH --accept-current
     safe2 serve                              launch the enforcement gateway
     """
 

@@ -28,8 +28,14 @@ from safe2 import __version__
 from safe2.contracts import validate_artifact
 from safe2.discovery.assets import inventory_assets
 from safe2.discovery.local import HARNESSES
-from safe2.manifest._json import DuplicateJSONKeyError, NonFiniteNumberError, finite_float, strict_json_loads
+from safe2.manifest._json import (
+    DuplicateJSONKeyError,
+    NonFiniteNumberError,
+    finite_float,
+    strict_json_loads,
+)
 from safe2.manifest.heuristics import Heuristics, HeuristicsError, load_heuristics
+from safe2.manifest.integrity import IntegrityLockError, load_lock, verify_pin
 from safe2.secure_io import read_regular_bounded
 from scanner.scanner import _KNOWN_SECRET
 
@@ -761,6 +767,7 @@ def _server_entry(name: str, raw: object) -> tuple[dict[str, Any] | None, str | 
         "name": name,
         "transport": transport,
         "command": PurePosixPath(str(command).replace("\\", "/")).name if transport == "stdio" else None,
+        "command_locator_digest": _sha256(_text_bytes(command)) if transport == "stdio" else None,
         "argument_count": len(arguments),
         "pinned_digest": pinned,
         "environment_keys": sorted(str(key) for key in _mapping(config.get("env"))),
@@ -957,6 +964,7 @@ def collect_manifest(
         "schema_version": NOTES_SCHEMA,
         "files": [],
         "agent_signals": [],
+        "mcp_integrity": [],
         "flag_reasons": [],
         "omitted_keys": [
             {
@@ -983,6 +991,14 @@ def collect_manifest(
             ),
         ],
     }
+    try:
+        integrity_entries, integrity_path = load_lock(root)
+    except IntegrityLockError as exc:
+        raise ManifestCollectionError(str(exc)) from exc
+    if integrity_path is not None:
+        notes["files"].append(
+            {"path": integrity_path.relative_to(root).as_posix(), "scope": "project", "kind": "mcp_integrity_lock", "status": "read"}
+        )
     walk_errors: list[str] = []
     skipped_links: list[tuple[str, str | None, bool]] = []
     inventory = inventory_assets(
@@ -1097,6 +1113,32 @@ def collect_manifest(
             if parsed is None:
                 notes["not_collected"].append({"path": f"{source.display}#{server_name or 'invalid'}", "reason": skipped})
             else:
+                explicit_pin = parsed["pinned_digest"]
+                status = "explicit_reference" if explicit_pin is not None else "not_locked"
+                if explicit_pin is None and parsed["transport"] == "stdio":
+                    verified, status = verify_pin(
+                        integrity_entries.get(server_name or ""),
+                        command=entry.get("command") if isinstance(entry, dict) else None,
+                        config_digest=parsed["config_digest"],
+                    )
+                    if verified is not None:
+                        parsed["pinned_digest"] = verified
+                notes["mcp_integrity"].append(
+                    {
+                        "subject": f"mcp_server:{server_name}",
+                        "status": status,
+                        "command_name": (
+                            PurePosixPath(str(entry.get("command")).replace("\\", "/")).name
+                            if isinstance(entry, dict) and isinstance(entry.get("command"), str)
+                            else None
+                        ),
+                        "command_locator_digest": (
+                            _sha256(_text_bytes(entry.get("command")))
+                            if isinstance(entry, dict) and isinstance(entry.get("command"), str)
+                            else None
+                        ),
+                    }
+                )
                 servers.append((parsed, source.display))
                 normalized_server_name = re.sub(r"[^A-Za-z0-9_.:*-]", "_", server_name or "")
                 server_tools.add(_tool_name("mcp__" + normalized_server_name) or "")

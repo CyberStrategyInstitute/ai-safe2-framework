@@ -75,6 +75,7 @@ SCHEMAS = {
     # that single allowed metadata-field delta.
     "aisafe2-project-manifest-1": "aisafe2-project-manifest-1.schema.json",
     "manifest-collection-notes-v1": "manifest-collection-notes-v1.schema.json",
+    "mcp-integrity-lock-v1": "mcp-integrity-lock-v1.schema.json",
     "manifest-collection-status-v1": "manifest-collection-status-v1.schema.json",
     "external-manifest-receipt-v1": "external-manifest-receipt-v1.schema.json",
     "partial-manifest-publication-receipt-v1": "partial-manifest-publication-receipt-v1.schema.json",

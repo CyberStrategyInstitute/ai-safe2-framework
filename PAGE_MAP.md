@@ -338,6 +338,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [docs/assessments/2026-11-15-assess-manifest-pr430/dev-plan-source.json](docs/assessments/2026-11-15-assess-manifest-pr430/dev-plan-source.json) | machine-data |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/development-evidence.md](docs/assessments/2026-11-15-assess-manifest-pr430/development-evidence.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/development-plan.json](docs/assessments/2026-11-15-assess-manifest-pr430/development-plan.json) | machine-data |
+| [docs/assessments/2026-11-15-assess-manifest-pr430/mcp4-integrity-follow-up-2026-11-30.md](docs/assessments/2026-11-15-assess-manifest-pr430/mcp4-integrity-follow-up-2026-11-30.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md](docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-27.md](docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-27.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-29.md](docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-29.md) | document |
@@ -698,6 +699,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/data/manifest-collection-status-v1.schema.json](safe2/data/manifest-collection-status-v1.schema.json) | machine-data |
 | [safe2/data/manifest-heuristics-v1.json](safe2/data/manifest-heuristics-v1.json) | machine-data |
 | [safe2/data/manifest-heuristics-v1.schema.json](safe2/data/manifest-heuristics-v1.schema.json) | machine-data |
+| [safe2/data/mcp-integrity-lock-v1.schema.json](safe2/data/mcp-integrity-lock-v1.schema.json) | machine-data |
 | [safe2/data/mcp-profile-v3.5.json](safe2/data/mcp-profile-v3.5.json) | machine-data |
 | [safe2/data/nexus-evidence-v1.schema.json](safe2/data/nexus-evidence-v1.schema.json) | machine-data |
 | [safe2/data/onboarding-plan-v1.schema.json](safe2/data/onboarding-plan-v1.schema.json) | machine-data |
@@ -800,5 +802,6 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [tests/fixtures/skillspector-live/README.md](tests/fixtures/skillspector-live/README.md) | document |
 | [tests/fixtures/skillspector-live/clean/SKILL.md](tests/fixtures/skillspector-live/clean/SKILL.md) | document |
 | [tests/fixtures/skillspector-live/hostile/SKILL.md](tests/fixtures/skillspector-live/hostile/SKILL.md) | document |
+| [tmp/head-schema.json](tmp/head-schema.json) | machine-data |
 
 [Framework home](README.md) | [Shared documentation](docs/README.md)

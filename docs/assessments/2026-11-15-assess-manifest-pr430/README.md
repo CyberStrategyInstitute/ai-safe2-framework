@@ -19,8 +19,14 @@
 
 ## Current code-revision validation (code head `8814fa9`)
 
-This entry documents the last code revision at exact full SHA
-`8814fa951e3f8cd653a3866dd72beff32507d60e`. The evidence refresh is a later documentation-only commit.
+The later [MCP-4 executable-integrity follow-up](mcp4-integrity-follow-up-2026-11-30.md) adds a
+project-scoped verified executable lock after staging correctly reported the unpinned
+`node_repl` server. That follow-up is not covered by the historical results below and requires
+its own exact-head hosted checks and staging rerun.
+
+The table below remains bound to the prior last code revision at exact full SHA
+`8814fa951e3f8cd653a3866dd72beff32507d60e`. Its evidence refresh is a later
+documentation-only commit.
 
 | Gate | Evidence observed at or explicitly bound to `8814fa951e3f8cd653a3866dd72beff32507d60e` |
 |---|---|

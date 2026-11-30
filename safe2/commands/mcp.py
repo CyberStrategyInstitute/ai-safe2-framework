@@ -15,16 +15,86 @@ honestly rather than faking it; wiring it in is the natural next PR.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import click
+
+from safe2.configuration import resolve_configuration
+from safe2.manifest.collect import ManifestCollectionError, collect_manifest
+from safe2.manifest.integrity import IntegrityLockError, write_pin
 
 
 @click.group()
 def mcp():
     """MCP-specific operations: runtime wrapping, plus thin launchers for the knowledge server and gateway."""
+
+
+@mcp.command("pin-executable")
+@click.argument("target", default=".", type=click.Path(path_type=Path, file_okay=False, exists=True))
+@click.option("--server", required=True, help="Exact MCP server name in the collected manifest.")
+@click.option("--command", required=True, help="Executable path or PATH name used by that server.")
+@click.option(
+    "--accept-current",
+    is_flag=True,
+    help="Explicitly accept the currently resolved executable bytes as the project pin.",
+)
+def pin_executable(target: Path, server: str, command: str, accept_current: bool) -> None:
+    """Pin one local MCP executable after an explicit owner decision.
+
+    This command never starts the executable. It writes a local project lock that
+    future ``safe2 assess --manifest`` runs verify before reporting MCP-4 pin evidence.
+    """
+    if not accept_current:
+        raise click.UsageError("--accept-current is required; creating a trust pin is an owner decision")
+    root = target.resolve()
+    try:
+        config, _ = resolve_configuration(start=root)
+        collection = collect_manifest(
+            root,
+            project_name=config["project"].get("name", root.name),
+            max_files=config["limits"]["max_files"],
+            max_file_bytes=config["limits"]["max_file_bytes"],
+        )
+        matches = [row for row in collection.manifest["mcp_servers"] if row["name"] == server]
+        if len(matches) != 1:
+            raise IntegrityLockError(
+                f"expected exactly one collected MCP server named {server!r}; found {len(matches)}"
+            )
+        if matches[0]["transport"] != "stdio":
+            raise IntegrityLockError("pin-executable supports local stdio servers only")
+        signals = [
+            row
+            for row in collection.notes["mcp_integrity"]
+            if row["subject"] == f"mcp_server:{server}"
+        ]
+        configured_command = signals[0].get("command_name") if len(signals) == 1 else None
+        configured_locator_digest = (
+            signals[0].get("command_locator_digest") if len(signals) == 1 else None
+        )
+        supplied_locator_digest = hashlib.sha256(command.encode("utf-8")).hexdigest()
+        if (
+            not configured_command
+            or Path(command).name.lower() != configured_command.lower()
+            or supplied_locator_digest != configured_locator_digest
+        ):
+            raise IntegrityLockError(
+                f"--command must exactly match the executable configured for MCP server {server!r}"
+            )
+        path, digest = write_pin(
+            root,
+            name=server,
+            command=command,
+            config_digest=matches[0]["config_digest"],
+        )
+    except (IntegrityLockError, ManifestCollectionError, OSError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    click.echo(f"Pinned {server} to sha256:{digest}")
+    click.echo(f"Integrity lock: {path}")
+    click.echo("Rerun safe2 assess --manifest; changed config or executable bytes will remain unpinned.")
 
 
 @mcp.command("wrap-stdio")

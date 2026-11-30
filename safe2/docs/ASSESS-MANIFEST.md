@@ -89,6 +89,23 @@ skipping it could hide a permissive setting. In particular a symlinked `~/.claud
 | `project.name` | `project.name` from `.safe2/config.toml`, else the directory name. `project_id` is omitted (see open decisions). |
 | `agents[]` | Name, harness, `definition_digest` (SHA-256 of the definition file), tool **names**, the flags below, and `approval_points`. Agents or MCP servers that share a name get `[<path>]` appended after a space, or `[<16-hex path digest>]` when that would pass 200 characters; if names still repeat, collection stops. |
 | `mcp_servers[]` | Name, transport, `auth_type`, `pinned_digest` (a SHA-256 on the unambiguous launched package, image, or executable reference, such as `image@sha256:<hex>`; a version number or unrelated digest argument is not a pin), and `config_digest`. |
+
+For a direct local stdio executable that cannot carry a digest in its package or image reference,
+create a project-scoped lock after reviewing the resolved executable:
+
+```console
+safe2 mcp pin-executable . --server node_repl --command node_repl.exe --accept-current
+```
+
+The command does not start the server. It records the current executable SHA-256, command name,
+and redacted configuration digest in `.safe2/mcp-integrity-lock.json`. Later manifest collection
+reports `pinned_digest` only when the configured command, configuration digest, resolved
+executable, and executable bytes still match. A changed or unavailable executable remains
+unpinned, so MCP-4 stays open. The lock records an owner trust decision; it does not establish
+that the executable is benign, signed by its publisher, or authorized for every project.
+Windows Store application aliases are hashed through the opened regular executable because the
+protected `WindowsApps` directory cannot be enumerated by ordinary processes. The accepted and
+later observed bytes must still match exactly; the executable is never started by this command.
 | `hooks[]` | Event name and the SHA-256 of the command. The command itself is never kept. |
 | `permissions` | Most permissive mode found, rule counts, and a digest of the rules. |
 | `config_files[]` | Project-relative path (or `~/...` for user-level files), `sha256`, and `secret_findings`, a count of lines that match a secret pattern. Environment-file entries use 64 zeroes in `sha256` to mark the omitted digest and record file presence. Other entries carry their SHA-256. The matched text is never kept. When the project root is the user home, a physical file found in both scopes is processed once and the user-level `~/...` scope wins. |

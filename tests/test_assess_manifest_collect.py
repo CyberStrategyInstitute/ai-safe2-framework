@@ -20,8 +20,14 @@ from assess_manifest_support import (
 )
 
 from safe2.manifest import collect as collect_module
-from safe2.manifest.collect import ManifestCollectionError, collect_manifest, count_secret_findings, validate_manifest
+from safe2.manifest.collect import (
+    ManifestCollectionError,
+    collect_manifest,
+    count_secret_findings,
+    validate_manifest,
+)
 from safe2.manifest.heuristics import load_heuristics
+from safe2.manifest.integrity import write_pin
 
 
 def collect(project: Path, home: Path, **overrides):
@@ -446,6 +452,104 @@ def test_config_digest_is_redacted_and_stable_across_env_value_changes(tmp_path:
 
     assert digest_for("one-value-aaaa") == digest_for("two-value-bbbb")
     assert digest_for("one-value-aaaa") != digest_for("one-value-aaaa", key="OTHER_TOKEN")
+
+
+def test_verified_executable_lock_supplies_pin_and_changed_bytes_fail_closed(tmp_path: Path) -> None:
+    project, home = tmp_path / "p", tmp_path / "home"
+    executable = tmp_path / "local-mcp.exe"
+    executable.write_bytes(b"trusted executable v1")
+    write(
+        project,
+        ".mcp.json",
+        json.dumps({"mcpServers": {"local": {"command": str(executable)}}}),
+    )
+    initial = collect(project, home)
+    server = initial.manifest["mcp_servers"][0]
+    assert server["pinned_digest"] is None
+
+    write_pin(
+        project,
+        name="local",
+        command=str(executable),
+        config_digest=server["config_digest"],
+    )
+    verified = collect(project, home)
+    assert verified.manifest["mcp_servers"][0]["pinned_digest"] == hashlib.sha256(
+        b"trusted executable v1"
+    ).hexdigest()
+    assert verified.notes["mcp_integrity"] == [
+        {
+            "subject": "mcp_server:local",
+            "status": "verified_lock",
+            "command_name": "local-mcp.exe",
+            "command_locator_digest": hashlib.sha256(str(executable).encode()).hexdigest(),
+        }
+    ]
+
+    executable.write_bytes(b"changed executable v2")
+    changed = collect(project, home)
+    assert changed.manifest["mcp_servers"][0]["pinned_digest"] is None
+    assert changed.notes["mcp_integrity"][0]["status"] == "digest_mismatch"
+
+
+def test_changed_server_configuration_does_not_reuse_executable_lock(tmp_path: Path) -> None:
+    project, home = tmp_path / "p", tmp_path / "home"
+    executable = tmp_path / "local-mcp.exe"
+    executable.write_bytes(b"trusted executable")
+    config = {"mcpServers": {"local": {"command": str(executable)}}}
+    write(project, ".mcp.json", json.dumps(config))
+    server = collect(project, home).manifest["mcp_servers"][0]
+    write_pin(project, name="local", command=str(executable), config_digest=server["config_digest"])
+
+    config["mcpServers"]["local"]["args"] = ["--new-authority"]
+    write(project, ".mcp.json", json.dumps(config))
+    changed = collect(project, home)
+    assert changed.manifest["mcp_servers"][0]["pinned_digest"] is None
+    assert changed.notes["mcp_integrity"][0]["status"] == "configuration_changed"
+
+
+def test_malformed_or_forged_integrity_lock_fails_closed(tmp_path: Path) -> None:
+    project, home = tmp_path / "p", tmp_path / "home"
+    executable = tmp_path / "local-mcp.exe"
+    executable.write_bytes(b"trusted executable")
+    write(project, ".mcp.json", json.dumps({"mcpServers": {"local": {"command": str(executable)}}}))
+    lock = project / ".safe2" / "mcp-integrity-lock.json"
+    lock.parent.mkdir(parents=True)
+    lock.write_text(
+        json.dumps(
+            {
+                "schema_version": "safe2.mcp-integrity-lock.v1",
+                "servers": [
+                    {
+                        "name": "local",
+                        "command": "local-mcp.exe",
+                        "config_digest": "a" * 64,
+                        "sha256": "not-a-digest",
+                        "captured_at": "2026-11-30T12:00:00Z",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ManifestCollectionError, match="does not match safe2.mcp-integrity-lock.v1"):
+        collect(project, home)
+
+
+def test_explicit_repin_replaces_complete_lock_and_new_digest_verifies(tmp_path: Path) -> None:
+    project, home = tmp_path / "p", tmp_path / "home"
+    executable = tmp_path / "local-mcp.exe"
+    executable.write_bytes(b"version one")
+    write(project, ".mcp.json", json.dumps({"mcpServers": {"local": {"command": str(executable)}}}))
+    config_digest = collect(project, home).manifest["mcp_servers"][0]["config_digest"]
+    write_pin(project, name="local", command=str(executable), config_digest=config_digest)
+
+    executable.write_bytes(b"version two")
+    write_pin(project, name="local", command=str(executable), config_digest=config_digest)
+    repinned = collect(project, home)
+    assert repinned.manifest["mcp_servers"][0]["pinned_digest"] == hashlib.sha256(
+        b"version two"
+    ).hexdigest()
 
 
 def test_secret_counting_detects_known_formats_assignments_and_keys_but_not_placeholders() -> None:

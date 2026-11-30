@@ -1338,6 +1338,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/mcp4-integrity-follow-up-2026-11-30.md",
+      "kind": "document"
+    },
+    {
       "path": "docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md",
       "kind": "document"
     },
@@ -2778,6 +2782,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "safe2/data/mcp-integrity-lock-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "safe2/data/mcp-profile-v3.5.json",
       "kind": "machine-data"
     },
@@ -3184,6 +3192,10 @@
     {
       "path": "tests/fixtures/skillspector-live/hostile/SKILL.md",
       "kind": "document"
+    },
+    {
+      "path": "tmp/head-schema.json",
+      "kind": "machine-data"
     }
   ]
 }
