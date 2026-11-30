@@ -6,18 +6,43 @@
 > release, deployment, exception, completion, or risk-acceptance authority. It is not a
 > `safe2 dev receipt`.
 
-## 0. Current coordinated status (last code head `814ec77`)
+## 0. Current coordinated status (last code head `8814fa9`)
 
-Current local evidence is bound to exact code head
-`814ec77bb3ed86d89bcfdba416d12f20f4096495`. Later commits in this PR are documentation-only
-and do not change the code revision.
+This round addresses Codex finding L1 (C8) from review of
+`32bd8c603fe49be3767befb45138ef6e5988b7ef`. The CLI and guide no longer offer raw posting.
+On a missing key, the CLI retains the local manifest, exits 1 without sending, and tells
+the user to set the target's key and rerun. JSON keeps `skipped_no_key` and drops `manual_call`.
+Authenticated posts use the existing bounded CLI transport, strict reply validation,
+credential redaction, and terminal escaping at the agent-to-tool boundary.
+
+- With the new no-key assertions against baseline `32bd8c6`, the focused selector returned
+  **4 failed, 2 passed**. At code revision `8814fa951e3f8cd653a3866dd72beff32507d60e`,
+  `python -m pytest -q -rs tests/test_assess_manifest_cli.py tests/test_assess_manifest_post.py
+  -k 'post_without_a_key or hostile_output_paths or staging_missing_key_hint'` returned **6 passed**.
+- The full local suite, `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs
+  tests/ scanner/tests/`, returned **2475 passed, 8 skipped**. Four skips are Windows-only
+  device-namespace cases. Four reflect the tracked symlinked-venv capture limitation.
+- The repository-wide mypy result at `8814fa9` matches the baseline, with 12 errors in 9
+  untouched files. `python -m mypy safe2/commands/assess.py safe2/manifest/post.py` and the
+  Python Correctness Lint selection passed.
+- The round is bounded, with a critical risk floor for `safe2/**`. The owner directed the
+  fallback removal. `safe2 dev plan` returned `review_required` and `safe2 dev verify`
+  confirmed plan integrity. The formal human design approval and reference are open.
+- The stale PR body is a separate, open evidence task for the keeper. The heuristic catalog
+  remains `draft-unreviewed`. Human design approval, independent human review, named
+  heuristics review, signing/key custody, production acceptance, and the final development
+  receipt remain owner-controlled items.
+
+### Historical coordinated status: code head `814ec77`
+
+The M1 evidence below was recorded at code head `814ec77bb3ed86d89bcfdba416d12f20f4096495`.
 
 - The required local command `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs
   tests/ scanner/tests/` produced **2474 passed, 8 skipped** and exited 0.
 - The eight skips are four Windows device-namespace cases and four tracked symlinked-venv
   capture limitations. They are not treated as passes.
 - The M1 round-trip cases in `tests/test_challenge_integrity.py` produced **12 failed, 8 passed**
-  on baseline `8b6b79e` before the producer and schema changes. The current focused run of
+  on baseline `8b6b79e` before the producer and schema changes. The focused run at `814ec77` of
   `tests/test_challenge_integrity.py tests/test_evidence_manifest.py tests/test_schema_contracts.py`
   produced **93 passed, 4 Windows-only skips**. It covers valid inputs and rejected duplicate-key,
   non-finite, overflowing-exponent, and malformed UTF-8 inputs for all four challenge types.
@@ -33,15 +58,13 @@ and do not change the code revision.
 ### Historical coordinated status: code head `915cc0a`
 
 The hosted CLI/AISM, installed-wheel, security, and staging records below are bound to exact
-code head `915cc0a0d8c3deda507f72e5cbac256b97403afd`. They are historical evidence and do not
-refresh the last code revision `814ec77`.
+code head `915cc0a0d8c3deda507f72e5cbac256b97403afd`.
 
 - Hosted CLI/AISM tests passed on Python 3.11 through 3.14 in run `46292717212`.
 - Clean-wheel qualification passed on Windows, Linux, and macOS with Python 3.11 and 3.14 in
   run `46292717203`.
 - The [staging acceptance](staging-acceptance-2026-11-29.md) returned HTTP 200,
-  `status: ok`, `applied: true`, a CLI-source identity, and a snapshot. It remains a record
-  for `915cc0a`, not for `814ec77`.
+  `status: ok`, `applied: true`, a CLI-source identity, and a snapshot at that code revision.
 
 ### Historical coordinated status: code head `fc46b5e`
 

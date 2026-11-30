@@ -11,21 +11,23 @@
 |---|---|
 | Subject | PR #430, branch `csi/safe2-assess-pro` |
 | Merge base | `64e816688941606ce0b37fca60a4ffa2ede87395` |
-| Last code revision | `814ec77bb3ed86d89bcfdba416d12f20f4096495` |
-| Diff reviewed | `git diff 64e816688941606ce0b37fca60a4ffa2ede87395..814ec77bb3ed86d89bcfdba416d12f20f4096495 -- safe2/ scripts/ tests/` |
+| Last code revision | `8814fa951e3f8cd653a3866dd72beff32507d60e` |
+| Diff reviewed | `git diff 64e816688941606ce0b37fca60a4ffa2ede87395..8814fa951e3f8cd653a3866dd72beff32507d60e` |
 | Scope observed | 25 changed `safe2/**` paths and 14 changed `scripts/` or `tests/` paths |
 | Enforcement planes | `agent-to-tool` local collection and the opt-in outbound hosted request; one plane does not validate the other |
 
-Codex reviewed the M1 delta and checked the PR diff against C1–C8. The per-file inventory
-also carries forward the prior bot-drafted review of the PR's earlier changes. The owner
+Codex self-reviewed the L1 delta and audited the PR diff against C1–C8, using the review of
+`32bd8c603fe49be3767befb45138ef6e5988b7ef` as the baseline. The per-file inventory
+carries forward the prior bot-drafted review of the PR's earlier changes. The owner
 documentation commits `26de1d5` and `54e1991` remain in the branch history.
 
 ## Current validation
 
-Observed from the worktree while checked out at code revision `814ec77`:
+Observed from the worktree at code revision `8814fa9`:
 
-- `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs tests/ scanner/tests/` — **2474 passed, 8 skipped**, exit 0. The skips are four Windows device-namespace cases and four tracked symlinked-venv capture limitations.
+- `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs tests/ scanner/tests/` — **2475 passed, 8 skipped**, exit 0. The skips are four Windows device-namespace cases and four tracked symlinked-venv capture limitations.
 - `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m mypy safe2` — **exit 1**, 12 pre-existing errors in 9 untouched files; no repository-wide typecheck pass is claimed.
+- Changed-code mypy, Python Correctness Lint, and the six focused no-key cases passed. The regression reproduced four failures before the fix.
 - The final documentation revision must also pass `git diff --check 64e816688941606ce0b37fca60a4ffa2ede87395..HEAD`.
 
 These are local observations, not hosted CI or human review. The current code result does
@@ -36,19 +38,19 @@ not promote the heuristic catalog: `safe2/data/manifest-heuristics-v1.json` rema
 
 | Class | Result |
 |---|---|
-| C1 — revision-bound evidence | **Current scope fixed in this document:** the review and file inventory are pinned to the full merge base and full last code revision above. Earlier round-six material is historical only. |
+| C1 — revision-bound evidence | The local review and file inventory are pinned to the full merge base and last code revision. The stale PR-body head and check count remain open for the keeper. |
 | C2 — claims and limitations | **Constrained:** this document keeps human review, signing/key custody, production acceptance, merge authority, and the final development receipt open. |
 | C3 — strict contracts and fail-closed behavior | **M1 addressed at `814ec77`.** Rejected challenge JSON is retained as invalid evidence in a verifiable inventory. Verification failures have closed reason codes. |
 | C4 — retry, concurrency, publication | No new issue identified in the current code diff; secure publication, retry, and partial-publication paths have adversarial tests listed below. |
 | C5 — authenticity and authority | Unsigned manifest and draft heuristic boundaries remain explicit; no signing key or human authority is claimed. |
-| C6 — routing, schemas, documentation | Current changed schemas, tests, and documentation are enumerated below; the final whitespace check remains a release gate for this documentation change. |
+| C6 — routing, schemas, documentation | `scripts/classify_pr_change.py` routes the PR as `solution`; the guide is included in the executable-surface route under `safe2/**`. The final diff must pass the whitespace check. |
 | C7 — path, network, and resource bounds | Bounded reads, pinned secure-I/O ancestry, fixed targets, deadlines, and identity checks are covered by the changed code and tests below. |
-| C8 — output safety | Challenge failure records use fixed literals. Terminal escaping and response redaction apply to the CLI. The review's low-severity manual `curl` finding remains open. |
+| C8 — output safety | **L1 fixed at `8814fa9`.** The missing-key output uses allowlisted environment variable names, sends the manifest path through `_terminal_text`, and carries machine fields through JSON encoding. The CLI and guide no longer offer the manual curl path. Authenticated posts continue through strict reply validation and redaction. |
 
 ## File-by-file current-scope review
 
 Each note below is derived from the corresponding changed hunk or added file in
-`64e8166..814ec77`; “N/A” means the file has no executable security boundary.
+`64e8166..8814fa9`; “N/A” means the file has no executable security boundary.
 
 ### `safe2/**` (25 paths)
 
@@ -57,7 +59,7 @@ Each note below is derived from the corresponding changed hunk or added file in
 | `safe2/README.md` | Adds the manifest workflow reference; no executable behavior. |
 | `safe2/assessment.py` | Adds opt-in manifest collection to the sealed assessment inventory, rejects bundle-contained external outputs, bounds recovery reads, and records only an identity-bound partial receipt after publication failure. |
 | `safe2/cli.py` | Renames the registered assess command and adds one manifest help example; no new parsing or authorization logic. |
-| `safe2/commands/assess.py` | Enforces explicit consent before collection, reads posting credentials only from the intended environment variable, keeps staging/production targets separate, escapes terminal text, and returns failure for unrecorded posts. |
+| `safe2/commands/assess.py` | Enforces consent and target-specific credentials. On a missing key it exits 1, escapes the displayed manifest path, and prints rerun guidance. JSON reports `skipped_no_key` with `sent: false` and drops `manual_call`. |
 | `safe2/contracts.py` | Registers the new manifest and receipt schemas in the local-only schema registry; invalid artifacts fail through the existing validation exception. |
 | `safe2/data/aisafe2-project-manifest-1.schema.json` | Closes the project-manifest object, bounds names/counts/paths, constrains transports and auth, and keeps secret findings as counts rather than values. |
 | `safe2/data/external-manifest-receipt-v1.schema.json` | Defines the external path and manifest digest binding plus the receipt integrity digest; unknown fields are rejected. |
@@ -68,7 +70,7 @@ Each note below is derived from the corresponding changed hunk or added file in
 | `safe2/data/partial-manifest-publication-receipt-v1.schema.json` | Constrains recovery receipts to a partial state, publication phase, bounded paths, and a manifest digest; it does not assert successful cleanup. |
 | `safe2/data/run-manifest-v1.schema.json` | Keeps the per-type verification contracts and adds a closed failure shape with bounded reason codes and invalid artifact and integrity status. Parse rejection requires unavailable structural validation. Legacy source records remain supported. |
 | `safe2/discovery/assets.py` | Adds an optional classifier for otherwise-unclassified assets without changing the default inventory walk; existing traversal bounds remain in force. |
-| `safe2/docs/ASSESS-MANIFEST.md` | Documents consent, collection limits, fail-closed cases, redaction, fixed-target posting, and residual risks; it is guidance, not runtime enforcement. |
+| `safe2/docs/ASSESS-MANIFEST.md` | Directs users with a missing key to set the named environment variable and rerun the CLI. The posting guide attributes validation and redaction to the CLI and records the 1 MiB caps and 30-second deadline. |
 | `safe2/docs/README.md` | Adds navigation for the manifest guide; N/A for executable security. |
 | `safe2/docs/UNIFIED-ASSESSMENT.md` | Records the opt-in manifest/network boundary; N/A for executable security. |
 | `safe2/evidence/manifest.py` | Strictly parses identified challenge inputs before schema validation and inventories rejected bytes with an invalid record. It records decoder errors when the version cannot be read. It also checks manifest counts and paths, re-reads bounded bytes, and recomputes external artifact metadata. |
@@ -76,7 +78,7 @@ Each note below is derived from the corresponding changed hunk or added file in
 | `safe2/manifest/_json.py` | Provides strict JSON parsing used for duplicate-key, non-finite-number, and bounded reply handling; malformed input fails closed. |
 | `safe2/manifest/collect.py` | Collects only bounded, known project/user locations, rejects ambiguous frontmatter, symlinks, special files, malformed configs, incomplete inventories, and undeclared favorable tool assumptions. |
 | `safe2/manifest/heuristics.py` | Loads packaged heuristics through resources, validates the full structure, and maps malformed rules to a collection failure rather than guessing. |
-| `safe2/manifest/post.py` | Uses fixed HTTPS targets and separate keys, no redirects, bounded request/response/deadline behavior, one safe connect retry, strict JSON-RPC/SSE reply binding, identity validation, literal `applied: true`, and redaction before display. |
+| `safe2/manifest/post.py` | Replaces manual request generation with a notice that names the selected target's key. The authenticated CLI path uses fixed HTTPS targets, separate keys, bounded I/O, one connect retry, strict JSON-RPC/SSE reply binding, identity validation, literal `applied: true`, and redaction before display. |
 | `safe2/manifest/workflow.py` | Validates before writing, publishes notes before the manifest, uses no-overwrite atomic writes, cleans invocation-owned sidecars, and preserves a typed published-but-cleanup-failed state. |
 | `safe2/secure_io.py` | Pins directory ancestry during reads and publication, rejects links/reparse points and non-regular files, uses exclusive staging, and distinguishes successful publication from staging-cleanup failure across POSIX and Windows paths. |
 
@@ -86,7 +88,7 @@ Each note below is derived from the corresponding changed hunk or added file in
 |---|---|
 | `scripts/check_release_installation.py` | Extends installed-wheel qualification with a real secure write/read round trip; it does not weaken the existing release checks. |
 | `tests/assess_manifest_support.py` | Provides bounded temporary-project fixtures and controlled command helpers for manifest tests; fixture inputs are local and synthetic. |
-| `tests/test_assess_manifest_cli.py` | Covers consent ordering, key isolation, target/path guards, atomic cleanup, failure status, and hostile output encoding at the CLI boundary. |
+| `tests/test_assess_manifest_cli.py` | Covers consent, target/path guards and atomic cleanup. No-key regressions cover production and staging, socket prohibition, exit status, absence of a command in both output formats, and hostile-path escaping. |
 | `tests/test_assess_manifest_collect.py` | Covers fail-closed collection, source scoping/deduplication, pin/auth inference, secret-count minimization, frontmatter limits, symlink/special-file rejection, and unknown tool/mode handling. |
 | `tests/test_assess_manifest_docs.py` | Verifies documented command options correspond to the actual CLI; no runtime security behavior is implemented here. |
 | `tests/test_assess_manifest_frontmatter.py` | Falsifies ambiguous quoting, delimiters, comments, escapes, nulls, list shapes, and parenthesis handling so unreadable security-relevant fields are rejected rather than dropped. |
@@ -101,9 +103,13 @@ Each note below is derived from the corresponding changed hunk or added file in
 
 ## Findings and open evidence
 
-- The supplied M1 finding is addressed by the producer, schema, and round-trip tests at
-  `814ec77`. The baseline reproduced 12 failed cases and the current focused suite passed
+- L1 is fixed by removing the manual curl path from human output, JSON, and the guide. The
+  local regression confirms the retained manifest and no network attempt on a missing key.
+- The prior M1 finding is addressed by the producer, schema, and round-trip tests at
+  `814ec77`. The M1 baseline reproduced 12 failed cases and the focused suite at `814ec77` passed
   93 tests with four Windows-only skips.
+- The PR-body head and check count are the keeper's open Medium finding. Current-head
+  independent semantic review is pending observation.
 - The current review is bot-drafted. Human design approval, independent human security
   review, named review of `manifest-heuristics-v1.json`, signing/key custody, production
   acceptance, and the final revision-bound development receipt remain open.
@@ -113,5 +119,7 @@ Each note below is derived from the corresponding changed hunk or added file in
 
 ## Conclusion
 
-The Codex self-assessment found no additional Critical, High, or Medium issue in the M1
-correction. The decision owner remains the Owner of Record.
+The Codex self-assessment found no additional Critical, High, or Medium issue in the L1
+correction. The Owner of Record retains the decision. If the output change must be rolled
+back, revert the correction and evidence refresh together. This would restore the reviewed
+manual output risk and requires a new decision before release.
