@@ -802,6 +802,5 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [tests/fixtures/skillspector-live/README.md](tests/fixtures/skillspector-live/README.md) | document |
 | [tests/fixtures/skillspector-live/clean/SKILL.md](tests/fixtures/skillspector-live/clean/SKILL.md) | document |
 | [tests/fixtures/skillspector-live/hostile/SKILL.md](tests/fixtures/skillspector-live/hostile/SKILL.md) | document |
-| [tmp/head-schema.json](tmp/head-schema.json) | machine-data |
 
 [Framework home](README.md) | [Shared documentation](docs/README.md)

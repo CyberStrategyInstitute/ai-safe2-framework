@@ -33,8 +33,8 @@ from safe2.commands.doctor import doctor
 from safe2.commands.evidence import evidence
 from safe2.commands.example import example
 from safe2.commands.feedback import feedback
-from safe2.commands.gate import gate
 from safe2.commands.framework import framework
+from safe2.commands.gate import gate
 from safe2.commands.mcp import mcp
 from safe2.commands.report import report
 from safe2.commands.scan import scan

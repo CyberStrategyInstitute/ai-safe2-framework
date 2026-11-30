@@ -3192,10 +3192,6 @@
     {
       "path": "tests/fixtures/skillspector-live/hostile/SKILL.md",
       "kind": "document"
-    },
-    {
-      "path": "tmp/head-schema.json",
-      "kind": "machine-data"
     }
   ]
 }
