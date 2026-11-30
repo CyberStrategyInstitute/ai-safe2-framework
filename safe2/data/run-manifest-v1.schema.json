@@ -35,7 +35,8 @@
             "oneOf": [
               {"$ref": "#/$defs/challengeRunVerification"},
               {"$ref": "#/$defs/challengeComparisonVerification"},
-              {"$ref": "#/$defs/challengeBundleVerification"}
+              {"$ref": "#/$defs/challengeBundleVerification"},
+              {"$ref": "#/$defs/challengeVerificationFailure"}
             ]
           }
         },
@@ -45,21 +46,76 @@
             "if": {"properties": {"schema_version": {"const": "safe2.challenge-run.v1"}}, "required": ["schema_version"]},
             "then": {
               "required": ["challenge_verification"],
-              "properties": {"challenge_verification": {"$ref": "#/$defs/challengeRunVerification"}}
+              "properties": {
+                "challenge_verification": {
+                  "anyOf": [
+                    {"$ref": "#/$defs/challengeRunVerification"},
+                    {"$ref": "#/$defs/challengeVerificationFailure"}
+                  ]
+                }
+              }
             }
           },
           {
             "if": {"properties": {"schema_version": {"const": "safe2.challenge-comparison.v1"}}, "required": ["schema_version"]},
             "then": {
               "required": ["challenge_verification"],
-              "properties": {"challenge_verification": {"$ref": "#/$defs/challengeComparisonVerification"}}
+              "properties": {
+                "challenge_verification": {
+                  "anyOf": [
+                    {"$ref": "#/$defs/challengeComparisonVerification"},
+                    {"$ref": "#/$defs/challengeVerificationFailure"}
+                  ]
+                }
+              }
             }
           },
           {
             "if": {"properties": {"schema_version": {"const": "safe2.challenge-bundle.v1"}}, "required": ["schema_version"]},
             "then": {
               "required": ["challenge_verification"],
-              "properties": {"challenge_verification": {"$ref": "#/$defs/challengeBundleVerification"}}
+              "properties": {
+                "challenge_verification": {
+                  "anyOf": [
+                    {"$ref": "#/$defs/challengeBundleVerification"},
+                    {"$ref": "#/$defs/challengeVerificationFailure"}
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {"properties": {"schema_version": {"const": "safe2.challenge-source.v1"}}, "required": ["schema_version"]},
+            "then": {
+              "properties": {
+                "challenge_verification": {
+                  "$ref": "#/$defs/challengeVerificationFailure",
+                  "properties": {"error": {"const": "strict_parse_failed"}}
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {"challenge_verification": {"$ref": "#/$defs/challengeVerificationFailure"}},
+              "required": ["challenge_verification"]
+            },
+            "then": {
+              "required": ["integrity_verification"],
+              "properties": {
+                "status": {"const": "invalid"},
+                "integrity_verification": {"const": "invalid"}
+              },
+              "if": {
+                "properties": {
+                  "challenge_verification": {"properties": {"error": {"const": "strict_parse_failed"}}}
+                }
+              },
+              "then": {
+                "required": ["structural_validation"],
+                "properties": {"structural_validation": {"const": "not_available"}},
+                "not": {"required": ["validation_error_count"]}
+              }
             }
           },
           {
@@ -69,7 +125,8 @@
                   "enum": [
                     "safe2.challenge-run.v1",
                     "safe2.challenge-comparison.v1",
-                    "safe2.challenge-bundle.v1"
+                    "safe2.challenge-bundle.v1",
+                    "safe2.challenge-source.v1"
                   ]
                 }
               },
@@ -95,6 +152,15 @@
     "integrity_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
   },
   "$defs": {
+    "challengeVerificationFailure": {
+      "type": "object",
+      "required": ["valid", "error"],
+      "properties": {
+        "valid": {"const": false},
+        "error": {"enum": ["strict_parse_failed", "verification_failed"]}
+      },
+      "additionalProperties": false
+    },
     "challengeRunVerification": {
       "type": "object",
       "required": ["valid", "errors", "signature_status"],

@@ -192,7 +192,7 @@ def _artifact_record_from_bytes(
     record["sha256"] = hashlib.sha256(raw).hexdigest()
     try:
         artifact = json.loads(raw)
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except (ValueError, RecursionError) as exc:
         return {**record, "error": type(exc).__name__}
     if not isinstance(artifact, dict):
         return {**record, "error": "top_level_not_object"}
@@ -216,6 +216,20 @@ def _artifact_record_from_bytes(
             "error": "unknown_schema_version",
             "structural_validation": "not_available",
         }
+    is_challenge = contract in {
+        "challenge-run", "challenge-comparison", "challenge-source", "challenge-bundle",
+    }
+    if is_challenge:
+        try:
+            artifact = parse_json(raw)
+        except ValueError:
+            return {
+                **record,
+                "structural_validation": "not_available",
+                "integrity_verification": "invalid",
+                "challenge_verification": {"valid": False, "error": "strict_parse_failed"},
+            }
+
     violations = validate_artifact(contract, artifact)
     record["structural_validation"] = "valid" if not violations else "invalid"
     record["validation_error_count"] = len(violations)
@@ -225,20 +239,13 @@ def _artifact_record_from_bytes(
         record["integrity_verification"] = verify_event(artifact)
     elif declared_version == "safe2.run-manifest.v1":
         record["integrity_verification"] = verify_manifest(artifact)
-    elif declared_version in {
-        "safe2.challenge-run.v1",
-        "safe2.challenge-comparison.v1",
-        "safe2.challenge-source.v1",
-        "safe2.challenge-bundle.v1",
-    }:
-        from safe2.challenge.io import parse_json
+    elif contract == "challenge-source":
+        record["integrity_verification"] = "not_applicable"
+    elif is_challenge:
         from safe2.challenge.model import verify_comparison, verify_run
 
         try:
-            artifact = parse_json(raw)
-            if declared_version == "safe2.challenge-source.v1":
-                record["integrity_verification"] = "not_applicable"
-            elif declared_version == "safe2.challenge-bundle.v1":
+            if contract == "challenge-bundle":
                 from safe2.challenge.bundle import verify_bundle
 
                 result = verify_bundle(path.parent)
@@ -249,13 +256,14 @@ def _artifact_record_from_bytes(
             else:
                 result = (
                     verify_run(artifact)
-                    if declared_version == "safe2.challenge-run.v1"
+                    if contract == "challenge-run"
                     else verify_comparison(artifact)
                 )
                 record["integrity_verification"] = "valid" if result["valid"] else "invalid"
                 record["challenge_verification"] = result
-        except ValueError:
+        except (OSError, ValueError):
             record["integrity_verification"] = "invalid"
+            record["challenge_verification"] = {"valid": False, "error": "verification_failed"}
     elif "integrity_sha256" in artifact:
         claimed = artifact.get("integrity_sha256")
         record["integrity_verification"] = (
