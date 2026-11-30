@@ -83,6 +83,13 @@ else:
         raise ValueError("secure file operations are unavailable without directory-relative I/O on this platform")
 
 
+def _ancestry_error(path: Path, exc: OSError) -> ValueError:
+    if exc.errno in {errno.ELOOP, errno.ENOTDIR}:
+        return ValueError(f"path must use directories and exclude symbolic-link components: {path}")
+    reason = errno.errorcode.get(exc.errno or 0, exc.strerror or "unknown OS error")
+    return ValueError(f"could not access path ancestry: {path} ({reason})")
+
+
 def reject_symlink_ancestry(path: Path, *, include_leaf: bool = True) -> None:
     """Preflight checks existing components. Secure I/O pins ancestors during the operation."""
     absolute = path.absolute()
@@ -93,7 +100,7 @@ def reject_symlink_ancestry(path: Path, *, include_leaf: bool = True) -> None:
         except FileNotFoundError:
             continue
         except OSError as exc:
-            raise ValueError(f"path ancestry is not inspectable: {candidate}") from exc
+            raise _ancestry_error(candidate, exc) from exc
         if stat.S_ISLNK(info.st_mode):
             raise ValueError(f"symbolic-link path components are not allowed: {candidate}")
 
@@ -137,9 +144,7 @@ def _pin_directory(held: ExitStack, path: Path, parent_fd: int | None, *, create
                 pass  # A concurrent creator still has to pass the no-follow open.
             descriptor = open_directory()
     except OSError as exc:
-        if exc.errno in {errno.ELOOP, errno.ENOTDIR}:
-            raise ValueError(f"path must use directories and exclude symbolic-link components: {path}") from exc
-        raise ValueError(f"path ancestry is not inspectable: {path}") from exc
+        raise _ancestry_error(path, exc) from exc
     held.callback(os.close, descriptor)
     return descriptor
 

@@ -1,14 +1,122 @@
-"""write_new_atomic must distinguish 'never published' from 'published, staging link left behind'."""
+"""Secure I/O ancestry, atomic publication, and cleanup behavior."""
 
 from __future__ import annotations
 
+import errno
 import os
 from pathlib import Path
 
 import pytest
 
 from safe2 import secure_io
-from safe2.secure_io import PublishedCleanupError, read_regular_bounded, write_new_atomic
+from safe2.secure_io import (
+    PublishedCleanupError,
+    read_regular_bounded,
+    reject_symlink_ancestry,
+    write_new_atomic,
+)
+
+_DIRECTORY_GUARD_MESSAGE = "path must use directories and exclude symbolic-link components"
+
+
+@pytest.mark.parametrize(
+    ("error_number", "diagnostic"),
+    [
+        (errno.EACCES, "EACCES"),
+        (errno.EMFILE, "EMFILE"),
+        (errno.ENOENT, "ENOENT"),
+        (errno.ELOOP, _DIRECTORY_GUARD_MESSAGE),
+        (errno.ENOTDIR, _DIRECTORY_GUARD_MESSAGE),
+    ],
+)
+def test_directory_open_failure_reports_its_reason(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error_number: int, diagnostic: str
+) -> None:
+    parent = tmp_path.resolve() / "missing-parent"
+    failure = OSError(error_number, os.strerror(error_number))
+    real_open = os.open
+    real_windows_open = secure_io._open_windows_path
+
+    def fail_open(path, flags, mode=0o777, *, dir_fd=None):
+        if path == parent.name:
+            raise failure
+        return real_open(path, flags, mode, dir_fd=dir_fd)
+
+    def fail_windows_open(path: Path, *, directory: bool) -> int:
+        if path == parent:
+            raise failure
+        return real_windows_open(path, directory=directory)
+
+    monkeypatch.setattr(os, "open", fail_open)
+    monkeypatch.setattr(secure_io, "_open_windows_path", fail_windows_open)
+
+    with pytest.raises(ValueError, match=diagnostic) as caught:
+        read_regular_bounded(parent / "input", limit=20)
+
+    assert str(parent) in str(caught.value)
+    assert "not inspectable" not in str(caught.value)
+    assert caught.value.__cause__ is failure
+    assert not parent.exists()
+
+
+def test_directory_creation_failure_reports_its_reason(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    parent = tmp_path.resolve() / "missing-parent"
+    failure = OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
+
+    def fail_mkdir(path, mode=0o777, *, dir_fd=None):
+        assert Path(path).name == parent.name
+        raise failure
+
+    monkeypatch.setattr(os, "mkdir", fail_mkdir)
+
+    with pytest.raises(ValueError, match="ENOSPC") as caught:
+        write_new_atomic(parent / "out.json", b"payload")
+
+    assert "not inspectable" not in str(caught.value)
+    assert caught.value.__cause__ is failure
+    assert not parent.exists()
+
+
+def test_missing_ancestors_are_created_for_publication(tmp_path: Path) -> None:
+    target = tmp_path.resolve() / "missing-parent" / "missing-child" / "out.json"
+
+    write_new_atomic(target, b"payload")
+
+    assert target.read_bytes() == b"payload"
+
+
+@pytest.mark.parametrize(
+    ("error_number", "diagnostic"),
+    [
+        (errno.EACCES, "EACCES"),
+        (errno.EIO, "EIO"),
+        (errno.ELOOP, _DIRECTORY_GUARD_MESSAGE),
+        (errno.ENOTDIR, _DIRECTORY_GUARD_MESSAGE),
+    ],
+)
+def test_ancestry_preflight_reports_lstat_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error_number: int, diagnostic: str
+) -> None:
+    failure = OSError(error_number, os.strerror(error_number))
+    real_lstat = Path.lstat
+
+    def fail_lstat(path: Path) -> os.stat_result:
+        if path == tmp_path:
+            raise failure
+        return real_lstat(path)
+
+    monkeypatch.setattr(Path, "lstat", fail_lstat)
+
+    with pytest.raises(ValueError, match=diagnostic) as caught:
+        reject_symlink_ancestry(tmp_path / "missing-leaf")
+
+    assert str(tmp_path) in str(caught.value)
+    assert "not inspectable" not in str(caught.value)
+    assert caught.value.__cause__ is failure
+
+
+def test_ancestry_preflight_allows_a_missing_component(tmp_path: Path) -> None:
+    reject_symlink_ancestry(tmp_path.resolve() / "missing-parent" / "missing-leaf")
 
 
 def test_a_failed_staging_cleanup_after_publication_is_reported_as_published(tmp_path: Path, monkeypatch) -> None:
