@@ -193,17 +193,18 @@ post URLs are not accepted.
   `SAFE2_MCP_PRO_STAGING_KEY`. It never falls back to `SAFE2_MCP_PRO_KEY`, so a
   production credential cannot be sent to the staging host by choosing the
   staging target.
-- **No key.** The manifest path and a one-line manual command are printed and the
-  CLI exits 1 without sending. Set the key in the environment and rerun the CLI,
-  or use the manual command with curl 8.4.0 or newer and `jq`. Curl reads the key
-  from its environment without putting the expanded value in the command arguments.
+- **No key.** The CLI writes the manifest locally, prints its path and the name
+  of the required environment variable, and exits 1 without sending. Set that
+  variable and rerun the CLI with `--post`. Choose fresh paths for any explicit
+  `--output-dir` or `--manifest-out` options. With `--format json`, the posting
+  status is `skipped_no_key`.
 - **Retries.** One retry, only on a connect error or a connect timeout, both of which fail before any
   request byte is sent. Never on a 4xx, 5xx, or a read or write timeout.
   Redirects are not followed, so the key never travels to another URL.
-- **Limits.** Requests over 1 MiB are refused locally. The CLI and the manual curl
-  command cap responses at 1 MiB and the transfer at 30 seconds. The CLI deadline
-  covers both connection attempts and the retry delay. When the deadline expires
-  during a transfer, delivery is unknown and the CLI does not retry.
+- **Limits.** The CLI refuses requests over 1 MiB locally, caps responses at 1 MiB,
+  and uses a 30-second deadline covering both connection attempts and the retry
+  delay. When the deadline expires during a transfer, delivery is unknown and the
+  CLI does not retry.
 - **Output.** Tier, missing controls, snapshot id, and whether the record was applied.
   Missing controls are shown as a number only when `gaps` is a list of objects whose `state` is
   `missing` and its length equals an integer `summary.missing` (Tarvin lists exactly the missing
@@ -300,9 +301,10 @@ No manifest is written, and the bundle is kept, when:
 - `--manifest-out` is the bundle's `manifest-collection-notes.json`; or
 - the manifest does not match the vendored schema.
 
-The error names the file and reason, never a value. Control, format, and line-separator characters in a
-file name or path (in errors, the manifest and notes paths, and the printed manual call) are printed as visible escapes (`\x1b`, `\n`, `\u202e`), so a file name cannot start
-a new log line or repaint the terminal. `--format json` keeps the raw path. Rerun with a new `--output-dir`.
+The error names the file and reason, never a value. In errors and displayed manifest
+and notes paths, control, format, and line-separator characters appear as visible
+escapes (`\x1b`, `\n`, `\u202e`), so a file name cannot start a new log line or repaint
+the terminal. `--format json` keeps the raw path. Rerun with a new `--output-dir`.
 
 The collection notes are written first and the manifest last, so a failure leaves no
 manifest behind. If the manifest cannot be written after the notes were, the notes written

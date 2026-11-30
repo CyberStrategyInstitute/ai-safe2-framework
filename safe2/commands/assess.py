@@ -16,7 +16,7 @@ from safe2.manifest.post import (
     PostError,
     PostOutcome,
     describe_outcome,
-    manual_call_hint,
+    missing_key_hint,
     post_manifest,
     require_key,
 )
@@ -177,7 +177,7 @@ def assess_command(
         payload = dict(result)
         if produced is not None:
             payload["manifest"] = _manifest_summary(produced)
-            payload["post"] = _post_summary(produced, post, post_target, key, outcome)
+            payload["post"] = _post_summary(post, post_target, outcome)
         try:
             encoded = json.dumps(payload, indent=2, allow_nan=False)
         except ValueError as exc:
@@ -195,7 +195,7 @@ def assess_command(
         )
         click.echo(f"Evidence bundle: {_terminal_text(result['output_dir'])}")
         if produced is not None:
-            _echo_manifest(produced, post, post_target, key, outcome)
+            _echo_manifest(produced, post, post_target, outcome)
     if outcome is not None and not outcome.succeeded:
         raise SystemExit(1)
 
@@ -216,31 +216,19 @@ def _manifest_summary(produced: ManifestArtifact) -> dict[str, Any]:
 
 
 def _post_summary(
-    produced: ManifestArtifact,
     post: bool,
     post_target: str,
-    key: str | None,
     outcome: PostOutcome | None,
 ) -> dict[str, Any]:
     if not post:
         return {"requested": False, "sent": False}
-    if outcome is None:
+    if outcome is None or outcome.status == "skipped_no_key":
         return {
             "requested": True,
             "sent": False,
             "status": "skipped_no_key",
             "unsigned_notice": UNSIGNED_NOTICE,
             "target": post_target,
-            "manual_call": manual_call_hint(produced.path, target=post_target)[-1],
-        }
-    if outcome.status == "skipped_no_key":
-        return {
-            "requested": True,
-            "sent": False,
-            "status": outcome.status,
-            "unsigned_notice": UNSIGNED_NOTICE,
-            "target": post_target,
-            "manual_call": manual_call_hint(produced.path, target=post_target)[-1],
         }
     sent, delivery = _post_delivery(outcome)
     return {
@@ -272,7 +260,6 @@ def _echo_manifest(
     produced: ManifestArtifact,
     post: bool,
     post_target: str,
-    key: str | None,
     outcome: PostOutcome | None,
 ) -> None:
     manifest = produced.manifest
@@ -289,7 +276,7 @@ def _echo_manifest(
         return
     click.echo(UNSIGNED_NOTICE)
     if outcome is None or outcome.status == "skipped_no_key":
-        for line in manual_call_hint(produced.path, target=post_target):
+        for line in missing_key_hint(post_target):
             click.echo(_terminal_text(line))
         return
     click.echo(

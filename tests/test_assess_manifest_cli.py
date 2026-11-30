@@ -155,28 +155,37 @@ def test_manifest_without_post_opens_no_sockets_even_with_a_key_in_the_environme
     assert TARVIN_KEY not in result.output + bundle_text(out)
 
 
-def test_post_without_a_key_prints_the_path_and_exact_call_and_exits_nonzero(
-    project: Path, tmp_path: Path, no_sockets
+@pytest.mark.parametrize(
+    ("target_args", "key_env"),
+    [([], "SAFE2_MCP_PRO_KEY"), (["--post-target", "staging"], "SAFE2_MCP_PRO_STAGING_KEY")],
+)
+def test_post_without_a_key_prints_the_path_and_rerun_guidance_and_exits_nonzero(
+    project: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    no_sockets,
+    target_args: list[str],
+    key_env: str,
 ) -> None:
+    if target_args:
+        monkeypatch.setenv("SAFE2_MCP_PRO_KEY", TARVIN_KEY)
     out = tmp_path / "bundle"
     result = CliRunner().invoke(
-        cli, ["assess", str(project), "--manifest", *CONSENT, "--no-wsl", "--post", "--output-dir", str(out)]
+        cli, ["assess", str(project), "--manifest", *CONSENT, "--no-wsl", "--post", *target_args, "--output-dir", str(out)]
     )
     assert result.exit_code == 1, result.output
     assert no_sockets == []
     manifest_path = out / "aisafe2-project-manifest-1.json"
+    assert manifest_path.is_file()
     assert f"Manifest: {manifest_path}" in result.output
-    assert "SAFE2_MCP_PRO_KEY is not set; nothing was sent." in result.output
+    assert f"{key_env} is not set; nothing was sent." in result.output
     assert "UNSIGNED" in result.output
-    line = next(row for row in result.output.splitlines() if row.startswith("jq -n --slurpfile"))
-    assert str(manifest_path) in line
-    assert "curl -q" in line
-    assert "--max-time 30" in line and "--max-filesize 1048576" in line
-    assert "--variable %SAFE2_MCP_PRO_KEY" in line
-    assert "--expand-header 'Authorization: Bearer {{SAFE2_MCP_PRO_KEY:trim}}'" in line
-    assert "$SAFE2_MCP_PRO_KEY" not in line and TARVIN_KEY not in line
-    assert "https://mcp.agency-check.app/pro/mcp" in line
-    assert post_module.TOOL_NAME in line and "tools/call" in line
+    assert f"Set {key_env} in your environment and rerun the CLI." in result.output
+    assert TARVIN_KEY not in result.output
+    for fragment in ("curl", "jq -n", "--variable %", "--expand-header"):
+        assert fragment not in result.output
+    if target_args:
+        assert "SAFE2_MCP_PRO_KEY" not in result.output
 
 
 def test_post_without_a_key_in_json_format_reports_the_skip(project: Path, tmp_path: Path, no_sockets) -> None:
@@ -185,8 +194,14 @@ def test_post_without_a_key_in_json_format_reports_the_skip(project: Path, tmp_p
         ["assess", str(project), "--manifest", *CONSENT, "--no-wsl", "--post", "--format", "json", "--output-dir", str(tmp_path / "b")],
     )
     assert result.exit_code == 1, result.output
+    assert no_sockets == []
     payload = json.loads(result.output)
     assert payload["post"]["status"] == "skipped_no_key" and payload["post"]["sent"] is False
+    assert payload["post"]["target"] == "production"
+    assert "manual_call" not in payload["post"]
+    post_summary = json.dumps(payload["post"])
+    for fragment in ("curl", "jq -n", "--variable %", "--expand-header"):
+        assert fragment not in post_summary
     assert payload["manifest"]["signed"] is False and payload["manifest"]["schema_validated"] is True
     assert payload["manifest"]["agents"] == 5 and payload["manifest"]["mcp_servers"] == 3
 
@@ -724,7 +739,7 @@ def test_a_hostile_agent_file_name_is_escaped_in_the_real_collection_error(proje
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows file names cannot hold control characters")
 @pytest.mark.parametrize("extra", [[], ["--post"]])
-def test_hostile_output_paths_are_escaped_on_the_success_path_and_in_the_manual_call(
+def test_hostile_output_paths_are_escaped_on_the_success_and_no_key_post_paths(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: list[str]
 ) -> None:
     monkeypatch.delenv("SAFE2_MCP_PRO_KEY", raising=False)
@@ -737,7 +752,12 @@ def test_hostile_output_paths_are_escaped_on_the_success_path_and_in_the_manual_
     lines = result.output.splitlines()
     assert not any(line.startswith(("::", "## ")) for line in lines), result.output
     assert "\x1b" not in result.output
-    assert "out\\n::error::forged\\x1b[31m" in result.output
+    assert any(
+        line.startswith("Manifest: ") and line.endswith("out\\n::error::forged\\x1b[31m/m.json")
+        for line in lines
+    )
+    if extra:
+        assert "SAFE2_MCP_PRO_KEY is not set; nothing was sent." in lines
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows file names cannot hold control characters")

@@ -24,7 +24,6 @@ from safe2.cli import cli
 from safe2.commands.assess import _post_summary
 from safe2.manifest import post as post_module
 from safe2.manifest.post import PostError, PostOutcome, build_body, describe_outcome, post_manifest
-from safe2.manifest.workflow import ManifestArtifact
 
 ARGS = ["--manifest", "--scan-content", "--inspect-config", "--no-wsl", "--post"]
 _SUBMITTED_MANIFEST = {
@@ -651,15 +650,9 @@ def test_a_repeated_connect_timeout_is_a_network_error_after_exactly_two_attempt
     ],
 )
 def test_connection_failures_report_delivery_state(
-    outcome: PostOutcome, sent: bool | None, delivery: str, tmp_path: Path
+    outcome: PostOutcome, sent: bool | None, delivery: str
 ) -> None:
-    produced = ManifestArtifact(
-        {"manifest_version": "aisafe2-project-manifest/1", "agents": [], "mcp_servers": []},
-        tmp_path / "manifest.json",
-        "a" * 64,
-        tmp_path / "notes.json",
-    )
-    summary = _post_summary(produced, True, "production", "as2k_" + "a" * 32, outcome)
+    summary = _post_summary(True, "production", outcome)
     assert summary["sent"] is sent
     assert summary["delivery"] == delivery
 
@@ -745,13 +738,13 @@ def test_staging_never_falls_back_to_the_production_key() -> None:
     )
 
 
-def test_staging_manual_call_names_only_the_staging_credential(tmp_path: Path) -> None:
-    lines = post_module.manual_call_hint(tmp_path / "manifest.json", target="staging")
+def test_staging_missing_key_hint_names_only_the_staging_credential() -> None:
+    lines = post_module.missing_key_hint("staging")
     rendered = "\n".join(lines)
-    assert "SAFE2_MCP_PRO_STAGING_KEY" in rendered
-    assert "ai-safe2-mcp-staging.strategycyber.workers.dev/pro/mcp" in rendered
-    assert "--variable %SAFE2_MCP_PRO_STAGING_KEY" in rendered
-    assert "{{SAFE2_MCP_PRO_STAGING_KEY:trim}}" in rendered
+    for fragment in ("curl", "jq -n", "--variable %", "--expand-header"):
+        assert fragment not in rendered
+    assert "SAFE2_MCP_PRO_STAGING_KEY is not set; nothing was sent." in lines
+    assert "Set SAFE2_MCP_PRO_STAGING_KEY in your environment and rerun the CLI." in lines
     assert "SAFE2_MCP_PRO_KEY" not in rendered
 
 

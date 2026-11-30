@@ -13,11 +13,9 @@ import asyncio
 import hashlib
 import json
 import re
-import shlex
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -134,28 +132,13 @@ def build_body(manifest: dict[str, Any]) -> bytes:
     return body
 
 
-def manual_call_hint(
-    manifest_path: Path, endpoint: str | None = None, *, target: str = "production"
-) -> list[str]:
-    """What to print when no key is set: where the manifest is and the exact one-line call."""
-    endpoint = endpoint or endpoint_for_target(target)
+def missing_key_hint(target: str) -> tuple[str, str]:
+    """Report the missing key and how to rerun the CLI for the selected target."""
     key_env = key_env_for_target(target)
-    call = (
-        f"jq -n --slurpfile m {shlex.quote(str(manifest_path))} "
-        f"'{{jsonrpc:\"2.0\",id:1,method:\"tools/call\",params:{{name:\"{TOOL_NAME}\","
-        "arguments:{manifest:$m[0]}}}' | "
-        f"curl -q -sS --max-time {POST_DEADLINE_SECONDS} --max-filesize {MAX_RESPONSE_BYTES} "
-        f"--variable %{key_env} --expand-header 'Authorization: Bearer {{{{{key_env}:trim}}}}' "
-        f"-X POST {shlex.quote(endpoint)} "
-        "-H 'Content-Type: application/json' "
-        "-H 'Accept: application/json, text/event-stream' --data-binary @-"
-    )
-    return [
+    return (
         f"{key_env} is not set; nothing was sent.",
-        f"Manifest: {manifest_path}",
-        f"Set {key_env} in your environment and rerun the CLI, or use this command with curl 8.4.0 or newer:",
-        call,
-    ]
+        f"Set {key_env} in your environment and rerun the CLI.",
+    )
 
 
 def _check_endpoint(endpoint: str) -> None:
