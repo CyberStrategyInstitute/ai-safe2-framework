@@ -20,7 +20,7 @@ HEURISTICS_FILE = "manifest-heuristics-v1.json"
 HEURISTICS_SCHEMA = "safe2.manifest-heuristics.v1"
 _SCHEMA_FILE = "manifest-heuristics-v1.schema.json"
 CATEGORIES = ("spawn", "memory", "send", "money", "write", "exec", "delete")
-_CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+_CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 _NON_ALNUM = re.compile(r"[^A-Za-z0-9]+")
 
 
@@ -49,7 +49,7 @@ class Heuristics:
 
 
 def tool_tokens(name: str) -> frozenset[str]:
-    """Split a tool name into lowercase tokens on punctuation and camelCase boundaries."""
+    """Split a tool name on punctuation, camelCase, and acronym-to-word boundaries."""
     pieces = _NON_ALNUM.split(_CAMEL_BOUNDARY.sub("_", name))
     return frozenset(piece.lower() for piece in pieces if piece)
 

@@ -26,6 +26,8 @@ CASES = {
     "mcp__orchestrator__spawn_worker": {"spawn"},
     "mcp__todo__create_task": set(),  # `task` is an exact name only, never a token
     "mcp__gmail__send_email": {"send"},
+    "HTTPSend": {"send"},
+    "SMTPMailer": {"send"},
     "mcp__slack__postMessage": {"send"},
     "mcp__slack__read_channel": {"send"},  # conservative: a messaging server is treated as a sender
     "mcp__postgres__query": set(),  # `postgres` is not the token `post`
@@ -38,6 +40,9 @@ CASES = {
     "Write": {"write"},
     "mcp__files__delete_file": {"delete"},
     "WebFetch": set(),
+    "URLFetch": set(),
+    "SQLExec": set(),
+    "APICall": set(),
     "Read": set(),
     "Grep": set(),
 }
@@ -80,6 +85,23 @@ def test_tool_name_categories(tool: str, expected: set[str]) -> None:
 def test_tokenization_splits_punctuation_and_camel_case() -> None:
     assert tool_tokens("mcp__slack__postMessage") == {"mcp", "slack", "post", "message"}
     assert tool_tokens("send-email.v2") == {"send", "email", "v2"}
+    assert tool_tokens("WebFetch") == {"web", "fetch"}
+    assert tool_tokens("HTTP2Send") == {"http2", "send"}
+    assert tool_tokens("HTTP") == {"http"}
+
+
+@pytest.mark.parametrize(
+    ("tool", "expected"),
+    [
+        ("HTTPSend", {"http", "send"}),
+        ("SMTPMailer", {"smtp", "mailer"}),
+        ("URLFetch", {"url", "fetch"}),
+        ("SQLExec", {"sql", "exec"}),
+        ("APICall", {"api", "call"}),
+    ],
+)
+def test_tokenization_splits_acronym_prefix(tool: str, expected: set[str]) -> None:
+    assert tool_tokens(tool) == expected
 
 
 def test_packaged_heuristics_define_every_category_and_every_undetectable_flag() -> None:
