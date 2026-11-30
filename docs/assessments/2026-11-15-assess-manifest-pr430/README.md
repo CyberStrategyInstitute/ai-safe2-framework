@@ -1,7 +1,8 @@
 # PR #430 `safe2 assess --manifest`: security review, rollback runbook, test evidence
 
 > **BOT-DRAFTED - requires Owner of Record confirmation.**
-> Self-assessed by the authoring agent (Claude). Not independent validation, not a design
+> Originally self-assessed by Claude and refreshed by Codex for the current code revision.
+> Not independent validation, not a design
 > approval, not a conformance claim, and not a `safe2 dev receipt`. Nothing here approves a
 > merge, release, deployment, or risk acceptance.
 
@@ -16,19 +17,19 @@
 | Owner of Record decision | _(blank: for Vincent to fill in)_ |
 | Decision date | _(blank)_ |
 
-## Current code-revision validation (code head `13e0903`)
+## Current code-revision validation (code head `814ec77`)
 
 This entry documents the last code revision at exact full SHA
-`13e09036e7d60c2158d8e39e5e767202e4b4c56c`. Later documentation-only commits do not change
+`814ec77bb3ed86d89bcfdba416d12f20f4096495`. Later documentation-only commits do not change
 that code revision.
 
-| Gate | Evidence observed at or explicitly bound to `13e09036e7d60c2158d8e39e5e767202e4b4c56c` |
+| Gate | Evidence observed at or explicitly bound to `814ec77bb3ed86d89bcfdba416d12f20f4096495` |
 |---|---|
-| Required local suite | **PASS:** `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs tests/ scanner/tests/` produced **2447 passed, 8 skipped**. |
+| Required local suite | **PASS:** `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs tests/ scanner/tests/` produced **2474 passed, 8 skipped**. |
 | Repository-wide typecheck | **NOT GREEN:** `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m mypy safe2` reported 12 pre-existing errors in 9 untouched files; no repository-wide typecheck pass is claimed. |
-| M1 contract regression | **PASS:** `tests/test_challenge_integrity.py` round-trips challenge run, comparison, and bundle artifacts through the run-manifest schema added in `13e0903`. |
-| Hosted checks | **NOT CLAIMED HERE:** hosted evidence previously recorded at `915cc0a` is historical until checks for `13e0903` or a later docs-only head are observed. |
-| Staging acceptance | **HISTORICAL:** [staging acceptance](staging-acceptance-2026-11-29.md) is bound to `915cc0a`; it is not evidence for `13e0903`. |
+| M1 contract regression | **PASS:** `tests/test_challenge_integrity.py` round-trips valid and rejected challenge runs, comparisons, bundles, and sources. Rejected artifacts stay invalid in a schema-valid, verifiable inventory. |
+| Hosted checks | Current results are tracked on PR #430 against the exact pushed PR head. The earlier results for `915cc0a` and `8b6b79e` are historical. |
+| Staging acceptance | **HISTORICAL:** [staging acceptance](staging-acceptance-2026-11-29.md) is bound to `915cc0a`; it is not evidence for `814ec77`. |
 | Production promotion | **BLOCKED:** requires Owner signoff on the exact Tarvin `main` revision and the protected production workflow |
 
 These results prove only the checks and behavior observed for the listed inputs at the exact
@@ -41,7 +42,7 @@ An earlier record was bound to
 `fc46b5ef03f91691b382c532b4b0038702312c86`. Its local Linux suite was **2,442 passed, 8
 skipped**, but hosted results and final-head staging acceptance had not yet been observed. Those
 results are historical only and do not establish the later Windows corrections at `915cc0a` or
-the last code revision `13e0903`.
+the last code revision `814ec77`.
 
 ## Historical release-qualification record (code head `512a3ee`)
 
@@ -49,7 +50,7 @@ An earlier record was bound to
 `512a3ee953a3d467d8e7e158f804f700f495f952` and is retained as historical evidence only. Its
 hosted CI, clean-wheel, security, and consistency results, and its **2,401 passed, 8 skipped**
 local suite, do not establish results for the later code revisions `fc46b5e`, `915cc0a`, or
-`13e0903`.
+`814ec77`.
 
 ## Historical release-qualification record (code head `d9e6aa9`)
 
@@ -70,7 +71,7 @@ framework `b33bf53f9b0240391f1e66f680f9aac2a235b1fd` and validated implementatio
 The earlier round-six review is wholly historical. The current bot-drafted review is
 [security-diff-review.md](security-diff-review.md), pinned to merge base
 `64e816688941606ce0b37fca60a4ffa2ede87395` and last code revision
-`13e09036e7d60c2158d8e39e5e767202e4b4c56c`. It enumerates all **25** changed `safe2/**` paths
+`814ec77bb3ed86d89bcfdba416d12f20f4096495`. It enumerates all **25** changed `safe2/**` paths
 and all **14** changed `scripts/`/`tests/` paths, with a security note for each. The owner’s
 later documentation commits do not change that code scope. Human design approval, independent
 human review, and heuristics-catalog review remain open. The condensed table below is a summary;
@@ -132,7 +133,7 @@ Decision owner for rollback: _(blank: Owner of Record)_.
 ## 3. Test evidence
 
 Current, revision-bound local results for exact code head
-`13e09036e7d60c2158d8e39e5e767202e4b4c56c` are **2447 passed and 8 skipped** in the required
+`814ec77bb3ed86d89bcfdba416d12f20f4096495` are **2474 passed and 8 skipped** in the required
 suite and are detailed in [development-evidence.md](development-evidence.md) section 0. The
 challenge run-manifest round-trip regression passes at that code head; the repository-wide
 typecheck remains non-green with the pre-existing errors listed there.

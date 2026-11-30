@@ -286,7 +286,7 @@ No manifest is written, and the bundle is kept, when:
   entry (`"Bash(echo \"*)"`) to keep it. A quote inside an unquoted entry is accepted only
   when both readings give the same entries (`Bash(git commit -m "msg")` is fine). This also
   rejects a stray apostrophe in an unquoted tool entry. A double-quoted escape other than
-  `\"`, `\\` or `\/` (for example `"\x54ask"` or `"Task"`, which YAML reads as `Task`) is
+  `\"`, `\\` or `\/` (for example `"\x54ask"` or `"\u0054ask"`, which YAML reads as `Task`) is
   rejected rather than decoded by hand. A `tools` or `disallowedTools` list item that YAML reads
   as null, a boolean or a number (`[Read, null]`, `- true`, `- 12`, an empty `-`), or a whole
   value that is a boolean or a number (`tools: true`), is rejected; quote it to use it as a

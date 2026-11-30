@@ -1,25 +1,32 @@
 # PR #430 development evidence: delivery shape, plan, and revision-bound receipt note
 
 > **BOT-DRAFTED - requires Owner of Record confirmation.**
-> Produced by the authoring agent (Claude Sonnet 5.5). This is decision evidence, never merge,
+> Originally produced by Claude Sonnet 5.5. Codex refreshed section 0 for the current revision.
+> This is decision evidence, never merge,
 > release, deployment, exception, completion, or risk-acceptance authority. It is not a
 > `safe2 dev receipt`.
 
-## 0. Current coordinated status (last code head `13e0903`)
+## 0. Current coordinated status (last code head `814ec77`)
 
 Current local evidence is bound to exact code head
-`13e09036e7d60c2158d8e39e5e767202e4b4c56c`. Later commits in this PR are documentation-only
+`814ec77bb3ed86d89bcfdba416d12f20f4096495`. Later commits in this PR are documentation-only
 and do not change the code revision.
 
 - The required local command `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs
-  tests/ scanner/tests/` produced **2447 passed, 8 skipped** and exited 0.
+  tests/ scanner/tests/` produced **2474 passed, 8 skipped** and exited 0.
 - The eight skips are four Windows device-namespace cases and four tracked symlinked-venv
   capture limitations. They are not treated as passes.
-- The M1 regression in `tests/test_challenge_integrity.py` round-trips challenge run,
-  comparison, and bundle artifacts through the run-manifest schema and rejects typed
-  verification tampering.
-- `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m mypy safe2` exited 1 with 12 pre-existing
-  errors in 9 untouched files. No repository-wide typecheck pass is claimed.
+- The M1 round-trip cases in `tests/test_challenge_integrity.py` produced **12 failed, 8 passed**
+  on baseline `8b6b79e` before the producer and schema changes. The current focused run of
+  `tests/test_challenge_integrity.py tests/test_evidence_manifest.py tests/test_schema_contracts.py`
+  produced **93 passed, 4 Windows-only skips**. It covers valid inputs and rejected duplicate-key,
+  non-finite, overflowing-exponent, and malformed UTF-8 inputs for all four challenge types.
+- `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m mypy safe2` exited 1 with the same 12
+  baseline errors in 9 untouched files. Typechecking the two changed Python files passed.
+- The targeted development plan classifies this correction as bounded and applies the critical
+  risk tier for shipped CLI and evidence code. `safe2 dev plan` returned `review_required`.
+  `safe2 dev verify` validated the plan's contract and integrity. Human design approval and its
+  reference remain open.
 - Human design approval, independent human review, named heuristics review, signing/key custody,
   production acceptance, and the final development receipt remain owner-controlled items.
 
@@ -27,20 +34,20 @@ and do not change the code revision.
 
 The hosted CLI/AISM, installed-wheel, security, and staging records below are bound to exact
 code head `915cc0a0d8c3deda507f72e5cbac256b97403afd`. They are historical evidence and do not
-refresh the last code revision `13e0903`.
+refresh the last code revision `814ec77`.
 
 - Hosted CLI/AISM tests passed on Python 3.11 through 3.14 in run `46292717212`.
 - Clean-wheel qualification passed on Windows, Linux, and macOS with Python 3.11 and 3.14 in
   run `46292717203`.
 - The [staging acceptance](staging-acceptance-2026-11-29.md) returned HTTP 200,
   `status: ok`, `applied: true`, a CLI-source identity, and a snapshot. It remains a record
-  for `915cc0a`, not for `13e0903`.
+  for `915cc0a`, not for `814ec77`.
 
 ### Historical coordinated status: code head `fc46b5e`
 
 This page preserves older revision-bound development rounds below. Evidence bound to exact code
 head `fc46b5ef03f91691b382c532b4b0038702312c86` is historical only; it is not the last code
-revision and does not establish results for `915cc0a` or `13e0903`.
+revision and does not establish results for `915cc0a` or `814ec77`.
 
 - M1 red/green evidence: at baseline `1cbe99e`, the valid external-record case passed but six
   resealed metadata-tampering cases returned `valid`; at `fc46b5e`, the focused
