@@ -38,7 +38,7 @@ not promote the heuristic catalog: `safe2/data/manifest-heuristics-v1.json` rema
 
 | Class | Result |
 |---|---|
-| C1 — revision-bound evidence | The local review and file inventory are pinned to the full merge base and last code revision. The stale PR-body head and check count remain open for the keeper. |
+| C1 — revision-bound evidence | The local review and file inventory are pinned to the full merge base and code revision `8814fa9`. The PR-body refresh was resolved for `fd5dd20`, with hosted checks counted separately for that head. |
 | C2 — claims and limitations | **Constrained:** this document keeps human review, signing/key custody, production acceptance, merge authority, and the final development receipt open. |
 | C3 — strict contracts and fail-closed behavior | **M1 addressed at `814ec77`.** Rejected challenge JSON is retained as invalid evidence in a verifiable inventory. Verification failures have closed reason codes. |
 | C4 — retry, concurrency, publication | No new issue identified in the current code diff; secure publication, retry, and partial-publication paths have adversarial tests listed below. |
@@ -108,8 +108,14 @@ Each note below is derived from the corresponding changed hunk or added file in
 - The prior M1 finding is addressed by the producer, schema, and round-trip tests at
   `814ec77`. The M1 baseline reproduced 12 failed cases and the focused suite at `814ec77` passed
   93 tests with four Windows-only skips.
-- The PR-body head and check count are the keeper's open Medium finding. Current-head
-  independent semantic review is pending observation.
+- The keeper resolved the PR-body refresh for `fd5dd20bd6920ff3a8652b394f72a919d0c67610`.
+  The body identifies that head and records local evidence at code revision `8814fa9`
+  separately from the hosted snapshot at `fd5dd20` (latest REST check run per name and
+  app, 37 successful and 3 skipped). The keeper will refresh the body for the later
+  head after L3.
+- The independent Codex sol-high semantic review of `fd5dd20` concluded **hold**. It
+  confirmed the prior curl finding was resolved and identified the ancestry diagnostic
+  issue addressed later in `7118b74` and its test-double follow-up `0062dd0`.
 - The current review is bot-drafted. Human design approval, independent human security
   review, named review of `manifest-heuristics-v1.json`, signing/key custody, production
   acceptance, and the final revision-bound development receipt remain open.
