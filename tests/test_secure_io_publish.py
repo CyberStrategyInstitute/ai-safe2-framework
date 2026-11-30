@@ -37,10 +37,10 @@ def test_directory_open_failure_reports_its_reason(
     real_open = os.open
     real_windows_open = secure_io._open_windows_path
 
-    def fail_open(path, flags, mode=0o777, *, dir_fd=None):
+    def fail_open(path, *args, **kwargs):
         if path == parent.name:
             raise failure
-        return real_open(path, flags, mode, dir_fd=dir_fd)
+        return real_open(path, *args, **kwargs)
 
     def fail_windows_open(path: Path, *, directory: bool) -> int:
         if path == parent:
@@ -63,7 +63,7 @@ def test_directory_creation_failure_reports_its_reason(tmp_path: Path, monkeypat
     parent = tmp_path.resolve() / "missing-parent"
     failure = OSError(errno.ENOSPC, os.strerror(errno.ENOSPC))
 
-    def fail_mkdir(path, mode=0o777, *, dir_fd=None):
+    def fail_mkdir(path, *_args, **_kwargs):
         assert Path(path).name == parent.name
         raise failure
 
