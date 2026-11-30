@@ -111,8 +111,8 @@ Each note below is derived from the corresponding changed hunk or added file in
 - The keeper resolved the PR-body refresh for `fd5dd20bd6920ff3a8652b394f72a919d0c67610`.
   The body identifies that head and records local evidence at code revision `8814fa9`
   separately from the hosted snapshot at `fd5dd20` (latest REST check run per name and
-  app, 37 successful and 3 skipped). The keeper will refresh the body for the later
-  head after L3.
+  app, 37 successful and 3 skipped). The body was later refreshed for `95a1f85` after L3
+  and again after the acronym tokenization fix at code revision `db8ae1b`.
 - The independent Codex sol-high semantic review of `fd5dd20` concluded **hold**. It
   confirmed the prior curl finding was resolved and identified the ancestry diagnostic
   issue addressed later in `7118b74` and its test-double follow-up `0062dd0`.

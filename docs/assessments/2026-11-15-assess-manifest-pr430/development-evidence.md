@@ -28,7 +28,8 @@ credential redaction, and terminal escaping at the agent-to-tool boundary.
 - The round is bounded, with a critical risk floor for `safe2/**`. The owner directed the
   fallback removal. `safe2 dev plan` returned `review_required` and `safe2 dev verify`
   confirmed plan integrity. The formal human design approval and reference are open.
-- The stale PR body is a separate, open evidence task for the keeper. The heuristic catalog
+- The PR body was refreshed for that round. Its head line now tracks the exact pushed head; the
+  last code revision is `db8ae1b` (acronym-aware tool-name tokenization). The heuristic catalog
   remains `draft-unreviewed`. Human design approval, independent human review, named
   heuristics review, signing/key custody, production acceptance, and the final development
   receipt remain owner-controlled items.
