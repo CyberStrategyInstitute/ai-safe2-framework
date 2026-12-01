@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisafe2.dev/schemas/manifest-heuristics-v1.json",
+  "title": "SAFE2 packaged manifest heuristics",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "status", "purpose", "token_matching", "tool_categories",
+    "approval_point_categories", "approval_rule", "unattended", "memory",
+    "permission_mode_order", "cannot_detect", "secret_patterns"
+  ],
+  "properties": {
+    "schema_version": {"const": "safe2.manifest-heuristics.v1"},
+    "status": {"$ref": "#/$defs/nonempty_string"},
+    "purpose": {"$ref": "#/$defs/nonempty_string"},
+    "token_matching": {"$ref": "#/$defs/nonempty_string"},
+    "tool_categories": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spawn", "memory", "send", "money", "write", "exec", "delete"],
+      "properties": {
+        "spawn": {"$ref": "#/$defs/tool_category"},
+        "memory": {"$ref": "#/$defs/tool_category"},
+        "send": {"$ref": "#/$defs/tool_category"},
+        "money": {"$ref": "#/$defs/tool_category"},
+        "write": {"$ref": "#/$defs/tool_category"},
+        "exec": {"$ref": "#/$defs/tool_category"},
+        "delete": {"$ref": "#/$defs/tool_category"}
+      }
+    },
+    "approval_point_categories": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["before_write", "before_exec", "before_send", "before_payment", "before_delete"],
+      "properties": {
+        "before_write": {"$ref": "#/$defs/category_name"},
+        "before_exec": {"$ref": "#/$defs/category_name"},
+        "before_send": {"$ref": "#/$defs/category_name"},
+        "before_payment": {"$ref": "#/$defs/category_name"},
+        "before_delete": {"$ref": "#/$defs/category_name"}
+      }
+    },
+    "approval_rule": {"$ref": "#/$defs/nonempty_string"},
+    "unattended": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["permission_modes", "scheduled_asset_types", "ci_markers"],
+      "properties": {
+        "permission_modes": {"$ref": "#/$defs/nonempty_string_list", "minItems": 1},
+        "scheduled_asset_types": {"$ref": "#/$defs/nonempty_string_list", "minItems": 1},
+        "ci_markers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["claude-code"],
+          "properties": {
+            "claude-code": {"$ref": "#/$defs/nonempty_string_list", "minItems": 1}
+          }
+        }
+      }
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state_asset_types", "frontmatter_keys", "off_values"],
+      "properties": {
+        "state_asset_types": {"$ref": "#/$defs/nonempty_string_list", "minItems": 1},
+        "frontmatter_keys": {"$ref": "#/$defs/nonempty_string_list", "minItems": 1},
+        "off_values": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    },
+    "permission_mode_order": {
+      "$ref": "#/$defs/nonempty_string_list",
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "cannot_detect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mandate_configured", "memory_provenance", "budget_ceiling_configured"],
+      "properties": {
+        "mandate_configured": {"$ref": "#/$defs/nonempty_string"},
+        "memory_provenance": {"$ref": "#/$defs/nonempty_string"},
+        "budget_ceiling_configured": {"$ref": "#/$defs/nonempty_string"}
+      }
+    },
+    "secret_patterns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["private_key_header", "assignment", "placeholder_prefixes", "placeholder_words"],
+      "properties": {
+        "private_key_header": {"$ref": "#/$defs/nonempty_string"},
+        "assignment": {"$ref": "#/$defs/nonempty_string"},
+        "placeholder_prefixes": {"$ref": "#/$defs/nonempty_string_list"},
+        "placeholder_words": {"$ref": "#/$defs/nonempty_string_list"}
+      }
+    }
+  },
+  "$defs": {
+    "nonempty_string": {"type": "string", "minLength": 1},
+    "nonempty_string_list": {"type": "array", "items": {"$ref": "#/$defs/nonempty_string"}},
+    "category_name": {"enum": ["spawn", "memory", "send", "money", "write", "exec", "delete"]},
+    "tool_category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exact", "tokens"],
+      "properties": {
+        "exact": {"$ref": "#/$defs/nonempty_string_list"},
+        "tokens": {"$ref": "#/$defs/nonempty_string_list"}
+      }
+    }
+  }
+}

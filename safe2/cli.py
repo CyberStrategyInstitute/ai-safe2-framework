@@ -24,7 +24,7 @@ from safe2 import __version__
 from safe2.commands.acceptance import acceptance
 from safe2.commands.adapter import adapter
 from safe2.commands.aism import aism
-from safe2.commands.assess import assess_project
+from safe2.commands.assess import assess_command
 from safe2.commands.challenge import challenge
 from safe2.commands.configuration import config, init_project
 from safe2.commands.decision import decision
@@ -33,8 +33,8 @@ from safe2.commands.doctor import doctor
 from safe2.commands.evidence import evidence
 from safe2.commands.example import example
 from safe2.commands.feedback import feedback
-from safe2.commands.gate import gate
 from safe2.commands.framework import framework
+from safe2.commands.gate import gate
 from safe2.commands.mcp import mcp
 from safe2.commands.report import report
 from safe2.commands.scan import scan
@@ -54,6 +54,7 @@ def cli():
     safe2 init .                    secure-default project configuration
     safe2 start .                   preview a guided local first assessment
     safe2 assess .                  bounded project assessment bundle
+    safe2 assess . --manifest --scan-content --inspect-config   plus hosted-assessment manifest
     safe2 config show              effective configuration and source
     safe2 scan skill ./my-skill     skill package static scan, findings only
     safe2 scan mcp ./my-server      MCP server source scan, findings only
@@ -85,6 +86,7 @@ def cli():
     safe2 aism score assessment.json         human Decision Card
     safe2 example verify aism-decision-card  executable reference validation
     safe2 mcp wrap-stdio -- python -m server runtime injection scanning
+    safe2 mcp pin-executable . --server NAME --command PATH --accept-current
     safe2 serve                              launch the enforcement gateway
     """
 
@@ -94,7 +96,7 @@ cli.add_command(scan)
 cli.add_command(adapter)
 cli.add_command(acceptance)
 cli.add_command(aism)
-cli.add_command(assess_project)
+cli.add_command(assess_command)
 cli.add_command(challenge)
 cli.add_command(config)
 cli.add_command(init_project)
