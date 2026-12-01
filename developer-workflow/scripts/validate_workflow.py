@@ -7,7 +7,6 @@ import argparse
 import json
 from pathlib import Path
 
-
 REQUIRED_INVARIANTS = {
     "policy_may_raise_not_lower_risk",
     "evidence_revision_bound",
