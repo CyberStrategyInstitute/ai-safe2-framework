@@ -1,6 +1,6 @@
 # Add exact-byte skill admission receipts
 
-Base: `bcebf4d`
+Base integrated: `347ec88`
 
 Head: `feat/skill-admission-core`
 
@@ -12,13 +12,14 @@ byte drift, trust, signature, validity, revocation, policy, current strict-gate,
 invocation, or capability mismatch. It never installs a skill or grants action
 authority.
 
-## Focused validation
+## Current focused validation
 
-- Admission and schema tests: 18 passed, 1 symbolic-link privilege skip.
-- Changed-file Ruff: passed.
-- Admission-module mypy: passed.
-- Source distribution and wheel: built.
-- Clean installed-wheel smoke and Ed25519 key generation: passed.
+- Admission, skill-gate, documentation, CLI release, and component-version
+  tests: 79 passed, 3 platform-dependent skips.
+- The documentation manifest merge retained both the new skill-admission guide
+  and the published CLI 1.1 release workflow.
+- Earlier changed-file Ruff, admission-module mypy, package build, installed
+  wheel smoke, and Ed25519 key generation checks passed.
 
 ## Failed broader gates
 
@@ -30,9 +31,11 @@ authority.
 - Existing heterogeneous evidence-manifest integration test: failed in the
   local Windows temporary-file environment.
 
-These failures and the base comparison are preserved in the development
-receipt. No persistent regression was detected, but the branch is not cleared
-for merge or release while the owning repository gate remains red.
+These failures and the earlier base comparison are preserved in the
+revision-bound development receipt, which remains `contradicted`. The receipt
+binds the original implementation revision, not the later main-line merges.
+No persistent regression was detected, but the branch is not cleared for merge
+or release while the owning repository gate remains red.
 
 ## Outstanding authority
 
