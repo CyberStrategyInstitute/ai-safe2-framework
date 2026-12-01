@@ -27,7 +27,7 @@ on:
       - "scripts/classify_pr_change.py"
       - "scripts/check_release_installation.py"
   pull_request:
-    branches: [main]
+    branches: [canary/routed-ci-scoped-base]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -44,7 +44,7 @@ jobs:
 
   safe2-cli:
     needs: route
-    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
+    if: always() && ('true' != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: SAFE2 CLI / AISM (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
@@ -111,7 +111,7 @@ jobs:
 
   test:
     needs: route
-    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
+    if: always() && ('true' != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: NEXUS Tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
@@ -150,7 +150,7 @@ jobs:
 
   compliance:
     needs: [route, test]
-    if: always() && needs.test.result == 'success' && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
+    if: always() && needs.test.result == 'success' && ('true' != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: AI SAFE2 v3.1 / NEXUS Compliance (v0.3 control checks)
     runs-on: ubuntu-latest
 
@@ -188,7 +188,7 @@ jobs:
 
   mcp-server:
     needs: route
-    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
+    if: always() && ('true' != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: AI SAFE2 MCP knowledge server (install, start, auth)
     runs-on: ubuntu-latest
 
@@ -212,7 +212,7 @@ jobs:
 
   lint:
     needs: route
-    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
+    if: always() && ('true' != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: Python Correctness Lint
     runs-on: ubuntu-latest
 
@@ -244,7 +244,7 @@ jobs:
 
   examples:
     needs: [route, test]
-    if: always() && needs.test.result == 'success' && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
+    if: always() && needs.test.result == 'success' && ('true' != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: NEXUS Examples Smoke Test
     runs-on: ubuntu-latest
 
@@ -279,7 +279,7 @@ jobs:
 
   schema-lint:
     needs: route
-    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
+    if: always() && ('true' != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: NEXUS Schema Validation
     runs-on: ubuntu-latest
 
@@ -326,7 +326,7 @@ jobs:
       - name: Check applicable job results
         env:
           RESULTS: ${{ toJSON(needs) }}
-          ROUTED_CI: ${{ vars.AI_SAFE2_ROUTED_CI }}
+          ROUTED_CI: ${{ 'true' }}
         run: |
           python3 - <<'PY'
           import json

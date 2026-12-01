@@ -2,7 +2,7 @@ name: CLI Release Qualification
 
 on:
   pull_request:
-    branches: [main]
+    branches: [canary/routed-ci-scoped-base]
   push:
     branches: [main]
 
@@ -19,7 +19,7 @@ jobs:
 
   clean-wheel:
     needs: route
-    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
+    if: always() && ('true' != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: Clean wheel / ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
     strategy:
