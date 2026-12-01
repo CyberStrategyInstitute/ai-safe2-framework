@@ -51,12 +51,22 @@ and the strategic Greptile status check use the same change classification.
 - **Shadow by default.** The existing suites and clean-wheel matrix still run.
   Compare the verdict and artifacts on a docs/image PR, a framework PR, an
   allowed static-page PR, and a solution PR before changing enforcement.
-- **Scoped CI.** After hosted verification and owner approval, make the verdict
-  required and set the repository Actions variable `AI_SAFE2_ROUTED_CI=true`.
-  Editorial, framework and eligible static-web PRs then skip the application
-  suites and clean-wheel matrix. Repository-wide security, policy, and
-  documentation checks remain in force. Solution PRs and qualifying pushes run
-  the full suite.
+- **Scoped CI.** First verify both **AI SAFE2 / Routed CI verdict** and
+  **AI SAFE2 / Clean wheel verdict** on hosted runs and have the repository
+  owner require them from GitHub Actions. Compare the ruleset with
+  `.github/required-checks.json`. Replace the required per-leg SAFE2 CLI,
+  NEXUS, and clean-wheel matrix checks with their corresponding verdicts in a
+  coordinated ruleset and policy update. Whole-matrix skips can omit the
+  per-leg checks that the current ruleset expects. Keep the security, policy,
+  and documentation requirements.
+  [Isolated GitHub canary #471](https://github.com/CyberStrategyInstitute/ai-safe2-framework/pull/471)
+  confirmed that all 13 per-leg check names were absent when the three
+  matrices were skipped. The live ruleset was outside that experiment.
+- **Activation.** After verifying the ruleset transition, set
+  `AI_SAFE2_ROUTED_CI=true`. Editorial, framework and eligible static-web PRs
+  then skip the application suites and clean-wheel matrix. Solution PRs and
+  qualifying pushes run the full suite. Unset the variable and rerun affected
+  PRs if the first scoped runs do not match policy.
 - **Static-page boundary.** The initial allowlist is `dashboard/index.html`.
   Copy and basic presentation may qualify when protected markup stays the same.
   New pages, scripts, CSS, embeds, changed active attributes, and hosting or
