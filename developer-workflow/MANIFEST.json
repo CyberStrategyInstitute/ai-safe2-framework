@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "released": "2026-10-08",
   "status": "contract-preview",
-  "minimum_ai_safe2_cli": "1.0.1",
+  "minimum_ai_safe2_cli": "1.1.0",
   "default_profile": "game",
   "stable_contracts": [
     "ai-safe2.adapter-manifest.v1",

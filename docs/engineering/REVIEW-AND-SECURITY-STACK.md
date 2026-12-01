@@ -19,7 +19,7 @@ provider strategy, tradeoffs, and reviewer procedure.
 | PR-Agent advisory availability | Routine semantic review focused on correctness, security, and regression risk | A substantive publication is verified after every attempt; absence fails this advisory check but it is not a required merge check |
 | Greptile review status | Confirms whether Greptile substantively reviewed the exact revision | Advisory; missing, stale, or quota-limited reviews are reported without blocking |
 | CODEOWNERS and human review | Architecture, authorization, policy, payment, cryptography, data, CI, and release judgment | Required owner approval absent |
-| AI SAFE2 decision evidence | Exact base/head risk classification, CLI 1.0.1 environment drift, required evidence, and machine/human records | Evidence generation fails; risk itself routes review rather than automatically blocking |
+| AI SAFE2 decision evidence | Exact base/head risk classification, CLI 1.1.0 environment drift, required evidence, and machine/human records | Evidence generation fails; risk itself routes review rather than automatically blocking |
 
 PR-Agent is the routine AI reviewer. Its software is open source. The provider
 chain deliberately prefers free inference, while keeping provider failure visible:
@@ -129,7 +129,7 @@ ruleset.
 Greptile is reserved for major integration points: authentication or authorization, policy and enforcement, payment or settlement, cryptography, evidence integrity, migrations, release notess, and large cross-boundary changes. `Greptile / Advisory status` distinguishes a substantive current-head review from a quota or error response, but never blocks ordinary development.
 
 `Review Decision Evidence` applies `.ai-safe2/review-policy.json` to the exact
-base/head diff, runs the released AI SAFE2 CLI 1.0.1 against comparable baseline
+base/head diff, runs AI SAFE2 CLI 1.1.0 against comparable baseline
 and current checkouts, and retains JSON, Markdown, and hashes for 90 days. The
 report intentionally records unavailable historic finding attribution as unknown.
 It never converts absence of prior structured evidence into zero inherited defects.

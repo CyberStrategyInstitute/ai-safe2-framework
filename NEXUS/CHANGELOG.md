@@ -7,7 +7,9 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [Unreleased] -- false-assurance hardening (2026-10-06)
+## [0.6.0]
+
+See the [0.6.0 release notes](RELEASE-NOTES-v0.6.0.md) for the upgrade and payment integration details.
 
 ### Added
 

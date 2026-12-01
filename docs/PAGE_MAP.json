@@ -454,6 +454,10 @@
       "kind": "document"
     },
     {
+      "path": "NEXUS/releases/0.6.0.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "NEXUS/schemas/agbom-v0.3.schema.json",
       "kind": "machine-data"
     },
@@ -1347,6 +1351,10 @@
     },
     {
       "path": "docs/assessments/2026-11-15-assess-manifest-pr430/owner-release-decision-2026-11-30.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/production-acceptance-2026-12-01.md",
       "kind": "document"
     },
     {
@@ -2546,6 +2554,10 @@
       "kind": "document"
     },
     {
+      "path": "safe2/RELEASE-NOTES-v1.1.0.md",
+      "kind": "document"
+    },
+    {
       "path": "safe2/challenge/README.md",
       "kind": "document"
     },
@@ -2982,6 +2994,10 @@
       "kind": "document"
     },
     {
+      "path": "safe2/docs/CLI-RELEASE-WORKFLOW.md",
+      "kind": "document"
+    },
+    {
       "path": "safe2/docs/CLI-ROADMAP-TO-1.0.md",
       "kind": "document"
     },
@@ -3068,6 +3084,10 @@
     {
       "path": "safe2/docs/UNIFIED-ASSESSMENT.md",
       "kind": "document"
+    },
+    {
+      "path": "safe2/releases/1.1.0.json",
+      "kind": "machine-data"
     },
     {
       "path": "safe2/safe2-docs.manifest.json",
