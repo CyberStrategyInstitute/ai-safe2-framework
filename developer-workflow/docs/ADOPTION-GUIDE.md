@@ -101,8 +101,11 @@ Keep the decision artifacts on every PR.
    missing route or an unexpected skip fails the verdict and that an ordinary
    content update does not request an external AI review.
 5. Have the repository owner require the verified verdict before enabling
-   skips. Verify the ruleset and run a second set of representative PRs.
-   Keep deployment approval and live hosting verification on their own gates.
+   skips. If the ruleset requires individual matrix jobs, test what check
+   names the host emits when a matrix is skipped. Require the verified matrix
+   verdict before removing any per-leg requirement. Verify the ruleset and
+   run a second set of representative PRs. Keep deployment approval and live
+   hosting verification on their own gates.
 
 See the [AI SAFE2 reference rollout](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/docs/engineering/PR-DECISION-EVIDENCE-WORKFLOW.md#ci-rollout)
 for the source repository's variable, allowlist, and exception procedure.

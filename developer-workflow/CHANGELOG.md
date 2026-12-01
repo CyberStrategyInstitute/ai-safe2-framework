@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Adds a stable clean-wheel verdict and documents the required-check migration
+  before scoped CI can skip a matrix.
 - Documents scoped PR checks, deployment in shadow mode, and the upgrade and
   rollback procedure. The framework repository is the reference implementation.
 - Binds evidence attachment to the recorded policy and preserves human
