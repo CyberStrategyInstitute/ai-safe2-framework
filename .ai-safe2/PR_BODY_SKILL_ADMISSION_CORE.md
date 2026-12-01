@@ -22,13 +22,17 @@ authority.
 
 ## Failed broader gates
 
-- Full repository tests: 701 failed, 1,789 passed, 32 skipped, 20 errors.
+- Full repository tests remain red on both revisions. Base: 700 failed, 1,777
+  passed, 31 skipped, 20 errors. Branch: 701 failed, 1,789 passed, 32 skipped,
+  20 errors; the one branch-only failure passed on isolated rerun, leaving the
+  persistent failure identifiers aligned with base.
 - Broad Ruff: 82 errors outside the changed-file gate.
 - Existing heterogeneous evidence-manifest integration test: failed in the
   local Windows temporary-file environment.
 
-These failures are preserved in the development receipt. The branch is ready
-for review, but it is not cleared for merge or release.
+These failures and the base comparison are preserved in the development
+receipt. No persistent regression was detected, but the branch is not cleared
+for merge or release while the owning repository gate remains red.
 
 ## Outstanding authority
 

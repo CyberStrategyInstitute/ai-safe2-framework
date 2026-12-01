@@ -4,7 +4,7 @@
   "task_id": "skill-admission-core-2026-12-01",
   "revision": "be45068279f3c1c3cbb36b5dea8e03724c3bc4ec",
   "plan_sha256": "c290d9f7fc36f25de9d6ffdcad5d93b79ebeaaf3c851c42d0cca590134c31712",
-  "source_sha256": "783e0a0675cb805b5d718466403f397511cecf89e2d544bed0e09215d52ec374",
+  "source_sha256": "1fc6d3d7b6174193a03f576c91a54ef2a8861cc2960bb7ab7b5e09beffa97316",
   "claim_status": "contradicted",
   "required_evidence": [
     {
@@ -204,8 +204,8 @@
       "status": "supported",
       "reason": "artifact_hash_matched",
       "artifact_path": "full-suite-status.md",
-      "expected_sha256": "3010917ab9659d92c7f0f2a41fe9bc6efefc53211f6117b65fcc4b91b567edce",
-      "observed_sha256": "3010917ab9659d92c7f0f2a41fe9bc6efefc53211f6117b65fcc4b91b567edce"
+      "expected_sha256": "0e29fbacfe03ad245d8f1b9f19aa21e5151a150e1f0a704d9b558132a8ae7cde",
+      "observed_sha256": "0e29fbacfe03ad245d8f1b9f19aa21e5151a150e1f0a704d9b558132a8ae7cde"
     },
     {
       "evidence_id": "manifest-status",
@@ -289,14 +289,14 @@
   ],
   "residual_risks": [
     "The security review is by the authoring agent; no independent human or specialist review has run.",
-    "The complete local repository suite and broad lint gate are not green, and no base-revision comparison was run.",
+    "The complete local repository suite and broad lint gate are not green. The base comparison found the same persistent test failure set, but it does not make the failed gate green.",
     "A verifier result only protects hosts that enforce it immediately before install, load, update, and invocation.",
     "Production key custody, trust-store distribution, revocation distribution, and transparency operations are not deployed or tested.",
     "Static scanning does not prove absence of harmful runtime behavior, compromised dependencies, or reviewer error.",
     "The Windows symbolic-link test skipped because the environment did not grant link creation privileges."
   ],
   "rollback": "Revert commit be45068279f3c1c3cbb36b5dea8e03724c3bc4ec or drop the local feat/skill-admission-core branch. The admission command is additive and has no production migration or deployed state to reverse.",
-  "completion_claim": "The exact-byte admission implementation, schemas, documentation, focused tests, and installed-wheel smoke are complete at be45068279f3c1c3cbb36b5dea8e03724c3bc4ec. The full repository suite, broad lint, and one existing evidence-manifest integration test are failed, so merge and release qualification are contradicted. No independent review, merge, release, deployment, or runtime enforcement is claimed.",
+  "completion_claim": "The exact-byte admission implementation, schemas, documentation, focused tests, and installed-wheel smoke are complete at be45068279f3c1c3cbb36b5dea8e03724c3bc4ec. A base comparison found no persistent branch-only test failure, but the full repository suite, broad lint, and one existing evidence-manifest integration test remain failed, so merge and release qualification are contradicted. No independent review, merge, release, deployment, or runtime enforcement is claimed.",
   "authorization": {
     "completion": false,
     "merge": false,
@@ -313,7 +313,7 @@
   "integrity": {
     "algorithm": "sha256",
     "canonicalization": "json-sort-keys-compact-utf8-v1",
-    "digest": "35b9174d6add82a71bc14101bf88db13b3ca342b2e697d691a33194ae79de913",
+    "digest": "a73016eaa920d6e46be12ca43c14f4f2e7766943c71bd421b562d15a3d17511d",
     "verification_scope": "all top-level content except integrity",
     "authenticity": "unsigned"
   }
