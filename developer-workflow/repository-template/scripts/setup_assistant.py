@@ -145,7 +145,7 @@ This plan was generated from explicit repository goals. It does not install a
 service, create an account, add a credential, change repository settings, or
 authorize merge or release.
 
-## Required core — always install
+## Required core: always install
 
 1. Install and verify the pinned AI SAFE2 CLI.
 2. Copy the repository template and replace every `REPLACE-*` value.
@@ -176,7 +176,7 @@ canary before it is presented as qualified.
 
 {optional}
 
-## Supply-chain tasks — always apply
+## Supply-chain tasks: always apply
 
 1. Record each external repository, action, package, and service in `upstreams.lock.json`.
 2. Pin actions to SHAs and packages to reviewed versions or digests.

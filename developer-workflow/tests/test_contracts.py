@@ -825,7 +825,7 @@ def test_setup_assistant_matches_template_and_is_goal_based():
     assert release.rstrip() == template.rstrip()
     module = load_script("setup_assistant.py")
     plan = module.render_plan({"planning", "semantic-review", "strategic-review"})
-    assert "Required core — always install" in plan
+    assert "Required core: always install" in plan
     assert "Superpowers" in plan
     assert "OPENROUTER_API_KEY" in plan
     assert "Greptile" in plan
