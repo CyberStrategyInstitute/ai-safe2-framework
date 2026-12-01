@@ -57,3 +57,5 @@ The canonical ownership registry is
 ## Quality enforcement
 
 [Repository quality, tests and agent readiness](engineering/REPOSITORY-QUALITY-AND-AGENT-READINESS.md) | [Required merge checks](../.github/required-checks.json).
+
+Use the documentation map to find the owning guide for each component.
