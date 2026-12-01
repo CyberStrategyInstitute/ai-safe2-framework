@@ -1350,6 +1350,10 @@
       "kind": "document"
     },
     {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/production-acceptance-2026-12-01.md",
+      "kind": "document"
+    },
+    {
       "path": "docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md",
       "kind": "document"
     },
@@ -2546,6 +2550,10 @@
       "kind": "document"
     },
     {
+      "path": "safe2/RELEASE-NOTES-v1.1.0.md",
+      "kind": "document"
+    },
+    {
       "path": "safe2/challenge/README.md",
       "kind": "document"
     },
@@ -2982,6 +2990,10 @@
       "kind": "document"
     },
     {
+      "path": "safe2/docs/CLI-RELEASE-WORKFLOW.md",
+      "kind": "document"
+    },
+    {
       "path": "safe2/docs/CLI-ROADMAP-TO-1.0.md",
       "kind": "document"
     },
@@ -3068,6 +3080,10 @@
     {
       "path": "safe2/docs/UNIFIED-ASSESSMENT.md",
       "kind": "document"
+    },
+    {
+      "path": "safe2/releases/1.1.0.json",
+      "kind": "machine-data"
     },
     {
       "path": "safe2/safe2-docs.manifest.json",

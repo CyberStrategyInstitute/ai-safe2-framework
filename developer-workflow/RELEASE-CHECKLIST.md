@@ -3,7 +3,7 @@
 ## Completed for 0.1.0
 
 - [x] Core, CLI, product-surface, and adapter boundaries documented
-- [x] AI SAFE2 CLI pinned to 1.0.1
+- [x] AI SAFE2 CLI pinned to 1.1.0
 - [x] MIT license includes a standalone SPDX identifier
 - [x] Claude and Codex use the same repository policy without configuration takeover
 - [x] Game profile included

@@ -30,11 +30,11 @@ exact code head `89d0f40b757313548e6d085d915f7ea7007564a0`.
 | M1 contract regression | **PASS:** `tests/test_challenge_integrity.py` round-trips valid and rejected challenge runs, comparisons, bundles, and sources. Rejected artifacts stay invalid in a schema-valid, verifiable inventory. |
 | Hosted checks | **PASS:** Python 3.11 through 3.14, installed wheels on Linux/macOS/Windows, CodeQL, security, NEXUS, schemas, generated freshness, and repository consistency |
 | Staging acceptance | **PASS:** HTTP 200, `status: ok`, `applied: true`, verified MCP executable pin, no gaps or conflicts. [MCP-4 follow-up](mcp4-integrity-follow-up-2026-11-30.md) |
-| Production promotion | **AUTHORIZED, NOT YET EXECUTED:** owner approval recorded on 2026-11-30 |
+| Production promotion | **PASS:** production returned HTTP 200, `status: ok`, and `applied: true` on 2026-12-01. See [production acceptance](production-acceptance-2026-12-01.md) |
 
 These results prove only the checks and behavior observed for the listed inputs at the exact
-framework code head. They do not prove production behavior, manifest provenance, heuristic
-correctness, or results for a real customer repository.
+framework code head and the separately identified production deployment. They do not prove
+manifest provenance, heuristic correctness, or results for a real customer repository.
 
 ## Historical release-qualification record (code head `fc46b5e`)
 
