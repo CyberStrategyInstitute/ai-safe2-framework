@@ -168,6 +168,12 @@ from nexus_sdk.payments.scitt import (
     SCITTStatementVerifier,
     SCITTVerificationResult,
 )
+from nexus_sdk.payments.scitt_receipts import (
+    RFC9162TransparencyService,
+    SCITTReceiptVerificationResult,
+    SCITTReceiptVerifier,
+    TransparencyRegistrationClient,
+)
 from nexus_sdk.payments.human_intent import (
     HumanApprovalEvidence,
     HumanApprovalEvidenceVerifier,
@@ -328,6 +334,8 @@ __all__ = [
     "SCITTSignatureVerifier", "SCITTSigner",
     "SCITTSignedStatement", "SCITTSignedStatementIssuer",
     "SCITTStatementVerifier", "SCITTVerificationResult",
+    "RFC9162TransparencyService", "SCITTReceiptVerificationResult",
+    "SCITTReceiptVerifier", "TransparencyRegistrationClient",
     # Trusted human intent and exact approval
     "HumanApprovalEvidence", "HumanApprovalEvidenceVerifier",
     "HumanIntentAuthorityProfile", "InMemoryTestApprovalChallengeStore",

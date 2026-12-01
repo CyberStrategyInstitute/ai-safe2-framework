@@ -11,6 +11,11 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Adds the Transparency Registration Service (`RFC9162TransparencyService`)
+  and Transparency Receipt Verifier (`SCITTReceiptVerifier`). The reference
+  service registers exact RFC 9943 Signed Statements, attaches RFC 9942
+  receipts, and independently verifies RFC 9162 SHA-256 inclusion proofs and
+  trusted-service signatures. Its in-memory log is not production assurance.
 - Implements ETA-19 with the human-readable Transparency Statement Issuer
   (`SCITTSignedStatementIssuer`). It emits deterministic RFC 9943 COSE_Sign1
   statements over canonical payment evidence and independently verifies
@@ -48,6 +53,12 @@ Found by the four-area battery in `tests/battery/`. Assessment record:
 
 ### Fixed
 
+- Enforces COSE critical headers for SCITT statements and receipts, bounds
+  statement size and attached receipt count, and keeps the in-memory log at
+  reference assurance regardless of the signing adapter.
+- Validates SCITT statements before clearing their unprotected headers.
+  Registration reuses complete Merkle subtree hashes and retains no statement
+  payloads in the reference log.
 - Repairs the Compose gateway build context and SDK packaging-root installation,
   declares the FastAPI runtime, and adds image-build and health smoke coverage
   in CI for issue #416.

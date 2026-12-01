@@ -16,6 +16,7 @@ from nexus_sdk.payments.scitt import (
     _CBORTag,
     _Decoder,
     _encode,
+    _signature_structure,
 )
 
 
@@ -155,6 +156,24 @@ def test_trailing_bytes_are_rejected(scitt) -> None:
 
     assert result.statement_valid is False
     assert "trailing bytes after CBOR object" in result.problems
+
+
+@pytest.mark.parametrize(
+    "critical, valid",
+    [([15], True), ([], False), ([99], False), ([15, 15], False), ([True], False)],
+)
+def test_signed_statement_enforces_critical_headers(scitt, critical, valid) -> None:
+    issuer, verifier = scitt
+    statement = issuer.issue(subject="urn:nexus:payment:ptr_123", statement=_payload())
+    decoded = _Decoder(statement.encoded).decode()
+    headers = _Decoder(decoded.value[0]).decode()
+    headers[2] = critical
+    decoded.value[0] = _encode(headers)
+    decoded.value[3] = issuer.signer.sign(_signature_structure(decoded.value[0], decoded.value[2]))
+
+    result = verifier.verify(_encode(decoded))
+
+    assert result.statement_valid is valid
 
 
 def test_oversized_cbor_collection_is_rejected_before_allocation(scitt) -> None:

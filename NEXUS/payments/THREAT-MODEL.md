@@ -123,11 +123,13 @@ Restated together, because a threat model that only lists wins is marketing.
 5. **Hardware attestation availability governs R2.** Where it is unavailable, runtime binding degrades to a declared measurement, which the firewall refuses rather than accepts - meaning the honest outcome is reduced functionality, not reduced assurance.
 6. **No production rail binding is implemented.** SafePay Exact (`X402V2ExactEVMUSDCBinding`) performs narrow x402 structural checks in shadow mode without live facilitator or chain verification. Every other claim in this document about AP2, x402, TAP, Agent Pay or KYA-OS behavior describes what the binding *must* verify, not a tested production integration.
 7. **The Rego policy is not validated against a live OPA server in this repository's CI.** Its input contract is test-enforced against the Python builder; its evaluation semantics are not.
-8. **SCITT registration is not implemented.** NEXUS emits and verifies RFC 9943
-   Signed Statements. A deployment must separately register them with a
-   transparency service and verify RFC 9942 receipts before claiming inclusion
-   or transparency. Signing and registration do not establish that a statement
-   is accurate.
+8. **SCITT production registration remains deployment work.** NEXUS includes an
+   in-memory RFC 9162 reference log and independently verifies RFC 9942
+   inclusion receipts. Production inclusion claims still require a durable,
+   independently operated transparency service, protected signing keys,
+   authenticated registration, monitoring, consistency verification, and
+   retained trust material. Signing and registration do not establish that a
+   statement is accurate.
 
 ---
 

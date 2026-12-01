@@ -42,6 +42,7 @@ pip install "nexus-a2a-sdk[full]"
 | `nexus_sdk.bridges` | Protocol bridges: MCP, ACS, A2A, LangChain, CrewAI, n8n, REST |
 | `nexus_sdk.payments` | Sovereign Payment Gateway contracts, deterministic controls, evidence, and readiness gates |
 | `nexus_sdk.payments.scitt` | RFC 9943 payment-evidence Signed Statements and independent issuer verification |
+| `nexus_sdk.payments.scitt_receipts` | RFC 9162 transparency registration and RFC 9942 inclusion-receipt verification |
 
 The human-readable **Transparency Statement Issuer**, technically
 `SCITTSignedStatementIssuer`, creates COSE_Sign1 statements from canonical
@@ -50,6 +51,18 @@ verifier reports issuer-signature validity separately from transparency-service
 receipt verification, so an attached but unverified receipt cannot become a
 false registration claim. See the
 [Sovereign Payment Gateway](../../payments/SOVEREIGN-GATEWAY.md#transparency-statement-issuer).
+
+The **Transparency Registration Service**, technically
+`RFC9162TransparencyService`, is an in-memory reference service that registers
+the exact Signed Statement and returns an RFC 9942 inclusion receipt. The
+**Transparency Receipt Verifier**, technically `SCITTReceiptVerifier`, verifies
+the RFC 9162 Merkle proof and trusted service signature. By default it accepts
+statement envelopes up to 1,200,000 bytes and at most 16 attached receipts.
+Registration uses the statement verifier's envelope limit and defaults to
+the same receipt count. The reference log caches Merkle subtree hashes.
+Keep the signed statement and receipt for later verification.
+Production assurance requires a durable,
+independently operated service and protected keys.
 
 ## Quick Example
 
