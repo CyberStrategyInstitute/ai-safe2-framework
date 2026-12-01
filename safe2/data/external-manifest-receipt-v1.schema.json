@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cyberstrategyinstitute.com/schemas/safe2/external-manifest-receipt-v1.schema.json",
+  "title": "AI SAFE2 External Project Manifest Receipt",
+  "type": "object",
+  "required": ["schema_version", "manifest_path", "manifest_sha256", "integrity_sha256"],
+  "properties": {
+    "schema_version": {"const": "safe2.external-manifest-receipt.v1"},
+    "manifest_path": {"type": "string", "minLength": 1},
+    "manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "integrity_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "additionalProperties": false
+}

@@ -1322,6 +1322,46 @@
       "kind": "document"
     },
     {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/README.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/dev-plan-source.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/development-evidence.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/development-plan-approved.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/development-plan.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/mcp4-integrity-follow-up-2026-11-30.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/owner-release-decision-2026-11-30.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-27.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-29.md",
+      "kind": "document"
+    },
+    {
       "path": "docs/assessments/2026-11-19-v35-update/README.md",
       "kind": "document"
     },
@@ -2534,6 +2574,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "safe2/data/aisafe2-project-manifest-1.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "safe2/data/aism-assessment-v1.schema.json",
       "kind": "machine-data"
     },
@@ -2686,6 +2730,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "safe2/data/external-manifest-receipt-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "safe2/data/failure-diagnosis-v1.schema.json",
       "kind": "machine-data"
     },
@@ -2726,6 +2774,26 @@
       "kind": "machine-data"
     },
     {
+      "path": "safe2/data/manifest-collection-notes-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/manifest-collection-status-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/manifest-heuristics-v1.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/manifest-heuristics-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/mcp-integrity-lock-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "safe2/data/mcp-profile-v3.5.json",
       "kind": "machine-data"
     },
@@ -2751,6 +2819,10 @@
     },
     {
       "path": "safe2/data/operational-truth-source-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/partial-manifest-publication-receipt-v1.schema.json",
       "kind": "machine-data"
     },
     {
@@ -2867,6 +2939,10 @@
     },
     {
       "path": "safe2/docs/AISM-REMEDIATION.md",
+      "kind": "document"
+    },
+    {
+      "path": "safe2/docs/ASSESS-MANIFEST.md",
       "kind": "document"
     },
     {

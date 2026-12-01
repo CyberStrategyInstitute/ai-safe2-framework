@@ -82,6 +82,7 @@ docker-compose.yml,root-file,root-owning-source,"Retain owning license, contract
 docs/README.md,readme,current-topic-surface,Current routes and explicit component/evidence boundaries; implementation claims remain scoped.
 docs/advisories/README.md,readme,current-topic-surface,Current routes and explicit component/evidence boundaries; implementation claims remain scoped.
 docs/assessments/2026-10-07-version-consistency/README.md,readme,historical-or-frozen,Retain evidence/component/protocol identity; discover through current indexes.
+docs/assessments/2026-11-15-assess-manifest-pr430/README.md,readme,historical-or-frozen,Retain evidence/component/protocol identity; discover through current indexes.
 docs/assessments/2026-11-19-v35-update/README.md,readme,historical-or-frozen,Retain evidence/component/protocol identity; discover through current indexes.
 docs/assessments/2026-11-20-v35-release/README.md,readme,historical-or-frozen,Retain evidence/component/protocol identity; discover through current indexes.
 docs/assessments/2026-11-23-evidence-boundary/README.md,readme,historical-or-frozen,Retain evidence/component/protocol identity; discover through current indexes.
