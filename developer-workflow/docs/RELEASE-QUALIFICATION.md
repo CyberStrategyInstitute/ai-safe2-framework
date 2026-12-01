@@ -29,7 +29,7 @@ Use these capabilities for the first external preview candidate:
    freshness checks;
 2. `hosted-ci`: the same candidate revision passes the repository's hosted
    workflow;
-3. `clean-game-canary`: a new game repository installs the export template,
+3. `external-canary`: a clean external repository installs the export template,
    replaces placeholders, routes representative changes, and preserves hold;
 4. `security-review`: an attributable review covers untrusted pull requests,
    permissions, secrets, artifact publication, and script inputs;
@@ -40,6 +40,10 @@ Use these capabilities for the first external preview candidate:
 
 Record each result as `not_requested`, `unavailable`, `failed`, or `produced`.
 Evidence from another revision does not satisfy the candidate.
+
+Existing records may use `clean-game-canary` as a compatibility alias for
+`external-canary`. New profiles and records use the generic capability and
+describe the repository type in the evidence itself.
 
 ## Evaluation
 

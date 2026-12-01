@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-
 MODULES = {
     "planning": {
         "prompt": "Do you want stronger planning, debugging, and verification methods?",
@@ -87,6 +86,11 @@ PROJECT_TYPES = {
         "status": "bundled preview",
         "next_gate": "Adapt the game paths and run a clean canary in this repository.",
     },
+    "skill-onboarding": {
+        "profile": "skill-onboarding",
+        "status": "bundled preview",
+        "next_gate": "Adapt the skill, MCP, identity, provider, package, and release paths and run a clean private-repository canary.",
+    },
     "mobile": {
         "profile": "not bundled",
         "status": "planned",
@@ -158,7 +162,7 @@ authorize merge or release.
 - **Qualification status:** `{project["status"]}`
 - **Next gate:** {project["next_gate"]}
 
-Do not substitute the game profile for another project type. A planned profile
+Do not substitute a bundled profile for another project type. A planned profile
 must be authored from that repository's trust boundaries and pass a clean
 canary before it is presented as qualified.
 
@@ -205,7 +209,7 @@ def main() -> int:
         selected = {
             goal
             for goal, module in MODULES.items()
-            if ask(module["prompt"], default=goal == "deterministic-security")
+            if ask(str(module["prompt"]), default=goal == "deterministic-security")
         }
     else:
         selected = {item.strip() for item in (args.goals or "").split(",") if item.strip()}

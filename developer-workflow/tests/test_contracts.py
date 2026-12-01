@@ -834,12 +834,16 @@ def test_setup_assistant_matches_template_and_is_goal_based():
     mobile_plan = module.render_plan({"deterministic-security"}, "mobile")
     assert "not bundled" in mobile_plan
     assert "planned" in mobile_plan
-    assert "Do not substitute the game profile" in mobile_plan
+    assert "Do not substitute a bundled profile" in mobile_plan
+    skill_plan = module.render_plan({"deterministic-security", "runtime"}, "skill-onboarding")
+    assert "skill-onboarding" in skill_plan
+    assert "bundled preview" in skill_plan
+    assert "private-repository canary" in skill_plan
 
 
 def release_qualification_record():
     required = [
-        "local-gate", "hosted-ci", "clean-game-canary", "security-review",
+        "local-gate", "hosted-ci", "external-canary", "security-review",
         "placeholder-resolution", "package-integrity"
     ]
     evidence = [{

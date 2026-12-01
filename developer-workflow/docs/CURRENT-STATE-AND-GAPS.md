@@ -29,8 +29,8 @@ Reviewed: 2026-11-23
    behavior.
 5. Verify MCP Pro entitlement, authentication, rate-limit, and hosted-endpoint
    behavior against the deployed service.
-6. Add end-to-end canary repositories for game, mobile, API, and AI-agent
-   profiles.
+6. Add end-to-end canary repositories for game, Skill Onboarding, mobile, API,
+   and AI-agent profiles.
 7. Conduct a security review of workflows, untrusted pull-request handling,
    secrets, artifact publication, and adapter execution.
 8. Establish upgrade compatibility tests and rollback fixtures.
