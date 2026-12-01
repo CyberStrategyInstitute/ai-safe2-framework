@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisafe2.dev/schemas/skill-runtime-request-v1.json",
+  "title": "AI SAFE2 Skill Runtime Capability Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "provider", "harness", "trigger", "capabilities"],
+  "properties": {
+    "schema_version": {"const": "safe2.skill-runtime-request.v1"},
+    "provider": {"$ref": "skill-admission-source-v1.json#/$defs/short"},
+    "harness": {"$ref": "skill-admission-source-v1.json#/$defs/short"},
+    "trigger": {"$ref": "skill-admission-source-v1.json#/$defs/short"},
+    "capabilities": {"$ref": "skill-admission-source-v1.json#/$defs/capability_envelope"}
+  }
+}

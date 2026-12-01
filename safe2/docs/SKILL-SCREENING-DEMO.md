@@ -95,14 +95,14 @@ For today's manual workflow, save only the candidate text into a dedicated revie
 file and scan its containing directory; this does not validate referenced code or
 retroactively protect context already delivered to a model.
 
-Recommended next build: a small admission service with per-harness adapters. Its
-receipt binds the package digest, scanner and policy versions, completeness,
-reviewer decisions, expiry, and permitted use. Store receipts outside candidate
-control. Cache only exact matches; changed bytes or rules invalidate the receipt.
-Run the native gate quickly and the provider asynchronously while the candidate
-stays quarantined. Missing/stale receipts deny unattended activation. Watchers
-notify; pre-load hooks enforce. Notify humans on actionable changes, not every
-unchanged scan. This service and trusted disposition processing are proposed,
-not implemented by the current CLI.
+Source version 1.1.0 now implements the provider-neutral receipt core described
+above. Use [`safe2 admission`](SKILL-ADMISSION.md) to inventory exact bytes,
+bind a named review, sign the admission, and verify trust, expiry, revocation,
+byte equality, and an optional runtime request. Store receipts, trust stores,
+keys, and revocations outside candidate control. Cache only exact matches.
+
+The per-harness adapters and hosted admission service remain separate work.
+Watchers notify; a pre-install, pre-load, update, or invocation hook enforces.
+If a harness cannot mediate that boundary, the receipt is evidence only.
 
 *AI SAFE² v3.5 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com/ai-safe2/)*

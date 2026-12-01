@@ -51,6 +51,11 @@
       "path": "docs/CLI-POST-1.0-PRIORITIES.md"
     },
     {
+      "audience": "operator",
+      "purpose": "skill-admission-receipts",
+      "path": "docs/SKILL-ADMISSION.md"
+    },
+    {
       "audience": "agent",
       "purpose": "framework-control-and-mapping-operations",
       "path": "docs/README.md"
