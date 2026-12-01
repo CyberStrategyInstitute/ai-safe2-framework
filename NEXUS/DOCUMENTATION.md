@@ -17,6 +17,7 @@ discover the complete implementation from one boundary.
 | Extend an adapter or payment rail | [Adapter guide](payments/ADAPTER-GUIDE.md) | [Hardening and extension](payments/HARDENING-AND-EXTENSION.md) |
 | Review or submit standards contributions | [Standards contributions](standards/README.md) | [ETA crosswalk](standards/EXECUTION-AUTHORITY-CROSSWALK.md) and [submission plan](standards/SUBMISSION-PLAN.md) |
 | Consume NEXUS with an agent | [Agent instructions](AGENTS.md) | [Machine manifest](nexus-docs.manifest.json) and [LLM index](llms.txt) |
+| Publish an SDK version | [Release workflow](CONTRIBUTING.md#publish-an-sdk-release) | [GitHub Actions definition](../.github/workflows/publish-nexus.yml) |
 
 ## Status legend
 
