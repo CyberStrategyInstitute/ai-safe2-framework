@@ -63,4 +63,3 @@ PyPI and never creates a production tag or GitHub release.
 Publication proves only that the reviewed bytes were built, published, retrieved,
 and exercised as recorded. It does not establish framework conformance,
 certification, deployment authorization, or effectiveness in an untested system.
-

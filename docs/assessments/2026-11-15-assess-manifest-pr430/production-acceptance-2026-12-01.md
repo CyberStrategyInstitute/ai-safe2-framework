@@ -43,4 +43,3 @@ was removed from the PowerShell session and was not present in the saved result.
 - Runtime and cloud behavior were not assessed.
 - This synthetic acceptance does not establish customer-system conformance,
   certification, or deployment authorization.
-
