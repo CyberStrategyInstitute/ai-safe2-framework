@@ -75,6 +75,19 @@ for attaching validated evidence envelopes. Repository-specific automation
 must still collect native CI and reviewer results and map them into envelopes.
 Missing required evidence keeps the decision record at `hold`.
 
+### Scope CI to the change
+
+The framework repository includes a reference implementation for editorial,
+static-web, framework, and solution changes. Its CI verdict shows the detected
+scope, results, and which application suites scoped mode would skip. The
+implementation starts in shadow mode with the full suite running.
+
+The portable starter continues to use `standard`, `enhanced`, and `critical`
+risk tiers and produce the CLI result and human decision record. To scope an
+adopting repository's jobs, map those tiers and the changes in that project to
+its checks using the [adoption and deployment steps](docs/ADOPTION-GUIDE.md#deploy-scoped-pull-request-checks).
+For an existing install, follow the [upgrade and rollback steps](docs/UPGRADE-BASELINE-AND-ACCEPTANCE.md#upgrade-an-existing-installation).
+
 ## The workflow at a glance
 
 ```mermaid

@@ -34,6 +34,7 @@ evaluation, and Evidence Assurance methods are in [AISM](../AISM/README.md).
 | SAFE2 CLI operating guides | [SAFE2 CLI documentation](../safe2/docs/README.md) |
 | Developer pull-request and release workflow | [AI SAFE2 Developer Workflow](../developer-workflow/README.md) |
 | Developer Workflow tool and provider setup | [Tool Setup and Capability Selection](../developer-workflow/docs/TOOL-SETUP-GUIDE.md) |
+| Deploy or upgrade scoped PR checks | [Adoption Guide](../developer-workflow/docs/ADOPTION-GUIDE.md#deploy-scoped-pull-request-checks) and [Upgrade Baseline](../developer-workflow/docs/UPGRADE-BASELINE-AND-ACCEPTANCE.md#upgrade-an-existing-installation) |
 | NEXUS | [NEXUS documentation](../NEXUS/DOCUMENTATION.md) |
 
 The canonical ownership registry is

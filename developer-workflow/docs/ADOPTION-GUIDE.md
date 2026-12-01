@@ -78,6 +78,37 @@ post-processing, and evidence-publication phases separately. Preserve actual
 test counts and distinguish transport or harness failures from application
 assertions. See [CI execution evidence and failure attribution](CI-EXECUTION-EVIDENCE.md).
 
+### Deploy scoped pull-request checks
+
+The starter supplies risk routing, CLI decision evaluation, and the human
+decision record. Integrate scoped execution into your existing CI workflow.
+Keep the decision artifacts on every PR.
+
+1. List the required checks and what each protects. Keep baseline security,
+   secrets, and policy checks. Select a higher-risk tier for executable UI
+   behavior, build and deployment settings, auth, policy, and ambiguous files.
+2. Define which jobs apply to each change. Use link and asset checks for
+   editorial updates, local routes and a rendered preview for approved static
+   pages, an impact report for framework or policy prose, and product suites
+   for solution changes. Require the most protective applicable checks for
+   mixed changes.
+3. Apply conditions to individual jobs. Publish a verdict against the
+   candidate revision that shows the selected scope, the expected jobs and
+   observed outcomes. A policy skip satisfies the applicability decision only.
+   It does not count as test or review evidence.
+4. Run in shadow mode with existing checks active. Retain hosted results from
+   each applicable change type and one deliberate failure. Verify that a
+   missing route or an unexpected skip fails the verdict and that an ordinary
+   content update does not request an external AI review.
+5. Have the repository owner require the verified verdict before enabling
+   skips. Verify the ruleset and run a second set of representative PRs.
+   Keep deployment approval and live hosting verification on their own gates.
+
+See the [AI SAFE2 reference rollout](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/docs/engineering/PR-DECISION-EVIDENCE-WORKFLOW.md#ci-rollout)
+for the source repository's variable, allowlist, and exception procedure.
+Use the [upgrade steps](UPGRADE-BASELINE-AND-ACCEPTANCE.md#upgrade-an-existing-installation)
+when adding this to an installed workflow.
+
 ### Level 3: Development methods
 
 Add Superpowers or another structured method when the team needs better

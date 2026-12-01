@@ -56,6 +56,12 @@ replace it.
    candidate revision. They must remain at `hold` while required evidence is
    absent.
 
+### Scope checks to the change
+
+Use the [scoped CI deployment steps](ADOPTION-GUIDE.md#deploy-scoped-pull-request-checks)
+to map the starter's risk tiers to existing jobs. The contract check continues
+to produce the CLI result and human decision record across risk tiers.
+
 ## Step 2 — Generate a goal-based setup plan
 
 The repository template includes a setup assistant. It asks about outcomes,
