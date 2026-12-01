@@ -13,7 +13,22 @@ revocation, provider, service, and packaging changes to the required review
 depth without allowing workflow evidence to authorize merge, release, or
 runtime action.
 
-## Current validation
+## Problem
+
+The Developer Workflow shipped with a game-specific profile and canary
+assumption. Skill onboarding needs deterministic routing for trust, admission,
+revocation, service authority, provider, and packaging changes without turning
+workflow evidence into runtime authority.
+
+## Scope
+
+- Add and export the Skill Onboarding product profile.
+- Make the external canary and setup route profile-neutral.
+- Keep source and repository-template scripts synchronized.
+- Pin the missing jsonschema type stubs required by hosted strict typing.
+- Refresh generated repository navigation after adding the PR evidence file.
+
+## Validation
 
 - Developer Workflow contract tests: 50 passed.
 - Strict typing across the eight configured workflow scripts: passed.
@@ -22,13 +37,25 @@ runtime action.
 - Pinned jsonschema and mypy compatibility defect found after integrating the
   current main branch: fixed in both the source package and export template.
 
-## Limits
+## Boundaries
 
 Local results are not hosted CI, independent security review, merge approval,
 release approval, or deployment evidence. SkillGate must still enforce an
 admission decision at the real install, load, update, and invocation boundary.
 
-## Outstanding authority
+## Compatibility and recovery
+
+The default game profile remains available. Existing product profiles retain
+their routes. Reverting the branch removes the Skill Onboarding profile and
+portable canary changes without altering receipts, trust stores, deployed
+services, or provider accounts.
+
+## Deferred work
+
+Host-specific enforcement, production identity, deployment, provider review,
+and independent security assessment remain outside this framework PR.
+
+## Owner decision
 
 Independent review, merge, release, deployment, provider submission, and risk
 acceptance remain owner decisions.

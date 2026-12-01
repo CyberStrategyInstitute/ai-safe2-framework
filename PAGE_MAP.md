@@ -4,6 +4,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 
 | Path | Kind |
 | --- | --- |
+| [.ai-safe2/PR_BODY_SKILLGATE_DEVELOPER_WORKFLOW.md](.ai-safe2/PR_BODY_SKILLGATE_DEVELOPER_WORKFLOW.md) | document |
 | [.ai-safe2/component-versions.json](.ai-safe2/component-versions.json) | machine-data |
 | [.ai-safe2/decision-evals/critical-ci-missing-evidence.json](.ai-safe2/decision-evals/critical-ci-missing-evidence.json) | machine-data |
 | [.ai-safe2/decision-evals/docs-only.json](.ai-safe2/decision-evals/docs-only.json) | machine-data |
@@ -200,15 +201,18 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [developer-workflow/docs/USER-GROUPS.md](developer-workflow/docs/USER-GROUPS.md) | document |
 | [developer-workflow/docs/integrations/AGENCY-CHECK.md](developer-workflow/docs/integrations/AGENCY-CHECK.md) | document |
 | [developer-workflow/docs/integrations/MCP-PRO.md](developer-workflow/docs/integrations/MCP-PRO.md) | document |
+| [developer-workflow/docs/integrations/SKILL-ONBOARDING.md](developer-workflow/docs/integrations/SKILL-ONBOARDING.md) | document |
 | [developer-workflow/documentation-ownership.json](developer-workflow/documentation-ownership.json) | machine-data |
 | [developer-workflow/evidence/repository-baseline.json](developer-workflow/evidence/repository-baseline.json) | machine-data |
 | [developer-workflow/local-gate.json](developer-workflow/local-gate.json) | machine-data |
 | [developer-workflow/profiles/catalog.json](developer-workflow/profiles/catalog.json) | machine-data |
 | [developer-workflow/profiles/game.json](developer-workflow/profiles/game.json) | machine-data |
+| [developer-workflow/profiles/skill-onboarding.json](developer-workflow/profiles/skill-onboarding.json) | machine-data |
 | [developer-workflow/release-qualification.template.json](developer-workflow/release-qualification.template.json) | machine-data |
 | [developer-workflow/repository-template/.ai-safe2/documentation-ownership.json](developer-workflow/repository-template/.ai-safe2/documentation-ownership.json) | machine-data |
 | [developer-workflow/repository-template/.ai-safe2/local-gate.json](developer-workflow/repository-template/.ai-safe2/local-gate.json) | machine-data |
 | [developer-workflow/repository-template/.ai-safe2/profiles/game.json](developer-workflow/repository-template/.ai-safe2/profiles/game.json) | machine-data |
+| [developer-workflow/repository-template/.ai-safe2/profiles/skill-onboarding.json](developer-workflow/repository-template/.ai-safe2/profiles/skill-onboarding.json) | machine-data |
 | [developer-workflow/repository-template/.ai-safe2/release-qualification.template.json](developer-workflow/repository-template/.ai-safe2/release-qualification.template.json) | machine-data |
 | [developer-workflow/repository-template/.ai-safe2/schemas/adversarial-assurance-receipt-v1.schema.json](developer-workflow/repository-template/.ai-safe2/schemas/adversarial-assurance-receipt-v1.schema.json) | machine-data |
 | [developer-workflow/repository-template/.ai-safe2/schemas/agent-execution-boundary-v1.schema.json](developer-workflow/repository-template/.ai-safe2/schemas/agent-execution-boundary-v1.schema.json) | machine-data |

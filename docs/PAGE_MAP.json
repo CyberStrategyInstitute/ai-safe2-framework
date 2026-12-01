@@ -2,6 +2,10 @@
   "framework_version": "3.5.0",
   "paths": [
     {
+      "path": ".ai-safe2/PR_BODY_SKILLGATE_DEVELOPER_WORKFLOW.md",
+      "kind": "document"
+    },
+    {
       "path": ".ai-safe2/component-versions.json",
       "kind": "machine-data"
     },
@@ -786,6 +790,10 @@
       "kind": "document"
     },
     {
+      "path": "developer-workflow/docs/integrations/SKILL-ONBOARDING.md",
+      "kind": "document"
+    },
+    {
       "path": "developer-workflow/documentation-ownership.json",
       "kind": "machine-data"
     },
@@ -806,6 +814,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "developer-workflow/profiles/skill-onboarding.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "developer-workflow/release-qualification.template.json",
       "kind": "machine-data"
     },
@@ -819,6 +831,10 @@
     },
     {
       "path": "developer-workflow/repository-template/.ai-safe2/profiles/game.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/repository-template/.ai-safe2/profiles/skill-onboarding.json",
       "kind": "machine-data"
     },
     {
