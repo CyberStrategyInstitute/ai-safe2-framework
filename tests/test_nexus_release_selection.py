@@ -133,5 +133,8 @@ def test_production_publish_is_bound_to_main_and_verified_before_tagging() -> No
     assert {name for name, job in jobs.items() if "id-token" in job.get("permissions", {})} == {
         "publish-pypi", "publish-testpypi"
     }
+    assert "!cancelled()" in jobs["publish-testpypi"]["if"]
+    assert "needs.build.result == 'success'" in jobs["publish-testpypi"]["if"]
     assert "verify-index" in jobs["github-release"]["needs"]
+    assert "needs.verify-index.result == 'success'" in jobs["github-release"]["if"]
     assert jobs["github-release"]["permissions"] == {"contents": "write"}

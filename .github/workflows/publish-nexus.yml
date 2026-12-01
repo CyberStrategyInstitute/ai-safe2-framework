@@ -124,7 +124,9 @@ jobs:
 
   publish-testpypi:
     name: Publish NEXUS to TestPyPI
-    if: github.event_name == 'workflow_dispatch'
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' &&
+      needs.build.result == 'success'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -219,7 +221,9 @@ jobs:
 
   github-release:
     name: Create GitHub release from the published revision
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.publish-pypi.result == 'success'
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.publish-pypi.result == 'success' && needs.verify-index.result == 'success'
     needs: [build, publish-pypi, verify-index]
     runs-on: ubuntu-latest
     permissions:
