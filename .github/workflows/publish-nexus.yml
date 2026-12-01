@@ -96,6 +96,8 @@ jobs:
           fi
           python -I ../scripts/check_nexus_release.py check-index --index "$INDEX" --version "$VERSION"
       - name: Run NEXUS tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/NEXUS/sdk/python
         run: python -m pytest sdk/python/tests -q
       - name: Build wheel and source distribution
         run: python -m build --outdir dist
