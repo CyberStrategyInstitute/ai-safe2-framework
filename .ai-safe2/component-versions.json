@@ -3,7 +3,7 @@
   "published_versions_verified_on": "2026-12-01",
   "published": {
     "cli": {"package": "ai-safe2", "version": "1.1.0"},
-    "nexus": {"package": "nexus-a2a-sdk", "version": "0.5.0"}
+    "nexus": {"package": "nexus-a2a-sdk", "version": "0.6.0"}
   },
   "historical_paths": [
     "releases/**", "research/**", "docs/assessments/**", "docs/advisories/**",

@@ -9,6 +9,7 @@
 - [Machine manifest](nexus-docs.manifest.json): Versioned canonical document index
 - [Overview](README.md): Architecture, install, scope, and assurance boundaries
 - [Python SDK](sdk/python/README.md): Package installation and minimal example
+- [NEXUS SDK 0.6.0 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.0/): Published wheel, source archive, and provenance
 
 ## Sovereign Payment Gateway
 

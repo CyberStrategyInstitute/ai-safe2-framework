@@ -79,7 +79,7 @@ def test_current_source_and_published_versions_are_distinct_and_valid(repository
         "AI SAFE² CLI 0.7.0 provides current evidence.",
         'python -m pip install "ai-safe2[all]==1.2.0"',
         'python -m pip install "ai-safe2==0.9.0"',
-        'python -m pip install "nexus-a2a-sdk==0.6.0"',
+        'python -m pip install "nexus-a2a-sdk==999.0.0"',
         "NEXUS v0.3.0 is the current component.",
         "image: csi/nexus-gateway:0.3.0",
     ],
