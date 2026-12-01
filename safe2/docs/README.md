@@ -25,6 +25,7 @@ evidence operations, validation records, and product guidance.
 | Diagnose failure | [Failure localization](FAILURE-LOCALIZATION.md) |
 | Plan remediation or release | [AISM remediation](AISM-REMEDIATION.md) and [release readiness](RELEASE-READINESS.md) |
 | Review release evidence and stability | [1.0 qualification](CLI-1.0-RELEASE-QUALIFICATION.md) and [stability policy](CLI-STABILITY.md) |
+| Publish a reviewed CLI release | [CLI release workflow](CLI-RELEASE-WORKFLOW.md) |
 | Review product direction and limits | [Post-1.0 priorities](CLI-POST-1.0-PRIORITIES.md), [roadmap record](CLI-ROADMAP-TO-1.0.md), and [stranger-ready review](STRANGER-READY-CLI-REVIEW.md) |
 
 Historical release records live in the repository [release archive](../../releases/README.md).

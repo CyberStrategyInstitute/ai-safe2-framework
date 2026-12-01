@@ -117,6 +117,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/payments/SANDBOX-READINESS.md](NEXUS/payments/SANDBOX-READINESS.md) | document |
 | [NEXUS/payments/SOVEREIGN-GATEWAY.md](NEXUS/payments/SOVEREIGN-GATEWAY.md) | document |
 | [NEXUS/payments/THREAT-MODEL.md](NEXUS/payments/THREAT-MODEL.md) | document |
+| [NEXUS/releases/0.6.0.json](NEXUS/releases/0.6.0.json) | machine-data |
 | [NEXUS/schemas/agbom-v0.3.schema.json](NEXUS/schemas/agbom-v0.3.schema.json) | machine-data |
 | [NEXUS/schemas/aim-v0.2.schema.json](NEXUS/schemas/aim-v0.2.schema.json) | machine-data |
 | [NEXUS/schemas/aim-v0.3.schema.json](NEXUS/schemas/aim-v0.3.schema.json) | machine-data |
@@ -341,6 +342,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [docs/assessments/2026-11-15-assess-manifest-pr430/development-plan.json](docs/assessments/2026-11-15-assess-manifest-pr430/development-plan.json) | machine-data |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/mcp4-integrity-follow-up-2026-11-30.md](docs/assessments/2026-11-15-assess-manifest-pr430/mcp4-integrity-follow-up-2026-11-30.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/owner-release-decision-2026-11-30.md](docs/assessments/2026-11-15-assess-manifest-pr430/owner-release-decision-2026-11-30.md) | document |
+| [docs/assessments/2026-11-15-assess-manifest-pr430/production-acceptance-2026-12-01.md](docs/assessments/2026-11-15-assess-manifest-pr430/production-acceptance-2026-12-01.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md](docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-27.md](docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-27.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-29.md](docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-29.md) | document |
@@ -640,6 +642,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [resources/readme.md](resources/readme.md) | document |
 | [safe2/AGENTS.md](safe2/AGENTS.md) | document |
 | [safe2/README.md](safe2/README.md) | document |
+| [safe2/RELEASE-NOTES-v1.1.0.md](safe2/RELEASE-NOTES-v1.1.0.md) | document |
 | [safe2/challenge/README.md](safe2/challenge/README.md) | document |
 | [safe2/data/acceptance-report-v1.schema.json](safe2/data/acceptance-report-v1.schema.json) | machine-data |
 | [safe2/data/adapter-conformance-v1.schema.json](safe2/data/adapter-conformance-v1.schema.json) | machine-data |
@@ -749,6 +752,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/docs/CLI-1.0-WORKFLOW.md](safe2/docs/CLI-1.0-WORKFLOW.md) | document |
 | [safe2/docs/CLI-CONFIGURATION.md](safe2/docs/CLI-CONFIGURATION.md) | document |
 | [safe2/docs/CLI-POST-1.0-PRIORITIES.md](safe2/docs/CLI-POST-1.0-PRIORITIES.md) | document |
+| [safe2/docs/CLI-RELEASE-WORKFLOW.md](safe2/docs/CLI-RELEASE-WORKFLOW.md) | document |
 | [safe2/docs/CLI-ROADMAP-TO-1.0.md](safe2/docs/CLI-ROADMAP-TO-1.0.md) | document |
 | [safe2/docs/CLI-STABILITY.md](safe2/docs/CLI-STABILITY.md) | document |
 | [safe2/docs/CODEX-JSONL-ADAPTER.md](safe2/docs/CODEX-JSONL-ADAPTER.md) | document |
@@ -771,6 +775,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/docs/SYSTEM-IDENTITY.md](safe2/docs/SYSTEM-IDENTITY.md) | document |
 | [safe2/docs/TASK-RECEIPTS.md](safe2/docs/TASK-RECEIPTS.md) | document |
 | [safe2/docs/UNIFIED-ASSESSMENT.md](safe2/docs/UNIFIED-ASSESSMENT.md) | document |
+| [safe2/releases/1.1.0.json](safe2/releases/1.1.0.json) | machine-data |
 | [safe2/safe2-docs.manifest.json](safe2/safe2-docs.manifest.json) | machine-data |
 | [scanner/README.md](scanner/README.md) | document |
 | [skill.md](skill.md) | document |

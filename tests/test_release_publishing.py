@@ -81,21 +81,24 @@ def test_wait_for_succeeds_once_pypi_lists_the_version_and_times_out_otherwise()
     assert not wait_for("1.0.1", lambda: {"0.9.0"}, timeout_s=0, interval_s=0, sleep=lambda _: None)
 
 
-def test_publish_workflow_runs_for_dated_cli_tags_and_verifies_upload():
+def test_publish_workflow_uses_merge_driven_intent_and_verifies_upload():
     wf = yaml.safe_load((WORKFLOWS / "publish.yml").read_text(encoding="utf-8"))
     jobs = wf["jobs"]
-    assert "contains(github.event.release.tag_name, 'CLI')" in jobs["build"]["if"]
+    triggers = wf.get("on") or wf[True]
+    assert triggers["push"]["branches"] == ["main"]
+    assert "release" not in triggers
+    assert jobs["select"]["outputs"]["version"]
     assert jobs["build"]["outputs"]["version"]
-    # The OIDC publishing token is scoped to the publish jobs, not the build that runs tests.
     assert "id-token" not in wf.get("permissions", {})
     for name in ("publish-pypi", "publish-testpypi"):
         assert jobs[name]["permissions"]["id-token"] == "write"
-        assert "startsWith" not in jobs[name]["if"]
-    verify = jobs["verify-pypi"]
-    assert set(verify["needs"]) == {"build", "publish-pypi"}
+    verify = jobs["verify-index"]
+    assert set(verify["needs"]) == {"build", "publish-pypi", "publish-testpypi"}
     assert "id-token" not in verify["permissions"]
     steps = " ".join(s.get("run", "") for s in verify["steps"])
-    assert "check_pypi_release.py wait" in steps and "safe2 --version" in steps
+    assert "check_cli_release.py verify-files" in steps
+    assert "cmp " in steps and "safe2\" --version" in steps
+    assert jobs["github-release"]["needs"] == ["build", "publish-pypi", "verify-index"]
 
 
 def test_drift_audit_runs_weekly():

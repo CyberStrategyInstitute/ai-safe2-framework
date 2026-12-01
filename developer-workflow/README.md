@@ -17,7 +17,7 @@
 
 [![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../README.md)
 [![Developer Workflow](https://img.shields.io/badge/Developer_Workflow-v0.1.0-820F1A?style=flat-square)](docs/RELEASE-PLAN.md)
-[![Minimum CLI](https://img.shields.io/badge/Minimum_CLI-1.0.1-808080?style=flat-square)](../safe2/README.md)
+[![Minimum CLI](https://img.shields.io/badge/Minimum_CLI-1.1.0-808080?style=flat-square)](../safe2/README.md)
 
 [Framework Home](../README.md) | [Documentation Map](../docs/README.md) | [CLI](../safe2/README.md) | [Architecture](docs/ARCHITECTURE.md) | [Adoption Guide](docs/ADOPTION-GUIDE.md) | [CI Evidence](docs/CI-EXECUTION-EVIDENCE.md) | [Tool Setup](docs/TOOL-SETUP-GUIDE.md) | [Game Quickstart](docs/GAME-DEVELOPER-QUICKSTART.md)
 
@@ -29,7 +29,7 @@
 
 Version: 0.1.0 contract preview
 
-Minimum AI SAFE2 CLI: 1.0.1
+Minimum AI SAFE2 CLI: 1.1.0
 
 This is a compatibility floor and the current published installation pin,
 not the CLI source version. Main contains CLI 1.1.0; do not pin PyPI installs
@@ -225,7 +225,7 @@ requests. It does not need to copy the AI SAFE2 framework content.
 1. Install and verify AI SAFE2 in an isolated environment:
 
    ```console
-   python -m pip install "ai-safe2[all]==1.0.1"
+   python -m pip install "ai-safe2[all]==1.1.0"
    safe2 --version
    safe2 self-check --strict
    ```

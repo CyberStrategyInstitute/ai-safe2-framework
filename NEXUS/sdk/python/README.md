@@ -15,10 +15,7 @@ The Python SDK for [NEXUS](https://github.com/CyberStrategyInstitute/ai-safe2-fr
 
 ## Install
 
-The source SDK is 0.6.0; PyPI currently serves 0.5.0 (verified 2026-10-16).
-Install from a reviewed repository checkout using `pip install ./NEXUS` for
-the 0.6.0 source version. The package-index commands below install the
-published SDK. See [component versions](../../../docs/COMPONENT-VERSIONS.md).
+This source tree contains SDK 0.6.0. Check the [PyPI release history](https://pypi.org/project/nexus-a2a-sdk/#history) for available versions. To evaluate this source revision, use `pip install ./NEXUS` from a reviewed repository checkout. See [component versions](../../../docs/COMPONENT-VERSIONS.md) for the repository’s release status.
 
 ```bash
 pip install nexus-a2a-sdk
