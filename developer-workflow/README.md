@@ -116,7 +116,7 @@ The workflow may prepare a decision. It cannot authorize one.
 - deterministic standard, enhanced, and critical change routes;
 - required AI SAFE2 CLI decision routing and a revision-bound human decision
   record initialized to `hold` on every pull request;
-- a ready-to-customize game-development profile;
+- ready-to-customize game-development and Skill Onboarding profiles;
 - a read-only starter GitHub workflow that emits a replayable route artifact;
 - shared Claude and Codex repository instructions without replacing either
   provider's configuration;
@@ -188,6 +188,7 @@ and risk boundary, not because every tool exists.
 | Strategic integration or release review | Greptile or another reviewer | Selective repository-context review at major integration points | Optional advisory integration |
 | Runtime authority and tool-call enforcement | NEXUS or another implementation | Enforcement evidence beyond source review | Separate runtime surface |
 | Human-readable action review | Agency Check | Translates evidence into a bounded human decision card | Separate product surface |
+| Agent skill supply-chain changes | Skill Onboarding profile | Routes quarantine, admission, MCP, control, provider, and packaging boundaries | Bundled preview; local fixture only |
 
 The table is a decision menu, not a claim that every integration executes in
 this preview. See [Adoption and capability guide](docs/ADOPTION-GUIDE.md).

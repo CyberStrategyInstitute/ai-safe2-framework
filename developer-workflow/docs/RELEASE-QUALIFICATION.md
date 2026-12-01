@@ -59,10 +59,13 @@ risk, or claim that an external canary or security review occurred.
 
 ## Profile qualification
 
-The game profile is a bundled preview with local routing fixtures. It remains a
-preview until a clean external game-repository canary is retained. Mobile,
-API/service, AI-agent, and infrastructure profiles remain planned. Do not copy
-the game profile, rename it, and present it as a qualified specialized profile.
+The game and Skill Onboarding profiles are bundled previews with local routing
+fixtures. Game remains preview until a clean external game-repository canary is
+retained. Skill Onboarding remains preview until a clean external private-
+repository canary retains hosted CI, admission, and authority-boundary
+evidence. Mobile, API/service, general AI-agent, and infrastructure profiles
+remain planned. Do not rename a bundled profile and present it as a qualified
+specialized profile.
 
 A profile marked `qualified` must identify an external-repository canary and
 evidence reference under `ai-safe2.product-profile.v1`. Repository owners still

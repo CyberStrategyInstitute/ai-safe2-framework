@@ -24,6 +24,7 @@
     {"path":"docs/USER-GROUPS.md","classification":"hand_authored","owner":"Developer Workflow maintainers","canonical_sources":["README.md"],"freshness":"manual_review","status":"current","notice":null},
     {"path":"docs/integrations/AGENCY-CHECK.md","classification":"hand_authored","owner":"Agency Check integration owner","canonical_sources":["adapters/manifests.json"],"freshness":"manual_review","status":"current","notice":null},
     {"path":"docs/integrations/MCP-PRO.md","classification":"hand_authored","owner":"MCP Pro integration owner","canonical_sources":["adapters/manifests.json"],"freshness":"manual_review","status":"current","notice":null},
+    {"path":"docs/integrations/SKILL-ONBOARDING.md","classification":"hand_authored","owner":"Skill Onboarding integration owner","canonical_sources":["profiles/skill-onboarding.json","docs/ARCHITECTURE.md"],"freshness":"manual_review","status":"current","notice":null},
     {"path":"evidence/repository-baseline.json","classification":"historical_snapshot","owner":"Developer Workflow release owner","canonical_sources":["scripts/measure_repository_baseline.py"],"freshness":"regenerate","status":"historical","notice":"Generated evidence for its recorded subject and revision. Do not present it as the current working tree."}
   ],
   "mirror_sets": [

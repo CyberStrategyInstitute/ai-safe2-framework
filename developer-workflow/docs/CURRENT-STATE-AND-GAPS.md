@@ -9,7 +9,8 @@ Reviewed: 2026-11-23
 | AI SAFE2 CLI | Consolidated scanning, gates, evidence, decisions, MCP controls, acceptance and self-check | Available; Developer Workflow minimum remains 1.0.1 pending release qualification |
 | NEXUS | Runtime/distributed trust and enforcement option | Adapter manifest included; deployment-specific integration remains separate |
 | Skills | Agent-facing governance and development methods | Supported surface; individual harness installation remains separate |
-| Developer Workflow | Provider-neutral risk routing, evidence contracts, validated envelope attachment, documentation ownership, PR templates, adoption guide, and generated repository explanation | Contract preview available; native-result collection and envelope mapping remain repository-specific |
+| Developer Workflow | Provider-neutral risk routing, evidence contracts, validated envelope attachment, documentation ownership, PR templates, adoption guide, generated repository explanation, and game and Skill Onboarding preview profiles | Contract preview available; native-result collection and envelope mapping remain repository-specific |
+| Skill Onboarding | Quarantine, derivative review, exact-byte admission, read-only MCP, and separate control surface | Preview profile included; external private-repository canary, hosted deployment, and provider acceptance remain not tested |
 | MCP Pro | Public professional MCP product for coding tools | External product surface; adapter contract included |
 | Agency Check | Public everyday decision experience and Decision Card model | Deployment in progress; adapter contract included |
 | Codex and Claude | Both can continue coding and reviewing | Optional adapters; no configuration takeover |
@@ -67,7 +68,7 @@ maintained prose, external links, or rendered layouts.
 This preview is ready to share when:
 
 - every JSON file validates and every bundled test passes;
-- the game profile can classify representative changes;
+- the game and Skill Onboarding profiles can classify representative changes;
 - Claude and Codex instructions reference the same policy without changing
   either tool's configuration;
 - required evidence cannot be satisfied by `unavailable`, `failed`, or

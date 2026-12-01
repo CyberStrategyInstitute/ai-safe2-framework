@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Adds a Skill Onboarding preview profile for quarantine, exact-byte admission,
+  read-only MCP, control API, provider-package, and offline-package changes.
+- Documents that Developer Workflow routes source changes while SAFE2 admission
+  receipts and host enforcement remain separate authority boundaries.
 - Adds a stable clean-wheel verdict and documents the required-check migration
   before scoped CI can skip a matrix.
 - Documents scoped PR checks, deployment in shadow mode, and the upgrade and

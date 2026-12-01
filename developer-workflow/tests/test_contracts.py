@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -577,7 +576,7 @@ def test_game_profile_contains_authority_and_economy_lenses():
 def test_profile_catalog_does_not_present_unqualified_profiles_as_bundled():
     catalog = json.loads((ROOT / "profiles" / "catalog.json").read_text(encoding="utf-8"))
     bundled = [item["profile_id"] for item in catalog["profiles"] if item["availability"] == "bundled_preview"]
-    assert bundled == ["game"]
+    assert bundled == ["game", "skill-onboarding"]
     assert all(item["path"] is None for item in catalog["profiles"] if item["availability"] == "planned")
 
     schema = json.loads((ROOT / "schemas" / "product-profile-v1.schema.json").read_text(encoding="utf-8"))
@@ -585,6 +584,25 @@ def test_profile_catalog_does_not_present_unqualified_profiles_as_bundled():
         (ROOT / "repository-template" / ".ai-safe2" / "profiles" / "game.json").read_text(encoding="utf-8")
     )
     Draft202012Validator(schema).validate(template_profile)
+
+    skill_profile = json.loads(
+        (ROOT / "repository-template" / ".ai-safe2" / "profiles" / "skill-onboarding.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    Draft202012Validator(schema).validate(skill_profile)
+
+
+def test_skill_onboarding_change_routing():
+    module = load_script("classify_change.py")
+    profile = json.loads((ROOT / "profiles" / "skill-onboarding.json").read_text(encoding="utf-8"))
+    schema = json.loads((ROOT / "schemas" / "product-profile-v1.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema).validate(profile)
+    assert module.classify(["docs/guide.md"], profile)["route"] == "standard"
+    assert module.classify(["tests/test_local_engine.py"], profile)["route"] == "enhanced"
+    assert module.classify(["src/skill_onboarding/engine.py"], profile)["route"] == "critical"
+    assert module.classify(["service/src/mcp.ts"], profile)["route"] == "critical"
+    assert module.classify(["packages/openai/plugin.template.json"], profile)["route"] == "critical"
 
 
 def test_required_provider_failure_cannot_be_pass():

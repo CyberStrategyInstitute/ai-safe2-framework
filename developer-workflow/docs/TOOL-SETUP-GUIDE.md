@@ -283,8 +283,10 @@ documentation changes unless the route or owner explicitly selects it.
 6. Keep source-review evidence separate from deployment/runtime evidence.
 
 See [MCP Pro](integrations/MCP-PRO.md) and
-[Agency Check](integrations/AGENCY-CHECK.md). NEXUS and other runtime adapters
-remain separate surfaces with their own readiness evidence.
+[Agency Check](integrations/AGENCY-CHECK.md). Repositories that import or
+distribute agent skills should also use the
+[Skill Onboarding profile](integrations/SKILL-ONBOARDING.md). NEXUS and other
+runtime adapters remain separate surfaces with their own readiness evidence.
 
 ## Step 4 — Control upstream updates
 

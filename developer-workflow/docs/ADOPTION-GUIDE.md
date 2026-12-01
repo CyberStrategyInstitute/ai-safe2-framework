@@ -145,10 +145,11 @@ deployed environment.
 | Game | Game profile, save/economy/authority/performance tests | Critical review for multiplayer authority, purchases, signing, or migrations |
 | API or service | API profile, schema compatibility, authz, migration, rollback evidence | Security review for identity, secrets, tenant isolation, or infrastructure |
 | Agent or MCP system | Agent/MCP profile, tool-surface and prompt-injection tests | Runtime receipts and enforcement when tools or delegated authority are enabled |
+| Agent skill import or marketplace | Skill Onboarding profile, exact-byte admission, capability-envelope, and provider-package tests | Host enforcement and deployed identity evidence before protected actions are trusted |
 | Major integration or release | Compare prior and current evidence | Strategic reviewer and named specialist for cross-cutting risk |
 
-Only the game profile ships in v0.1.0. Other profiles in this table describe
-the intended modular structure, not delivered files.
+The game and Skill Onboarding profiles ship as bundled previews. Other profiles
+in this table describe the intended modular structure, not delivered files.
 
 ## What installation does not do
 
