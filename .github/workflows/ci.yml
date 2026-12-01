@@ -149,11 +149,10 @@ jobs:
           retention-days: 7
 
   compliance:
-    needs: route
-    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
+    needs: [route, test]
+    if: always() && needs.test.result == 'success' && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: AI SAFE2 v3.1 / NEXUS Compliance (v0.3 control checks)
     runs-on: ubuntu-latest
-    needs: test
 
     steps:
       - name: Checkout
@@ -244,11 +243,10 @@ jobs:
             scripts/
 
   examples:
-    needs: route
-    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
+    needs: [route, test]
+    if: always() && needs.test.result == 'success' && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: NEXUS Examples Smoke Test
     runs-on: ubuntu-latest
-    needs: test
 
     steps:
       - name: Checkout
