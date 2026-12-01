@@ -337,8 +337,10 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [docs/assessments/2026-11-15-assess-manifest-pr430/README.md](docs/assessments/2026-11-15-assess-manifest-pr430/README.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/dev-plan-source.json](docs/assessments/2026-11-15-assess-manifest-pr430/dev-plan-source.json) | machine-data |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/development-evidence.md](docs/assessments/2026-11-15-assess-manifest-pr430/development-evidence.md) | document |
+| [docs/assessments/2026-11-15-assess-manifest-pr430/development-plan-approved.json](docs/assessments/2026-11-15-assess-manifest-pr430/development-plan-approved.json) | machine-data |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/development-plan.json](docs/assessments/2026-11-15-assess-manifest-pr430/development-plan.json) | machine-data |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/mcp4-integrity-follow-up-2026-11-30.md](docs/assessments/2026-11-15-assess-manifest-pr430/mcp4-integrity-follow-up-2026-11-30.md) | document |
+| [docs/assessments/2026-11-15-assess-manifest-pr430/owner-release-decision-2026-11-30.md](docs/assessments/2026-11-15-assess-manifest-pr430/owner-release-decision-2026-11-30.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md](docs/assessments/2026-11-15-assess-manifest-pr430/security-diff-review.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-27.md](docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-27.md) | document |
 | [docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-29.md](docs/assessments/2026-11-15-assess-manifest-pr430/staging-acceptance-2026-11-29.md) | document |

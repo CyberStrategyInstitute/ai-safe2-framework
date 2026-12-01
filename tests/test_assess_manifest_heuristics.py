@@ -106,7 +106,7 @@ def test_tokenization_splits_acronym_prefix(tool: str, expected: set[str]) -> No
 
 def test_packaged_heuristics_define_every_category_and_every_undetectable_flag() -> None:
     heuristics = load_heuristics()
-    assert heuristics.data["status"] == "draft-unreviewed"
+    assert heuristics.data["status"] == "owner-reviewed"
     assert set(heuristics.data["tool_categories"]) == set(CATEGORIES)
     assert set(heuristics.data["cannot_detect"]) == {
         "mandate_configured",

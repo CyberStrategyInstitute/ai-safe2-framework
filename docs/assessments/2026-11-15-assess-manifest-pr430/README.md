@@ -1,42 +1,36 @@
 # PR #430 `safe2 assess --manifest`: security review, rollback runbook, test evidence
 
-> **BOT-DRAFTED - requires Owner of Record confirmation.**
-> Originally self-assessed by Claude and refreshed by Codex for the current code revision.
-> Not independent validation, not a design
-> approval, not a conformance claim, and not a `safe2 dev receipt`. Nothing here approves a
-> merge, release, deployment, or risk acceptance.
+> **Owner decision recorded on 2026-11-30.**
+> Originally self-assessed by Claude and refreshed by Codex. This is not independent validation,
+> a conformance claim, or a `safe2 dev receipt`. The separate owner decision approves the design,
+> release, merge, and production promotion with the recorded deferrals.
 
 ## Decision record
 
 | Item | State |
 |---|---|
 | Subject | PR #430, branch `csi/safe2-assess-pro` (CLI `safe2 assess --manifest`, collector, post client, schema, docs, tests) |
-| Delivery shape / risk | `architectural` / `critical`, from `safe2 dev plan`: [development-evidence.md](development-evidence.md) section 1 ([plan source](dev-plan-source.json), [plan](development-plan.json), exit 1 `review_required`, retroactive). Risk equals the policy floor for `safe2/**` |
-| Human design approval | **Not recorded. OPEN for Vincent's `/signoff`** ([development-evidence.md](development-evidence.md) section 2) |
+| Delivery shape / risk | `architectural` / `critical`, from `safe2 dev plan`: [development-evidence.md](development-evidence.md) section 1 ([plan source](dev-plan-source.json), [owner-approved plan](development-plan-approved.json), exit 0 `ready`, retroactive). Risk equals the policy floor for `safe2/**` |
+| Human design approval | **APPROVED by Vincent on 2026-11-30:** [owner decision](owner-release-decision-2026-11-30.md) |
 | Revision-bound evidence note | [development-evidence.md](development-evidence.md) section 3. A `safe2 dev receipt` was **not produced**; see [Receipt status](#receipt-status) |
-| Owner of Record decision | _(blank: for Vincent to fill in)_ |
-| Decision date | _(blank)_ |
+| Owner of Record decision | Approve design, threat model, and heuristics; defer signing and stable IDs; authorize merge and production promotion |
+| Decision date | 2026-11-30 |
 
-## Current code-revision validation (code head `8814fa9`)
+## Current code-revision validation (code head `89d0f40`)
 
-The later [MCP-4 executable-integrity follow-up](mcp4-integrity-follow-up-2026-11-30.md) adds a
-project-scoped verified executable lock after staging correctly reported the unpinned
-`node_repl` server. That follow-up is not covered by the historical results below and requires
-its own exact-head hosted checks and staging rerun.
+The [MCP-4 executable-integrity follow-up](mcp4-integrity-follow-up-2026-11-30.md) records the
+project-scoped executable lock, final hosted checks, staging acceptance, and clean local rerun at
+exact code head `89d0f40b757313548e6d085d915f7ea7007564a0`.
 
-The table below remains bound to the prior last code revision at exact full SHA
-`8814fa951e3f8cd653a3866dd72beff32507d60e`. Its evidence refresh is a later
-documentation-only commit.
-
-| Gate | Evidence observed at or explicitly bound to `8814fa951e3f8cd653a3866dd72beff32507d60e` |
+| Gate | Evidence observed at or explicitly bound to the named revision |
 |---|---|
 | Required local suite | **PASS:** `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m pytest -q -rs tests/ scanner/tests/` produced **2475 passed, 8 skipped**. |
 | Repository-wide typecheck | **NOT GREEN:** `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python -m mypy safe2` reported 12 pre-existing errors in 9 untouched files; no repository-wide typecheck pass is claimed. |
 | L1 no-key regression | **PASS:** Both targets report the missing environment variable and retain the local manifest without sending. Text and JSON omit the manual posting command. The hostile-path regression checks terminal escaping on the no-key path. |
 | M1 contract regression | **PASS:** `tests/test_challenge_integrity.py` round-trips valid and rejected challenge runs, comparisons, bundles, and sources. Rejected artifacts stay invalid in a schema-valid, verifiable inventory. |
-| Hosted checks | Current results are tracked on PR #430 against the exact pushed PR head. Earlier check results remain tied to their observed revisions. |
-| Staging acceptance | **HISTORICAL:** The synthetic staging run is bound to `915cc0a`. [Staging acceptance](staging-acceptance-2026-11-29.md) |
-| Production promotion | **BLOCKED:** requires Owner signoff on the exact Tarvin `main` revision and the protected production workflow |
+| Hosted checks | **PASS:** Python 3.11 through 3.14, installed wheels on Linux/macOS/Windows, CodeQL, security, NEXUS, schemas, generated freshness, and repository consistency |
+| Staging acceptance | **PASS:** HTTP 200, `status: ok`, `applied: true`, verified MCP executable pin, no gaps or conflicts. [MCP-4 follow-up](mcp4-integrity-follow-up-2026-11-30.md) |
+| Production promotion | **AUTHORIZED, NOT YET EXECUTED:** owner approval recorded on 2026-11-30 |
 
 These results prove only the checks and behavior observed for the listed inputs at the exact
 framework code head. They do not prove production behavior, manifest provenance, heuristic
@@ -92,7 +86,7 @@ the pinned review governs its current-scope details.
 | Network | One POST to a fixed `https` endpoint, no redirects, size limits (1 MiB), one retry on connect failure only; collection opens no connection (tests patch `socket`) | `post.py`, post tests, [final-head staging acceptance](staging-acceptance-2026-11-29.md) | A user-set `HTTPS_PROXY` routes the request. Staging acceptance is revision-bound and does not establish production behavior |
 | Output safety | Server text stripped of control characters and truncated | post tests | Bidirectional-override and zero-width characters are not stripped (F4) |
 | Authenticity | Manifest is **unsigned**; the server trusts `generator.name` | documented | Any client can claim to be the CLI. Signing is an open decision; no key was created |
-| Flag heuristics | `manifest-heuristics-v1.json` is `draft-unreviewed` | heuristics tests | **Needs a named human reviewer** before hosted rules rely on the flags |
+| Flag heuristics | `manifest-heuristics-v1.json` is `owner-reviewed` | heuristics tests and [owner decision](owner-release-decision-2026-11-30.md) | Heuristics remain fallible signals, not proof |
 | Atomic write | Notes first, manifest last; failure leaves no manifest; published-but-unlinked staging file reported distinctly | `tests/test_secure_io_publish.py`, CLI tests | Leftover `.tmp` needs manual removal in the one reported case |
 | Dependencies | No new third-party dependency in the PR; `httpx` and `jsonschema` were already declared | `git diff origin/main...HEAD -- pyproject.toml` is empty | No dependency-audit tool was run |
 
@@ -119,7 +113,7 @@ of the affected groups below.
   `safe2/commands/assess.py`, `safe2/contracts.py`, `safe2/secure_io.py`, and
   `safe2/discovery/assets.py`.
 - Collection, publication, and evidence modules in `safe2/manifest/` and `safe2/evidence/`.
-- The `safe2/data/` changes include seven schemas and the draft-unreviewed heuristics catalog.
+- The `safe2/data/` changes include seven schemas and the owner-reviewed heuristics catalog.
   - `aisafe2-project-manifest-1.schema.json`
   - `external-manifest-receipt-v1.schema.json`
   - `manifest-collection-notes-v1.schema.json`
@@ -147,7 +141,7 @@ bundle, and any leftover `.aisafe2-project-manifest-1.json.*.tmp`, by hand.
 **Verification after any rollback.** `safe2 assess .` still runs without `--manifest`;
 `python -m pytest tests/ scanner/tests/`; `python scripts/check_agent_manifest.py`.
 
-Decision owner for rollback: _(blank: Owner of Record)_.
+Decision owner for rollback: Vincent, recorded in the [owner decision](owner-release-decision-2026-11-30.md).
 
 ## 3. Test evidence
 

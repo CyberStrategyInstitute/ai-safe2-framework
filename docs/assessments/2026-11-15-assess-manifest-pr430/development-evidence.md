@@ -1,12 +1,12 @@
 # PR #430 development evidence: delivery shape, plan, and revision-bound receipt note
 
-> **BOT-DRAFTED - requires Owner of Record confirmation.**
+> **Owner decision recorded on 2026-11-30.**
 > Originally produced by Claude Sonnet 5.5. Codex refreshed section 0 for the current revision.
 > This is decision evidence, never merge,
 > release, deployment, exception, completion, or risk-acceptance authority. It is not a
 > `safe2 dev receipt`.
 
-## 0. Current coordinated status (last code head `8814fa9`)
+## 0. Current coordinated status (last code head `89d0f40`)
 
 This round addresses Codex finding L1 (C8) from review of
 `32bd8c603fe49be3767befb45138ef6e5988b7ef`. The CLI and guide no longer offer raw posting.
@@ -25,14 +25,14 @@ credential redaction, and terminal escaping at the agent-to-tool boundary.
 - The repository-wide mypy result at `8814fa9` matches the baseline, with 12 errors in 9
   untouched files. `python -m mypy safe2/commands/assess.py safe2/manifest/post.py` and the
   Python Correctness Lint selection passed.
-- The round is bounded, with a critical risk floor for `safe2/**`. The owner directed the
-  fallback removal. `safe2 dev plan` returned `review_required` and `safe2 dev verify`
-  confirmed plan integrity. The formal human design approval and reference are open.
+- The round is bounded, with a critical risk floor for `safe2/**`. After the owner decision was
+  recorded, the regenerated [owner-approved plan](development-plan-approved.json) returned
+  `ready` with zero gaps; `safe2 dev verify` confirmed its contract and integrity.
 - The PR body was refreshed for that round. Its head line now tracks the exact pushed head; the
   last code revision is `db8ae1b` (acronym-aware tool-name tokenization). The heuristic catalog
-  remains `draft-unreviewed`. Human design approval, independent human review, named
-  heuristics review, signing/key custody, production acceptance, and the final development
-  receipt remain owner-controlled items.
+  is `owner-reviewed`. The [owner decision](owner-release-decision-2026-11-30.md) approves the
+  design, threat model, and heuristics; defers signing and stable project IDs; and authorizes
+  merge and production promotion. Independent human code review remains unrecorded.
 
 ### Historical coordinated status: code head `814ec77`
 
@@ -126,23 +126,23 @@ The plan reports exactly two gaps, both the Owner's:
 1. `design_approval_missing`
 2. `design_approval_reference_missing`
 
-The design artifact (`safe2/docs/ASSESS-MANIFEST.md`) and the threat-model reference (the
-"Threat model" section of the same file) both exist, so those gaps are not raised, but they are
-one document drafted by the same agent and are not independently reviewed.
+The design artifact (`safe2/docs/ASSESS-MANIFEST.md`) and its threat-model section are approved by
+the Owner of Record. The document remains bot-authored and lacks independent human code review.
 
-## 2. Open item for Vincent's `/signoff`
+## 2. Vincent's owner decision
 
-**Human design approval is an Owner of Record decision and is NOT recorded here.**
+The [owner release decision](owner-release-decision-2026-11-30.md) records the approval and its
+limits. It does not claim independent human code review.
 
 | Item | State |
 |---|---|
-| Human design approval of the manifest design and threat model | **OPEN** (for Vincent's `/signoff`) |
-| Approval reference | _(blank)_ |
-| Owner of Record, decision, date | _(blank)_ |
+| Human design approval of the manifest design and threat model | **APPROVED** |
+| Approval reference | [owner-release-decision-2026-11-30.md](owner-release-decision-2026-11-30.md) |
+| Owner of Record, decision, date | Vincent; approve with documented deferrals; 2026-11-30 |
 | Independent human review of [`security-diff-review.md`](security-diff-review.md) | **OPEN** |
 | Owner decision on undeclared `tools:` behavior | **OPEN** only for human confirmation of the documented conservative rule; implementation is tested |
-| Named reviewer for `manifest-heuristics-v1.json` (`draft-unreviewed`) | **OPEN** |
-| Manifest signing / key custody | **OPEN** |
+| Named reviewer for `manifest-heuristics-v1.json` (`owner-reviewed`) | **COMPLETED:** Vincent, 2026-11-30 |
+| Manifest signing / key custody | **DEFERRED for this release** with the unsigned boundary retained |
 | Local Tarvin contract accepts `safe2 assess --manifest` and keeps `safe2 assess --pro` compatible | **SUPPORTED LOCALLY** by the coordinated Tarvin contract test; not deployment evidence |
 | Confirmation that the deployed hosted service accepts `safe2 assess --manifest` | **SUPPORTED ON STAGING:** an entitled disposable-project request returned `applied: true`, `manifest.source: cli`, and a snapshot; production remains untested |
 
@@ -182,24 +182,23 @@ result was observed; it is not independent validation.
 
 ## 4. Receipt status
 
-`safe2 dev receipt` was **not run**. It needs a receipt source whose `passed` records point at
+`safe2 dev receipt` has not yet been produced for the final owner-approved revision. It needs a receipt source whose `passed` records point at
 retained artifacts with SHA-256 digests, and whose human and specialist reviews point at supported
 evidence. No human review or approval artifact exists, and the test and review records above are
 console results that were not retained as hashed artifacts. A receipt generated now would either
 be `review_required` for those reasons or would manufacture inputs. Generate it against the final
-head after the Owner of Record decides and the artifacts are retained. A receipt is decision
+head after the artifacts are retained. A receipt is decision
 evidence, never merge authority.
 
-Rollback: unchanged from [README.md](README.md) section 2. Decision owner: _(blank: Owner of Record)_.
+Rollback: unchanged from [README.md](README.md) section 2. Decision owner: Vincent.
 
 ## 5. Round 7 artifact hashes and open human items
 
 Retained command outputs are outside the repository working tree under
 `/workspace/cc-20261113-night/status/` and are referenced by SHA-256 in the final status
 record. They are local execution evidence, not hosted CI results or approvals. Remaining human
-items are design approval, independent human review, and named human review of the
-`draft-unreviewed` heuristics catalog. No development receipt, human approval, merge, release,
-deployment, or risk acceptance is claimed.
+The owner design and heuristics reviews are recorded. Independent human code review remains
+unrecorded. No merge or production result is claimed until those actions complete.
 
 Process-class audit for this round: C1 and C3 repeated classes are fixed in commits
 `188860ff015d0b088650d4e43ed67fd41b618553` and `d7b5d6aba44c3149725a945b3eb34b90d3b74a69`; C2, C4, C5, C6, C7, and C8 are clean

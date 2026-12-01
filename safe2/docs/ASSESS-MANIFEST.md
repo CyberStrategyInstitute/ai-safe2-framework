@@ -144,11 +144,13 @@ rather than a positive claim.
 
 The rules that turn tool names and settings into flags live in
 [`safe2/data/manifest-heuristics-v1.json`](../data/manifest-heuristics-v1.json),
-marked `draft-unreviewed`, with a test table in `tests/test_assess_manifest_heuristics.py`.
+marked `owner-reviewed`, with the release decision recorded in
+[`owner-release-decision-2026-11-30.md`](../../docs/assessments/2026-11-15-assess-manifest-pr430/owner-release-decision-2026-11-30.md)
+and a test table in `tests/test_assess_manifest_heuristics.py`.
 The CLI validates the packaged rules against their [closed schema](../data/manifest-heuristics-v1.schema.json)
 and stops collection if the rules are malformed.
-The hosted rules trust these flags, so a named reviewer should sign that file before
-the flags are relied on.
+The hosted rules trust these flags. The named owner review is recorded for this release, but the
+rules are still expected to produce false positives and false negatives.
 
 - A tool is categorized only by its **name**. Tool arguments are never read into a decision.
 - A `tools:` list is used as written. An agent with no `tools:` line (or `tools: null`,

@@ -34,7 +34,6 @@
       "hosted service deployment",
       "manifest signing and key custody",
       "package publication and release",
-      "heuristics human review",
       ".github/workflows/**"
     ]
   },
@@ -48,15 +47,14 @@
     "The only written design and threat model is safe2/docs/ASSESS-MANIFEST.md, drafted by the same agent."
   ],
   "unknowns": [
-    "Whether the deployed hosted service accepts the generator name 'safe2 assess --manifest'.",
     "Manifest signing and key-custody owner.",
-    "Named human reviewer for manifest-heuristics-v1.json (status draft-unreviewed).",
-    "Whether an agent with no tools: line should be reported as inheriting built-in tools (see the PR 430 security-diff review, finding F2)."
+    "Stable project identifier storage and migration policy."
   ],
   "design": {
     "summary": "A separate safe2/manifest package collects facts through the bounded reader and writes notes first and the manifest last; a post client makes one fixed-endpoint POST with no redirects.",
     "artifact": "safe2/docs/ASSESS-MANIFEST.md",
-    "approved": false
+    "approved": true,
+    "approval_reference": "docs/assessments/2026-11-15-assess-manifest-pr430/owner-release-decision-2026-11-30.md"
   },
   "threat_model_reference": "safe2/docs/ASSESS-MANIFEST.md",
   "isolation": {

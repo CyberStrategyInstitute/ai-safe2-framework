@@ -1,9 +1,9 @@
 # PR #430 current-scope security-diff review
 
-> **BOT-DRAFTED - requires Owner of Record confirmation.**
-> This is a self-assessment by the authoring agent, not independent validation, design
-> approval, a conformance claim, or a `safe2 dev receipt`. It does not approve merge,
-> release, deployment, production acceptance, or risk acceptance.
+> **BOT-DRAFTED security review; owner decision recorded on 2026-11-30.**
+> This remains a self-assessment by the authoring agent, not independent validation, a
+> conformance claim, or a `safe2 dev receipt`. The separate owner decision approves the design,
+> merge, release, and production promotion with the recorded deferrals.
 
 ## Subject and method
 
@@ -11,9 +11,9 @@
 |---|---|
 | Subject | PR #430, branch `csi/safe2-assess-pro` |
 | Merge base | `64e816688941606ce0b37fca60a4ffa2ede87395` |
-| Last code revision | `8814fa951e3f8cd653a3866dd72beff32507d60e` |
-| Diff reviewed | `git diff 64e816688941606ce0b37fca60a4ffa2ede87395..8814fa951e3f8cd653a3866dd72beff32507d60e` |
-| Scope observed | 25 changed `safe2/**` paths and 14 changed `scripts/` or `tests/` paths |
+| Last code revision | `89d0f40b757313548e6d085d915f7ea7007564a0` |
+| Diff reviewed | `git diff 64e816688941606ce0b37fca60a4ffa2ede87395..89d0f40b757313548e6d085d915f7ea7007564a0` |
+| Scope observed | 28 changed `safe2/**` paths and 15 changed `scripts/` or `tests/` paths |
 | Enforcement planes | `agent-to-tool` local collection and the opt-in outbound hosted request; one plane does not validate the other |
 
 Codex self-reviewed the L1 delta and audited the PR diff against C1–C8, using the review of
@@ -30,9 +30,10 @@ Observed from the worktree at code revision `8814fa9`:
 - Changed-code mypy, Python Correctness Lint, and the six focused no-key cases passed. The regression reproduced four failures before the fix.
 - The final documentation revision must also pass `git diff --check 64e816688941606ce0b37fca60a4ffa2ede87395..HEAD`.
 
-These are local observations, not hosted CI or human review. The current code result does
-not promote the heuristic catalog: `safe2/data/manifest-heuristics-v1.json` remains
-`draft-unreviewed`.
+These are local observations, not hosted CI or independent human review. The current code result
+does not make heuristic output proof. The owner review of
+`safe2/data/manifest-heuristics-v1.json` is recorded in
+[`owner-release-decision-2026-11-30.md`](owner-release-decision-2026-11-30.md).
 
 ## C1-C8 assessment
 
@@ -65,7 +66,7 @@ Each note below is derived from the corresponding changed hunk or added file in
 | `safe2/data/external-manifest-receipt-v1.schema.json` | Defines the external path and manifest digest binding plus the receipt integrity digest; unknown fields are rejected. |
 | `safe2/data/manifest-collection-notes-v1.schema.json` | Separates local collection explanations from the hosted manifest and constrains their top-level shape; notes are not treated as authorization. |
 | `safe2/data/manifest-collection-status-v1.schema.json` | Makes requested/completed/failed status explicit and closed; it cannot silently become a successful collection. |
-| `safe2/data/manifest-heuristics-v1.json` | Adds the packaged classification rules and explicitly labels them `draft-unreviewed`; these are heuristics, not proof or approval. |
+| `safe2/data/manifest-heuristics-v1.json` | Adds the packaged classification rules and labels them `owner-reviewed`; these are heuristics, not proof. |
 | `safe2/data/manifest-heuristics-v1.schema.json` | Requires the heuristic categories, detectors, and secret-pattern structure with closed objects and typed arrays. |
 | `safe2/data/partial-manifest-publication-receipt-v1.schema.json` | Constrains recovery receipts to a partial state, publication phase, bounded paths, and a manifest digest; it does not assert successful cleanup. |
 | `safe2/data/run-manifest-v1.schema.json` | Keeps the per-type verification contracts and adds a closed failure shape with bounded reason codes and invalid artifact and integrity status. Parse rejection requires unavailable structural validation. Legacy source records remain supported. |
