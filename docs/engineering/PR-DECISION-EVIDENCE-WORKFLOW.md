@@ -523,3 +523,5 @@ authorized to receive source, secrets, logs, or findings.
   enlarge the trust boundary.
 - Made SLSA provenance, longitudinal finding normalization, ledger verification,
   provider calibration, and shared-service operations explicit backlog items.
+
+Use the CP.5.MCP identifier when tracing how a change affects the MCP profile.
