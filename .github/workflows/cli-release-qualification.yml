@@ -61,3 +61,39 @@ jobs:
         run: |
           python -m pip uninstall --yes ai-safe2
           python -I scripts/check_release_installation.py --verify-uninstalled
+
+  wheel-verdict:
+    name: AI SAFE2 / Clean wheel verdict
+    needs: [route, clean-wheel]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify the expected wheel result
+        shell: bash
+        env:
+          ROUTE: ${{ needs.route.outputs.route }}
+          ROUTE_RESULT: ${{ needs.route.result }}
+          WHEEL_RESULT: ${{ needs.clean-wheel.result }}
+          ROUTED_CI: ${{ 'true' }}
+        run: |
+          set -euo pipefail
+          if [[ "$ROUTE_RESULT" != success ]]; then
+            echo "The candidate route could not be verified."
+            exit 1
+          fi
+          case "$ROUTE" in
+            content|static_web|framework|solution) ;;
+            *) echo "Unrecognized candidate route."; exit 1 ;;
+          esac
+
+          expected=success
+          if [[ "$ROUTED_CI" == true && "$ROUTE" != solution ]]; then
+            expected=skipped
+          fi
+          printf 'Clean wheel qualification for `%s`: `%s` (expected `%s`).\n' \
+            "$ROUTE" "$WHEEL_RESULT" "$expected" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$WHEEL_RESULT" != "$expected" ]]; then
+            echo "Unexpected result for the clean-wheel matrix."
+            exit 1
+          fi
