@@ -4,6 +4,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 
 | Path | Kind |
 | --- | --- |
+| [.ai-safe2/PR_BODY_SKILL_ADMISSION_CORE.md](.ai-safe2/PR_BODY_SKILL_ADMISSION_CORE.md) | document |
 | [.ai-safe2/component-versions.json](.ai-safe2/component-versions.json) | machine-data |
 | [.ai-safe2/decision-evals/critical-ci-missing-evidence.json](.ai-safe2/decision-evals/critical-ci-missing-evidence.json) | machine-data |
 | [.ai-safe2/decision-evals/docs-only.json](.ai-safe2/decision-evals/docs-only.json) | machine-data |
@@ -13,8 +14,20 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [.ai-safe2/development-evals/high-documentation-approved.json](.ai-safe2/development-evals/high-documentation-approved.json) | machine-data |
 | [.ai-safe2/development-evals/spike-reusable-conflict.json](.ai-safe2/development-evals/spike-reusable-conflict.json) | machine-data |
 | [.ai-safe2/development-policy.json](.ai-safe2/development-policy.json) | machine-data |
+| [.ai-safe2/evidence/skill-admission-core/design-review.md](.ai-safe2/evidence/skill-admission-core/design-review.md) | document |
+| [.ai-safe2/evidence/skill-admission-core/full-suite-status.md](.ai-safe2/evidence/skill-admission-core/full-suite-status.md) | document |
+| [.ai-safe2/evidence/skill-admission-core/manifest-status.md](.ai-safe2/evidence/skill-admission-core/manifest-status.md) | document |
+| [.ai-safe2/evidence/skill-admission-core/package-validation.md](.ai-safe2/evidence/skill-admission-core/package-validation.md) | document |
+| [.ai-safe2/evidence/skill-admission-core/red-green.md](.ai-safe2/evidence/skill-admission-core/red-green.md) | document |
+| [.ai-safe2/evidence/skill-admission-core/security-review.md](.ai-safe2/evidence/skill-admission-core/security-review.md) | document |
+| [.ai-safe2/evidence/skill-admission-core/static-analysis-status.md](.ai-safe2/evidence/skill-admission-core/static-analysis-status.md) | document |
+| [.ai-safe2/evidence/skill-admission-core/targeted-validation.md](.ai-safe2/evidence/skill-admission-core/targeted-validation.md) | document |
 | [.ai-safe2/pr-agent-preflight-policy.json](.ai-safe2/pr-agent-preflight-policy.json) | machine-data |
 | [.ai-safe2/review-policy.json](.ai-safe2/review-policy.json) | machine-data |
+| [.ai-safe2/skill-admission-core-plan.json](.ai-safe2/skill-admission-core-plan.json) | machine-data |
+| [.ai-safe2/skill-admission-core-receipt-source.json](.ai-safe2/skill-admission-core-receipt-source.json) | machine-data |
+| [.ai-safe2/skill-admission-core-receipt.json](.ai-safe2/skill-admission-core-receipt.json) | machine-data |
+| [.ai-safe2/skill-admission-core-source.json](.ai-safe2/skill-admission-core-source.json) | machine-data |
 | [.ai-safe2/version-label-allowlist.json](.ai-safe2/version-label-allowlist.json) | machine-data |
 | [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) | document |
 | [.github/RELEASE_TEMPLATE.md](.github/RELEASE_TEMPLATE.md) | document |
@@ -360,6 +373,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [docs/engineering/PR-DECISION-EVIDENCE-WORKFLOW.md](docs/engineering/PR-DECISION-EVIDENCE-WORKFLOW.md) | document |
 | [docs/engineering/REPOSITORY-QUALITY-AND-AGENT-READINESS.md](docs/engineering/REPOSITORY-QUALITY-AND-AGENT-READINESS.md) | document |
 | [docs/engineering/REVIEW-AND-SECURITY-STACK.md](docs/engineering/REVIEW-AND-SECURITY-STACK.md) | document |
+| [docs/engineering/SKILL-ADMISSION-THREAT-MODEL.md](docs/engineering/SKILL-ADMISSION-THREAT-MODEL.md) | document |
 | [docs/examples/requirement-assessment-v2.json](docs/examples/requirement-assessment-v2.json) | machine-data |
 | [examples/README.md](examples/README.md) | document |
 | [examples/aism-decision-card/README.md](examples/aism-decision-card/README.md) | document |
@@ -724,6 +738,13 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/data/review-policy-v1.schema.json](safe2/data/review-policy-v1.schema.json) | machine-data |
 | [safe2/data/rosetta-v3.5.json](safe2/data/rosetta-v3.5.json) | machine-data |
 | [safe2/data/run-manifest-v1.schema.json](safe2/data/run-manifest-v1.schema.json) | machine-data |
+| [safe2/data/skill-admission-receipt-v1.schema.json](safe2/data/skill-admission-receipt-v1.schema.json) | machine-data |
+| [safe2/data/skill-admission-source-v1.schema.json](safe2/data/skill-admission-source-v1.schema.json) | machine-data |
+| [safe2/data/skill-admission-verification-v1.schema.json](safe2/data/skill-admission-verification-v1.schema.json) | machine-data |
+| [safe2/data/skill-inventory-v1.schema.json](safe2/data/skill-inventory-v1.schema.json) | machine-data |
+| [safe2/data/skill-revocations-v1.schema.json](safe2/data/skill-revocations-v1.schema.json) | machine-data |
+| [safe2/data/skill-runtime-request-v1.schema.json](safe2/data/skill-runtime-request-v1.schema.json) | machine-data |
+| [safe2/data/skill-trust-store-v1.schema.json](safe2/data/skill-trust-store-v1.schema.json) | machine-data |
 | [safe2/data/skillspector-evidence-v1.schema.json](safe2/data/skillspector-evidence-v1.schema.json) | machine-data |
 | [safe2/data/system-identity-manifest-v1.schema.json](safe2/data/system-identity-manifest-v1.schema.json) | machine-data |
 | [safe2/data/system-identity-source-demo.json](safe2/data/system-identity-source-demo.json) | machine-data |
@@ -766,6 +787,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/docs/README.md](safe2/docs/README.md) | document |
 | [safe2/docs/RELEASE-READINESS.md](safe2/docs/RELEASE-READINESS.md) | document |
 | [safe2/docs/SECURITY-BRIEF-2026-09-13-TRIAGE.md](safe2/docs/SECURITY-BRIEF-2026-09-13-TRIAGE.md) | document |
+| [safe2/docs/SKILL-ADMISSION.md](safe2/docs/SKILL-ADMISSION.md) | document |
 | [safe2/docs/SKILL-GATE-HARDENING-VALIDATION.md](safe2/docs/SKILL-GATE-HARDENING-VALIDATION.md) | document |
 | [safe2/docs/SKILL-SCREENING-DEMO.md](safe2/docs/SKILL-SCREENING-DEMO.md) | document |
 | [safe2/docs/SKILL-SCREENING-SECOND-PASS.md](safe2/docs/SKILL-SCREENING-SECOND-PASS.md) | document |
