@@ -138,3 +138,12 @@ def test_production_publish_is_bound_to_main_and_verified_before_tagging() -> No
     assert "verify-index" in jobs["github-release"]["needs"]
     assert "needs.verify-index.result == 'success'" in jobs["github-release"]["if"]
     assert jobs["github-release"]["permissions"] == {"contents": "write"}
+
+
+def test_release_validation_uses_pr_base_even_when_synchronize_has_before() -> None:
+    path = ROOT / ".github/workflows/publish-nexus.yml"
+    workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+    intent = next(step for step in workflow["jobs"]["select"]["steps"] if step.get("id") == "intent")
+    assert intent["env"]["BEFORE"] == (
+        "${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}"
+    )

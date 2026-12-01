@@ -41,7 +41,8 @@ jobs:
       - name: Select one newly added release record
         id: intent
         env:
-          BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
+          # On pull_request.synchronize, event.before is the old PR head.
+          BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
           version=$(python -I scripts/check_nexus_release.py select --before "$BEFORE" --after "$GITHUB_SHA")
           echo "version=$version" >> "$GITHUB_OUTPUT"
