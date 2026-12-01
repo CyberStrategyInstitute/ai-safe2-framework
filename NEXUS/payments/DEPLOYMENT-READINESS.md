@@ -60,6 +60,13 @@ who can distinguish issuer-signature verification from RFC 9942 transparency
 receipt verification. A statement without a verified receipt must not be
 reported as registered or transparent.
 
+Production transparency additionally requires a durable and independently
+operated service, authenticated registration, a published RFC 9162 profile,
+protected service keys and rotation, verified RFC 9942 inclusion receipts,
+consistency and split-view monitoring, retained verification material, privacy
+review, and an accountable recovery owner. The in-memory
+`RFC9162TransparencyService` is test and integration evidence only.
+
 ## Verification flow
 
 1. Construct a versioned `DeploymentReadinessProfile` with content-addressed

@@ -187,7 +187,9 @@
       "status": "implemented",
       "evidence": [
         "sdk/python/nexus_sdk/payments/scitt.py",
+        "sdk/python/nexus_sdk/payments/scitt_receipts.py",
         "sdk/python/tests/test_scitt.py",
+        "sdk/python/tests/test_scitt_receipts.py",
         "payments/SOVEREIGN-GATEWAY.md"
       ],
       "gap": null

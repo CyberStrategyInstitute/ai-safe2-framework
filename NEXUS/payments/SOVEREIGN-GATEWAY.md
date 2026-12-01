@@ -175,9 +175,32 @@ Issuance is separate from transparency registration. A Signed Statement proves
 the identified issuer signed the protected header and payload. Registration
 with a transparency service and verification of an RFC 9942 receipt establish
 inclusion in that service's verifiable data structure. Neither fact proves the
-payload is accurate or grants execution authority. The reference verifier
-reports attached receipts as present but unverified until a separate receipt
-verifier is bound.
+payload is accurate or grants execution authority.
+
+`RFC9162TransparencyService` is the **Transparency Registration Service**. It
+is a bounded in-memory reference that verifies the issuer signature, registers
+the exact Signed Statement as an RFC 9162 leaf, and returns a detached-payload
+RFC 9942 inclusion receipt. `SCITTReceiptVerifier`, the **Transparency Receipt
+Verifier**, recomputes the Merkle root from the candidate statement and proof,
+then verifies the trusted service signature. A receipt attached under COSE
+header `394` becomes a Transparent Statement without changing the issuer's
+signature.
+
+The verifiers reject malformed or unsupported COSE critical headers.
+Registration and receipt verification check the statement envelope size
+before decoding and default to at most 16 attached receipts per statement.
+The reference log reports `REFERENCE` assurance even with a deployment-grade
+signing adapter.
+
+Registration checks the original statement before clearing its unprotected
+header for the log. The log keeps the entry count and complete Merkle subtree
+hashes in memory. Retain the signed statement and receipt together for later
+verification.
+
+The reference log does not provide durable storage, authenticated remote
+registration, split-view detection, consistency proofs, service discovery,
+monitoring, or independent operation. Deployments need those controls before
+claiming production transparency or non-equivocation.
 
 ## Runtime Verifier
 

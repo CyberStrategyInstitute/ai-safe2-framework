@@ -29,6 +29,7 @@ __all__ = [
 
 COSE_SIGN1_TAG = 18
 COSE_HEADER_ALG = 1
+COSE_HEADER_CRIT = 2
 COSE_HEADER_CONTENT_TYPE = 3
 COSE_HEADER_KID = 4
 COSE_HEADER_CWT_CLAIMS = 15
@@ -38,6 +39,10 @@ COSE_ALG_EDDSA = -8
 COSE_HEADER_RECEIPTS = 394
 SCITT_MEDIA_TYPE = "application/scitt-statement+cose"
 NEXUS_PTR_MEDIA_TYPE = "application/vnd.nexus.payment-receipt+json"
+_DEFAULT_MAX_STATEMENT_BYTES = 1_200_000
+_STATEMENT_HEADERS = frozenset(
+    {COSE_HEADER_ALG, COSE_HEADER_CONTENT_TYPE, COSE_HEADER_KID, COSE_HEADER_CWT_CLAIMS}
+)
 
 
 class SCITTError(ValueError):
@@ -188,6 +193,42 @@ class _Decoder:
 
 def _signature_structure(protected: bytes, payload: bytes) -> bytes:
     return _encode(["Signature1", protected, b"", payload])
+
+
+def _protected_headers(
+    encoded: object, unprotected: object, *, understood: frozenset[int]
+) -> dict[int | str, Any]:
+    if not isinstance(encoded, bytes) or not encoded:
+        raise SCITTError("protected header is required")
+    headers = _Decoder(encoded).decode()
+    if not isinstance(headers, dict) or _encode(headers) != encoded:
+        raise SCITTError("protected header is not a deterministic CBOR map")
+    if not isinstance(unprotected, dict):
+        raise SCITTError("unprotected header must be a map")
+    if any(type(label) not in (int, str) for label in (*headers, *unprotected)):
+        raise SCITTError("COSE header labels must be integers or strings")
+    if COSE_HEADER_CRIT in unprotected:
+        raise SCITTError("COSE critical header must be protected")
+    if headers.keys() & unprotected.keys():
+        raise SCITTError("COSE header labels overlap across protected and unprotected headers")
+    if COSE_HEADER_CRIT in headers:
+        critical = headers[COSE_HEADER_CRIT]
+        if not isinstance(critical, list) or not critical or any(
+            type(label) not in (int, str) for label in critical
+        ):
+            raise SCITTError("COSE critical header must list at least one valid label")
+        if len(set(critical)) != len(critical):
+            raise SCITTError("COSE critical header contains duplicate labels")
+        if any(label not in understood or label not in headers for label in critical):
+            raise SCITTError("COSE critical header names an unsupported or missing parameter")
+    return headers
+
+
+def _check_statement_bytes(encoded: bytes, limit: int) -> None:
+    if not isinstance(encoded, bytes) or not encoded:
+        raise SCITTError("statement must be non-empty bytes")
+    if len(encoded) > limit:
+        raise SCITTError("statement exceeds configured size limit")
 
 
 def _canonical_json(value: Mapping[str, Any]) -> bytes:
@@ -356,7 +397,7 @@ class SCITTStatementVerifier:
         self,
         *,
         trusted_issuers: Mapping[tuple[str, bytes], SCITTSignatureVerifier],
-        max_statement_bytes: int = 1_200_000,
+        max_statement_bytes: int = _DEFAULT_MAX_STATEMENT_BYTES,
         max_payload_bytes: int = 1_048_576,
     ) -> None:
         if max_statement_bytes <= 0 or max_payload_bytes <= 0:
@@ -380,10 +421,7 @@ class SCITTStatementVerifier:
         payload: bytes | None = None
         receipts_present = 0
         try:
-            if not isinstance(encoded, bytes) or not encoded:
-                raise SCITTError("statement must be non-empty bytes")
-            if len(encoded) > self.max_statement_bytes:
-                raise SCITTError("statement exceeds configured size limit")
+            _check_statement_bytes(encoded, self.max_statement_bytes)
             decoded = _Decoder(encoded).decode()
             if _encode(decoded) != encoded:
                 raise SCITTError("statement is not deterministically encoded CBOR")
@@ -393,19 +431,13 @@ class SCITTStatementVerifier:
             if not isinstance(envelope, list) or len(envelope) != 4:
                 raise SCITTError("COSE_Sign1 must contain four elements")
             protected, unprotected, payload, signature = envelope
-            if not isinstance(protected, bytes) or not protected:
-                raise SCITTError("protected header is required")
-            if not isinstance(unprotected, dict):
-                raise SCITTError("unprotected header must be a map")
             if not isinstance(payload, bytes):
                 raise SCITTError("embedded statement payload is required")
             if len(payload) > self.max_payload_bytes:
                 raise SCITTError("statement payload exceeds configured size limit")
             if not isinstance(signature, bytes) or len(signature) != 64:
                 raise SCITTError("Ed25519 signature is invalid")
-            protected_map = _Decoder(protected).decode()
-            if _encode(protected_map) != protected or not isinstance(protected_map, dict):
-                raise SCITTError("protected header is not a deterministic CBOR map")
+            protected_map = _protected_headers(protected, unprotected, understood=_STATEMENT_HEADERS)
             if protected_map.get(COSE_HEADER_ALG) != COSE_ALG_EDDSA:
                 problems.append("unsupported or missing signature algorithm")
             payload_type = protected_map.get(COSE_HEADER_CONTENT_TYPE)

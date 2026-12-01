@@ -1,6 +1,14 @@
 name: Publish NEXUS to PyPI
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-nexus.yml
+      - scripts/check_nexus_release.py
+      - NEXUS/releases/**
   workflow_dispatch:
     inputs:
       target:
@@ -10,16 +18,45 @@ on:
         type: choice
         options:
           - testpypi
-  release:
-    types: [published]
 
 permissions:
   contents: read    # id-token: write is granted only to the publish jobs
 
 jobs:
+  select:
+    name: Validate NEXUS release intent
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.intent.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Select one newly added release record
+        id: intent
+        env:
+          BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: |
+          version=$(python -I scripts/check_nexus_release.py select --before "$BEFORE" --after "$GITHUB_SHA")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -z "$version" ]; then
+            echo "No NEXUS release requested." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   build:
     name: Build and verify NEXUS distribution
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'nexus-v')
+    needs: select
+    if: >-
+      !cancelled() &&
+      (github.event_name == 'workflow_dispatch' ||
+       (needs.select.result == 'success' &&
+        (github.event_name == 'pull_request' || needs.select.outputs.version != '')))
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.package.outputs.version }}
@@ -30,27 +67,37 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install build tools
-        run: python -m pip install build twine pytest
+        run: python -m pip install build twine -r sdk/python/requirements.txt
       - name: Read package version
         id: package
         run: echo "version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')" >> "$GITHUB_OUTPUT"
-      - name: Verify release tag matches package version
-        if: github.event_name == 'release'
+      - name: Check release identity and index availability
+        if: github.event_name != 'pull_request'
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          INTENT_VERSION: ${{ needs.select.outputs.version }}
           VERSION: ${{ steps.package.outputs.version }}
+          INDEX: ${{ github.event_name == 'push' && 'pypi' || 'testpypi' }}
         run: |
-          if [ "$TAG" != "nexus-v$VERSION" ]; then
-            echo "::error::Release tag '$TAG' does not match NEXUS/pyproject.toml version $VERSION. Use tag nexus-v$VERSION."
-            exit 1
+          if [ "$INDEX" = pypi ]; then
+            test "$VERSION" = "$INTENT_VERSION"
+            tag_ref="refs/tags/nexus-v$VERSION"
+            existing=$(git ls-remote --tags origin "$tag_ref")
+            if [ -n "$existing" ]; then
+              echo "::error::Release tag $tag_ref already exists."
+              exit 1
+            fi
           fi
+          python -I ../scripts/check_nexus_release.py check-index --index "$INDEX" --version "$VERSION"
       - name: Run NEXUS tests
+        env:
+          PYTHONPATH: ${{ github.workspace }}/NEXUS/sdk/python
         run: python -m pytest sdk/python/tests -q
       - name: Build wheel and source distribution
         run: python -m build --outdir dist
@@ -63,8 +110,10 @@ jobs:
           python -m venv wheel-smoke
           wheel-smoke/bin/python -m pip install --no-deps dist/*.whl
           cd /tmp
-          VERSION="${{ steps.package.outputs.version }}" "$GITHUB_WORKSPACE/NEXUS/wheel-smoke/bin/python" -c \
+          "$GITHUB_WORKSPACE/NEXUS/wheel-smoke/bin/python" -I -c \
             "import os, nexus_sdk, nexus_sdk.payments; assert nexus_sdk.__version__ == os.environ['VERSION'], nexus_sdk.__version__; print(nexus_sdk.__version__)"
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
       - name: Upload verified distribution
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -75,7 +124,9 @@ jobs:
 
   publish-testpypi:
     name: Publish NEXUS to TestPyPI
-    if: github.event_name == 'workflow_dispatch'
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' &&
+      needs.build.result == 'success'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -96,14 +147,21 @@ jobs:
 
   publish-pypi:
     name: Publish NEXUS to PyPI
-    if: github.event_name == 'release' && github.event.release.prerelease == false
-    needs: build
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'CyberStrategyInstitute/ai-safe2-framework' &&
+      needs.select.outputs.version != '' &&
+      needs.select.outputs.version == needs.build.outputs.version
+    needs: [select, build]
     runs-on: ubuntu-latest
+    concurrency:
+      group: nexus-pypi-${{ needs.select.outputs.version }}
+      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write   # OIDC trusted publishing
     environment:
-      name: pypi
+      name: nexus-pypi
       url: https://pypi.org/project/nexus-a2a-sdk/
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -113,35 +171,79 @@ jobs:
       - name: Publish verified NEXUS package
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
 
-  verify-pypi:
-    name: Verify PyPI serves the NEXUS release
-    needs: [build, publish-pypi]
+  verify-index:
+    name: Verify NEXUS files served by the package index
+    needs: [build, publish-pypi, publish-testpypi]
+    if: >-
+      !cancelled() &&
+      (needs.publish-pypi.result == 'success' || needs.publish-testpypi.result == 'success')
     runs-on: ubuntu-latest
+    timeout-minutes: 22
     permissions:
       contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Wait until PyPI lists the version
-        env:
-          VERSION: ${{ needs.build.outputs.version }}
-        run: python -I scripts/check_pypi_release.py wait --package nexus-a2a-sdk --version "$VERSION" --timeout 900
-      - name: Install from PyPI in a clean environment and check the version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: nexus-dist
+          path: dist/
+      - name: Verify published digests and install the wheel served by the index
         shell: bash
         env:
           VERSION: ${{ needs.build.outputs.version }}
+          INDEX: ${{ github.event_name == 'push' && 'pypi' || 'testpypi' }}
+          INDEX_URL: ${{ github.event_name == 'push' && 'https://pypi.org/simple/' || 'https://test.pypi.org/simple/' }}
         run: |
           set -euo pipefail
-          python -m venv /tmp/pypi-smoke
+          python -I scripts/check_nexus_release.py verify-files --index "$INDEX" --version "$VERSION" --dist dist
+          python -m venv "$RUNNER_TEMP/nexus-index-smoke"
+          smoke="$RUNNER_TEMP/nexus-index-smoke/bin/python"
+          wheel=$(basename dist/*.whl)
           for attempt in 1 2 3 4 5; do
-            /tmp/pypi-smoke/bin/pip install --no-cache-dir "nexus-a2a-sdk==${VERSION}" && break
-            echo "index not consistent yet (attempt ${attempt}); retrying"; sleep 30
+            if "$smoke" -m pip --isolated download --no-cache-dir --no-deps --only-binary=:all: \
+              --index-url "$INDEX_URL" --dest "$RUNNER_TEMP/nexus-served" "nexus-a2a-sdk==$VERSION"; then
+              break
+            fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep 15
           done
-          cd /tmp
-          /tmp/pypi-smoke/bin/python -c "import os, nexus_sdk; assert nexus_sdk.__version__ == os.environ['VERSION'], nexus_sdk.__version__; print('nexus-a2a-sdk', nexus_sdk.__version__)"
+          cmp "dist/$wheel" "$RUNNER_TEMP/nexus-served/$wheel"
+          "$smoke" -m pip --isolated install --no-index --no-deps "$RUNNER_TEMP/nexus-served/$wheel"
+          "$smoke" -I -c "import os, nexus_sdk, nexus_sdk.payments; assert nexus_sdk.__version__ == os.environ['VERSION'], nexus_sdk.__version__; print('nexus-a2a-sdk', nexus_sdk.__version__)"
+
+  github-release:
+    name: Create GitHub release from the published revision
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.publish-pypi.result == 'success' && needs.verify-index.result == 'success'
+    needs: [build, publish-pypi, verify-index]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Tag the exact built commit and post release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="nexus-v$VERSION"
+          if ! gh api --silent --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"; then
+            existing=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')
+            test "$existing" = "$GITHUB_SHA"
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
+            --title "NEXUS SDK v$VERSION" --notes-file "NEXUS/RELEASE-NOTES-v$VERSION.md"

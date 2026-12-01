@@ -38,7 +38,7 @@
 | ETA-16 | Preserve permit, deny, escalate, and unresolved outcomes | Implemented | Payment decisions and reconciliation distinguish refusal, escalation, and ambiguous settlement without blind retry |
 | ETA-17 | Sign every decision and state how each input was established | Partial | Hash-chained receipts and signed authority records exist, but denials and per-input evaluation provenance are not uniformly signed |
 | ETA-18 | Permit verification without the agent or original session | Partial | Digest-bound evidence supports later verification, but external trust roots, retained keys, and complete independent reconstruction need deployment proof |
-| ETA-19 | Support SCITT Signed Statements | Implemented | The Transparency Statement Issuer emits and independently verifies deterministic RFC 9943 COSE_Sign1 statements with protected issuer, subject, key, algorithm, and content-type bindings |
+| ETA-19 | Support SCITT Signed Statements | Implemented | The Transparency Statement Issuer emits deterministic RFC 9943 COSE_Sign1 statements; the reference Transparency Registration Service registers exact statements, and the independent Receipt Verifier checks RFC 9942 inclusion proofs and trusted-service signatures |
 | ETA-20 | Prevent assurance downgrade across boundaries | Partial | Payment bindings enforce assurance floors and refuse unsupported paths; general cross-protocol enforcement is incomplete |
 
 ## Submission claim boundary
