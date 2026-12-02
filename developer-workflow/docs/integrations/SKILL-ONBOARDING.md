@@ -34,8 +34,13 @@ response as authorization.
 
 ## Current status
 
-- Profile status: bundled preview with local routing fixtures.
-- External private-repository canary: not run.
+- Profile status: bundled preview with local routing fixtures and partial
+  external adoption evidence.
+- External private-repository canary: SkillGate routed independent standard,
+  enhanced, and critical changes from one baseline. The canary required manual
+  exact-head dispatch, evidence attachment, decision reevaluation, and a pinned
+  source repair for the public admission dependency. See the
+  [evidence package](../../evidence/skillgate-canary-2026-12-02/README.md).
 - Hosted service and provider acceptance: not tested.
 - Production identity, signing-key custody, revocation distribution, retention,
   billing, and deployment: not configured by this profile.

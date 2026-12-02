@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Adds the 2026-12-02 SkillGate external canary evidence package with standard,
+  enhanced, and critical route results from one baseline, exact run and
+  artifact identifiers, evidence attachment, and a controlled `hold` result.
+- Checks out the pull-request head explicitly in the starter contract workflow
+  and removes stale placeholder risks when attached evidence is reevaluated.
+- Records open adoption findings for automatic evidence attachment, CLI pin
+  drift, expiring artifacts, and the public 1.1.0 admission package.
 - Adds a Skill Onboarding preview profile for quarantine, exact-byte admission,
   read-only MCP, control API, provider-package, and offline-package changes.
 - Documents that Developer Workflow routes source changes while SAFE2 admission

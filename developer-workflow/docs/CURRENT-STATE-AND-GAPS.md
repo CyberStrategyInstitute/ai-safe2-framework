@@ -1,6 +1,6 @@
 # Current State and Release Gap
 
-Reviewed: 2026-11-23
+Reviewed: 2026-12-02
 
 ## What exists now
 
@@ -10,7 +10,7 @@ Reviewed: 2026-11-23
 | NEXUS | Runtime/distributed trust and enforcement option | Adapter manifest included; deployment-specific integration remains separate |
 | Skills | Agent-facing governance and development methods | Supported surface; individual harness installation remains separate |
 | Developer Workflow | Provider-neutral risk routing, evidence contracts, validated envelope attachment, documentation ownership, PR templates, adoption guide, generated repository explanation, and game and Skill Onboarding preview profiles | Contract preview available; native-result collection and envelope mapping remain repository-specific |
-| Skill Onboarding | Quarantine, derivative review, exact-byte admission, read-only MCP, and separate control surface | Preview profile included; external private-repository canary, hosted deployment, and provider acceptance remain not tested |
+| Skill Onboarding | Quarantine, derivative review, exact-byte admission, read-only MCP, and separate control surface | Preview profile included; partial SkillGate private-repository canary retained; clean repeat canary, hosted deployment, and provider acceptance remain not tested |
 | MCP Pro | Public professional MCP product for coding tools | External product surface; adapter contract included |
 | Agency Check | Public everyday decision experience and Decision Card model | Deployment in progress; adapter contract included |
 | Codex and Claude | Both can continue coding and reviewing | Optional adapters; no configuration takeover |
@@ -29,8 +29,9 @@ Reviewed: 2026-11-23
    behavior.
 5. Verify MCP Pro entitlement, authentication, rate-limit, and hosted-endpoint
    behavior against the deployed service.
-6. Add end-to-end canary repositories for game, Skill Onboarding, mobile, API,
-   and AI-agent profiles.
+6. Add end-to-end canary repositories for game, mobile, API, and AI-agent
+   profiles, and repeat Skill Onboarding in a clean repository without manual
+   repair.
 7. Conduct a security review of workflows, untrusted pull-request handling,
    secrets, artifact publication, and adapter execution.
 8. Establish upgrade compatibility tests and rollback fixtures.

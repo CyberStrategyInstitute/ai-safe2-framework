@@ -188,7 +188,7 @@ and risk boundary, not because every tool exists.
 | Strategic integration or release review | Greptile or another reviewer | Selective repository-context review at major integration points | Optional advisory integration |
 | Runtime authority and tool-call enforcement | NEXUS or another implementation | Enforcement evidence beyond source review | Separate runtime surface |
 | Human-readable action review | Agency Check | Translates evidence into a bounded human decision card | Separate product surface |
-| Agent skill supply-chain changes | Skill Onboarding profile | Routes quarantine, admission, MCP, control, provider, and packaging boundaries | Bundled preview; local fixture only |
+| Agent skill supply-chain changes | Skill Onboarding profile | Routes quarantine, admission, MCP, control, provider, and packaging boundaries | Bundled preview; partial external SkillGate canary with repair findings |
 
 The table is a decision menu, not a claim that every integration executes in
 this preview. See [Adoption and capability guide](docs/ADOPTION-GUIDE.md).

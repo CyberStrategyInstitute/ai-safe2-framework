@@ -1,0 +1,138 @@
+{
+  "schema_version": "ai-safe2.developer-workflow-canary-evidence.v1",
+  "status_date": "2026-12-02",
+  "status": "partial",
+  "repository": "CyberStrategyInstitute/skillgate",
+  "installed_profile": "skill-onboarding",
+  "qualifies_game_profile": false,
+  "installation": {
+    "install_pr": "https://github.com/CyberStrategyInstitute/skillgate/pull/2",
+    "merged_rollup_pr": "https://github.com/CyberStrategyInstitute/skillgate/pull/7",
+    "baseline_revision": "91c851533aca057198fe36d9031e03bbce0a48a0",
+    "upstream_revision": "347ec884e41f4db615a58925c269d1866ea205fe",
+    "profile_extension_revision": "9f7927ae0f4d06ea8998f99bb8b63de6d850ff0a",
+    "local_cli_version": "1.1.0",
+    "hosted_contract_cli_version": "1.0.1"
+  },
+  "cases": [
+    {
+      "id": "standard-docs",
+      "pr": "https://github.com/CyberStrategyInstitute/skillgate/pull/9",
+      "base_revision": "91c851533aca057198fe36d9031e03bbce0a48a0",
+      "head_revision": "0335a88d2a6575b1fc146df58d3a34ca958fd2a1",
+      "expected_route": "standard",
+      "observed_route": "standard",
+      "contract_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/46996346750",
+      "product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/46996346584",
+      "artifacts": [
+        {
+          "name": "ai-safe2-change-route",
+          "artifact_id": 15666408217,
+          "expires_at": "2026-12-16T23:38:05Z",
+          "file_sha256": "d72cea26c49530ba8972203586155f6666c98e4024a42fa0d943d5a66df1c7a8"
+        },
+        {
+          "name": "ai-safe2-decision-records",
+          "artifact_id": 15666682991,
+          "expires_at": "2027-03-02T23:37:46Z",
+          "files": {
+            "ai-safe2-cli-decision-request.json": "be90750a1792db3ab8e228f8633706630e3864f72757757dd96da1ff0284f396",
+            "ai-safe2-cli-decision-result.json": "28d2451ce8772f5328e2aae8e3bb650f88ec0d3fcfc5f2f1e08d14785f06efa7",
+            "ai-safe2-human-decision-record.json": "910022b9c4d30072f777f5183ffe02f34b05f721aec15120df7bffb0b66a043a"
+          }
+        },
+        {
+          "name": "ai-safe2-workflow-explanation",
+          "artifact_id": 15666318380,
+          "expires_at": "2026-12-16T23:38:08Z",
+          "file_sha256": "f0802a9a644f9dcd9771da73e9b8a8ab5cc634fab529c7bc72aecb491c530a12"
+        }
+      ]
+    },
+    {
+      "id": "enhanced-ui",
+      "pr": "https://github.com/CyberStrategyInstitute/skillgate/pull/11",
+      "base_revision": "91c851533aca057198fe36d9031e03bbce0a48a0",
+      "head_revision": "b2963ba9b4c28ed10171d822f789f63d864c7ae9",
+      "expected_route": "enhanced",
+      "observed_route": "enhanced",
+      "contract_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/46996348140",
+      "pull_request_product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/46996348097",
+      "exact_head_product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/46996686186",
+      "reevaluated_outcome": "hold",
+      "missing_evidence": [
+        "semantic-review"
+      ],
+      "artifacts": [
+        {
+          "name": "ai-safe2-change-route",
+          "artifact_id": 15667269890,
+          "expires_at": "2026-12-16T23:38:05Z",
+          "file_sha256": "7a53a7bd32a8ae3451127c1bcc603e9227dc236568fe5d078a3b48cfbb1881b5"
+        },
+        {
+          "name": "ai-safe2-decision-records",
+          "artifact_id": 15667434576,
+          "expires_at": "2027-03-02T23:37:47Z",
+          "files": {
+            "ai-safe2-cli-decision-request.json": "cdf8d9e61926d48a838d2f740beab654e1c36295c088abe80f5981d49ee6342d",
+            "ai-safe2-cli-decision-result.json": "e45aaf323d6dce5c07b0778d713fe71268de28c8be5fe3737545c202512e0240",
+            "ai-safe2-human-decision-record.json": "2bf1256624cae25cdb76540741f9c4a29db12e4d92b2f63a0c1316b7a3fb7b1e"
+          }
+        },
+        {
+          "name": "ai-safe2-workflow-explanation",
+          "artifact_id": 15667449434,
+          "expires_at": "2026-12-16T23:38:07Z",
+          "file_sha256": "f0802a9a644f9dcd9771da73e9b8a8ab5cc634fab529c7bc72aecb491c530a12"
+        }
+      ]
+    },
+    {
+      "id": "critical-hold",
+      "pr": "https://github.com/CyberStrategyInstitute/skillgate/pull/10",
+      "base_revision": "91c851533aca057198fe36d9031e03bbce0a48a0",
+      "head_revision": "486d06a8af3706bd9f4601dfaeeb8f4890271343",
+      "expected_route": "critical",
+      "observed_route": "critical",
+      "contract_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/46996345990",
+      "pull_request_product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/46996346183",
+      "exact_head_product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/46997052628",
+      "reevaluated_outcome": "hold",
+      "intentionally_withheld": "human-specialist-review",
+      "artifacts": [
+        {
+          "name": "ai-safe2-change-route",
+          "artifact_id": 15667459507,
+          "expires_at": "2026-12-16T23:38:04Z",
+          "file_sha256": "0c5a4269e142ae2ec8b62a31ee24a5e32d532650e64aa035ebee7f87ad30c67f"
+        },
+        {
+          "name": "ai-safe2-decision-records",
+          "artifact_id": 15667334685,
+          "expires_at": "2027-03-02T23:37:46Z",
+          "files": {
+            "ai-safe2-cli-decision-request.json": "33eed3524c33a094ff197e350831c961f09dd728a301c8a771b35a0738b8a495",
+            "ai-safe2-cli-decision-result.json": "d8380d3173e75c6406b8c60b665bf332347538a0618c63aed1975e1df1b2aed6",
+            "ai-safe2-human-decision-record.json": "064a488dcb7f0bfe88a5316688d888d2c6b369c9d0700f5debb1f1c353d7b1a1"
+          }
+        },
+        {
+          "name": "ai-safe2-workflow-explanation",
+          "artifact_id": 15665694996,
+          "expires_at": "2026-12-16T23:38:06Z",
+          "file_sha256": "f0802a9a644f9dcd9771da73e9b8a8ab5cc634fab529c7bc72aecb491c530a12"
+        }
+      ]
+    }
+  ],
+  "assistant_compatibility": {
+    "codex": "observed",
+    "claude": "not_tested"
+  },
+  "authority": {
+    "merge_authorized": false,
+    "release_authorized": false,
+    "deployment_authorized": false
+  }
+}

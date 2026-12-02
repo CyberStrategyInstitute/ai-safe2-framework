@@ -644,14 +644,20 @@ def test_terminal_decision_requires_human_record():
 def test_evidence_evaluator_is_revision_bound_and_cannot_authorize():
     module = load_script("evaluate_decision.py")
     record = decision_record()
+    record["risks"] = [{"status": "unknown", "reason": "Evidence has not been attached."}]
     record["evidence"] = [
         {"evidence_id": "e1", "capability": "targeted-validation", "status": "produced", "subject_revision": "abc123", "producer": "pytest"},
         {"evidence_id": "e2", "capability": "semantic-review", "status": "produced", "subject_revision": "old-revision", "producer": "reviewer"},
     ]
-    assert module.evaluate(record)["outcome"] == "hold"
+    evaluated = module.evaluate(record)
+    assert evaluated["outcome"] == "hold"
+    assert evaluated["risks"] == [
+        {"status": "unknown", "reason": "Missing produced evidence: semantic-review"}
+    ]
     record["evidence"][1]["subject_revision"] = "abc123"
     evaluated = module.evaluate(record)
     assert evaluated["outcome"] == "ready_for_human_decision"
+    assert evaluated["risks"] == []
     assert evaluated["human_authority"]["decision_owner"] is None
 
 
@@ -724,6 +730,13 @@ def test_required_decision_tools_match_template():
             encoding="utf-8"
         )
     )
+
+
+def test_starter_contract_workflow_checks_out_recorded_head_revision():
+    workflow = (
+        ROOT / "repository-template" / ".github" / "workflows" / "ai-safe2-contracts.yml"
+    ).read_text(encoding="utf-8")
+    assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in workflow
 
 
 def test_ci_execution_receipt_is_revision_bound_and_schema_valid():
