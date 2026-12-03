@@ -5,13 +5,15 @@ from __future__ import annotations
 import asyncio
 import json
 import math
-from collections.abc import Mapping
+import sys
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
 PQ_PROFILE = "nexus-a2a-pq/1"
 _MAX_IPC_BYTES = 2 * 1024 * 1024
+_MAX_HANDLER_REPLY_BYTES = 1024 * 1024
 
 _ERRORS = {
     "peer_not_enrolled": "Enroll the peer before sending a protected task.",
@@ -35,6 +37,48 @@ class ProtectedChannelError(RuntimeError):
     def __init__(self, code: str):
         self.code = code if code in _ERRORS else "transport_protocol_error"
         super().__init__(_ERRORS[self.code])
+
+
+@dataclass(frozen=True)
+class ReceivedProtectedMessage:
+    """Verified routing identity and the peer's application message."""
+
+    sender_did: str
+    workload_uri: str
+    recipient_did: str
+    message_id: str
+    body: dict
+
+
+def run_protected_handler(handler: Callable[[ReceivedProtectedMessage], dict]) -> None:
+    """Run one message using the private stdin/stdout of the native receiver's child."""
+    payload = sys.stdin.buffer.read(_MAX_IPC_BYTES + 1)
+    if len(payload) > _MAX_IPC_BYTES:
+        raise ProtectedChannelError("message_too_large")
+    try:
+        envelope = json.loads(payload)
+    except (ValueError, RecursionError):
+        raise ProtectedChannelError("invalid_message") from None
+    if not isinstance(envelope, dict) or envelope.get("profile") != PQ_PROFILE:
+        raise ProtectedChannelError("invalid_message")
+    fields = ("sender_did", "workload_uri", "recipient_did", "message_id")
+    identities = {field: envelope.get(field) for field in fields}
+    if any(not isinstance(value, str) or not value for value in identities.values()):
+        raise ProtectedChannelError("invalid_message")
+    body = envelope.get("body")
+    if not isinstance(body, dict):
+        raise ProtectedChannelError("invalid_message")
+
+    reply = handler(ReceivedProtectedMessage(**identities, body=body))
+    if not isinstance(reply, dict):
+        raise ProtectedChannelError("response_rejected")
+    result = json.dumps(reply, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode(
+        "utf-8"
+    )
+    if len(result) > _MAX_HANDLER_REPLY_BYTES:
+        raise ProtectedChannelError("response_rejected")
+    sys.stdout.buffer.write(result)
+    sys.stdout.buffer.flush()
 
 
 def _validate_identity(agent_did: str, workload_uri: str) -> None:

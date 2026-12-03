@@ -1,0 +1,304 @@
+use http_body_util::{BodyExt, Full, Limited};
+use hyper::body::{Bytes, Incoming};
+use hyper::header::{CONNECTION, CONTENT_ENCODING, CONTENT_TYPE};
+use hyper::server::conn::http1;
+use hyper::service::service_fn;
+use hyper::{Method, Request, Response, StatusCode};
+use hyper_util::rt::TokioIo;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::convert::Infallible;
+use std::fs::File;
+use std::io::{self, Read, Write};
+use std::net::SocketAddr;
+use std::path::{Path, PathBuf};
+use std::process::Stdio;
+use std::sync::Arc;
+use std::time::Duration;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpListener;
+use tokio::process::Command;
+use tokio::sync::Semaphore;
+use tokio::time::timeout;
+use tokio_rustls::TlsAcceptor;
+
+use super::tls::{self, AuthenticatedPeer, PeerEnrollment};
+use super::{A2A_MEDIA_TYPE, MAX_IPC_BYTES, MAX_MESSAGE_BYTES, PROFILE, a2a_media_type};
+
+const MAX_CONNECTIONS: usize = 16;
+const CONNECTION_TIMEOUT: Duration = Duration::from_secs(20);
+const HANDLER_TIMEOUT: Duration = Duration::from_secs(10);
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Configuration {
+    profile: String,
+    listen: SocketAddr,
+    local_did: String,
+    local_uri: String,
+    certificate_chain: PathBuf,
+    private_key: PathBuf,
+    peers: Vec<PeerEnrollment>,
+    handler: Handler,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Handler {
+    executable: PathBuf,
+    #[serde(default)]
+    args: Vec<String>,
+}
+
+struct Receiver {
+    local_did: String,
+    handler: Handler,
+}
+
+#[derive(Serialize)]
+struct Admission<'a> {
+    profile: &'static str,
+    sender_did: &'a str,
+    workload_uri: &'a str,
+    recipient_did: &'a str,
+    message_id: &'a str,
+    body: &'a Value,
+}
+
+pub(super) async fn serve(path: &Path) -> io::Result<()> {
+    let config = load_configuration(path).map_err(io::Error::other)?;
+    let (tls_config, enrollments) = tls::server_config(
+        &config.local_uri,
+        &config.certificate_chain,
+        &config.private_key,
+        config.peers,
+    )
+    .map_err(io::Error::other)?;
+    let listener = TcpListener::bind(config.listen).await?;
+    {
+        let mut stdout = io::stdout().lock();
+        writeln!(
+            stdout,
+            "{}",
+            serde_json::json!({
+                "status": "listening", "profile": PROFILE, "address": listener.local_addr()?.to_string(),
+            })
+        )?;
+        stdout.flush()?;
+    }
+
+    let acceptor = TlsAcceptor::from(tls_config);
+    let receiver = Arc::new(Receiver {
+        local_did: config.local_did,
+        handler: config.handler,
+    });
+    let capacity = Arc::new(Semaphore::new(MAX_CONNECTIONS));
+    loop {
+        let (socket, _) = match listener.accept().await {
+            Ok(accepted) => accepted,
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    io::ErrorKind::Interrupted | io::ErrorKind::ConnectionAborted
+                ) =>
+            {
+                continue;
+            }
+            Err(error) => return Err(error),
+        };
+        let Ok(slot) = capacity.clone().try_acquire_owned() else {
+            continue;
+        };
+        let acceptor = acceptor.clone();
+        let enrollments = enrollments.clone();
+        let receiver = receiver.clone();
+        tokio::spawn(async move {
+            let _slot = slot;
+            let _ = timeout(CONNECTION_TIMEOUT, async move {
+                let Ok(stream) = acceptor.accept(socket).await else {
+                    return;
+                };
+                let Ok(peer) = enrollments.authenticated_peer(stream.get_ref().1) else {
+                    return;
+                };
+                let service = service_fn(|request| async {
+                    Ok::<_, Infallible>(receiver.receive(&peer, request).await)
+                });
+                let _ = http1::Builder::new()
+                    .keep_alive(false)
+                    .max_buf_size(32 * 1024)
+                    .serve_connection(TokioIo::new(stream), service)
+                    .await;
+            })
+            .await;
+        });
+    }
+}
+
+fn load_configuration(path: &Path) -> Result<Configuration, &'static str> {
+    if !path.is_absolute() {
+        return Err("invalid_configuration");
+    }
+    let mut data = Vec::new();
+    File::open(path)
+        .map_err(|_| "invalid_configuration")?
+        .take((MAX_IPC_BYTES + 1) as u64)
+        .read_to_end(&mut data)
+        .map_err(|_| "invalid_configuration")?;
+    if data.len() > MAX_IPC_BYTES {
+        return Err("invalid_configuration");
+    }
+    let config: Configuration =
+        serde_json::from_slice(&data).map_err(|_| "invalid_configuration")?;
+    if config.profile != PROFILE
+        || !tls::valid_did(&config.local_did)
+        || !config.handler.executable.is_absolute()
+    {
+        return Err("invalid_configuration");
+    }
+    Ok(config)
+}
+
+impl Receiver {
+    async fn receive(
+        &self,
+        peer: &AuthenticatedPeer,
+        request: Request<Incoming>,
+    ) -> Response<Full<Bytes>> {
+        match self.admit(peer, request).await {
+            Ok(reply) => response(StatusCode::OK, reply),
+            Err((status, code)) => response(status, Bytes::from(serde_json::json!({
+                "type": "about:blank", "status": status.as_u16(),
+                "title": status.canonical_reason().unwrap_or("Request rejected"), "code": code,
+            }).to_string())),
+        }
+    }
+
+    async fn admit(
+        &self,
+        peer: &AuthenticatedPeer,
+        request: Request<Incoming>,
+    ) -> Result<Bytes, (StatusCode, &'static str)> {
+        if request.uri().authority().is_some()
+            || request.uri().scheme().is_some()
+            || request.uri().path() != "/message:send"
+            || request.uri().query().is_some()
+        {
+            return Err((StatusCode::NOT_FOUND, "route_not_enrolled"));
+        }
+        if request.method() != Method::POST {
+            return Err((StatusCode::METHOD_NOT_ALLOWED, "unsupported_method"));
+        }
+        let mut versions = request.headers().get_all("A2A-Version").iter();
+        if versions.next().and_then(|value| value.to_str().ok()) != Some("1.0")
+            || versions.next().is_some()
+        {
+            return Err((StatusCode::BAD_REQUEST, "unsupported_a2a_version"));
+        }
+        if !a2a_media_type(request.headers()) || request.headers().contains_key(CONTENT_ENCODING) {
+            return Err((StatusCode::UNSUPPORTED_MEDIA_TYPE, "unsupported_media_type"));
+        }
+        let bytes = Limited::new(request.into_body(), MAX_MESSAGE_BYTES)
+            .collect()
+            .await
+            .map_err(|_| (StatusCode::PAYLOAD_TOO_LARGE, "body_rejected"))?
+            .to_bytes();
+        let body: Value = serde_json::from_slice(&bytes)
+            .map_err(|_| (StatusCode::BAD_REQUEST, "invalid_message"))?;
+        let message = &body["message"];
+        let message_id = message["messageId"]
+            .as_str()
+            .filter(|id| !id.is_empty())
+            .ok_or((StatusCode::BAD_REQUEST, "invalid_message"))?;
+        if !message["parts"]
+            .as_array()
+            .is_some_and(|parts| !parts.is_empty() && parts.iter().all(Value::is_object))
+        {
+            return Err((StatusCode::BAD_REQUEST, "invalid_message"));
+        }
+        let metadata = &message["metadata"];
+        if message["role"].as_str() != Some("ROLE_AGENT")
+            || metadata["nexusSenderDID"].as_str() != Some(peer.agent_did.as_str())
+            || metadata["nexusRecipientDID"].as_str() != Some(self.local_did.as_str())
+        {
+            return Err((StatusCode::FORBIDDEN, "enrollment_mismatch"));
+        }
+
+        let admission = Admission {
+            profile: PROFILE,
+            sender_did: &peer.agent_did,
+            workload_uri: &peer.workload_uri,
+            recipient_did: &self.local_did,
+            message_id,
+            body: &body,
+        };
+        match timeout(HANDLER_TIMEOUT, self.handler.dispatch(admission)).await {
+            Ok(Ok(reply)) => Ok(reply),
+            Ok(Err(_)) => Err((StatusCode::BAD_GATEWAY, "handler_failed")),
+            Err(_) => Err((StatusCode::GATEWAY_TIMEOUT, "handler_timeout")),
+        }
+    }
+}
+
+impl Handler {
+    async fn dispatch(&self, admission: Admission<'_>) -> io::Result<Bytes> {
+        let input = serde_json::to_vec(&admission)?;
+        if input.len() > MAX_IPC_BYTES {
+            return Err(io::Error::other("handler_resource_limit"));
+        }
+        let mut child = Command::new(&self.executable)
+            .args(&self.args)
+            .kill_on_drop(true)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()?;
+        let mut stdin = child
+            .stdin
+            .take()
+            .ok_or_else(|| io::Error::other("handler_stdin"))?;
+        let mut stdout = child
+            .stdout
+            .take()
+            .ok_or_else(|| io::Error::other("handler_stdout"))?
+            .take((MAX_MESSAGE_BYTES + 1) as u64);
+        let mut result = Vec::new();
+        tokio::try_join!(
+            async move {
+                stdin.write_all(&input).await?;
+                stdin.shutdown().await
+            },
+            stdout.read_to_end(&mut result)
+        )?;
+        if result.len() > MAX_MESSAGE_BYTES || !child.wait().await?.success() {
+            return Err(io::Error::other("handler_failed"));
+        }
+        let body: Value = serde_json::from_slice(&result)?;
+        if !body.is_object() {
+            return Err(io::Error::other("invalid_handler_response"));
+        }
+        let reply = serde_json::to_vec(&body)?;
+        if reply.len() > MAX_MESSAGE_BYTES {
+            return Err(io::Error::other("handler_resource_limit"));
+        }
+        Ok(Bytes::from(reply))
+    }
+}
+
+fn response(status: StatusCode, body: Bytes) -> Response<Full<Bytes>> {
+    let media_type = if status.is_success() {
+        A2A_MEDIA_TYPE
+    } else {
+        "application/problem+json"
+    };
+    let mut builder = Response::builder()
+        .status(status)
+        .header(CONTENT_TYPE, media_type)
+        .header(CONNECTION, "close");
+    if status == StatusCode::METHOD_NOT_ALLOWED {
+        builder = builder.header(hyper::header::ALLOW, "POST");
+    }
+    builder
+        .body(Full::new(body))
+        .expect("static HTTP response headers")
+}

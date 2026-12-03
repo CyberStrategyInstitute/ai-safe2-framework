@@ -9,7 +9,7 @@
 - [Machine manifest](nexus-docs.manifest.json): Versioned canonical document index
 - [Overview](README.md): Architecture, install, scope, and assurance boundaries
 - [Python SDK](sdk/python/README.md): Package installation and minimal example
-- [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md): Experimental source client, named enrollment, multi-agent design, and acceptance criteria
+- [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md): Experimental sender and receiver, named enrollment, multi-agent design, and acceptance criteria
 
 ## Sovereign Payment Gateway
 

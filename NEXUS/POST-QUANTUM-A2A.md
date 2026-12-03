@@ -42,9 +42,52 @@ async def send(envelope: dict, directory: Path, executable: Path) -> dict:
     return await NEXUSAIBridge().send_protected_task(envelope, "receiver", channel)
 ```
 
-Pass absolute paths and a CAEL envelope whose sender and recipient DIDs match enrollment. `ProtectedChannelError.code` exposes a stable result such as `peer_not_enrolled`, `handshake_rejected`, or `transport_timeout`. A timeout may follow delivery, so resolve task status before retrying. Keep this path independent of any classical route. This source slice covers outbound single-message exchange. Native receiving, distributed membership, brokered encryption, and platform packaging remain separate acceptance gates.
+Pass absolute paths and a CAEL envelope whose sender and recipient DIDs match enrollment. `ProtectedChannelError.code` exposes a stable result such as `peer_not_enrolled`, `handshake_rejected`, or `transport_timeout`. A timeout may follow delivery, so resolve task status before retrying. Keep this path independent of any classical route.
 
 The loopback wire suite runs from the SDK to the compiled transport and a separate OpenSSL server. Set `NEXUS_PQ_TEST_TRANSPORT` to the compiled binary and `NEXUS_PQ_TEST_OPENSSL` to the OpenSSL executable used to generate synthetic credentials. Run `python -m pytest NEXUS/sdk/python/tests/test_pq_channel_loopback.py` with Python 3.15 and OpenSSL with ML-DSA and hybrid TLS support. The receiver checks the actual HTTP request, the hybrid group, and the verified client certificate. The TLS 1.2, classical-only, wrong workload URI, and missing client authentication cases must deliver zero request bytes to the application.
+
+## Host a protected receiver from source
+
+Start the **Post-Quantum Receiver** with `nexus-pq-transport serve /absolute/path/receiver.json`. The process serves A2A 1.0 `POST /message:send` over the same profile as the client. It prints a JSON readiness record with the bound address. Start with loopback for evaluation. Provide absolute paths suited to the host and keep enrollment, issuer bundles, and the handler executable under operator control.
+
+```json
+{
+  "profile": "nexus-a2a-pq/1",
+  "listen": "127.0.0.1:7443",
+  "local_did": "did:nexus:receiver",
+  "local_uri": "spiffe://peer.example/agents/receiver",
+  "certificate_chain": "/srv/nexus/tls/receiver-chain.pem",
+  "private_key": "/srv/nexus/tls/receiver-key.pem",
+  "peers": [
+    {
+      "agent_did": "did:nexus:sender",
+      "workload_uri": "spiffe://local.example/agents/sender",
+      "trust_bundle": "/srv/nexus/tls/sender-domain-roots.pem"
+    }
+  ],
+  "handler": {
+    "executable": "/srv/nexus/venv/bin/python",
+    "args": ["/srv/nexus/handle_message.py"]
+  }
+}
+```
+
+The receiver selects the permitted issuer bundle for the presented workload and verifies the certificate chain before HTTP dispatch. It then checks that the message sender DID matches the authenticated enrollment and that the recipient DID matches the local receiver. It supplies those verified identities to the configured child over its standard input. A Python handler can use this adapter.
+
+```python
+from nexus_sdk.pq_channel import ReceivedProtectedMessage, run_protected_handler
+
+def handle(message: ReceivedProtectedMessage) -> dict:
+    return {"message": {
+        "messageId": f"{message.message_id}-reply",
+        "role": "ROLE_AGENT",
+        "parts": [{"text": "Received"}],
+    }}
+
+run_protected_handler(handle)
+```
+
+Treat the A2A body as peer-supplied content. Keep authority, action limits, and replay protection at the application or execution gateway. Reserve the child's stdout for its JSON result. The sender and receiver cap wire message bodies at 1 MiB. The receiver launches one child per admitted request, allows 16 concurrent connections, and enforces a 10-second handler deadline and a 20-second connection deadline. These are configured limits. Capacity measurements and distributed cutoff qualification are pending. The receiver loads enrollment at startup. Apply changes by replacing the process under operator control and verify that the old listener and its connections have stopped before treating a changed enrollment as effective.
 
 ## Design decision
 
@@ -114,7 +157,7 @@ Use measured results to set limits and call out unknown coverage. [RFC 10024](ht
 
 ## Local compatibility evidence
 
-On Windows, an isolated Go 1.27.4 loopback probe used a synthetic ML-DSA-65 root and distinct ML-DSA-65 workload certificates. Both endpoints checked TLS 1.3, the negotiated `X25519MLKEM768` group, the chain and the enrolled URI before accepting application data. The peers exchanged one synthetic request and reply. The receiver received no application body in seven negative cases covering classical key exchange, a classical client key signed by the trusted root, wrong client and server identities, a missing or expired client certificate, and an untrusted chain. This probe exercised a single TLS implementation with test credentials. NEXUS bridge integration, replay and revocation enforcement, and deployment qualification remain pending.
+On Windows, an isolated Go 1.27.4 loopback probe used a synthetic ML-DSA-65 root and distinct ML-DSA-65 workload certificates. Both endpoints checked TLS 1.3, the negotiated `X25519MLKEM768` group, the chain and the enrolled URI before accepting application data. The peers exchanged one synthetic request and reply. The receiver received no application body in seven negative cases covering classical key exchange, a classical client key signed by the trusted root, wrong client and server identities, a missing or expired client certificate, and an untrusted chain. This probe exercised a single TLS implementation before SDK integration.
 
 | Loopback peers | Observed result |
 | --- | --- |
@@ -123,12 +166,14 @@ On Windows, an isolated Go 1.27.4 loopback probe used a synthetic ML-DSA-65 root
 | Stock OpenSSL 3.5.7 ↔ stock OpenSSL 3.5.7 | Both peers used ML-DSA-65 credentials under the synthetic root and exchanged HTTP data over `X25519MLKEM768`. A classical-only group and a missing client certificate returned no application response. This probe verified the server DNS name and the credential chain, with workload URI enforcement still to test on the OpenSSL side. |
 | Rustls 0.23.48 (AWS-LC Rust bindings 1.19.0) ↔ stock OpenSSL 3.5.7 | Unmodified libraries exchanged HTTP data with both acting as client and server. The peers negotiated TLS 1.3 `X25519MLKEM768` and mutually authenticated with ML-DSA-65 credentials under one test root. Rustls checked a full handshake, the probe ALPN, and the enrolled leaf certificate in both roles. A classical-only peer, a missing client certificate, and a trusted client leaf that differed from enrollment reached no Rustls application handler. A trusted server leaf that differed from enrollment caused the Rustls client to withhold its request. |
 
-The Rustls/OpenSSL result establishes stock-build interoperability for a direct Windows loopback exchange. The test used a certificate pin on the Rustls side, a chain check and server DNS verification on the OpenSSL client, and required client certificate verification on the OpenSSL server. The SDK still needs bilateral workload URI and NEXUS agent binding, credential rotation, revocation, multi-domain enrollment, all multi-agent scenarios, and platform qualification. [Go signature algorithm source](https://go.dev/src/crypto/tls/common.go)
+The Rustls/OpenSSL result established stock-build interoperability for a direct Windows loopback exchange. The test used a certificate pin on the Rustls side, a chain check and server DNS verification on the OpenSSL client, and required client certificate verification on the OpenSSL server. [Go signature algorithm source](https://go.dev/src/crypto/tls/common.go)
 
 In a separate Windows loopback comparison, two OpenSSL agents used distinct ML-DSA-65 leaf credentials under one root. Their Rustls receiver used a credential under a second root. After a local test operator removed one member, checking membership at session setup alone released a payload queued before the cutoff, admitted a new frame to the application, and returned a protected reply on that member's open TLS session. Checking at inbound dispatch and outbound release blocked all three paths, denied the removed peer on reconnect before application delivery, and preserved traffic for the other member. The probe used a local in-memory cutoff. SDK enforcement, distributed membership propagation, and recovery from stale or partitioned endpoints remain pending.
 
-A separate workload identity probe ran nine cases with Rustls as client and the same nine with Rustls as server, using stock OpenSSL at the other end. With the roots scoped to the expected workload, Rustls accepted both the original credential and a reissued certificate with a fresh private key for the same URI. It blocked a sibling URI, a certificate with two URI names, a DNS-only certificate, the correct URI from the wrong issuer, a classical leaf under a post-quantum root, and a classical intermediate under a post-quantum root. When the test pooled both roots, the wrong issuer's certificate reached the application in both roles. This probe exercised the URI and root policy on the Rustls side. It used synthetic credentials and tested leaf rotation. Deployment root changes, superseded credential revocation and NEXUS DID binding remain to qualify.
+A separate workload identity probe ran nine cases with Rustls as client and the same nine with Rustls as server, using stock OpenSSL at the other end. With the roots scoped to the expected workload, Rustls accepted both the original credential and a reissued certificate with a fresh private key for the same URI. It blocked a sibling URI, a certificate with two URI names, a DNS-only certificate, the correct URI from the wrong issuer, a classical leaf under a post-quantum root, and a classical intermediate under a post-quantum root. When the test pooled both roots, the wrong issuer's certificate reached the application in both roles. This probe exercised the URI and root policy on the Rustls side. It used synthetic credentials and tested leaf rotation. Deployment root changes and superseded credential revocation remain to qualify.
 
-The outbound SDK wire test passed on Windows with Python 3.15.2 and OpenSSL 3.5.10 at the receiving endpoint. The receiver observed an A2A 1.0 request over `X25519MLKEM768`, verified the synthetic client certificate, and returned an application reply. The four refusal cases delivered no application request. This evidence covers the outbound SDK path and an independent receiver with synthetic credentials. It leaves native receiving, distributed revocation and full multi-agent qualification open.
+The outbound SDK wire test passed on Windows with Python 3.15.2 and OpenSSL 3.5.10 at the receiving endpoint. The receiver observed an A2A 1.0 request over `X25519MLKEM768`, verified the synthetic client certificate, and returned an application reply. The four refusal cases delivered no application request. This evidence covers the outbound SDK path and an independent receiver with synthetic credentials. Distributed revocation and full multi-agent qualification remain open.
+
+The native receiver wire test ran two NEXUS senders concurrently under separate synthetic trust roots and recorded their authenticated identities and distinct message IDs at the Python handler. An independent OpenSSL client also received a reply from the native receiver. Wrong issuer, wrong sender DID, wrong recipient DID, missing client certificate, classical-only key exchange, and TLS 1.2 attempts left the application sink untouched. An oversized outbound message was refused before dialing. These are Windows loopback results. Replay across receiver restarts, distributed enrollment changes, nested delegation and scale qualification remain open.
 
 The owner approved implementation of the Rustls/AWS-LC transport, bilateral workload identity binding, and multi-agent release criteria on 2026-12-03. The change remains architectural and critical under the repository development policy. Rollback disables the strict route and holds queued protected requests until the previous verified configuration is restored.

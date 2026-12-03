@@ -12,12 +12,13 @@ use std::time::Duration;
 use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
 
+mod receive;
 mod tls;
 
 const PROFILE: &str = "nexus-a2a-pq/1";
 const A2A_MEDIA_TYPE: &str = "application/a2a+json";
 const MAX_IPC_BYTES: usize = 2 * 1024 * 1024;
-const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
+const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -41,7 +42,18 @@ enum Reply {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> io::Result<()> {
-    let result = match receive() {
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    match args.as_slice() {
+        [] => send_from_stdin().await,
+        [mode, config] if mode == "serve" => receive::serve(&PathBuf::from(config)).await,
+        _ => Err(io::Error::other(
+            "usage: nexus-pq-transport [serve /absolute/config.json]",
+        )),
+    }
+}
+
+async fn send_from_stdin() -> io::Result<()> {
+    let result = match read_exchange() {
         Ok(request) => tokio::time::timeout(Duration::from_secs(120), exchange(request))
             .await
             .unwrap_or(Err("transport_timeout")),
@@ -57,7 +69,7 @@ async fn main() -> io::Result<()> {
     serde_json::to_writer(io::stdout().lock(), &reply).map_err(io::Error::other)
 }
 
-fn receive() -> Result<Exchange, &'static str> {
+fn read_exchange() -> Result<Exchange, &'static str> {
     let mut data = Vec::new();
     io::stdin()
         .lock()
@@ -73,6 +85,10 @@ fn receive() -> Result<Exchange, &'static str> {
 async fn exchange(request: Exchange) -> Result<Value, &'static str> {
     if request.profile != PROFILE || !request.body.is_object() {
         return Err("invalid_configuration");
+    }
+    let body = serde_json::to_vec(&request.body).map_err(|_| "invalid_message")?;
+    if body.len() > MAX_MESSAGE_BYTES {
+        return Err("message_too_large");
     }
     let uri = request
         .endpoint
@@ -117,9 +133,7 @@ async fn exchange(request: Exchange) -> Result<Value, &'static str> {
         .header(ACCEPT, A2A_MEDIA_TYPE)
         .header(ACCEPT_ENCODING, "identity")
         .header("A2A-Version", "1.0")
-        .body(Full::new(Bytes::from(
-            serde_json::to_vec(&request.body).map_err(|_| "invalid_message")?,
-        )))
+        .body(Full::new(Bytes::from(body)))
         .map_err(|_| "invalid_configuration")?;
     let (mut sender, connection) = hyper::client::conn::http1::Builder::new()
         .max_buf_size(32 * 1024)
@@ -131,23 +145,10 @@ async fn exchange(request: Exchange) -> Result<Value, &'static str> {
         .send_request(request)
         .await
         .map_err(|_| "response_rejected")?;
-    let media_type = response
-        .headers()
-        .get(CONTENT_TYPE)
-        .and_then(|value| value.to_str().ok());
-    if !response.status().is_success()
-        || !media_type.is_some_and(|value| {
-            value.split(';').next().is_some_and(|mime| {
-                matches!(
-                    mime.trim().to_ascii_lowercase().as_str(),
-                    A2A_MEDIA_TYPE | "application/json"
-                )
-            })
-        })
-    {
+    if !response.status().is_success() || !a2a_media_type(response.headers()) {
         return Err("response_rejected");
     }
-    let bytes = Limited::new(response.into_body(), MAX_RESPONSE_BYTES)
+    let bytes = Limited::new(response.into_body(), MAX_MESSAGE_BYTES)
         .collect()
         .await
         .map_err(|_| "response_rejected")?
@@ -157,4 +158,18 @@ async fn exchange(request: Exchange) -> Result<Value, &'static str> {
         return Err("response_rejected");
     }
     Ok(body)
+}
+
+fn a2a_media_type(headers: &hyper::HeaderMap) -> bool {
+    let mut values = headers.get_all(CONTENT_TYPE).iter();
+    let mime = values
+        .next()
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split(';').next())
+        .map(str::trim);
+    values.next().is_none()
+        && mime.is_some_and(|mime| {
+            mime.eq_ignore_ascii_case(A2A_MEDIA_TYPE)
+                || mime.eq_ignore_ascii_case("application/json")
+        })
 }
