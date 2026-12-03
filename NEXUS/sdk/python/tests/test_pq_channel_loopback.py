@@ -1,6 +1,7 @@
 """Wire tests with a stock OpenSSL peer and the built NEXUS transport."""
 
 import asyncio
+import hashlib
 import json
 import os
 import select
@@ -1879,3 +1880,213 @@ def test_measure_protected_transport(tls_fixture, wire_pki_factory, tmp_path):
         process_inspector_version=psutil.__version__,
     )
     print("NEXUS_PQ_MEASUREMENT", json.dumps(data, sort_keys=True))
+
+
+def test_live_leaf_rotation_preserves_peer_and_retires_old_certificate(wire_pki, tmp_path):
+    transport, alpha, beta, issue = wire_pki
+    old_client = issue("rotation-client-old", _CLIENT_URI, "clientAuth", "61", alpha)
+    new_client = issue("rotation-client-new", _CLIENT_URI, "clientAuth", "62", alpha)
+    old_server = issue("rotation-server-old", _SERVER_URI, "serverAuth", "63", alpha)
+    new_server = issue("rotation-server-new", _SERVER_URI, "serverAuth", "64", alpha)
+
+    def pin(credentials):
+        return hashlib.sha384(
+            ssl.PEM_cert_to_DER_cert(credentials[0].read_text(encoding="ascii"))
+        ).hexdigest()
+
+    sender_did, receiver_did = "did:nexus:sender", "did:nexus:receiver"
+    enrollment = tmp_path / "receiver-enrollment.json"
+    receiver_config = tmp_path / "receiver.json"
+    sender_config = tmp_path / "sender.json"
+    sender_db = tmp_path / "sender.sqlite3"
+    publication = tmp_path / "sender-enrollment.json"
+    sink, handler = tmp_path / "calls", tmp_path / "handler.py"
+    sink.mkdir()
+    handler.write_text(
+        "import sys\n"
+        "from pathlib import Path\n"
+        "from uuid import uuid4\n"
+        "from nexus_sdk.pq_channel import run_protected_handler\n"
+        "def handle(message):\n"
+        "    (Path(sys.argv[1]) / uuid4().hex).write_text(message.message_id, encoding='utf-8')\n"
+        "    return {'message': {'messageId': 'reply'}}\n"
+        "run_protected_handler(handle)\n",
+        encoding="utf-8",
+    )
+
+    def write_receiver(credentials):
+        receiver_config.write_text(
+            json.dumps(
+                {
+                    "profile": "nexus-a2a-pq/1",
+                    "listen": "127.0.0.1:0",
+                    "local_did": receiver_did,
+                    "local_uri": _SERVER_URI,
+                    "certificate_chain": str(credentials[0]),
+                    "private_key": str(credentials[1]),
+                    "enrollment_file": str(enrollment),
+                    "state_db": str(tmp_path / "receiver.sqlite3"),
+                    "require_leaf_pins": True,
+                    "handler": {"executable": sys.executable, "args": [str(handler), str(sink)]},
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    def receive_pins(revision, *credentials):
+        write_enrollment(
+            enrollment,
+            revision,
+            [
+                {
+                    **enroll(sender_did, _CLIENT_URI, alpha[0]),
+                    "leaf_sha384": [pin(item) for item in credentials],
+                }
+            ],
+        )
+
+    def write_sender(credentials, *, required=True):
+        sender_config.write_text(
+            json.dumps(
+                {
+                    "profile": "nexus-a2a-pq/1",
+                    "local_did": sender_did,
+                    "local_uri": _CLIENT_URI,
+                    "certificate_chain": str(credentials[0]),
+                    "private_key": str(credentials[1]),
+                    "state_db": str(sender_db),
+                    "require_leaf_pins": required,
+                }
+            ),
+            encoding="utf-8",
+        )
+
+    def command(action, *args, succeeds=True):
+        result = subprocess.run(
+            [transport, action, sender_config, *args], capture_output=True, timeout=6
+        )
+        assert (result.returncode == 0) == succeeds, result.stderr.decode()
+        return result
+
+    def publish(revision, address, pin_fields, *, succeeds=True, issuer=alpha[0]):
+        write_enrollment(
+            publication,
+            revision,
+            [
+                {
+                    "name": "receiver",
+                    "agent_did": receiver_did,
+                    "workload_uri": _SERVER_URI,
+                    "endpoint": f"https://{address}/message:send",
+                    "trust_bundle": str(issuer),
+                    **pin_fields,
+                }
+            ],
+        )
+        outcome = command("publish-sender", publication, succeeds=succeeds)
+        if succeeds:
+            assert json.loads(outcome.stdout)["revision"] == revision
+        else:
+            assert b"invalid_configuration" in outcome.stderr
+
+    client = PostQuantumAgentChannel(transport, sender_config=sender_config, timeout=8)
+
+    def send(message_id):
+        return asyncio.run(
+            client.send_task(
+                {
+                    "sender": {"agent_did": sender_did},
+                    "recipient": {"agent_did": receiver_did},
+                    "message_id": message_id,
+                    "content": {"goal": "Synthetic certificate rotation"},
+                },
+                "receiver",
+            )
+        )
+
+    def blocked(message_id, *codes):
+        with pytest.raises(ProtectedChannelError) as caught:
+            send(message_id)
+        assert caught.value.code in codes
+
+    def old_socket(address):
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
+        context.set_groups("X25519MLKEM768")
+        context.set_alpn_protocols(["http/1.1"])
+        context.load_verify_locations(cafile=alpha[0])
+        context.load_cert_chain(*old_client)
+        host, port = address.split(":")
+        raw = socket.create_connection((host, int(port)), timeout=5)
+        return context.wrap_socket(raw, server_hostname=host)
+
+    write_receiver(old_server)
+    receive_pins(1, old_client, new_client)
+    initialize_receiver_state(transport, receiver_config)
+    write_sender(old_client, required=False)
+    command("init-sender")
+
+    with running_receiver(transport, receiver_config) as address:
+        publish(1, address, {})
+        with closing(sqlite3.connect(sender_db)) as db, db:
+            db.execute("ALTER TABLE route DROP COLUMN leaf_pins")
+            db.execute("PRAGMA user_version = 1")
+        write_sender(old_client)
+        blocked("unpinned-legacy", "sender_enrollment_unavailable")
+        for invalid in ({}, {"leaf_sha384": []}, {"leaf_sha384": None}, {"leaf_sha384": ["0"]}):
+            publish(2, address, invalid, succeeds=False)
+        publish(2, address, {"leaf_sha384": [pin(new_server)]})
+        blocked("unapproved-server", "handshake_rejected")
+        publish(3, address, {"leaf_sha384": [pin(old_server)]}, issuer=beta[0])
+        blocked("unapproved-issuer", "handshake_rejected")
+        assert not list(sink.iterdir())
+
+        publish(4, address, {"leaf_sha384": [pin(old_server), pin(new_server)]})
+        assert send("overlap-old")["message"]["messageId"] == "reply"
+        write_sender(new_client)
+        assert send("overlap-new")["message"]["messageId"] == "reply"
+
+        with old_socket(address) as connection:
+            body = json.dumps(
+                {
+                    "message": {
+                        "role": "ROLE_USER",
+                        "messageId": "pending-old",
+                        "parts": [{"text": "Must not reach handler"}],
+                        "metadata": {
+                            "nexusSenderDID": sender_did,
+                            "nexusRecipientDID": receiver_did,
+                        },
+                    }
+                }
+            ).encode()
+            connection.sendall(
+                b"POST /message:send HTTP/1.1\r\nHost: localhost\r\nA2A-Version: 1.0\r\n"
+                b"Content-Type: application/a2a+json\r\nExpect: 100-continue\r\n"
+                + f"Content-Length: {len(body)}\r\n\r\n".encode()
+            )
+            with connection.makefile("rb") as ready:
+                assert ready.readline().startswith(b"HTTP/1.1 100 ")
+                assert ready.readline() == b"\r\n"
+            receive_pins(2, new_client)
+            connection.sendall(body)
+            with HTTPResponse(connection) as denied:
+                denied.begin()
+                assert denied.status == 403
+                assert json.loads(denied.read())["code"] == "enrollment_changed"
+
+        write_sender(old_client)
+        blocked("retired-client", "handshake_rejected", "response_rejected")
+        write_sender(new_client)
+        assert send("new-client-only")["message"]["messageId"] == "reply"
+        publish(5, address, {"leaf_sha384": [pin(new_server)]})
+        blocked("retired-server", "handshake_rejected")
+
+    write_receiver(new_server)
+    with running_receiver(transport, receiver_config) as address:
+        publish(6, address, {"leaf_sha384": [pin(new_server)]})
+        assert send("rotated-both")["message"]["messageId"] == "reply"
+
+    assert sorted(call.read_text(encoding="utf-8") for call in sink.iterdir()) == sorted(
+        {"overlap-old", "overlap-new", "new-client-only", "rotated-both"}
+    )

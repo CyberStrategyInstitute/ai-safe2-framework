@@ -30,6 +30,7 @@
     "receiver_enrollment_guide": "POST-QUANTUM-A2A.md#verify-a-local-revocation-cutoff",
     "receiver_state_guide": "POST-QUANTUM-A2A.md#keep-admission-state-across-restarts",
     "receiver_limits_guide": "POST-QUANTUM-A2A.md#limit-capacity-per-sender",
+    "credential_rotation_guide": "POST-QUANTUM-A2A.md#rotate-an-enrolled-workload-certificate",
     "measurement_guide": "POST-QUANTUM-A2A.md#measure-the-protected-transport",
     "windows_loopback_measurements": "transport/benchmarks/windows-loopback-2026-12-03.json",
     "guide": "POST-QUANTUM-A2A.md",

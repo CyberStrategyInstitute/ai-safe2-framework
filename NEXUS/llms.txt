@@ -15,6 +15,7 @@
 - [Protected Delivery Recovery](POST-QUANTUM-A2A.md#recover-an-uncertain-delivery): Check receiver admission and close an unadmitted message ID before a replacement attempt
 - [Sender Capacity Limits](POST-QUANTUM-A2A.md#limit-capacity-per-sender): Connection quotas and durable replay budgets for authenticated senders
 - [Transport measurements](POST-QUANTUM-A2A.md#measure-the-protected-transport): Reproducible TLS size, latency, receiver resource use, and overload evidence
+- [Workload Certificate Rotation](POST-QUANTUM-A2A.md#rotate-an-enrolled-workload-certificate): Approve, overlap, and retire leaf certificates without removing a peer
 
 ## Sovereign Payment Gateway
 

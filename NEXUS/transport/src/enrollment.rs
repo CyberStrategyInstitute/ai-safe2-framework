@@ -19,6 +19,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use super::MAX_IPC_BYTES;
+use super::credentials::LeafPins;
 use super::state::{EnrollmentRevision, ReceiverState, hash_field};
 use super::tls::{load_roots, session_identity, valid_did, valid_workload_uri, workload_uri};
 
@@ -38,6 +39,8 @@ struct PeerEnrollment {
     agent_did: String,
     workload_uri: String,
     trust_bundle: PathBuf,
+    #[serde(default)]
+    leaf_sha384: LeafPins,
 }
 
 #[derive(Clone, Debug)]
@@ -45,6 +48,7 @@ struct EnrolledPeer {
     agent_did: String,
     generation: u64,
     roots: Arc<RootCertStore>,
+    leaf_sha384: LeafPins,
     verifier: Arc<dyn ClientCertVerifier>,
 }
 
@@ -62,6 +66,7 @@ pub(super) struct Enrollments {
     file: PathBuf,
     provider: Arc<CryptoProvider>,
     state: Arc<ReceiverState>,
+    require_leaf_pins: bool,
     active: Mutex<Option<Snapshot>>,
 }
 
@@ -83,6 +88,7 @@ impl Enrollments {
         file: PathBuf,
         provider: Arc<CryptoProvider>,
         state: Arc<ReceiverState>,
+        require_leaf_pins: bool,
     ) -> Result<Self, MembershipError> {
         if !file.is_absolute() {
             return Err(MembershipError::Unavailable);
@@ -91,6 +97,7 @@ impl Enrollments {
             file,
             provider,
             state,
+            require_leaf_pins,
             active: Mutex::new(None),
         };
         enrollments.refresh()?;
@@ -159,6 +166,7 @@ impl Enrollments {
             if !valid_did(&peer.agent_did)
                 || !valid_workload_uri(&peer.workload_uri)
                 || peers.contains_key(&peer.workload_uri)
+                || (self.require_leaf_pins && !peer.leaf_sha384.configured())
             {
                 return Err(MembershipError::Unavailable);
             }
@@ -166,7 +174,9 @@ impl Enrollments {
                 Arc::new(load_roots(&peer.trust_bundle).map_err(|_| MembershipError::Unavailable)?);
             let enrolled = match previous.and_then(|prior| prior.peers.get(&peer.workload_uri)) {
                 Some(prior)
-                    if prior.agent_did == peer.agent_did && prior.roots.roots == roots.roots =>
+                    if prior.agent_did == peer.agent_did
+                        && prior.roots.roots == roots.roots
+                        && prior.leaf_sha384 == peer.leaf_sha384 =>
                 {
                     prior.clone()
                 }
@@ -181,6 +191,7 @@ impl Enrollments {
                         agent_did: peer.agent_did,
                         generation: input.revision,
                         roots,
+                        leaf_sha384: peer.leaf_sha384,
                         verifier,
                     }
                 }
@@ -286,6 +297,9 @@ fn verify_chain(
     now: UnixTime,
 ) -> Result<(), MembershipError> {
     let (leaf, intermediates) = chain.split_first().ok_or(MembershipError::Changed)?;
+    if !peer.leaf_sha384.allows(leaf) {
+        return Err(MembershipError::Changed);
+    }
     peer.verifier
         .verify_client_cert(leaf, intermediates, now)
         .map_err(|_| MembershipError::Changed)?;
@@ -311,6 +325,7 @@ impl ClientCertVerifier for Enrollments {
                 snapshot
                     .peers
                     .get(uri)
+                    .filter(|peer| peer.leaf_sha384.allows(leaf))
                     .map(|peer| peer.verifier.clone())
                     .ok_or(MembershipError::Changed)
             })

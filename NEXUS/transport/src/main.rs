@@ -14,6 +14,7 @@ use std::time::Duration;
 use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
 
+mod credentials;
 mod enrollment;
 mod receive;
 mod sender;
@@ -37,6 +38,8 @@ struct Exchange {
     operation: Operation,
     endpoint: String,
     peer_uri: String,
+    #[serde(default)]
+    leaf_sha384: credentials::LeafPins,
     trust_bundle: Option<PathBuf>,
     local_uri: String,
     certificate_chain: PathBuf,
@@ -231,7 +234,7 @@ async fn exchange(
         .connect(name, socket)
         .await
         .map_err(|_| "handshake_rejected")?;
-    tls::verify_peer(stream.get_ref().1, &request.peer_uri)?;
+    tls::verify_peer(stream.get_ref().1, &request.peer_uri, &request.leaf_sha384)?;
     if !client_auth.selected() {
         return Err("handshake_rejected");
     }

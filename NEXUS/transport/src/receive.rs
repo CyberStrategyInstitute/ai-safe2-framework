@@ -45,6 +45,8 @@ struct Configuration {
     private_key: PathBuf,
     enrollment_file: PathBuf,
     state_db: PathBuf,
+    #[serde(default)]
+    require_leaf_pins: bool,
     #[serde(default = "default_replay_capacity")]
     replay_capacity: u32,
     sender_replay_capacity: Option<u32>,
@@ -138,6 +140,7 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
         &config.private_key,
         config.enrollment_file,
         state.clone(),
+        config.require_leaf_pins,
     )
     .map_err(io::Error::other)?;
     let listener = TcpListener::bind(config.listen).await?;

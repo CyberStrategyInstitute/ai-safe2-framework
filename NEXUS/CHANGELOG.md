@@ -19,6 +19,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   original sender check admission and close an unadmitted message ID to late delivery.
 - [Sender Capacity Limits](POST-QUANTUM-A2A.md#limit-capacity-per-sender) bound concurrent
   connections and retained admission records per authenticated sender DID.
+- [Workload Certificate Rotation](POST-QUANTUM-A2A.md#rotate-an-enrolled-workload-certificate)
+  supports receiver- and sender-enforced leaf certificate approval and retirement.
 
 ## [0.6.0]
 

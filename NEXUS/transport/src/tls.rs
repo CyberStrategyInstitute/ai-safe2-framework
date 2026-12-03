@@ -1,13 +1,16 @@
-use rustls::client::ResolvesClientCert;
+use rustls::client::{
+    ResolvesClientCert, WebPkiServerVerifier,
+    danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier},
+};
 use rustls::crypto::{
     CryptoProvider,
     aws_lc_rs::{default_provider, kx_group::X25519MLKEM768},
 };
-use rustls::pki_types::{CertificateDer, PrivateKeyDer, pem::PemObject};
+use rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName, UnixTime, pem::PemObject};
 use rustls::sign::CertifiedKey;
 use rustls::{
-    ClientConfig, CommonState, HandshakeKind, NamedGroup, ProtocolVersion, RootCertStore,
-    ServerConfig, SignatureScheme,
+    CertificateError, ClientConfig, CommonState, DigitallySignedStruct, Error, HandshakeKind,
+    NamedGroup, ProtocolVersion, RootCertStore, ServerConfig, SignatureScheme,
 };
 use std::path::{Path, PathBuf};
 use std::sync::{
@@ -17,11 +20,60 @@ use std::sync::{
 use x509_parser::{parse_x509_certificate, prelude::GeneralName};
 
 use super::Exchange;
+use super::credentials::LeafPins;
 use super::enrollment::Enrollments;
 use super::state::ReceiverState;
 
 const MLDSA65: &str = "2.16.840.1.101.3.4.3.18";
 const HTTP1: &[u8] = b"http/1.1";
+
+#[derive(Debug)]
+struct EnrolledServer {
+    webpki: Arc<WebPkiServerVerifier>,
+    workload_uri: String,
+    pins: LeafPins,
+}
+
+impl ServerCertVerifier for EnrolledServer {
+    fn verify_server_cert(
+        &self,
+        leaf: &CertificateDer<'_>,
+        intermediates: &[CertificateDer<'_>],
+        server_name: &ServerName<'_>,
+        ocsp_response: &[u8],
+        now: UnixTime,
+    ) -> Result<ServerCertVerified, Error> {
+        if workload_uri(leaf) != Ok(self.workload_uri.as_str()) || !self.pins.allows(leaf) {
+            return Err(Error::InvalidCertificate(
+                CertificateError::ApplicationVerificationFailure,
+            ));
+        }
+        self.webpki
+            .verify_server_cert(leaf, intermediates, server_name, ocsp_response, now)
+    }
+
+    fn verify_tls12_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        signature: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, Error> {
+        self.webpki.verify_tls12_signature(message, cert, signature)
+    }
+
+    fn verify_tls13_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        signature: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, Error> {
+        self.webpki.verify_tls13_signature(message, cert, signature)
+    }
+
+    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
+        self.webpki.supported_verify_schemes()
+    }
+}
 
 #[derive(Debug)]
 pub(super) struct ClientAuth {
@@ -57,6 +109,9 @@ pub(super) fn client_config(
     roots: RootCertStore,
 ) -> Result<(Arc<ClientConfig>, Arc<ClientAuth>), &'static str> {
     let provider = strict_provider()?;
+    let webpki = WebPkiServerVerifier::builder_with_provider(Arc::new(roots), provider.clone())
+        .build()
+        .map_err(|_| "invalid_configuration")?;
     let (chain, key) = load_local_identity(
         &request.certificate_chain,
         &request.private_key,
@@ -65,7 +120,12 @@ pub(super) fn client_config(
     let mut config = ClientConfig::builder_with_provider(provider)
         .with_protocol_versions(&[&rustls::version::TLS13])
         .map_err(|_| "invalid_configuration")?
-        .with_root_certificates(roots)
+        .dangerous()
+        .with_custom_certificate_verifier(Arc::new(EnrolledServer {
+            webpki,
+            workload_uri: request.peer_uri.clone(),
+            pins: request.leaf_sha384.clone(),
+        }))
         .with_client_auth_cert(chain, key)
         .map_err(|_| "invalid_configuration")?;
     config.alpn_protocols = vec![HTTP1.to_vec()];
@@ -151,11 +211,12 @@ pub(super) fn server_config(
     private_key: &Path,
     enrollment_file: PathBuf,
     state: Arc<ReceiverState>,
+    require_leaf_pins: bool,
 ) -> Result<(Arc<ServerConfig>, Arc<Enrollments>), &'static str> {
     let provider = strict_provider()?;
     let (chain, key) = load_local_identity(certificate_chain, private_key, local_uri)?;
     let enrolled = Arc::new(
-        Enrollments::open(enrollment_file, provider.clone(), state)
+        Enrollments::open(enrollment_file, provider.clone(), state, require_leaf_pins)
             .map_err(|_| "enrollment_unavailable")?,
     );
     let mut config = ServerConfig::builder_with_provider(provider)
@@ -194,8 +255,16 @@ pub(super) fn valid_workload_uri(uri: &str) -> bool {
         })
 }
 
-pub(super) fn verify_peer(state: &CommonState, expected_uri: &str) -> Result<(), &'static str> {
+pub(super) fn verify_peer(
+    state: &CommonState,
+    expected_uri: &str,
+    pins: &super::credentials::LeafPins,
+) -> Result<(), &'static str> {
     if session_identity(state)? != expected_uri {
+        return Err("handshake_rejected");
+    }
+    let leaf = peer_leaf(state)?;
+    if !pins.allows(leaf) {
         return Err("handshake_rejected");
     }
     Ok(())
@@ -212,11 +281,14 @@ pub(super) fn session_identity(state: &CommonState) -> Result<&str, &'static str
     {
         return Err("handshake_rejected");
     }
-    let leaf = state
+    workload_uri(peer_leaf(state)?)
+}
+
+fn peer_leaf(state: &CommonState) -> Result<&CertificateDer<'static>, &'static str> {
+    state
         .peer_certificates()
         .and_then(|chain| chain.first())
-        .ok_or("handshake_rejected")?;
-    workload_uri(leaf)
+        .ok_or("handshake_rejected")
 }
 
 fn parse_mldsa_certificate<'a>(

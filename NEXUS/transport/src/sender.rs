@@ -14,11 +14,12 @@ use std::sync::{
 use std::task::{Context as TaskContext, Poll};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 
+use super::credentials::LeafPins;
 use super::state::{create_connection, hash_field, open_connection};
 use super::{Exchange, MAX_IPC_BYTES, Operation, PROFILE, outbound_uri, tls};
 
 const APPLICATION_ID: i32 = 0x4e585053; // NXPS
-const SCHEMA_VERSION: i32 = 1;
+const SCHEMA_VERSION: i32 = 2;
 const MAX_LEASE_SECONDS: u64 = 300;
 const MAX_ROUTES: usize = 1024;
 const MAX_BUNDLE_BYTES: usize = 256 * 1024;
@@ -36,6 +37,8 @@ struct Settings {
     certificate_chain: PathBuf,
     private_key: PathBuf,
     state_db: PathBuf,
+    #[serde(default)]
+    require_leaf_pins: bool,
 }
 
 #[derive(Deserialize)]
@@ -54,12 +57,23 @@ struct PublishedRoute {
     workload_uri: String,
     endpoint: String,
     trust_bundle: PathBuf,
+    #[serde(default)]
+    leaf_sha384: LeafPins,
 }
 
 struct VerifiedRoute {
     definition: PublishedRoute,
     issuer_pem: Vec<u8>,
     fingerprint: [u8; 48],
+}
+
+struct StoredRoute {
+    did: String,
+    peer_uri: String,
+    endpoint: String,
+    issuer_pem: Vec<u8>,
+    generation: Vec<u8>,
+    leaf_pins: Option<Vec<u8>>,
 }
 
 #[derive(Deserialize)]
@@ -110,7 +124,8 @@ pub(super) fn initialize(path: &Path) -> io::Result<()> {
             endpoint TEXT NOT NULL,
             issuer_pem BLOB NOT NULL,
             fingerprint BLOB NOT NULL CHECK(length(fingerprint) = 48),
-            generation BLOB NOT NULL CHECK(length(generation) = 8)
+            generation BLOB NOT NULL CHECK(length(generation) = 8),
+            leaf_pins BLOB
         ) STRICT, WITHOUT ROWID;",
     )
     .map_err(state_error)?;
@@ -134,7 +149,8 @@ pub(super) fn publish(settings_path: &Path, publication_path: &Path) -> io::Resu
     if input.revision == 0 || input.peers.len() > MAX_ROUTES {
         return Err(io::Error::other("invalid_configuration"));
     }
-    let routes = verify_routes(input.peers).map_err(io::Error::other)?;
+    let routes =
+        verify_routes(input.peers, settings.require_leaf_pins).map_err(io::Error::other)?;
     let mut digest = Context::new(&SHA384);
     digest.update(b"nexus-a2a-pq/1 sender enrollment");
     hash_field(&mut digest, &encoded);
@@ -206,6 +222,7 @@ pub(super) fn publish(settings_path: &Path, publication_path: &Path) -> io::Resu
 
 fn verify_routes(
     routes: Vec<PublishedRoute>,
+    require_leaf_pins: bool,
 ) -> Result<HashMap<String, VerifiedRoute>, &'static str> {
     let mut verified = HashMap::new();
     let mut total_bytes = 0;
@@ -214,6 +231,7 @@ fn verify_routes(
             || !tls::valid_did(&definition.agent_did)
             || !tls::valid_workload_uri(&definition.workload_uri)
             || verified.contains_key(&definition.name)
+            || (require_leaf_pins && !definition.leaf_sha384.configured())
         {
             return Err("invalid_configuration");
         }
@@ -235,6 +253,9 @@ fn verify_routes(
             hash_field(&mut digest, field.as_bytes());
         }
         hash_field(&mut digest, &issuer_pem);
+        if let Some(pins) = definition.leaf_sha384.stored() {
+            hash_field(&mut digest, pins);
+        }
         let mut fingerprint = [0; 48];
         fingerprint.copy_from_slice(digest.finish().as_ref());
         verified.insert(
@@ -264,11 +285,12 @@ fn update_routes(
         }
     }
     let mut update = tx.prepare(
-        "INSERT INTO route (name, did, uri, endpoint, issuer_pem, fingerprint, generation)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+        "INSERT INTO route (name, did, uri, endpoint, issuer_pem, fingerprint, generation, leaf_pins)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
          ON CONFLICT(name) DO UPDATE SET did = excluded.did, uri = excluded.uri,
             endpoint = excluded.endpoint, issuer_pem = excluded.issuer_pem,
-            fingerprint = excluded.fingerprint, generation = excluded.generation
+            fingerprint = excluded.fingerprint, generation = excluded.generation,
+            leaf_pins = excluded.leaf_pins
          WHERE route.fingerprint != excluded.fingerprint",
     )?;
     for route in routes.values() {
@@ -281,6 +303,7 @@ fn update_routes(
             route.issuer_pem,
             route.fingerprint.as_slice(),
             revision,
+            definition.leaf_sha384.stored(),
         ])?;
     }
     Ok(())
@@ -301,52 +324,53 @@ pub(super) fn prepare(
     let mut state = open_state(&settings)?;
     let tx = state.transaction().map_err(|_| UNAVAILABLE)?;
     validate_freshness(&tx)?;
-    let (did, peer_uri, endpoint, issuer_pem, generation): (
-        String,
-        String,
-        String,
-        Vec<u8>,
-        Vec<u8>,
-    ) = tx
+    let route = tx
         .query_row(
-            "SELECT did, uri, endpoint, issuer_pem, generation FROM route WHERE name = ?1",
+            "SELECT did, uri, endpoint, issuer_pem, generation, leaf_pins
+             FROM route WHERE name = ?1",
             [&request.peer_name],
             |row| {
-                Ok((
-                    row.get(0)?,
-                    row.get(1)?,
-                    row.get(2)?,
-                    row.get(3)?,
-                    row.get(4)?,
-                ))
+                Ok(StoredRoute {
+                    did: row.get(0)?,
+                    peer_uri: row.get(1)?,
+                    endpoint: row.get(2)?,
+                    issuer_pem: row.get(3)?,
+                    generation: row.get(4)?,
+                    leaf_pins: row.get(5)?,
+                })
             },
         )
         .optional()
         .map_err(|_| UNAVAILABLE)?
         .ok_or(CHANGED)?;
-    if metadata["nexusRecipientDID"].as_str() != Some(did.as_str()) {
+    if metadata["nexusRecipientDID"].as_str() != Some(route.did.as_str()) {
         return Err("recipient_mismatch");
+    }
+    let leaf_sha384 = LeafPins::from_storage(route.leaf_pins).ok_or(UNAVAILABLE)?;
+    if settings.require_leaf_pins && !leaf_sha384.configured() {
+        return Err(UNAVAILABLE);
     }
     tx.commit().map_err(|_| UNAVAILABLE)?;
     let gate = Arc::new(Gate {
         state: Mutex::new(state),
         route: request.peer_name,
-        generation,
+        generation: route.generation,
         bytes_started: AtomicBool::new(false),
         failure: OnceLock::new(),
     });
     let exchange = Exchange {
         profile: request.profile,
         operation: request.operation,
-        endpoint,
-        peer_uri,
+        endpoint: route.endpoint,
+        peer_uri: route.peer_uri,
+        leaf_sha384,
         trust_bundle: None,
         local_uri: settings.local_uri,
         certificate_chain: settings.certificate_chain,
         private_key: settings.private_key,
         body: request.body,
     };
-    Ok((exchange, issuer_pem, gate))
+    Ok((exchange, route.issuer_pem, gate))
 }
 
 fn load_settings(path: &Path) -> Result<Settings, &'static str> {
@@ -366,14 +390,11 @@ fn load_settings(path: &Path) -> Result<Settings, &'static str> {
 }
 
 fn open_state(settings: &Settings) -> Result<Connection, &'static str> {
-    let connection = open_connection(&settings.state_db).map_err(|_| UNAVAILABLE)?;
+    let mut connection = open_connection(&settings.state_db).map_err(|_| UNAVAILABLE)?;
     let application: i32 = connection
         .pragma_query_value(None, "application_id", |row| row.get(0))
         .map_err(|_| UNAVAILABLE)?;
-    let schema: i32 = connection
-        .pragma_query_value(None, "user_version", |row| row.get(0))
-        .map_err(|_| UNAVAILABLE)?;
-    if (application, schema) != (APPLICATION_ID, SCHEMA_VERSION) {
+    if application != APPLICATION_ID {
         return Err(UNAVAILABLE);
     }
     let bound: bool = connection
@@ -386,9 +407,35 @@ fn open_state(settings: &Settings) -> Result<Connection, &'static str> {
     if !bound {
         return Err(UNAVAILABLE);
     }
+    migrate(&mut connection)?;
     Ok(connection)
 }
 
+fn migrate(connection: &mut Connection) -> Result<(), &'static str> {
+    let version = |db: &Connection| -> Result<i32, &'static str> {
+        db.pragma_query_value(None, "user_version", |row| row.get(0))
+            .map_err(|_| UNAVAILABLE)
+    };
+    match version(connection)? {
+        SCHEMA_VERSION => return Ok(()),
+        1 => {}
+        _ => return Err(UNAVAILABLE),
+    }
+    let tx = connection
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(|_| UNAVAILABLE)?;
+    match version(&tx)? {
+        1 => {
+            tx.execute_batch("ALTER TABLE route ADD COLUMN leaf_pins BLOB;")
+                .map_err(|_| UNAVAILABLE)?;
+            tx.pragma_update(None, "user_version", SCHEMA_VERSION)
+                .map_err(|_| UNAVAILABLE)?;
+        }
+        SCHEMA_VERSION => {}
+        _ => return Err(UNAVAILABLE),
+    }
+    tx.commit().map_err(|_| UNAVAILABLE)
+}
 fn validate_freshness(tx: &Connection) -> Result<u64, &'static str> {
     let (applied_at, valid_until): (i64, i64) = tx
         .query_row(
