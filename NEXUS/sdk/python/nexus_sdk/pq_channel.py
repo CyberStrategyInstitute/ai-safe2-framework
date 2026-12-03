@@ -40,6 +40,9 @@ _ERRORS = {
     "response_rejected": "The enrolled peer returned an unsupported or unsuccessful A2A response.",
     "transport_protocol_error": "The local transport returned an invalid or oversized result.",
     "delivery_queue_expired": "The request did not leave the batch queue before its deadline.",
+    "sender_enrollment_unavailable": "Publish a fresh enrollment snapshot for the local sender.",
+    "recipient_enrollment_changed": "The sender's current enrollment does not permit this recipient route.",
+    "sender_enrollment_interrupted": "Enrollment changed after transmission may have begun. Check the original task before retrying.",
 }
 
 _NOT_SENT = {
@@ -49,6 +52,10 @@ _NOT_SENT = {
     "message_too_large",
     "peer_unreachable",
     "transport_unavailable",
+    "sender_enrollment_unavailable",
+    "recipient_enrollment_changed",
+    "sender_mismatch",
+    "recipient_mismatch",
 }
 _PEER_REFUSALS = {"enrollment_mismatch", "receiver_state_unavailable", "replay_capacity_exhausted"}
 
@@ -184,17 +191,27 @@ class PostQuantumAgentChannel:
     def __init__(
         self,
         executable: Path,
-        local: WorkloadCredentials,
-        peers: Mapping[str, EnrolledAgentPeer],
+        local: WorkloadCredentials | None = None,
+        peers: Mapping[str, EnrolledAgentPeer] | None = None,
         *,
+        sender_config: Path | None = None,
         timeout: float = 15.0,
     ):
         _validate_paths(executable)
+        if sender_config is not None:
+            _validate_paths(sender_config)
+            if local is not None or peers is not None:
+                raise ValueError("A sender configuration owns credentials and peer routes")
+        elif local is None or peers is None:
+            raise ValueError(
+                "Provide a sender configuration or explicit static credentials and peers"
+            )
         if not math.isfinite(timeout) or not 0 < timeout <= 120:
             raise ValueError("Timeout must be greater than zero and at most 120 seconds")
         self._executable = executable
         self._local = local
-        self._peers = dict(peers)
+        self._peers = dict(peers) if peers is not None else {}
+        self._sender_config = sender_config
         self._timeout = timeout
 
     async def send_task(self, envelope: dict, peer_name: str) -> dict:
@@ -235,6 +252,9 @@ class PostQuantumAgentChannel:
             except ProtectedChannelError as error:
                 results[name] = replace(result, code=error.code)
                 continue
+            if self._sender_config is not None:
+                recipient = requests[name]["body"]["message"]["metadata"]["nexusRecipientDID"]
+                result = replace(result, recipient_did=recipient)
             if message_id in message_ids:
                 raise ValueError("A batch requires unique message IDs")
             if recipient in recipients:
@@ -285,15 +305,25 @@ class PostQuantumAgentChannel:
 
     def _prepare(self, envelope: dict, peer_name: str) -> dict:
         peer = self._peers.get(peer_name)
-        if peer is None:
+        if self._sender_config is None and peer is None:
             raise ProtectedChannelError("peer_not_enrolled")
         if not isinstance(envelope, Mapping):
             raise ProtectedChannelError("invalid_message")
         sender = envelope.get("sender")
         recipient = envelope.get("recipient")
-        if not isinstance(sender, Mapping) or sender.get("agent_did") != self._local.agent_did:
+        sender_did = sender.get("agent_did") if isinstance(sender, Mapping) else None
+        recipient_did = recipient.get("agent_did") if isinstance(recipient, Mapping) else None
+        if (
+            not isinstance(sender_did, str)
+            or not sender_did
+            or (self._local is not None and sender_did != self._local.agent_did)
+        ):
             raise ProtectedChannelError("sender_mismatch")
-        if not isinstance(recipient, Mapping) or recipient.get("agent_did") != peer.agent_did:
+        if (
+            not isinstance(recipient_did, str)
+            or not recipient_did
+            or (peer is not None and recipient_did != peer.agent_did)
+        ):
             raise ProtectedChannelError("recipient_mismatch")
         message_id = envelope.get("message_id")
         content = envelope.get("content")
@@ -301,7 +331,7 @@ class PostQuantumAgentChannel:
         if not isinstance(message_id, str) or not message_id or not isinstance(goal, str):
             raise ProtectedChannelError("invalid_message")
 
-        metadata = {"nexusSenderDID": self._local.agent_did, "nexusRecipientDID": peer.agent_did}
+        metadata = {"nexusSenderDID": sender_did, "nexusRecipientDID": recipient_did}
         for key, envelope_field in (
             ("nexusThreadId", "thread_id"),
             ("nexusTaskId", "task_id"),
@@ -309,6 +339,16 @@ class PostQuantumAgentChannel:
         ):
             if isinstance(value := envelope.get(envelope_field), str) and value:
                 metadata[key] = value
+        body = {
+            "message": {
+                "messageId": message_id,
+                "role": "ROLE_USER",
+                "parts": [{"text": goal}],
+                "metadata": metadata,
+            },
+        }
+        if self._sender_config is not None:
+            return {"profile": PQ_PROFILE, "peer_name": peer_name, "body": body}
         return {
             "profile": peer.profile,
             "endpoint": peer.endpoint,
@@ -317,14 +357,7 @@ class PostQuantumAgentChannel:
             "local_uri": self._local.workload_uri,
             "certificate_chain": str(self._local.certificate_chain),
             "private_key": str(self._local.private_key),
-            "body": {
-                "message": {
-                    "messageId": message_id,
-                    "role": "ROLE_USER",
-                    "parts": [{"text": goal}],
-                    "metadata": metadata,
-                },
-            },
+            "body": body,
         }
 
     async def _send(self, request: dict) -> dict:
@@ -352,9 +385,11 @@ class PostQuantumAgentChannel:
         encoded = json.dumps(request, ensure_ascii=True, separators=(",", ":")).encode("utf-8")
         if len(encoded) > _MAX_IPC_BYTES:
             raise ProtectedChannelError("message_too_large")
+        arguments = ("send", str(self._sender_config)) if self._sender_config is not None else ()
         try:
             process = await asyncio.create_subprocess_exec(
                 str(self._executable),
+                *arguments,
                 stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.DEVNULL,

@@ -11,7 +11,7 @@ discover the complete implementation from one boundary.
 | --- | --- | --- |
 | Understand what NEXUS protects | [Overview](README.md) | [Threat model](payments/THREAT-MODEL.md) |
 | Install and integrate the SDK | [Python SDK](sdk/python/README.md) | [Examples](examples/) and SDK tests |
-| Try or review post-quantum agent communication | [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md) | [Multi-agent delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents) and [receiver state](POST-QUANTUM-A2A.md#keep-admission-state-across-restarts) |
+| Try or review post-quantum agent communication | [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md) | [Sender enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment), [multi-agent delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents), and [receiver state](POST-QUANTUM-A2A.md#keep-admission-state-across-restarts) |
 | Protect agent-initiated payments | [Payment profile](payments/README.md) | [Gateway](payments/SOVEREIGN-GATEWAY.md) and [controls](payments/CONTROLS.md) |
 | Decide whether a deployment is ready | [Deployment readiness](payments/DEPLOYMENT-READINESS.md) | [Sandbox readiness](payments/SANDBOX-READINESS.md) |
 | Review security or assurance claims | [Security policy](SECURITY.md) | [Threat model](payments/THREAT-MODEL.md) and [Challenge Lab](payments/CHALLENGE-LAB.md) |

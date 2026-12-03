@@ -13,6 +13,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Experimental [Protected Multi-Agent Delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents)
   sends separate requests to enrolled peers and returns a correlated result per route.
+- [Live Sender Enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment) applies
+  operator-approved outbound route changes to queued and open protected exchanges.
 
 ## [0.6.0]
 

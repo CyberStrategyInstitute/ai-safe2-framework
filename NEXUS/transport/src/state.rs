@@ -39,16 +39,7 @@ impl From<rusqlite::Error> for StateError {
 
 impl ReceiverState {
     pub(super) fn initialize(path: &Path, did: &str, uri: &str) -> Result<(), StateError> {
-        let mut options = OpenOptions::new();
-        options.write(true).create_new(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            options.mode(0o600);
-        }
-        options.open(path).map_err(|_| StateError::Unavailable)?;
-
-        let mut connection = open_connection(path)?;
+        let mut connection = create_connection(path)?;
         let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
         tx.execute_batch(
             "CREATE TABLE receiver (
@@ -175,7 +166,19 @@ impl ReceiverState {
     }
 }
 
-fn open_connection(path: &Path) -> Result<Connection, StateError> {
+pub(super) fn create_connection(path: &Path) -> Result<Connection, StateError> {
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    options.open(path).map_err(|_| StateError::Unavailable)?;
+    open_connection(path)
+}
+
+pub(super) fn open_connection(path: &Path) -> Result<Connection, StateError> {
     let connection = Connection::open_with_flags(
         path,
         OpenFlags::SQLITE_OPEN_READ_WRITE

@@ -3,17 +3,20 @@ use hyper::body::{Bytes, Incoming};
 use hyper::header::{ACCEPT, ACCEPT_ENCODING, CONTENT_TYPE, HOST};
 use hyper::{Method, Request, Uri};
 use hyper_util::rt::TokioIo;
+use rustls::RootCertStore;
 use rustls::pki_types::ServerName;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
 use std::io::{self, Read};
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::Duration;
 use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
 
 mod enrollment;
 mod receive;
+mod sender;
 mod state;
 mod tls;
 
@@ -28,7 +31,7 @@ struct Exchange {
     profile: String,
     endpoint: String,
     peer_uri: String,
-    trust_bundle: PathBuf,
+    trust_bundle: Option<PathBuf>,
     local_uri: String,
     certificate_chain: PathBuf,
     private_key: PathBuf,
@@ -47,21 +50,53 @@ async fn main() -> io::Result<()> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     match args.as_slice() {
         [] => send_from_stdin().await,
+        [mode, config] if mode == "send" => send_enrolled(&PathBuf::from(config)).await,
+        [mode, config] if mode == "init-sender" => sender::initialize(&PathBuf::from(config)),
+        [mode, config, snapshot] if mode == "publish-sender" => {
+            sender::publish(&PathBuf::from(config), &PathBuf::from(snapshot))
+        }
         [mode, config] if mode == "serve" => receive::serve(&PathBuf::from(config)).await,
         [mode, config] if mode == "init-state" => receive::init_state(&PathBuf::from(config)),
         _ => Err(io::Error::other(
-            "usage: nexus-pq-transport [serve|init-state /absolute/config.json]",
+            "usage: nexus-pq-transport [serve|init-state|send|init-sender /absolute/config.json] or publish-sender /absolute/config.json /absolute/snapshot.json",
         )),
     }
 }
 
 async fn send_from_stdin() -> io::Result<()> {
-    let result = match read_exchange() {
-        Ok(request) => tokio::time::timeout(Duration::from_secs(120), exchange(request))
-            .await
-            .unwrap_or(Err("transport_timeout")),
+    let result = match read_exchange::<Exchange>() {
+        Ok(request) => static_exchange(request).await,
         Err(code) => Err(code),
     };
+    write_reply(result)
+}
+
+async fn static_exchange(request: Exchange) -> Result<Value, &'static str> {
+    let bundle = request
+        .trust_bundle
+        .as_deref()
+        .ok_or("invalid_configuration")?;
+    let roots = tls::load_roots(bundle)?;
+    timed_exchange(request, roots, None).await
+}
+
+async fn send_enrolled(config: &std::path::Path) -> io::Result<()> {
+    match read_exchange().and_then(|request| sender::prepare(config, request)) {
+        Ok((request, issuer_pem, gate)) => {
+            let result = match tls::roots_from_pem(&issuer_pem) {
+                Ok(roots) => timed_exchange(request, roots, Some(gate.clone())).await,
+                Err(code) => Err(code),
+            };
+            match gate.while_current(|| write_reply(result)) {
+                Ok(written) => written,
+                Err(code) => write_reply(Err(code)),
+            }
+        }
+        Err(code) => write_reply(Err(code)),
+    }
+}
+
+fn write_reply(result: Result<Value, &'static str>) -> io::Result<()> {
     let reply = match result {
         Ok(body) => Reply::Ok {
             profile: PROFILE,
@@ -72,7 +107,7 @@ async fn send_from_stdin() -> io::Result<()> {
     serde_json::to_writer(io::stdout().lock(), &reply).map_err(io::Error::other)
 }
 
-fn read_exchange() -> Result<Exchange, &'static str> {
+fn read_exchange<T: DeserializeOwned>() -> Result<T, &'static str> {
     let mut data = Vec::new();
     io::stdin()
         .lock()
@@ -85,7 +120,21 @@ fn read_exchange() -> Result<Exchange, &'static str> {
     serde_json::from_slice(&data).map_err(|_| "invalid_configuration")
 }
 
-async fn exchange(request: Exchange) -> Result<Value, &'static str> {
+async fn timed_exchange(
+    request: Exchange,
+    roots: RootCertStore,
+    gate: Option<Arc<sender::Gate>>,
+) -> Result<Value, &'static str> {
+    tokio::time::timeout(Duration::from_secs(120), exchange(request, roots, gate))
+        .await
+        .unwrap_or(Err("transport_timeout"))
+}
+
+async fn exchange(
+    request: Exchange,
+    roots: RootCertStore,
+    gate: Option<Arc<sender::Gate>>,
+) -> Result<Value, &'static str> {
     if request.profile != PROFILE || !request.body.is_object() {
         return Err("invalid_configuration");
     }
@@ -93,20 +142,8 @@ async fn exchange(request: Exchange) -> Result<Value, &'static str> {
     if body.len() > MAX_MESSAGE_BYTES {
         return Err("message_too_large");
     }
-    let uri = request
-        .endpoint
-        .parse::<Uri>()
-        .map_err(|_| "invalid_configuration")?;
+    let uri = outbound_uri(&request.endpoint)?;
     let authority = uri.authority().ok_or("invalid_configuration")?;
-    if uri.scheme_str() != Some("https")
-        || authority.as_str().contains('@')
-        || uri.query().is_some()
-        || !request.certificate_chain.is_absolute()
-        || !request.private_key.is_absolute()
-        || !request.trust_bundle.is_absolute()
-    {
-        return Err("invalid_configuration");
-    }
     let host = authority.host();
     let host = host
         .strip_prefix('[')
@@ -114,8 +151,11 @@ async fn exchange(request: Exchange) -> Result<Value, &'static str> {
         .unwrap_or(host);
     let port = authority.port_u16().unwrap_or(443);
     let name = ServerName::try_from(host.to_owned()).map_err(|_| "invalid_configuration")?;
-    let (config, client_auth) = tls::client_config(&request)?;
+    let (config, client_auth) = tls::client_config(&request, roots)?;
     let connector = TlsConnector::from(config);
+    if let Some(gate) = &gate {
+        gate.while_current(|| ())?;
+    }
     let socket = TcpStream::connect((host, port))
         .await
         .map_err(|_| "peer_unreachable")?;
@@ -126,6 +166,9 @@ async fn exchange(request: Exchange) -> Result<Value, &'static str> {
     tls::verify_peer(stream.get_ref().1, &request.peer_uri)?;
     if !client_auth.selected() {
         return Err("handshake_rejected");
+    }
+    if let Some(gate) = &gate {
+        gate.while_current(|| ())?;
     }
 
     let request = Request::builder()
@@ -140,7 +183,7 @@ async fn exchange(request: Exchange) -> Result<Value, &'static str> {
         .map_err(|_| "invalid_configuration")?;
     let (mut sender, connection) = hyper::client::conn::http1::Builder::new()
         .max_buf_size(32 * 1024)
-        .handshake(TokioIo::new(stream))
+        .handshake(TokioIo::new(sender::ProtectedIo::new(stream, gate)))
         .await
         .map_err(|_| "response_rejected")?;
     tokio::spawn(connection);
@@ -164,6 +207,22 @@ async fn exchange(request: Exchange) -> Result<Value, &'static str> {
         return Err("response_rejected");
     }
     Ok(body)
+}
+
+fn outbound_uri(endpoint: &str) -> Result<Uri, &'static str> {
+    let uri = endpoint
+        .parse::<Uri>()
+        .map_err(|_| "invalid_configuration")?;
+    let authority = uri.authority().ok_or("invalid_configuration")?;
+    if uri.scheme_str() != Some("https")
+        || authority.as_str().contains('@')
+        || uri.query().is_some()
+        || endpoint.contains('#')
+        || authority.port_u16() == Some(0)
+    {
+        return Err("invalid_configuration");
+    }
+    Ok(uri)
 }
 
 async fn peer_rejection(response: hyper::Response<Incoming>) -> &'static str {

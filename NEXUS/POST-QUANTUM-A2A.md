@@ -21,28 +21,70 @@ The experimental source client sends an Agent2Agent 1.0 HTTP+JSON `SendMessage` 
 
 1. Install the SDK from the reviewed checkout with `python -m pip install ./NEXUS`.
 2. Build the native transport with `cargo build --locked --release --manifest-path NEXUS/transport/Cargo.toml`. Use the resulting `nexus-pq-transport` binary, or `nexus-pq-transport.exe` on Windows.
-3. Provision a workload certificate chain and protected key for the sender. Add the receiver's exact endpoint, workload URI, DID, and issuer root bundle to the operator's enrollment configuration. Keep separate issuer bundles for separate trust domains.
+3. Provision a workload certificate chain and protected key for the sender. Set up [Live Sender Enrollment](#publish-live-sender-enrollment), including the exact endpoint, workload URI, DID, and issuer root bundle for each recipient.
 
 ```python
 from pathlib import Path
 
 from nexus_sdk.bridges import NEXUSAIBridge
-from nexus_sdk.pq_channel import EnrolledAgentPeer, PostQuantumAgentChannel, WorkloadCredentials
+from nexus_sdk.pq_channel import PostQuantumAgentChannel
 
 async def send(envelope: dict, directory: Path, executable: Path) -> dict:
-    sender = WorkloadCredentials(
-        "did:nexus:sender", "spiffe://local.example/agents/sender",
-        directory / "sender-chain.pem", directory / "sender-key.pem",
-    )
-    receiver = EnrolledAgentPeer(
-        "did:nexus:receiver", "spiffe://peer.example/agents/receiver",
-        "https://peer.example/message:send", directory / "peer-roots.pem",
-    )
-    channel = PostQuantumAgentChannel(executable, sender, {"receiver": receiver})
+    channel = PostQuantumAgentChannel(executable, sender_config=directory / "sender.json")
     return await NEXUSAIBridge().send_protected_task(envelope, "receiver", channel)
 ```
 
-Pass absolute paths and a CAEL envelope whose sender and recipient DIDs match enrollment. `ProtectedChannelError.code` exposes a stable result such as `peer_not_enrolled`, `handshake_rejected`, or `transport_timeout`. A timeout may follow delivery, so resolve task status before retrying. Keep this path independent of any classical route.
+Pass absolute paths and a CAEL envelope whose sender and recipient DIDs match enrollment. `ProtectedChannelError.code` exposes a stable result. A timeout may follow delivery, so resolve task status before retrying. Keep this path independent of any classical route.
+
+### Publish Live Sender Enrollment
+
+**Live Sender Enrollment** uses `init-sender`, `publish-sender`, and `PostQuantumAgentChannel(sender_config=...)`. Create a sender configuration such as `/srv/nexus/sender.json`.
+
+```json
+{
+  "profile": "nexus-a2a-pq/1",
+  "local_did": "did:nexus:sender",
+  "local_uri": "spiffe://local.example/agents/sender",
+  "certificate_chain": "/srv/nexus/tls/sender-chain.pem",
+  "private_key": "/srv/nexus/tls/sender-key.pem",
+  "state_db": "/srv/nexus/sender.sqlite3"
+}
+```
+
+1. Run `nexus-pq-transport init-sender /srv/nexus/sender.json` once on persistent local storage. Use a separate database from the receiver-owned replay store.
+2. Create a snapshot from the operator's recipient list. The example below publishes the initial route in a file with a two-minute lease.
+3. Run `nexus-pq-transport publish-sender /srv/nexus/sender.json /srv/nexus/sender-enrollment.json`. Check the JSON acknowledgement for the sender identity, `status: sender_enrollment_applied`, the target `revision`, and `acknowledged_at_unix`. Renew the lease with a higher revision before it expires.
+
+```python
+import json
+import time
+from pathlib import Path
+
+snapshot = {
+    "revision": 1,
+    "valid_until_unix": int(time.time()) + 120,
+    "peers": [{
+        "name": "receiver",
+        "agent_did": "did:nexus:receiver",
+        "workload_uri": "spiffe://peer.example/agents/receiver",
+        "endpoint": "https://peer.example/message:send",
+        "trust_bundle": "/srv/nexus/tls/peer-roots.pem",
+    }],
+}
+Path("/srv/nexus/sender-enrollment.json").write_text(json.dumps(snapshot), encoding="utf-8")
+```
+
+Remove a route by publishing a higher revision without it. Publish an empty `peers` list to stop all sends from this store. A committed update preserves unchanged routes and breaks earlier connections for a removed or changed route. Re-enrolling the same route requires a new exchange. The native sender checks committed enrollment before dialing, before writing application data, and before releasing a reply to the SDK. The local SQLite transaction orders each guarded I/O operation with publication. Bytes handed off before the cutoff can still arrive. [SQLite rollback-journal locking](https://www.sqlite.org/lockingv3.html)
+
+| SDK code | Operator or caller action |
+| --- | --- |
+| `sender_enrollment_unavailable` | Check the sender database, its lease, and the outcome of the last publication. |
+| `recipient_enrollment_changed` | Check that the named route still maps to the intended peer. |
+| `sender_enrollment_interrupted` | The sender may already have transmitted application data. Check the original operation before retrying. |
+
+The store holds approved peer identities, endpoints, issuer bundles, revisions, and fingerprints. It accepts up to 1,024 routes with leases of at most five minutes and uses the local UTC clock. A rejected publication leaves the last committed enrollment in effect until it expires. Confirm the cutoff separately at every sender that can reach the peer. The SDK and native child use the launching account's permissions. Enforcing revocation against an untrusted caller requires a separately privileged transport that controls its own credentials, configuration, and publication.
+
+The static `WorkloadCredentials` and `EnrolledAgentPeer` setup remains available for compatibility tests. Its routes are fixed by its local caller. Use `sender_config` for live revocation.
 
 ### Send to several enrolled agents
 
@@ -69,7 +111,7 @@ async def send_to_workers(channel, sender_did):
     return await NEXUSAIBridge().send_protected_tasks(deliveries, channel)
 ```
 
-The returned dictionary is keyed by route and preserves the input order. Each result reports the request message ID, enrolled recipient DID when known, and a stable status. The SDK correlates each HTTP response to its own request. A message reply or task ID comes from the peer and is local to that peer's application.
+The returned dictionary is keyed by route and preserves the input order. Each result reports the request message ID, intended recipient DID when known, and a stable status. For live enrollment, the native sender verifies the intended DID against current enrollment before dialing. The SDK correlates each HTTP response to its own request. A message reply or task ID comes from the peer and is local to that peer's application.
 
 | Result | Meaning |
 | --- | --- |
@@ -261,5 +303,7 @@ The native receiver wire test ran two NEXUS senders concurrently under separate 
 The live receiver tests acknowledged a higher revision, refused a removed member on reconnect, blocked an open connection waiting to send its request body, and withheld an in-progress handler's reply. An unaffected peer continued to receive replies. Re-enrollment restored access on a fresh connection while the earlier connection stayed blocked. A missing snapshot, a rolled-back revision, changed bytes under the same revision, and an expired lease prevented delivery. The durable-state wire test races two processes using one local store, restarts the receiver, and checks handler calls for repeated IDs. It also checks rejection of an older revision and a replaced issuer root on restart.
 
 The four-agent wire test uses two separate issuer roots and checks each handler's observed sender, recipient, message ID, and payload. It covers direct fan-out with a nested handoff, fan-in, exchanges in both directions between the domains, partial results after a timeout, duplicate refusal, and live replacement of an enrolled member. This is Windows loopback evidence. Distributed cutoffs, remote task recovery, and deployment-scale measurements remain open.
+
+The separate OpenSSL sender-cutoff test holds connections at handshake and reply boundaries. A withdrawn and re-enrolled route receives no HTTP bytes on its earlier connection. A queued batch send skips the withdrawn route before opening a socket. A reply from a request that reached the peer before the cutoff is withheld from the SDK, and the healthy route continues. This test also checks lease expiry and rejected publication rollback.
 
 The owner approved implementation of the Rustls/AWS-LC transport, bilateral workload identity binding, and multi-agent release criteria on 2026-12-03. The change remains architectural and critical under the repository development policy. Rollback disables the strict route and holds queued protected requests until the previous verified configuration is restored.

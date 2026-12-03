@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+import select
 import socket
 import ssl
 import subprocess
@@ -12,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 from http.client import HTTPResponse
 from pathlib import Path
+from threading import Event
 
 import pytest
 from nexus_sdk.bridges import NEXUSAIBridge
@@ -1055,3 +1057,255 @@ run_protected_handler(handle)
         "thread-1",
         "task-1",
     )
+
+
+def test_live_sender_cutoff_at_an_independent_peer(wire_pki, tmp_path):
+    transport, alpha, beta, issue = wire_pki
+    sender = issue("outbound-sender", _CLIENT_URI, "clientAuth", "21", alpha)
+    primary = issue("outbound-primary", _SERVER_URI, "serverAuth", "22", alpha)
+    unaffected = issue("outbound-unaffected", _PARTNER_URI, "serverAuth", "23", beta)
+    settings = tmp_path / "sender.json"
+    publication = tmp_path / "senders-enrollment.json"
+    settings.write_text(
+        json.dumps(
+            {
+                "profile": "nexus-a2a-pq/1",
+                "local_did": "did:nexus:sender",
+                "local_uri": _CLIENT_URI,
+                "certificate_chain": str(sender[0]),
+                "private_key": str(sender[1]),
+                "state_db": str(tmp_path / "sender.sqlite3"),
+            }
+        ),
+        encoding="utf-8",
+    )
+    channel = PostQuantumAgentChannel(transport, sender_config=settings, timeout=12)
+    recorded = []
+
+    def cli(command, *arguments, succeeds=True):
+        result = subprocess.run(
+            [transport, command, settings, *arguments], capture_output=True, timeout=6
+        )
+        if succeeds:
+            assert result.returncode == 0, result.stderr.decode()
+            return json.loads(result.stdout) if result.stdout else None
+        assert result.returncode != 0 and not result.stdout
+        return result.stderr.decode()
+
+    def publish(revision, routes, *, expires=None):
+        write_enrollment(publication, revision, routes, valid_until=expires)
+        applied = cli("publish-sender", publication)
+        assert applied["status"] == "sender_enrollment_applied"
+        assert applied["sender_did"] == "did:nexus:sender"
+        assert applied["sender_workload_uri"] == _CLIENT_URI
+        assert applied["revision"] == revision
+        assert applied["applied_at_unix"] <= applied["acknowledged_at_unix"]
+
+    def envelope(name, message_id, *, recipient=None):
+        return {
+            "sender": {"agent_did": "did:nexus:sender"},
+            "recipient": {"agent_did": recipient or f"did:nexus:{name}"},
+            "message_id": message_id,
+            "content": {"goal": f"for-{name}"},
+        }
+
+    def send(name, message_id, *, recipient=None):
+        return asyncio.run(channel.send_task(envelope(name, message_id, recipient=recipient), name))
+
+    def refuse(code, action, *args, **kwargs):
+        with pytest.raises(ProtectedChannelError) as error:
+            action(*args, **kwargs)
+        assert error.value.code == code
+
+    def listen():
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        listener.settimeout(8)
+        return listener
+
+    def entry(name, uri, issuer, listener):
+        return {
+            "name": name,
+            "agent_did": f"did:nexus:{name}",
+            "workload_uri": uri,
+            "endpoint": f"https://127.0.0.1:{listener.getsockname()[1]}/message:send",
+            "trust_bundle": str(issuer),
+        }
+
+    def stock_peer(
+        listener,
+        certificate,
+        *,
+        accepted=None,
+        handshake=None,
+        received=None,
+        reply=None,
+        expect_empty=False,
+    ):
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.minimum_version = ctx.maximum_version = ssl.TLSVersion.TLSv1_3
+        ctx.set_groups("X25519MLKEM768")
+        ctx.set_alpn_protocols(["http/1.1"])
+        ctx.load_cert_chain(*certificate)
+        ctx.load_verify_locations(cafile=alpha[0])
+        ctx.verify_mode = ssl.CERT_REQUIRED
+        with listener.accept()[0] as raw:
+            raw.settimeout(6)
+            if accepted:
+                accepted.set()
+            if handshake:
+                assert handshake.wait(6)
+            try:
+                connected = ctx.wrap_socket(raw, server_side=True)
+            except (ConnectionError, ssl.SSLEOFError):
+                if expect_empty:
+                    return None
+                raise
+            with connected as tls:
+                assert tls.group().lower() == "x25519mlkem768"
+                assert tls.getpeercert(True) == ssl.PEM_cert_to_DER_cert(
+                    sender[0].read_text(encoding="ascii")
+                )
+                if expect_empty:
+                    # A withdrawn recipient can complete TLS before seeing the sender close.
+                    try:
+                        assert not tls.recv(1)
+                    except (ConnectionError, ssl.SSLEOFError):
+                        pass
+                    return None
+                with tls.makefile("rb") as request:
+                    line = request.readline()
+                    assert line == b"POST /message:send HTTP/1.1\r\n"
+                    headers = {}
+                    while line := request.readline().strip():
+                        key, value = line.split(b":", 1)
+                        headers[key.lower()] = value.strip()
+                    message = json.loads(request.read(int(headers[b"content-length"])))["message"]
+                recorded.append(
+                    (
+                        message["messageId"],
+                        message["metadata"]["nexusRecipientDID"],
+                        message["parts"][0]["text"],
+                    )
+                )
+                if received:
+                    received.set()
+                if reply:
+                    assert reply.wait(6)
+                body = b'{"message":{"messageId":"wire-reply","parts":[{"text":"private reply"}]}}'
+                try:
+                    tls.sendall(
+                        b"HTTP/1.1 200 OK\r\nContent-Type: application/a2a+json\r\n"
+                        + f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n".encode()
+                        + body
+                    )
+                except ConnectionError:
+                    pass
+                return message["messageId"]
+
+    with (
+        listen() as primary_port,
+        listen() as unaffected_port,
+        ThreadPoolExecutor(max_workers=6) as pool,
+    ):
+        primary_route = entry("primary", _SERVER_URI, alpha[0], primary_port)
+        unaffected_route = entry("unaffected", _PARTNER_URI, beta[0], unaffected_port)
+        refuse("sender_enrollment_unavailable", send, "primary", "missing-state")
+        assert not (tmp_path / "sender.sqlite3").exists()
+        cli("init-sender")
+        assert "sender_enrollment_unavailable" in cli("init-sender", succeeds=False)
+        refuse("sender_enrollment_unavailable", send, "primary", "missing-enrollment")
+        publish(1, [primary_route, unaffected_route])
+        floor_one = publication.read_bytes()
+
+        refused_tcp, unaffected_tcp, resume_tls = Event(), Event(), Event()
+        denied_peer = pool.submit(
+            stock_peer,
+            primary_port,
+            primary,
+            accepted=refused_tcp,
+            handshake=resume_tls,
+            expect_empty=True,
+        )
+        other_peer = pool.submit(
+            stock_peer, unaffected_port, unaffected, accepted=unaffected_tcp, handshake=resume_tls
+        )
+        denied_client = pool.submit(send, "primary", "stale-generation")
+        other_client = pool.submit(send, "unaffected", "unaffected")
+        try:
+            assert refused_tcp.wait(6) and unaffected_tcp.wait(6)
+            publish(2, [unaffected_route])
+            refuse("recipient_enrollment_changed", send, "primary", "while-removed")
+            publish(3, [primary_route, unaffected_route])
+        finally:
+            resume_tls.set()
+
+        refuse("recipient_enrollment_changed", denied_client.result, 8)
+        assert denied_peer.result(timeout=8) is None
+        assert other_client.result(timeout=8)["message"]["messageId"] == "wire-reply"
+        assert other_peer.result(timeout=8) == "unaffected"
+        refuse("recipient_mismatch", send, "primary", "wrong-did", recipient="did:nexus:other")
+
+        admitted, release_reply = Event(), Event()
+        observer = pool.submit(
+            stock_peer, primary_port, primary, received=admitted, reply=release_reply
+        )
+        pending = pool.submit(send, "primary", "before-reply-cutoff")
+        try:
+            assert admitted.wait(6)
+            publish(4, [unaffected_route])
+        finally:
+            release_reply.set()
+        refuse("sender_enrollment_interrupted", pending.result, 8)
+        assert observer.result(timeout=8) == "before-reply-cutoff"
+
+        publication.write_bytes(floor_one)
+        assert "sender_enrollment_unavailable" in cli("publish-sender", publication, succeeds=False)
+        write_enrollment(publication, 4, [primary_route])
+        assert "sender_enrollment_unavailable" in cli("publish-sender", publication, succeeds=False)
+        fresh = pool.submit(stock_peer, unaffected_port, unaffected)
+        assert send("unaffected", "after-rollback")["message"]["messageId"] == "wire-reply"
+        assert fresh.result(timeout=8) == "after-rollback"
+
+        publish(5, [primary_route, unaffected_route])
+        in_flight, release = Event(), Event()
+        admitted_batch = pool.submit(
+            stock_peer, unaffected_port, unaffected, received=in_flight, reply=release
+        )
+        batch = pool.submit(
+            asyncio.run,
+            channel.send_tasks(
+                {
+                    "unaffected": envelope("unaffected", "batch-first"),
+                    "primary": envelope("primary", "batch-queued"),
+                },
+                concurrency=1,
+            ),
+        )
+        try:
+            assert in_flight.wait(6)
+            publish(6, [unaffected_route])
+        finally:
+            release.set()
+        outcomes = batch.result(timeout=8)
+        assert outcomes["unaffected"].status == "reply_received"
+        assert (outcomes["primary"].status, outcomes["primary"].code) == (
+            "not_sent",
+            "recipient_enrollment_changed",
+        )
+        assert admitted_batch.result(timeout=8) == "batch-first"
+        assert not select.select([primary_port], [], [], 0)[0]
+
+        expiry = int(time.time()) + 3
+        publish(7, [unaffected_route], expires=expiry)
+        assert cli("publish-sender", publication)["revision"] == 7
+        time.sleep(max(0, expiry - time.time()) + 0.05)
+        refuse("sender_enrollment_unavailable", send, "unaffected", "expired")
+
+    assert sorted(recorded) == [
+        ("after-rollback", "did:nexus:unaffected", "for-unaffected"),
+        ("batch-first", "did:nexus:unaffected", "for-unaffected"),
+        ("before-reply-cutoff", "did:nexus:primary", "for-primary"),
+        ("unaffected", "did:nexus:unaffected", "for-unaffected"),
+    ]

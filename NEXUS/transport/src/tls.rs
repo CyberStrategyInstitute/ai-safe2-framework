@@ -54,9 +54,9 @@ impl ResolvesClientCert for ClientAuth {
 
 pub(super) fn client_config(
     request: &Exchange,
+    roots: RootCertStore,
 ) -> Result<(Arc<ClientConfig>, Arc<ClientAuth>), &'static str> {
     let provider = strict_provider()?;
-    let roots = load_roots(&request.trust_bundle)?;
     let (chain, key) = load_local_identity(
         &request.certificate_chain,
         &request.private_key,
@@ -97,8 +97,18 @@ pub(super) fn load_roots(path: &Path) -> Result<RootCertStore, &'static str> {
     if !path.is_absolute() {
         return Err("invalid_configuration");
     }
-    let mut roots = RootCertStore::empty();
     let anchors = CertificateDer::pem_file_iter(path).map_err(|_| "invalid_configuration")?;
+    root_store(anchors)
+}
+
+pub(super) fn roots_from_pem(pem: &[u8]) -> Result<RootCertStore, &'static str> {
+    root_store(CertificateDer::pem_slice_iter(pem))
+}
+
+fn root_store(
+    anchors: impl Iterator<Item = Result<CertificateDer<'static>, rustls::pki_types::pem::Error>>,
+) -> Result<RootCertStore, &'static str> {
+    let mut roots = RootCertStore::empty();
     for anchor in anchors {
         let anchor = anchor.map_err(|_| "invalid_configuration")?;
         let parsed = parse_mldsa_certificate(&anchor).map_err(|_| "invalid_configuration")?;
