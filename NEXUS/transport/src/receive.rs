@@ -19,10 +19,11 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio::process::Command;
 use tokio::sync::Semaphore;
-use tokio::time::timeout;
+use tokio::time::{MissedTickBehavior, interval, timeout};
 use tokio_rustls::TlsAcceptor;
 
-use super::tls::{self, AuthenticatedPeer, PeerEnrollment};
+use super::enrollment::{AuthenticatedPeer, Enrollments, MembershipError};
+use super::tls;
 use super::{A2A_MEDIA_TYPE, MAX_IPC_BYTES, MAX_MESSAGE_BYTES, PROFILE, a2a_media_type};
 
 const MAX_CONNECTIONS: usize = 16;
@@ -38,7 +39,7 @@ struct Configuration {
     local_uri: String,
     certificate_chain: PathBuf,
     private_key: PathBuf,
-    peers: Vec<PeerEnrollment>,
+    enrollment_file: PathBuf,
     handler: Handler,
 }
 
@@ -53,6 +54,7 @@ struct Handler {
 struct Receiver {
     local_did: String,
     handler: Handler,
+    enrollments: Arc<Enrollments>,
 }
 
 #[derive(Serialize)]
@@ -62,6 +64,7 @@ struct Admission<'a> {
     workload_uri: &'a str,
     recipient_did: &'a str,
     message_id: &'a str,
+    enrollment_revision: u64,
     body: &'a Value,
 }
 
@@ -71,7 +74,7 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
         &config.local_uri,
         &config.certificate_chain,
         &config.private_key,
-        config.peers,
+        config.enrollment_file,
     )
     .map_err(io::Error::other)?;
     let listener = TcpListener::bind(config.listen).await?;
@@ -91,6 +94,16 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
     let receiver = Arc::new(Receiver {
         local_did: config.local_did,
         handler: config.handler,
+        enrollments,
+    });
+    let publisher = receiver.enrollments.clone();
+    tokio::spawn(async move {
+        let mut ticks = interval(Duration::from_secs(1));
+        ticks.set_missed_tick_behavior(MissedTickBehavior::Skip);
+        loop {
+            ticks.tick().await;
+            let _ = publisher.refresh();
+        }
     });
     let capacity = Arc::new(Semaphore::new(MAX_CONNECTIONS));
     loop {
@@ -110,7 +123,6 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
             continue;
         };
         let acceptor = acceptor.clone();
-        let enrollments = enrollments.clone();
         let receiver = receiver.clone();
         tokio::spawn(async move {
             let _slot = slot;
@@ -118,7 +130,7 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
                 let Ok(stream) = acceptor.accept(socket).await else {
                     return;
                 };
-                let Ok(peer) = enrollments.authenticated_peer(stream.get_ref().1) else {
+                let Ok(peer) = receiver.enrollments.authenticated_peer(stream.get_ref().1) else {
                     return;
                 };
                 let service = service_fn(|request| async {
@@ -230,13 +242,29 @@ impl Receiver {
             workload_uri: &peer.workload_uri,
             recipient_did: &self.local_did,
             message_id,
+            enrollment_revision: self
+                .enrollments
+                .authorize(peer)
+                .map_err(membership_refusal)?,
             body: &body,
         };
         match timeout(HANDLER_TIMEOUT, self.handler.dispatch(admission)).await {
-            Ok(Ok(reply)) => Ok(reply),
+            Ok(Ok(reply)) => {
+                self.enrollments
+                    .authorize(peer)
+                    .map_err(membership_refusal)?;
+                Ok(reply)
+            }
             Ok(Err(_)) => Err((StatusCode::BAD_GATEWAY, "handler_failed")),
             Err(_) => Err((StatusCode::GATEWAY_TIMEOUT, "handler_timeout")),
         }
+    }
+}
+
+fn membership_refusal(error: MembershipError) -> (StatusCode, &'static str) {
+    match error {
+        MembershipError::Changed => (StatusCode::FORBIDDEN, "enrollment_changed"),
+        MembershipError::Unavailable => (StatusCode::SERVICE_UNAVAILABLE, "enrollment_unavailable"),
     }
 }
 

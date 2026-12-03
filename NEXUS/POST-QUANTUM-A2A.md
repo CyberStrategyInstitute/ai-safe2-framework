@@ -58,18 +58,34 @@ Start the **Post-Quantum Receiver** with `nexus-pq-transport serve /absolute/pat
   "local_uri": "spiffe://peer.example/agents/receiver",
   "certificate_chain": "/srv/nexus/tls/receiver-chain.pem",
   "private_key": "/srv/nexus/tls/receiver-key.pem",
-  "peers": [
-    {
-      "agent_did": "did:nexus:sender",
-      "workload_uri": "spiffe://local.example/agents/sender",
-      "trust_bundle": "/srv/nexus/tls/sender-domain-roots.pem"
-    }
-  ],
+  "enrollment_file": "/srv/nexus/enrollment.json",
   "handler": {
     "executable": "/srv/nexus/venv/bin/python",
     "args": ["/srv/nexus/handle_message.py"]
   }
 }
+```
+
+Publish the initial enrollment file before starting the receiver. Move any inline `peers` from an earlier experimental receiver configuration into this file. Write each update to a staging file in the same directory and atomically replace the active file. This example publishes revision 1 with a two-minute lease.
+
+```python
+import json
+import time
+from pathlib import Path
+
+path = Path("/srv/nexus/enrollment.json")
+snapshot = {
+    "revision": 1,
+    "valid_until_unix": int(time.time()) + 120,
+    "peers": [{
+        "agent_did": "did:nexus:sender",
+        "workload_uri": "spiffe://local.example/agents/sender",
+        "trust_bundle": "/srv/nexus/tls/sender-domain-roots.pem",
+    }],
+}
+staged = path.with_suffix(".staging")
+staged.write_text(json.dumps(snapshot), encoding="utf-8")
+staged.replace(path)
 ```
 
 The receiver selects the permitted issuer bundle for the presented workload and verifies the certificate chain before HTTP dispatch. It then checks that the message sender DID matches the authenticated enrollment and that the recipient DID matches the local receiver. It supplies those verified identities to the configured child over its standard input. A Python handler can use this adapter.
@@ -87,7 +103,15 @@ def handle(message: ReceivedProtectedMessage) -> dict:
 run_protected_handler(handle)
 ```
 
-Treat the A2A body as peer-supplied content. Keep authority, action limits, and replay protection at the application or execution gateway. Reserve the child's stdout for its JSON result. The sender and receiver cap wire message bodies at 1 MiB. The receiver launches one child per admitted request, allows 16 concurrent connections, and enforces a 10-second handler deadline and a 20-second connection deadline. These are configured limits. Capacity measurements and distributed cutoff qualification are pending. The receiver loads enrollment at startup. Apply changes by replacing the process under operator control and verify that the old listener and its connections have stopped before treating a changed enrollment as effective.
+Treat the A2A body as peer-supplied content. Keep authority, action limits, and replay protection at the application or execution gateway. Reserve the child's stdout for its JSON result. The sender and receiver cap wire message bodies at 1 MiB. The receiver launches one child per admitted request, allows 16 concurrent connections, and enforces a 10-second handler deadline and a 20-second connection deadline. These are configured limits. `ReceivedProtectedMessage.enrollment_revision` identifies the local enrollment used to dispatch the request.
+
+### Verify a local revocation cutoff
+
+Remove the peer in a higher revision and publish it with a lease of at most five minutes. Advance the revision for lease renewal and any change to issuer bundles or peers. The receiver checks the file at handshake, application dispatch, and reply release. It also refreshes it on a one-second timer while idle. An empty peer list removes all access. Missing, expired, malformed, and rolled-back files cause refusal. Rewriting the contents of an applied revision also causes refusal.
+
+Capture the receiver's stderr in its process log. Look for `enrollment_applied` with the target `revision`, `applied_at_unix`, and `valid_until_unix`. A removed peer's open connection loses dispatch and reply access. Re-enrolling it requires a fresh handshake. The SDK surfaces `enrollment_changed` or `enrollment_unavailable` when the authenticated receiver reports either condition. A denial during handshake surfaces as `handshake_rejected`.
+
+The cutoff is local to the reporting process. Requests already passed to a handler may still have effects, so the execution gateway must check current authority separately. The receiver tracks the highest applied revision in memory. Protect the latest snapshot across restarts and confirm the applied revision at each instance. Durable rollback protection, distributed publishing and capacity measurements remain open.
 
 ## Design decision
 
@@ -168,12 +192,14 @@ On Windows, an isolated Go 1.27.4 loopback probe used a synthetic ML-DSA-65 root
 
 The Rustls/OpenSSL result established stock-build interoperability for a direct Windows loopback exchange. The test used a certificate pin on the Rustls side, a chain check and server DNS verification on the OpenSSL client, and required client certificate verification on the OpenSSL server. [Go signature algorithm source](https://go.dev/src/crypto/tls/common.go)
 
-In a separate Windows loopback comparison, two OpenSSL agents used distinct ML-DSA-65 leaf credentials under one root. Their Rustls receiver used a credential under a second root. After a local test operator removed one member, checking membership at session setup alone released a payload queued before the cutoff, admitted a new frame to the application, and returned a protected reply on that member's open TLS session. Checking at inbound dispatch and outbound release blocked all three paths, denied the removed peer on reconnect before application delivery, and preserved traffic for the other member. The probe used a local in-memory cutoff. SDK enforcement, distributed membership propagation, and recovery from stale or partitioned endpoints remain pending.
+In a separate Windows loopback comparison, two OpenSSL agents used distinct ML-DSA-65 leaf credentials under one root. Their Rustls receiver used a credential under a second root. After a local test operator removed one member, checking membership at session setup alone released a payload queued before the cutoff, admitted a new frame to the application, and returned a protected reply on that member's open TLS session. Checking at inbound dispatch and outbound release blocked all three paths, denied the removed peer on reconnect before application delivery, and preserved traffic for the other member. This probe used a local in-memory cutoff before SDK integration.
 
 A separate workload identity probe ran nine cases with Rustls as client and the same nine with Rustls as server, using stock OpenSSL at the other end. With the roots scoped to the expected workload, Rustls accepted both the original credential and a reissued certificate with a fresh private key for the same URI. It blocked a sibling URI, a certificate with two URI names, a DNS-only certificate, the correct URI from the wrong issuer, a classical leaf under a post-quantum root, and a classical intermediate under a post-quantum root. When the test pooled both roots, the wrong issuer's certificate reached the application in both roles. This probe exercised the URI and root policy on the Rustls side. It used synthetic credentials and tested leaf rotation. Deployment root changes and superseded credential revocation remain to qualify.
 
 The outbound SDK wire test passed on Windows with Python 3.15.2 and OpenSSL 3.5.10 at the receiving endpoint. The receiver observed an A2A 1.0 request over `X25519MLKEM768`, verified the synthetic client certificate, and returned an application reply. The four refusal cases delivered no application request. This evidence covers the outbound SDK path and an independent receiver with synthetic credentials. Distributed revocation and full multi-agent qualification remain open.
 
-The native receiver wire test ran two NEXUS senders concurrently under separate synthetic trust roots and recorded their authenticated identities and distinct message IDs at the Python handler. An independent OpenSSL client also received a reply from the native receiver. Wrong issuer, wrong sender DID, wrong recipient DID, missing client certificate, classical-only key exchange, and TLS 1.2 attempts left the application sink untouched. An oversized outbound message was refused before dialing. These are Windows loopback results. Replay across receiver restarts, distributed enrollment changes, nested delegation and scale qualification remain open.
+The native receiver wire test ran two NEXUS senders concurrently under separate synthetic trust roots and recorded their authenticated identities and distinct message IDs at the Python handler. An independent OpenSSL client also received a reply from the native receiver. Wrong issuer, wrong sender DID, wrong recipient DID, missing client certificate, classical-only key exchange, and TLS 1.2 attempts left the application sink untouched. An oversized outbound message was refused before dialing.
+
+The live receiver tests acknowledged a higher revision, refused a removed member on reconnect, blocked an open connection waiting to send its request body, and withheld an in-progress handler's reply. An unaffected peer continued to receive replies. Re-enrollment restored access on a fresh connection while the earlier connection stayed blocked. A missing snapshot, a rolled-back revision, changed bytes under the same revision, and an expired lease prevented delivery. These are Windows loopback results. Replay across receiver restarts, distributed cutoffs, nested delegation and scale qualification remain open.
 
 The owner approved implementation of the Rustls/AWS-LC transport, bilateral workload identity binding, and multi-agent release criteria on 2026-12-03. The change remains architectural and critical under the repository development policy. Rollback disables the strict route and holds queued protected requests until the previous verified configuration is restored.

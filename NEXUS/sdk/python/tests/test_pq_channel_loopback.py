@@ -7,7 +7,9 @@ import socket
 import ssl
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPResponse
 from pathlib import Path
 
 import pytest
@@ -22,6 +24,21 @@ from nexus_sdk.pq_channel import (
 _SERVER_URI = "spiffe://peer.example/agents/receiver"
 _CLIENT_URI = "spiffe://local.example/agents/sender"
 _PARTNER_URI = "spiffe://partner.example/agents/worker"
+
+
+def write_enrollment(path, revision, peers, *, valid_until=None):
+    snapshot = {
+        "revision": revision,
+        "valid_until_unix": int(time.time()) + 120 if valid_until is None else valid_until,
+        "peers": peers,
+    }
+    staged = path.with_suffix(".writing")
+    staged.write_text(json.dumps(snapshot), encoding="utf-8")
+    staged.replace(path)
+
+
+def enroll(did, uri, root):
+    return {"agent_did": did, "workload_uri": uri, "trust_bundle": str(root)}
 
 
 @pytest.fixture(scope="module")
@@ -263,6 +280,15 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
         encoding="utf-8",
     )
     config = tmp_path / "receiver.json"
+    enrollment = tmp_path / "enrollment.json"
+    write_enrollment(
+        enrollment,
+        1,
+        [
+            enroll("did:nexus:sender", _CLIENT_URI, root),
+            enroll("did:nexus:partner", _PARTNER_URI, partner_root),
+        ],
+    )
     config.write_text(
         json.dumps(
             {
@@ -272,18 +298,7 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
                 "local_uri": _SERVER_URI,
                 "certificate_chain": str(receiver[0]),
                 "private_key": str(receiver[1]),
-                "peers": [
-                    {
-                        "agent_did": "did:nexus:sender",
-                        "workload_uri": _CLIENT_URI,
-                        "trust_bundle": str(root),
-                    },
-                    {
-                        "agent_did": "did:nexus:partner",
-                        "workload_uri": _PARTNER_URI,
-                        "trust_bundle": str(partner_root),
-                    },
-                ],
+                "enrollment_file": str(enrollment),
                 "handler": {"executable": sys.executable, "args": [str(handler), str(sink)]},
             }
         ),
@@ -402,10 +417,237 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
             else:
                 try:
                     reply = request()
-                except (ssl.SSLError, ConnectionResetError):
+                except (ssl.SSLError, ConnectionError):
                     reply = b""
                 assert not reply
             assert not sink.exists()
         finally:
+            server.terminate()
+            server.communicate(timeout=5)
+
+
+@pytest.mark.parametrize("readmit", [False, True])
+def test_native_receiver_applies_enrollment_cutoff_at_dispatch_and_release(
+    tls_fixture, tmp_path, readmit
+):
+    transport, root, sender, receiver, partner_root, partner, _ = tls_fixture
+    enrollment, config = tmp_path / "enrollment.json", tmp_path / "receiver.json"
+    handler, sink, release = tmp_path / "handler.py", tmp_path / "calls.jsonl", tmp_path / "release"
+    sender_record = enroll("did:nexus:sender", _CLIENT_URI, root)
+    partner_record = enroll("did:nexus:partner", _PARTNER_URI, partner_root)
+    write_enrollment(enrollment, 1, [sender_record, partner_record])
+    original = enrollment.read_bytes()
+    handler.write_text(
+        "import json, sys, time\n"
+        "from pathlib import Path\n"
+        "from nexus_sdk.pq_channel import run_protected_handler\n"
+        "def handle(envelope):\n"
+        "    with Path(sys.argv[1]).open('a', encoding='utf-8') as calls:\n"
+        "        print(json.dumps([envelope.message_id, envelope.enrollment_revision]), file=calls)\n"
+        "    if envelope.message_id == 'held':\n"
+        "        deadline = time.monotonic() + 7\n"
+        "        while not Path(sys.argv[2]).exists() and time.monotonic() < deadline:\n"
+        "            time.sleep(0.02)\n"
+        "    return {'message': {'messageId': envelope.message_id + '-reply'}}\n"
+        "run_protected_handler(handle)\n",
+        encoding="utf-8",
+    )
+    config.write_text(
+        json.dumps(
+            {
+                "profile": "nexus-a2a-pq/1",
+                "listen": "127.0.0.1:0",
+                "local_did": "did:nexus:receiver",
+                "local_uri": _SERVER_URI,
+                "certificate_chain": str(receiver[0]),
+                "private_key": str(receiver[1]),
+                "enrollment_file": str(enrollment),
+                "handler": {
+                    "executable": sys.executable,
+                    "args": [str(handler), str(sink), str(release)],
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    def context_for(creds):
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
+        context.set_groups("X25519MLKEM768")
+        context.set_alpn_protocols(["http/1.1"])
+        context.load_verify_locations(cafile=root)
+        context.load_cert_chain(*creds)
+        return context
+
+    def request_bytes(identity, message_id):
+        body = json.dumps(
+            {
+                "message": {
+                    "role": "ROLE_AGENT",
+                    "messageId": message_id,
+                    "parts": [{"text": "Synthetic request"}],
+                    "metadata": {
+                        "nexusSenderDID": identity,
+                        "nexusRecipientDID": "did:nexus:receiver",
+                    },
+                }
+            }
+        ).encode()
+        headers = (
+            b"POST /message:send HTTP/1.1\r\nHost: localhost\r\n"
+            b"A2A-Version: 1.0\r\nContent-Type: application/a2a+json\r\n"
+            + f"Content-Length: {len(body)}\r\n".encode()
+        )
+        return headers, body
+
+    def send(connection, identity, message_id):
+        headers, body = request_bytes(identity, message_id)
+        connection.sendall(headers + b"\r\n" + body)
+        return read_reply(connection)
+
+    def read_reply(connection):
+        with HTTPResponse(connection) as response:
+            response.begin()
+            return response.status, response.read()
+
+    with (
+        subprocess.Popen(
+            [transport, "serve", config],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        ) as server,
+        ThreadPoolExecutor(max_workers=2) as pool,
+    ):
+        try:
+            line = pool.submit(server.stdout.readline).result(timeout=8)
+            assert line, "receiver did not accept its enrollment configuration"
+            readiness = json.loads(line)
+            assert readiness["status"] == "listening"
+            host, port = readiness["address"].split(":")
+
+            def expect_applied(revision):
+                record = json.loads(pool.submit(server.stderr.readline).result(timeout=4))
+                assert record["status"] == "enrollment_applied"
+                assert record["revision"] == revision
+                assert record["applied_at_unix"] < record["valid_until_unix"]
+
+            def connect(context):
+                raw = socket.create_connection((host, int(port)), timeout=5)
+                return context.wrap_socket(raw, server_hostname=host)
+
+            def request(context, identity, message_id):
+                with connect(context) as connection:
+                    return send(connection, identity, message_id)
+
+            def denied_connection(context, identity, message_id):
+                try:
+                    return request(context, identity, message_id)
+                except (ssl.SSLError, ConnectionError):
+                    return None
+
+            def start_sdk_task():
+                channel = PostQuantumAgentChannel(
+                    transport,
+                    WorkloadCredentials("did:nexus:sender", _CLIENT_URI, *sender),
+                    {
+                        "receiver": EnrolledAgentPeer(
+                            "did:nexus:receiver",
+                            _SERVER_URI,
+                            f"https://{host}:{port}/message:send",
+                            root,
+                        )
+                    },
+                    timeout=8,
+                )
+                return asyncio.run(
+                    channel.send_task(
+                        {
+                            "sender": {"agent_did": "did:nexus:sender"},
+                            "recipient": {"agent_did": "did:nexus:receiver"},
+                            "message_id": "held",
+                            "content": {"goal": "Synthetic request"},
+                        },
+                        "receiver",
+                    )
+                )
+
+            expect_applied(1)
+            sender_context, partner_context = context_for(sender), context_for(partner)
+            with connect(sender_context) as idle:
+                headers, body = request_bytes("did:nexus:sender", "late")
+                idle.sendall(headers + b"Expect: 100-continue\r\n\r\n")
+                with idle.makefile("rb") as response:
+                    assert response.readline().startswith(b"HTTP/1.1 100 ")
+                    assert response.readline() == b"\r\n"
+                pending = pool.submit(start_sdk_task)
+                deadline = time.monotonic() + 4
+                while (
+                    not sink.exists() or not sink.stat().st_size
+                ) and time.monotonic() < deadline:
+                    time.sleep(0.02)
+                assert json.loads(sink.read_text().splitlines()[0]) == ["held", 1]
+
+                write_enrollment(enrollment, 2, [partner_record])
+                expect_applied(2)
+                if not readmit:
+                    idle.sendall(body)
+                    status, reply = read_reply(idle)
+                    assert status == 403 and json.loads(reply)["code"] == "enrollment_changed"
+                assert request(partner_context, "did:nexus:partner", "partner") == (
+                    200,
+                    b'{"message":{"messageId":"partner-reply"}}',
+                )
+                assert not denied_connection(sender_context, "did:nexus:sender", "reconnect")
+                expected_calls = [["held", 1], ["partner", 2]]
+                current_revision = 2
+                if readmit:
+                    current_revision = 3
+                    write_enrollment(enrollment, current_revision, [sender_record, partner_record])
+                    expect_applied(3)
+                    assert request(sender_context, "did:nexus:sender", "readmitted") == (
+                        200,
+                        b'{"message":{"messageId":"readmitted-reply"}}',
+                    )
+                    expected_calls.append(["readmitted", 3])
+                    idle.sendall(body)
+                    status, reply = read_reply(idle)
+                    assert status == 403 and json.loads(reply)["code"] == "enrollment_changed"
+                release.touch()
+                with pytest.raises(ProtectedChannelError) as refusal:
+                    pending.result(timeout=6)
+                assert refusal.value.code == "enrollment_changed"
+
+            write_enrollment(enrollment, current_revision, [sender_record])
+            assert not denied_connection(sender_context, "did:nexus:sender", "same-revision-change")
+            staged = enrollment.with_suffix(".restoring")
+            staged.write_bytes(original)
+            staged.replace(enrollment)
+            assert not denied_connection(partner_context, "did:nexus:partner", "rollback")
+            write_enrollment(
+                enrollment, current_revision + 1, [partner_record], valid_until=int(time.time()) - 1
+            )
+            assert not denied_connection(partner_context, "did:nexus:partner", "expired")
+            enrollment.unlink()
+            assert not denied_connection(partner_context, "did:nexus:partner", "missing")
+            write_enrollment(enrollment, current_revision + 2, [partner_record])
+            assert request(partner_context, "did:nexus:partner", "restored") == (
+                200,
+                b'{"message":{"messageId":"restored-reply"}}',
+            )
+            expected_calls.append(["restored", current_revision + 2])
+            expect_applied(current_revision + 2)
+            if not readmit:
+                expiry = int(time.time()) + 3
+                write_enrollment(
+                    enrollment, current_revision + 3, [partner_record], valid_until=expiry
+                )
+                expect_applied(current_revision + 3)
+                time.sleep(max(0, expiry - time.time()) + 0.05)
+                assert not denied_connection(partner_context, "did:nexus:partner", "lease-ended")
+            assert [json.loads(line) for line in sink.read_text().splitlines()] == expected_calls
+        finally:
+            release.touch()
             server.terminate()
             server.communicate(timeout=5)

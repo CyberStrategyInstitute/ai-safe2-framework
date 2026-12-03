@@ -24,6 +24,7 @@
     "profile_id": "nexus-a2a-pq/1",
     "published_sdk_support": false,
     "source_modes": ["outbound-send-message", "inbound-send-message"],
+    "receiver_enrollment_guide": "POST-QUANTUM-A2A.md#verify-a-local-revocation-cutoff",
     "guide": "POST-QUANTUM-A2A.md",
     "sdk_module": "nexus_sdk.pq_channel",
     "native_transport": "transport/Cargo.toml"

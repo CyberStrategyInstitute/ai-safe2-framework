@@ -25,6 +25,9 @@ _ERRORS = {
     "transport_unavailable": "Check that the configured transport executable is installed.",
     "transport_timeout": "The protected exchange timed out. Resolve task status before retrying.",
     "handshake_rejected": "The peer did not establish the required hybrid TLS and workload identity.",
+    "enrollment_changed": "The receiving endpoint reported that the peer no longer qualified under its current enrollment.",
+    "enrollment_mismatch": "The receiving endpoint rejected the message identities against its enrollment.",
+    "enrollment_unavailable": "The receiving endpoint could not establish fresh enrollment.",
     "peer_unreachable": "The enrolled HTTPS endpoint could not be reached.",
     "response_rejected": "The enrolled peer returned an unsupported or unsuccessful A2A response.",
     "transport_protocol_error": "The local transport returned an invalid or oversized result.",
@@ -47,6 +50,7 @@ class ReceivedProtectedMessage:
     workload_uri: str
     recipient_did: str
     message_id: str
+    enrollment_revision: int
     body: dict
 
 
@@ -65,11 +69,14 @@ def run_protected_handler(handler: Callable[[ReceivedProtectedMessage], dict]) -
     identities = {field: envelope.get(field) for field in fields}
     if any(not isinstance(value, str) or not value for value in identities.values()):
         raise ProtectedChannelError("invalid_message")
+    revision = envelope.get("enrollment_revision")
+    if type(revision) is not int or revision < 1:
+        raise ProtectedChannelError("invalid_message")
     body = envelope.get("body")
     if not isinstance(body, dict):
         raise ProtectedChannelError("invalid_message")
 
-    reply = handler(ReceivedProtectedMessage(**identities, body=body))
+    reply = handler(ReceivedProtectedMessage(**identities, enrollment_revision=revision, body=body))
     if not isinstance(reply, dict):
         raise ProtectedChannelError("response_rejected")
     result = json.dumps(reply, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode(

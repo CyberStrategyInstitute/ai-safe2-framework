@@ -1,5 +1,5 @@
 use http_body_util::{BodyExt, Full, Limited};
-use hyper::body::Bytes;
+use hyper::body::{Bytes, Incoming};
 use hyper::header::{ACCEPT, ACCEPT_ENCODING, CONTENT_TYPE, HOST};
 use hyper::{Method, Request, Uri};
 use hyper_util::rt::TokioIo;
@@ -12,6 +12,7 @@ use std::time::Duration;
 use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
 
+mod enrollment;
 mod receive;
 mod tls;
 
@@ -145,7 +146,10 @@ async fn exchange(request: Exchange) -> Result<Value, &'static str> {
         .send_request(request)
         .await
         .map_err(|_| "response_rejected")?;
-    if !response.status().is_success() || !a2a_media_type(response.headers()) {
+    if !response.status().is_success() {
+        return Err(peer_rejection(response).await);
+    }
+    if !a2a_media_type(response.headers()) {
         return Err("response_rejected");
     }
     let bytes = Limited::new(response.into_body(), MAX_MESSAGE_BYTES)
@@ -158,6 +162,29 @@ async fn exchange(request: Exchange) -> Result<Value, &'static str> {
         return Err("response_rejected");
     }
     Ok(body)
+}
+
+async fn peer_rejection(response: hyper::Response<Incoming>) -> &'static str {
+    let status = response.status().as_u16();
+    let mime = response
+        .headers()
+        .get(CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok());
+    if !matches!(status, 403 | 503) || mime != Some("application/problem+json") {
+        return "response_rejected";
+    }
+    let Ok(body) = Limited::new(response.into_body(), 4096).collect().await else {
+        return "response_rejected";
+    };
+    let Ok(problem) = serde_json::from_slice::<Value>(&body.to_bytes()) else {
+        return "response_rejected";
+    };
+    match (status, problem["code"].as_str()) {
+        (403, Some("enrollment_changed")) => "enrollment_changed",
+        (403, Some("enrollment_mismatch")) => "enrollment_mismatch",
+        (503, Some("enrollment_unavailable")) => "enrollment_unavailable",
+        _ => "response_rejected",
+    }
 }
 
 fn a2a_media_type(headers: &hyper::HeaderMap) -> bool {

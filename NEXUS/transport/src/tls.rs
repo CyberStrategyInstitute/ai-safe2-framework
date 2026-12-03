@@ -1,21 +1,14 @@
-use rustls::client::{ResolvesClientCert, danger::HandshakeSignatureValid};
+use rustls::client::ResolvesClientCert;
 use rustls::crypto::{
-    CryptoProvider, WebPkiSupportedAlgorithms,
+    CryptoProvider,
     aws_lc_rs::{default_provider, kx_group::X25519MLKEM768},
-    verify_tls13_signature,
 };
-use rustls::pki_types::{CertificateDer, PrivateKeyDer, UnixTime, pem::PemObject};
-use rustls::server::{
-    WebPkiClientVerifier,
-    danger::{ClientCertVerified, ClientCertVerifier},
-};
+use rustls::pki_types::{CertificateDer, PrivateKeyDer, pem::PemObject};
 use rustls::sign::CertifiedKey;
 use rustls::{
-    CertificateError, ClientConfig, CommonState, DigitallySignedStruct, DistinguishedName, Error,
-    HandshakeKind, NamedGroup, ProtocolVersion, RootCertStore, ServerConfig, SignatureScheme,
+    ClientConfig, CommonState, HandshakeKind, NamedGroup, ProtocolVersion, RootCertStore,
+    ServerConfig, SignatureScheme,
 };
-use serde::Deserialize;
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{
     Arc,
@@ -24,6 +17,7 @@ use std::sync::{
 use x509_parser::{parse_x509_certificate, prelude::GeneralName};
 
 use super::Exchange;
+use super::enrollment::Enrollments;
 
 const MLDSA65: &str = "2.16.840.1.101.3.4.3.18";
 const HTTP1: &[u8] = b"http/1.1";
@@ -98,7 +92,7 @@ fn strict_provider() -> Result<Arc<CryptoProvider>, &'static str> {
     Ok(Arc::new(provider))
 }
 
-fn load_roots(path: &Path) -> Result<RootCertStore, &'static str> {
+pub(super) fn load_roots(path: &Path) -> Result<RootCertStore, &'static str> {
     if !path.is_absolute() {
         return Err("invalid_configuration");
     }
@@ -140,125 +134,18 @@ fn load_local_identity(
     Ok((chain, key))
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(super) struct PeerEnrollment {
-    pub agent_did: String,
-    pub workload_uri: String,
-    pub trust_bundle: PathBuf,
-}
-
-#[derive(Debug)]
-struct EnrolledPeer {
-    agent_did: String,
-    verifier: Arc<dyn ClientCertVerifier>,
-}
-
-#[derive(Debug)]
-pub(super) struct EnrolledClients {
-    peers: HashMap<String, EnrolledPeer>,
-    algorithms: WebPkiSupportedAlgorithms,
-}
-
-pub(super) struct AuthenticatedPeer {
-    pub agent_did: String,
-    pub workload_uri: String,
-}
-
-impl EnrolledClients {
-    pub(super) fn authenticated_peer(
-        &self,
-        state: &CommonState,
-    ) -> Result<AuthenticatedPeer, &'static str> {
-        let uri = session_identity(state)?;
-        let peer = self.peers.get(uri).ok_or("handshake_rejected")?;
-        Ok(AuthenticatedPeer {
-            agent_did: peer.agent_did.clone(),
-            workload_uri: uri.to_owned(),
-        })
-    }
-}
-
-impl ClientCertVerifier for EnrolledClients {
-    fn root_hint_subjects(&self) -> &[DistinguishedName] {
-        &[]
-    }
-
-    fn verify_client_cert(
-        &self,
-        leaf: &CertificateDer<'_>,
-        intermediates: &[CertificateDer<'_>],
-        now: UnixTime,
-    ) -> Result<ClientCertVerified, Error> {
-        let uri = workload_uri(leaf)
-            .map_err(|_| Error::InvalidCertificate(CertificateError::BadEncoding))?;
-        let peer = self
-            .peers
-            .get(uri)
-            .ok_or(Error::InvalidCertificate(CertificateError::UnknownIssuer))?;
-        peer.verifier.verify_client_cert(leaf, intermediates, now)
-    }
-
-    fn verify_tls12_signature(
-        &self,
-        _: &[u8],
-        _: &CertificateDer<'_>,
-        _: &DigitallySignedStruct,
-    ) -> Result<HandshakeSignatureValid, Error> {
-        Err(Error::General(
-            "TLS version is outside the protected profile".into(),
-        ))
-    }
-
-    fn verify_tls13_signature(
-        &self,
-        message: &[u8],
-        cert: &CertificateDer<'_>,
-        signature: &DigitallySignedStruct,
-    ) -> Result<HandshakeSignatureValid, Error> {
-        verify_tls13_signature(message, cert, signature, &self.algorithms)
-    }
-
-    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
-        self.algorithms.supported_schemes()
-    }
-}
-
 pub(super) fn server_config(
     local_uri: &str,
     certificate_chain: &Path,
     private_key: &Path,
-    enrollments: Vec<PeerEnrollment>,
-) -> Result<(Arc<ServerConfig>, Arc<EnrolledClients>), &'static str> {
-    if enrollments.is_empty() {
-        return Err("invalid_configuration");
-    }
+    enrollment_file: PathBuf,
+) -> Result<(Arc<ServerConfig>, Arc<Enrollments>), &'static str> {
     let provider = strict_provider()?;
-    let mut peers = HashMap::new();
-    for peer in enrollments {
-        if !valid_did(&peer.agent_did)
-            || !valid_workload_uri(&peer.workload_uri)
-            || peers.contains_key(&peer.workload_uri)
-        {
-            return Err("invalid_configuration");
-        }
-        let roots = Arc::new(load_roots(&peer.trust_bundle)?);
-        let verifier = WebPkiClientVerifier::builder_with_provider(roots, provider.clone())
-            .build()
-            .map_err(|_| "invalid_configuration")?;
-        peers.insert(
-            peer.workload_uri,
-            EnrolledPeer {
-                agent_did: peer.agent_did,
-                verifier,
-            },
-        );
-    }
-    let enrolled = Arc::new(EnrolledClients {
-        peers,
-        algorithms: provider.signature_verification_algorithms,
-    });
     let (chain, key) = load_local_identity(certificate_chain, private_key, local_uri)?;
+    let enrolled = Arc::new(
+        Enrollments::open(enrollment_file, provider.clone())
+            .map_err(|_| "enrollment_unavailable")?,
+    );
     let mut config = ServerConfig::builder_with_provider(provider)
         .with_protocol_versions(&[&rustls::version::TLS13])
         .map_err(|_| "invalid_configuration")?
@@ -276,7 +163,7 @@ pub(super) fn valid_did(value: &str) -> bool {
     value.starts_with("did:") && value.len() > 4 && !value.chars().any(char::is_whitespace)
 }
 
-fn valid_workload_uri(uri: &str) -> bool {
+pub(super) fn valid_workload_uri(uri: &str) -> bool {
     // SPIFFE workload IDs use a nonempty lower-case trust domain and a non-root path.
     uri.strip_prefix("spiffe://")
         .and_then(|value| value.split_once('/'))
@@ -302,7 +189,7 @@ pub(super) fn verify_peer(state: &CommonState, expected_uri: &str) -> Result<(),
     Ok(())
 }
 
-fn session_identity(state: &CommonState) -> Result<&str, &'static str> {
+pub(super) fn session_identity(state: &CommonState) -> Result<&str, &'static str> {
     if state.protocol_version() != Some(ProtocolVersion::TLSv1_3)
         || state
             .negotiated_key_exchange_group()
@@ -330,7 +217,7 @@ fn parse_mldsa_certificate<'a>(
     Ok(cert)
 }
 
-fn workload_uri<'a>(der: &'a CertificateDer<'_>) -> Result<&'a str, &'static str> {
+pub(super) fn workload_uri<'a>(der: &'a CertificateDer<'_>) -> Result<&'a str, &'static str> {
     let cert = parse_mldsa_certificate(der)?;
     if cert.is_ca() {
         return Err("handshake_rejected");
