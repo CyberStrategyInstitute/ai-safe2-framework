@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -172,7 +171,17 @@ def test_local_gate_scripts_match_documented_strict_type_boundary():
     config = json.loads((ROOT / "local-gate.json").read_text(encoding="utf-8"))
     type_check = next(check for check in config["checks"] if check["id"] == "discovery-types")
     assert type_check["required"] is True
-    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py", "validate_agent_handoff.py", "attach_evidence.py", "evaluate_adversarial_assurance.py", "validate_documentation_ownership.py", "evaluate_release_qualification.py"):
+    for script in (
+        "measure_repository_baseline.py",
+        "discover_project.py",
+        "run_local_gate.py",
+        "validate_agent_handoff.py",
+        "attach_evidence.py",
+        "map_ci_receipt_to_evidence.py",
+        "evaluate_adversarial_assurance.py",
+        "validate_documentation_ownership.py",
+        "evaluate_release_qualification.py",
+    ):
         assert f"scripts/{script}" in type_check["command"]
 
 
@@ -577,7 +586,7 @@ def test_game_profile_contains_authority_and_economy_lenses():
 def test_profile_catalog_does_not_present_unqualified_profiles_as_bundled():
     catalog = json.loads((ROOT / "profiles" / "catalog.json").read_text(encoding="utf-8"))
     bundled = [item["profile_id"] for item in catalog["profiles"] if item["availability"] == "bundled_preview"]
-    assert bundled == ["game"]
+    assert bundled == ["game", "skill-onboarding"]
     assert all(item["path"] is None for item in catalog["profiles"] if item["availability"] == "planned")
 
     schema = json.loads((ROOT / "schemas" / "product-profile-v1.schema.json").read_text(encoding="utf-8"))
@@ -585,6 +594,25 @@ def test_profile_catalog_does_not_present_unqualified_profiles_as_bundled():
         (ROOT / "repository-template" / ".ai-safe2" / "profiles" / "game.json").read_text(encoding="utf-8")
     )
     Draft202012Validator(schema).validate(template_profile)
+
+    skill_profile = json.loads(
+        (ROOT / "repository-template" / ".ai-safe2" / "profiles" / "skill-onboarding.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    Draft202012Validator(schema).validate(skill_profile)
+
+
+def test_skill_onboarding_change_routing():
+    module = load_script("classify_change.py")
+    profile = json.loads((ROOT / "profiles" / "skill-onboarding.json").read_text(encoding="utf-8"))
+    schema = json.loads((ROOT / "schemas" / "product-profile-v1.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema).validate(profile)
+    assert module.classify(["docs/guide.md"], profile)["route"] == "standard"
+    assert module.classify(["tests/test_local_engine.py"], profile)["route"] == "enhanced"
+    assert module.classify(["src/skill_onboarding/engine.py"], profile)["route"] == "critical"
+    assert module.classify(["service/src/mcp.ts"], profile)["route"] == "critical"
+    assert module.classify(["packages/openai/plugin.template.json"], profile)["route"] == "critical"
 
 
 def test_required_provider_failure_cannot_be_pass():
@@ -626,14 +654,20 @@ def test_terminal_decision_requires_human_record():
 def test_evidence_evaluator_is_revision_bound_and_cannot_authorize():
     module = load_script("evaluate_decision.py")
     record = decision_record()
+    record["risks"] = [{"status": "unknown", "reason": "Evidence has not been attached."}]
     record["evidence"] = [
         {"evidence_id": "e1", "capability": "targeted-validation", "status": "produced", "subject_revision": "abc123", "producer": "pytest"},
         {"evidence_id": "e2", "capability": "semantic-review", "status": "produced", "subject_revision": "old-revision", "producer": "reviewer"},
     ]
-    assert module.evaluate(record)["outcome"] == "hold"
+    evaluated = module.evaluate(record)
+    assert evaluated["outcome"] == "hold"
+    assert evaluated["risks"] == [
+        {"status": "unknown", "reason": "Missing produced evidence: semantic-review"}
+    ]
     record["evidence"][1]["subject_revision"] = "abc123"
     evaluated = module.evaluate(record)
     assert evaluated["outcome"] == "ready_for_human_decision"
+    assert evaluated["risks"] == []
     assert evaluated["human_authority"]["decision_owner"] is None
 
 
@@ -706,6 +740,32 @@ def test_required_decision_tools_match_template():
             encoding="utf-8"
         )
     )
+
+
+def test_starter_contract_workflow_checks_out_recorded_head_revision():
+    workflow = (
+        ROOT / "repository-template" / ".github" / "workflows" / "ai-safe2-contracts.yml"
+    ).read_text(encoding="utf-8")
+    assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in workflow
+
+
+def test_reusable_product_evidence_workflow_is_exact_head_and_fail_closed():
+    workflow = (
+        ROOT / "repository-template" / ".github" / "workflows" / "ai-safe2-product-evidence.yml"
+    ).read_text(encoding="utf-8")
+    assert "workflow_call:" in workflow
+    assert "ref: ${{ inputs.head_revision }}" in workflow
+    assert "persist-credentials: false" in workflow
+    assert "actions: read" in workflow
+    assert "contents: read" in workflow
+    assert "pull_request_target" not in workflow
+    assert "map_ci_receipt_to_evidence.py" in workflow
+    assert "attach_evidence.py" in workflow
+    assert "evaluate_decision.py" in workflow
+    assert "Select capabilities required for this route" in workflow
+    assert "selected = [item for item in supported if item in required]" in workflow
+    assert "Fail closed when product evidence was not produced" in workflow
+    assert "cannot authorize merge, release, deployment, or risk acceptance" in workflow
 
 
 def test_ci_execution_receipt_is_revision_bound_and_schema_valid():
@@ -799,6 +859,97 @@ def test_ci_execution_contract_and_evaluator_match_repository_template():
     )
 
 
+def test_ci_receipt_maps_to_revision_bound_evidence_and_reevaluates():
+    evaluator = load_script("evaluate_ci_execution.py")
+    mapper = load_script("map_ci_receipt_to_evidence.py")
+    attacher = load_script("attach_evidence.py")
+    decision_evaluator = load_script("evaluate_decision.py")
+    source = ci_observation()
+    source["subject"]["identifier"] = "pr-1"
+    for index, phase in enumerate(source["phases"]):
+        phase["started_at"] = f"2026-12-02T20:0{index}:00Z"
+        phase["completed_at"] = f"2026-12-02T20:0{index}:30Z"
+    receipt = evaluator.evaluate(source)
+    record = decision_record()
+    record["required_evidence"] = ["targeted-validation", "regression-validation"]
+    envelope = mapper.build_envelope(
+        receipt,
+        record,
+        ["targeted-validation", "regression-validation"],
+        adapter_id="sample-product-tests",
+        adapter_name="Sample product tests",
+        adapter_version="1.0.0",
+        run_url="https://github.example/runs/1",
+        receipt_path="ci-execution-receipt.json",
+    )
+    schema = json.loads((ROOT / "schemas" / "evidence-envelope-v1.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema, format_checker=FormatChecker()).validate(envelope)
+    assert envelope["subject"]["revision"] == "abc123"
+    assert envelope["producer"]["capabilities"] == ["targeted-validation", "regression-validation"]
+    assert envelope["execution"]["status"] == "produced"
+    assert envelope["execution"]["policy_digest"] == "sha256:policy"
+    assert envelope["integrity"]["content_digest"] == mapper.canonical_digest(envelope)
+
+    attached, errors = attacher.attach(record, [envelope])
+    assert errors == []
+    evaluated = decision_evaluator.evaluate(attached)
+    assert evaluated["outcome"] == "ready_for_human_decision"
+    assert evaluated["human_authority"]["decision_owner"] is None
+
+
+def test_ci_receipt_mapping_rejects_revision_and_capability_drift():
+    evaluator = load_script("evaluate_ci_execution.py")
+    mapper = load_script("map_ci_receipt_to_evidence.py")
+    source = ci_observation()
+    source["subject"]["identifier"] = "pr-1"
+    for phase in source["phases"]:
+        phase["started_at"] = "2026-12-02T20:00:00Z"
+        phase["completed_at"] = "2026-12-02T20:01:00Z"
+    receipt = evaluator.evaluate(source)
+    record = decision_record()
+    receipt["subject"]["revision"] = "different"
+    with pytest.raises(ValueError, match="revision does not match"):
+        mapper.build_envelope(
+            receipt,
+            record,
+            ["targeted-validation"],
+            adapter_id="sample",
+            adapter_name="Sample",
+            adapter_version="1",
+            run_url="https://github.example/runs/1",
+            receipt_path="receipt.json",
+        )
+    receipt["subject"]["revision"] = "abc123"
+    with pytest.raises(ValueError, match="not required"):
+        mapper.build_envelope(
+            receipt,
+            record,
+            ["rollback-evidence"],
+            adapter_id="sample",
+            adapter_name="Sample",
+            adapter_version="1",
+            run_url="https://github.example/runs/1",
+            receipt_path="receipt.json",
+        )
+    with pytest.raises(ValueError, match="cannot satisfy: semantic-review"):
+        mapper.build_envelope(
+            receipt,
+            record,
+            ["semantic-review"],
+            adapter_id="sample",
+            adapter_name="Sample",
+            adapter_version="1",
+            run_url="https://github.example/runs/1",
+            receipt_path="receipt.json",
+        )
+
+
+def test_ci_receipt_mapper_matches_repository_template():
+    assert (ROOT / "scripts" / "map_ci_receipt_to_evidence.py").read_text(encoding="utf-8").rstrip() == (
+        ROOT / "repository-template" / "scripts" / "map_ci_receipt_to_evidence.py"
+    ).read_text(encoding="utf-8").rstrip()
+
+
 def test_setup_assistant_matches_template_and_is_goal_based():
     release = (ROOT / "scripts" / "setup_assistant.py").read_text(encoding="utf-8")
     template = (ROOT / "repository-template" / "scripts" / "setup_assistant.py").read_text(
@@ -807,7 +958,7 @@ def test_setup_assistant_matches_template_and_is_goal_based():
     assert release.rstrip() == template.rstrip()
     module = load_script("setup_assistant.py")
     plan = module.render_plan({"planning", "semantic-review", "strategic-review"})
-    assert "Required core — always install" in plan
+    assert "Required core: always install" in plan
     assert "Superpowers" in plan
     assert "OPENROUTER_API_KEY" in plan
     assert "Greptile" in plan
@@ -816,12 +967,16 @@ def test_setup_assistant_matches_template_and_is_goal_based():
     mobile_plan = module.render_plan({"deterministic-security"}, "mobile")
     assert "not bundled" in mobile_plan
     assert "planned" in mobile_plan
-    assert "Do not substitute the game profile" in mobile_plan
+    assert "Do not substitute a bundled profile" in mobile_plan
+    skill_plan = module.render_plan({"deterministic-security", "runtime"}, "skill-onboarding")
+    assert "skill-onboarding" in skill_plan
+    assert "bundled preview" in skill_plan
+    assert "private-repository canary" in skill_plan
 
 
 def release_qualification_record():
     required = [
-        "local-gate", "hosted-ci", "clean-game-canary", "security-review",
+        "local-gate", "hosted-ci", "external-canary", "security-review",
         "placeholder-resolution", "package-integrity"
     ]
     evidence = [{

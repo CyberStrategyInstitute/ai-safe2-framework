@@ -7,7 +7,6 @@ import argparse
 import json
 from pathlib import Path
 
-
 REQUIRED = {"policy_may_raise_not_lower_risk", "evidence_revision_bound", "provider_failure_is_not_pass", "human_authorizes_merge_release_and_risk"}
 
 

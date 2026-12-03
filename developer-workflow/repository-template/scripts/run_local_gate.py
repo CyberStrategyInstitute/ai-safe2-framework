@@ -40,14 +40,14 @@ def load_config(path: Path) -> GateConfig:
     seen: set[str] = set()
     for raw in checks:
         if not isinstance(raw, dict):
-            raise ValueError("each local-gate check must be an object")
+            raise TypeError("each local-gate check must be an object")
         check_id = raw.get("id")
         required = raw.get("required")
         command = raw.get("command")
         if not isinstance(check_id, str) or not check_id or check_id in seen:
             raise ValueError("local-gate check ids must be unique non-empty strings")
         if not isinstance(required, bool):
-            raise ValueError(f"required must be boolean for {check_id}")
+            raise TypeError(f"required must be boolean for {check_id}")
         if not isinstance(command, list) or not command or not all(isinstance(item, str) and item for item in command):
             raise ValueError(f"command must be a non-empty string array for {check_id}")
         seen.add(check_id)
