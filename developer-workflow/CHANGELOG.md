@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Records the permanent framework and SkillGate squash-merge revisions for the
+  external canary. Keeps product evidence bound to the tested pull-request head
+  and records the separate successful post-merge provenance run.
 - Adds a reusable exact-head product-evidence workflow and deterministic CI
   receipt mapper. The adapter accepts only capabilities required by the current
   decision, rejects review and rollback capabilities, retains failure
