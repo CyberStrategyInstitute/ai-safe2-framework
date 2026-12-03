@@ -18,6 +18,7 @@ use x509_parser::{parse_x509_certificate, prelude::GeneralName};
 
 use super::Exchange;
 use super::enrollment::Enrollments;
+use super::state::ReceiverState;
 
 const MLDSA65: &str = "2.16.840.1.101.3.4.3.18";
 const HTTP1: &[u8] = b"http/1.1";
@@ -139,11 +140,12 @@ pub(super) fn server_config(
     certificate_chain: &Path,
     private_key: &Path,
     enrollment_file: PathBuf,
+    state: Arc<ReceiverState>,
 ) -> Result<(Arc<ServerConfig>, Arc<Enrollments>), &'static str> {
     let provider = strict_provider()?;
     let (chain, key) = load_local_identity(certificate_chain, private_key, local_uri)?;
     let enrolled = Arc::new(
-        Enrollments::open(enrollment_file, provider.clone())
+        Enrollments::open(enrollment_file, provider.clone(), state)
             .map_err(|_| "enrollment_unavailable")?,
     );
     let mut config = ServerConfig::builder_with_provider(provider)

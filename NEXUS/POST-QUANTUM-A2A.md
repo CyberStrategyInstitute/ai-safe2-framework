@@ -48,7 +48,7 @@ The loopback wire suite runs from the SDK to the compiled transport and a separa
 
 ## Host a protected receiver from source
 
-Start the **Post-Quantum Receiver** with `nexus-pq-transport serve /absolute/path/receiver.json`. The process serves A2A 1.0 `POST /message:send` over the same profile as the client. It prints a JSON readiness record with the bound address. Start with loopback for evaluation. Provide absolute paths suited to the host and keep enrollment, issuer bundles, and the handler executable under operator control.
+The **Post-Quantum Receiver** serves A2A 1.0 `POST /message:send` over the same profile as the client. Start with loopback for evaluation. Provide absolute paths suited to the host and keep enrollment, issuer bundles, receiver state, and the handler executable under operator control.
 
 ```json
 {
@@ -59,6 +59,7 @@ Start the **Post-Quantum Receiver** with `nexus-pq-transport serve /absolute/pat
   "certificate_chain": "/srv/nexus/tls/receiver-chain.pem",
   "private_key": "/srv/nexus/tls/receiver-key.pem",
   "enrollment_file": "/srv/nexus/enrollment.json",
+  "state_db": "/srv/nexus/receiver.sqlite3",
   "handler": {
     "executable": "/srv/nexus/venv/bin/python",
     "args": ["/srv/nexus/handle_message.py"]
@@ -66,7 +67,11 @@ Start the **Post-Quantum Receiver** with `nexus-pq-transport serve /absolute/pat
 }
 ```
 
-Publish the initial enrollment file before starting the receiver. Move any inline `peers` from an earlier experimental receiver configuration into this file. Write each update to a staging file in the same directory and atomically replace the active file. This example publishes revision 1 with a two-minute lease.
+1. Set `state_db` to a new file in a receiver-controlled directory on persistent local storage. Run `nexus-pq-transport init-state /absolute/path/receiver.json` once. The command refuses to replace an existing file.
+2. Publish the initial enrollment snapshot. Move any inline `peers` from an earlier experimental receiver configuration into this file. Write each update to a staging file in the same directory and atomically replace the active file.
+3. Run `nexus-pq-transport serve /absolute/path/receiver.json`. Check stdout for the JSON `listening` record with the bound address. A missing, incompatible, or differently bound database prevents startup.
+
+This example publishes revision 1 with a two-minute lease.
 
 ```python
 import json
@@ -103,15 +108,28 @@ def handle(message: ReceivedProtectedMessage) -> dict:
 run_protected_handler(handle)
 ```
 
-Treat the A2A body as peer-supplied content. Keep authority, action limits, and replay protection at the application or execution gateway. Reserve the child's stdout for its JSON result. The sender and receiver cap wire message bodies at 1 MiB. The receiver launches one child per admitted request, allows 16 concurrent connections, and enforces a 10-second handler deadline and a 20-second connection deadline. These are configured limits. `ReceivedProtectedMessage.enrollment_revision` identifies the local enrollment used to dispatch the request.
+Treat the A2A body as peer-supplied content. Check authority, action limits, and business-operation idempotency at the application or execution gateway. Reserve the child's stdout for its JSON result. The sender and receiver cap wire message bodies at 1 MiB. The receiver launches one child per admitted request, allows 16 concurrent connections, and enforces a 10-second handler deadline and a 20-second connection deadline. `ReceivedProtectedMessage.enrollment_revision` identifies the local enrollment used to dispatch the request.
+
+### Keep admission state across restarts
+
+The receiver commits a replay record before starting the handler. Use an opaque, unique A2A `messageId` such as a random UUID for each new request and preserve it on retry. The record is scoped to the receiver database, authenticated sender DID, and message ID. It survives certificate rotation and receiver restarts. The database stores receiver identity, enrollment revision and fingerprint, and SHA-384 digests of admission keys. Keep the database and its SQLite journal private. Request bodies, replies, and raw message IDs stay out of the database.
+
+| SDK code | Operator or caller action |
+| --- | --- |
+| `message_already_admitted` | The receiver previously reserved this ID. Check the original task or operation status before proceeding. A lost reply or handler failure can leave the outcome unknown. |
+| `handler_failed`, `handler_timeout` | Admission was recorded before the handler failed or timed out. Check the original task or operation status. |
+| `receiver_state_unavailable` | Check database access, local storage, and receiver configuration. |
+| `replay_capacity_exhausted` | Contact the receiver operator. `replay_capacity` defaults to 100,000 records and accepts 1 to 1,000,000. Existing IDs still return the duplicate result. |
+
+Records remain in the store while message lifetimes are unbounded. Plan capacity for that retention. Restoring an older database restores older state and can permit previously refused work. Reconcile the current enrollment revision and in-flight requests before bringing a recovered receiver back online. Route one logical receiver through a single local state store. Independent state files on different hosts require a separate shared admission design. The store uses SQLite immediate write transactions and the `EXTRA` synchronization setting in rollback-journal mode. [SQLite transactions](https://www.sqlite.org/lang_transaction.html) · [SQLite synchronization](https://www.sqlite.org/pragma.html#pragma_synchronous)
 
 ### Verify a local revocation cutoff
 
-Remove the peer in a higher revision and publish it with a lease of at most five minutes. Advance the revision for lease renewal and any change to issuer bundles or peers. The receiver checks the file at handshake, application dispatch, and reply release. It also refreshes it on a one-second timer while idle. An empty peer list removes all access. Missing, expired, malformed, and rolled-back files cause refusal. Rewriting the contents of an applied revision also causes refusal.
+Remove the peer in a higher revision and publish it with a lease of at most five minutes. Advance the revision for lease renewal and any change to issuer bundles or peers. Stage changed issuer bundles at new paths before publishing the revision that references them. The receiver checks the snapshot at handshake, application dispatch, and reply release. It also refreshes it on a one-second timer while idle. An empty peer list removes all access. Missing, expired, malformed, and rolled-back snapshots cause refusal. Rewriting the contents of an applied revision also causes refusal.
 
 Capture the receiver's stderr in its process log. Look for `enrollment_applied` with the target `revision`, `applied_at_unix`, and `valid_until_unix`. A removed peer's open connection loses dispatch and reply access. Re-enrolling it requires a fresh handshake. The SDK surfaces `enrollment_changed` or `enrollment_unavailable` when the authenticated receiver reports either condition. A denial during handshake surfaces as `handshake_rejected`.
 
-The cutoff is local to the reporting process. Requests already passed to a handler may still have effects, so the execution gateway must check current authority separately. The receiver tracks the highest applied revision in memory. Protect the latest snapshot across restarts and confirm the applied revision at each instance. Durable rollback protection, distributed publishing and capacity measurements remain open.
+The acknowledgement follows persistence of the revision and its snapshot fingerprint, which includes the effective issuer roots. On restart, an older revision or different content under the same revision prevents startup. Publish a higher revision for lease renewals or issuer changes. Confirm the applied revision at each instance. Requests already passed to a handler may still have effects, so the execution gateway must check current authority separately. Distributed publishing and capacity measurements remain open.
 
 ## Design decision
 
@@ -200,6 +218,6 @@ The outbound SDK wire test passed on Windows with Python 3.15.2 and OpenSSL 3.5.
 
 The native receiver wire test ran two NEXUS senders concurrently under separate synthetic trust roots and recorded their authenticated identities and distinct message IDs at the Python handler. An independent OpenSSL client also received a reply from the native receiver. Wrong issuer, wrong sender DID, wrong recipient DID, missing client certificate, classical-only key exchange, and TLS 1.2 attempts left the application sink untouched. An oversized outbound message was refused before dialing.
 
-The live receiver tests acknowledged a higher revision, refused a removed member on reconnect, blocked an open connection waiting to send its request body, and withheld an in-progress handler's reply. An unaffected peer continued to receive replies. Re-enrollment restored access on a fresh connection while the earlier connection stayed blocked. A missing snapshot, a rolled-back revision, changed bytes under the same revision, and an expired lease prevented delivery. These are Windows loopback results. Replay across receiver restarts, distributed cutoffs, nested delegation and scale qualification remain open.
+The live receiver tests acknowledged a higher revision, refused a removed member on reconnect, blocked an open connection waiting to send its request body, and withheld an in-progress handler's reply. An unaffected peer continued to receive replies. Re-enrollment restored access on a fresh connection while the earlier connection stayed blocked. A missing snapshot, a rolled-back revision, changed bytes under the same revision, and an expired lease prevented delivery. The durable-state wire test races two processes using one local store, restarts the receiver, and checks handler calls for repeated IDs. It also checks rejection of an older revision and a replaced issuer root on restart. These are Windows loopback tests. Distributed cutoffs, nested delegation, and scale qualification remain open.
 
 The owner approved implementation of the Rustls/AWS-LC transport, bilateral workload identity binding, and multi-agent release criteria on 2026-12-03. The change remains architectural and critical under the repository development policy. Rollback disables the strict route and holds queued protected requests until the previous verified configuration is restored.

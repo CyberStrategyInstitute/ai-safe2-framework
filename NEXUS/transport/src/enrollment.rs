@@ -1,3 +1,4 @@
+use aws_lc_rs::digest::{Context, SHA384};
 use rustls::client::danger::HandshakeSignatureValid;
 use rustls::crypto::{CryptoProvider, verify_tls13_signature};
 use rustls::pki_types::{CertificateDer, UnixTime};
@@ -18,6 +19,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use super::MAX_IPC_BYTES;
+use super::state::{EnrollmentRevision, ReceiverState, hash_field};
 use super::tls::{load_roots, session_identity, valid_did, valid_workload_uri, workload_uri};
 
 const MAX_LEASE_SECONDS: u64 = 300;
@@ -48,7 +50,7 @@ struct EnrolledPeer {
 
 #[derive(Debug)]
 struct Snapshot {
-    revision: u64,
+    revision: EnrollmentRevision,
     valid_until_unix: u64,
     deadline: Instant,
     encoded: Vec<u8>,
@@ -59,6 +61,7 @@ struct Snapshot {
 pub(super) struct Enrollments {
     file: PathBuf,
     provider: Arc<CryptoProvider>,
+    state: Arc<ReceiverState>,
     active: Mutex<Option<Snapshot>>,
 }
 
@@ -79,6 +82,7 @@ impl Enrollments {
     pub(super) fn open(
         file: PathBuf,
         provider: Arc<CryptoProvider>,
+        state: Arc<ReceiverState>,
     ) -> Result<Self, MembershipError> {
         if !file.is_absolute() {
             return Err(MembershipError::Unavailable);
@@ -86,6 +90,7 @@ impl Enrollments {
         let enrollments = Self {
             file,
             provider,
+            state,
             active: Mutex::new(None),
         };
         enrollments.refresh()?;
@@ -120,6 +125,9 @@ impl Enrollments {
             *active = Some(self.apply(encoded, active.as_ref())?);
         }
         let snapshot = active.as_ref().ok_or(MembershipError::Unavailable)?;
+        self.state
+            .check_floor(snapshot.revision)
+            .map_err(|_| MembershipError::Unavailable)?;
         let now = UnixTime::now();
         if now.as_secs() >= snapshot.valid_until_unix || Instant::now() >= snapshot.deadline {
             return Err(MembershipError::Unavailable);
@@ -134,7 +142,9 @@ impl Enrollments {
     ) -> Result<Snapshot, MembershipError> {
         let input: EnrollmentFile =
             serde_json::from_slice(&encoded).map_err(|_| MembershipError::Unavailable)?;
-        if input.revision == 0 || previous.is_some_and(|prior| input.revision <= prior.revision) {
+        if input.revision == 0
+            || previous.is_some_and(|prior| input.revision <= prior.revision.number)
+        {
             return Err(MembershipError::Unavailable);
         }
         let now = UnixTime::now().as_secs();
@@ -177,6 +187,16 @@ impl Enrollments {
             };
             peers.insert(peer.workload_uri, enrolled);
         }
+        let revision = EnrollmentRevision {
+            number: input.revision,
+            fingerprint: snapshot_fingerprint(&encoded, &peers),
+        };
+        if UnixTime::now().as_secs() >= input.valid_until_unix || Instant::now() >= deadline {
+            return Err(MembershipError::Unavailable);
+        }
+        self.state
+            .record_enrollment(revision)
+            .map_err(|_| MembershipError::Unavailable)?;
         let applied_at = UnixTime::now().as_secs();
         if applied_at >= input.valid_until_unix || Instant::now() >= deadline {
             return Err(MembershipError::Unavailable);
@@ -190,7 +210,7 @@ impl Enrollments {
             })
         );
         Ok(Snapshot {
-            revision: input.revision,
+            revision,
             valid_until_unix: input.valid_until_unix,
             deadline,
             encoded,
@@ -216,7 +236,10 @@ impl Enrollments {
         })
     }
 
-    pub(super) fn authorize(&self, identity: &AuthenticatedPeer) -> Result<u64, MembershipError> {
+    pub(super) fn authorize(
+        &self,
+        identity: &AuthenticatedPeer,
+    ) -> Result<EnrollmentRevision, MembershipError> {
         self.with_fresh(|snapshot, now| {
             let peer = snapshot
                 .peers
@@ -229,6 +252,32 @@ impl Enrollments {
             Ok(snapshot.revision)
         })
     }
+}
+
+fn snapshot_fingerprint(encoded: &[u8], peers: &HashMap<String, EnrolledPeer>) -> [u8; 48] {
+    let mut digest = Context::new(&SHA384);
+    digest.update(b"nexus-a2a-pq/1 enrollment snapshot");
+    hash_field(&mut digest, encoded);
+    let mut ordered: Vec<_> = peers.iter().collect();
+    ordered.sort_unstable_by_key(|(uri, _)| *uri);
+    for (uri, peer) in ordered {
+        hash_field(&mut digest, uri.as_bytes());
+        digest.update(&(peer.roots.roots.len() as u64).to_be_bytes());
+        for root in &peer.roots.roots {
+            hash_field(&mut digest, root.subject.as_ref());
+            hash_field(&mut digest, root.subject_public_key_info.as_ref());
+            match &root.name_constraints {
+                Some(constraints) => {
+                    digest.update(&[1]);
+                    hash_field(&mut digest, constraints.as_ref());
+                }
+                None => digest.update(&[0]),
+            }
+        }
+    }
+    let mut fingerprint = [0; 48];
+    fingerprint.copy_from_slice(digest.finish().as_ref());
+    fingerprint
 }
 
 fn verify_chain(

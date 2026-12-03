@@ -14,6 +14,7 @@ use tokio_rustls::TlsConnector;
 
 mod enrollment;
 mod receive;
+mod state;
 mod tls;
 
 const PROFILE: &str = "nexus-a2a-pq/1";
@@ -47,8 +48,9 @@ async fn main() -> io::Result<()> {
     match args.as_slice() {
         [] => send_from_stdin().await,
         [mode, config] if mode == "serve" => receive::serve(&PathBuf::from(config)).await,
+        [mode, config] if mode == "init-state" => receive::init_state(&PathBuf::from(config)),
         _ => Err(io::Error::other(
-            "usage: nexus-pq-transport [serve /absolute/config.json]",
+            "usage: nexus-pq-transport [serve|init-state /absolute/config.json]",
         )),
     }
 }
@@ -170,7 +172,7 @@ async fn peer_rejection(response: hyper::Response<Incoming>) -> &'static str {
         .headers()
         .get(CONTENT_TYPE)
         .and_then(|value| value.to_str().ok());
-    if !matches!(status, 403 | 503) || mime != Some("application/problem+json") {
+    if !matches!(status, 403 | 409 | 502 | 503 | 504) || mime != Some("application/problem+json") {
         return "response_rejected";
     }
     let Ok(body) = Limited::new(response.into_body(), 4096).collect().await else {
@@ -182,7 +184,12 @@ async fn peer_rejection(response: hyper::Response<Incoming>) -> &'static str {
     match (status, problem["code"].as_str()) {
         (403, Some("enrollment_changed")) => "enrollment_changed",
         (403, Some("enrollment_mismatch")) => "enrollment_mismatch",
+        (409, Some("message_already_admitted")) => "message_already_admitted",
+        (502, Some("handler_failed")) => "handler_failed",
         (503, Some("enrollment_unavailable")) => "enrollment_unavailable",
+        (503, Some("receiver_state_unavailable")) => "receiver_state_unavailable",
+        (503, Some("replay_capacity_exhausted")) => "replay_capacity_exhausted",
+        (504, Some("handler_timeout")) => "handler_timeout",
         _ => "response_rejected",
     }
 }

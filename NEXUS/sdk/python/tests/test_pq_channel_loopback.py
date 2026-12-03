@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from http.client import HTTPResponse
 from pathlib import Path
 
@@ -39,6 +40,10 @@ def write_enrollment(path, revision, peers, *, valid_until=None):
 
 def enroll(did, uri, root):
     return {"agent_did": did, "workload_uri": uri, "trust_bundle": str(root)}
+
+
+def initialize_receiver_state(transport, config):
+    subprocess.run([transport, "init-state", config], check=True, capture_output=True, timeout=8)
 
 
 @pytest.fixture(scope="module")
@@ -266,15 +271,18 @@ def test_native_sender_rejects_oversized_body_before_connect(tls_fixture):
 )
 def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, tmp_path, case):
     transport, root, sender, receiver, partner_root, partner, wrong_issuer = tls_fixture
-    sink = tmp_path / "calls.jsonl"
+    sink = tmp_path / "calls"
     handler = tmp_path / "handler.py"
     handler.write_text(
         "import json, sys\n"
         "from pathlib import Path\n"
+        "from uuid import uuid4\n"
         "from nexus_sdk.pq_channel import run_protected_handler\n"
         "def handle(envelope):\n"
-        "    with Path(sys.argv[1]).open('a', encoding='utf-8') as calls:\n"
-        "        print(json.dumps([envelope.sender_did, envelope.workload_uri, envelope.message_id]), file=calls)\n"
+        "    sink = Path(sys.argv[1])\n"
+        "    sink.mkdir(exist_ok=True)\n"
+        "    with (sink / uuid4().hex).open('x', encoding='utf-8') as call:\n"
+        "        json.dump([envelope.sender_did, envelope.workload_uri, envelope.message_id], call)\n"
         "    return {'message': {'messageId': envelope.message_id + '-reply'}}\n"
         "run_protected_handler(handle)\n",
         encoding="utf-8",
@@ -299,11 +307,13 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
                 "certificate_chain": str(receiver[0]),
                 "private_key": str(receiver[1]),
                 "enrollment_file": str(enrollment),
+                "state_db": str(tmp_path / "receiver.sqlite3"),
                 "handler": {"executable": sys.executable, "args": [str(handler), str(sink)]},
             }
         ),
         encoding="utf-8",
     )
+    initialize_receiver_state(transport, config)
 
     with (
         subprocess.Popen(
@@ -355,7 +365,7 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
                     "local-reply",
                     "partner-reply",
                 ]
-                assert sorted(json.loads(line) for line in sink.read_text().splitlines()) == [
+                assert sorted(json.loads(call.read_bytes()) for call in sink.iterdir()) == [
                     ["did:nexus:partner", _PARTNER_URI, "partner"],
                     ["did:nexus:sender", _CLIENT_URI, "local"],
                 ]
@@ -406,7 +416,7 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
                 status_and_headers, reply = request().split(b"\r\n\r\n", 1)
                 assert status_and_headers.startswith(b"HTTP/1.1 200 ")
                 assert json.loads(reply)["message"]["messageId"] == "independent-reply"
-                assert [json.loads(line) for line in sink.read_text().splitlines()] == [
+                assert [json.loads(call.read_bytes()) for call in sink.iterdir()] == [
                     ["did:nexus:sender", _CLIENT_URI, "independent"]
                 ]
                 return
@@ -462,6 +472,7 @@ def test_native_receiver_applies_enrollment_cutoff_at_dispatch_and_release(
                 "certificate_chain": str(receiver[0]),
                 "private_key": str(receiver[1]),
                 "enrollment_file": str(enrollment),
+                "state_db": str(tmp_path / "receiver.sqlite3"),
                 "handler": {
                     "executable": sys.executable,
                     "args": [str(handler), str(sink), str(release)],
@@ -470,6 +481,7 @@ def test_native_receiver_applies_enrollment_cutoff_at_dispatch_and_release(
         ),
         encoding="utf-8",
     )
+    initialize_receiver_state(transport, config)
 
     def context_for(creds):
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -651,3 +663,150 @@ def test_native_receiver_applies_enrollment_cutoff_at_dispatch_and_release(
             release.touch()
             server.terminate()
             server.communicate(timeout=5)
+
+
+@contextmanager
+def running_receiver(transport, config):
+    with (
+        subprocess.Popen(
+            [transport, "serve", config],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        ) as server,
+        ThreadPoolExecutor(max_workers=1) as pool,
+    ):
+        try:
+            line = pool.submit(server.stdout.readline).result(timeout=8)
+            if not line:
+                pytest.fail(f"receiver did not start: {server.stderr.read().decode()}")
+            readiness = json.loads(line)
+            assert readiness["status"] == "listening"
+            yield readiness["address"]
+        finally:
+            server.kill()
+            server.communicate(timeout=5)
+
+
+def test_native_receiver_durable_state(tls_fixture, tmp_path):
+    transport, root, sender, receiver, partner_root, partner, _ = tls_fixture
+    config, enrollment = tmp_path / "receiver.json", tmp_path / "enrollment.json"
+    handler, sink = tmp_path / "handler.py", tmp_path / "calls.jsonl"
+    state_db, sender_root = tmp_path / "receiver.sqlite3", tmp_path / "sender-root.pem"
+    sender_root.write_bytes(root.read_bytes())
+    sender_did, partner_did = "did:nexus:sender", "did:nexus:partner"
+    sender_record = enroll(sender_did, _CLIENT_URI, sender_root)
+    partner_record = enroll(partner_did, _PARTNER_URI, partner_root)
+    write_enrollment(enrollment, 1, [sender_record, partner_record])
+    original = enrollment.read_bytes()
+    handler.write_text(
+        "import json, sys\n"
+        "from pathlib import Path\n"
+        "from nexus_sdk.pq_channel import run_protected_handler\n"
+        "def handle(envelope):\n"
+        "    with Path(sys.argv[1]).open('a', encoding='utf-8') as calls:\n"
+        "        print(json.dumps([envelope.sender_did, envelope.message_id]), file=calls)\n"
+        "    if envelope.message_id == 'fails':\n"
+        "        raise RuntimeError('simulated failure after the handler received the request')\n"
+        "    return {'message': {'messageId': envelope.message_id + '-reply'}}\n"
+        "run_protected_handler(handle)\n",
+        encoding="utf-8",
+    )
+    settings = {
+        "profile": "nexus-a2a-pq/1",
+        "listen": "127.0.0.1:0",
+        "local_did": "did:nexus:receiver",
+        "local_uri": _SERVER_URI,
+        "certificate_chain": str(receiver[0]),
+        "private_key": str(receiver[1]),
+        "enrollment_file": str(enrollment),
+        "state_db": str(state_db),
+        "replay_capacity": 3,
+        "handler": {"executable": sys.executable, "args": [str(handler), str(sink)]},
+    }
+    config.write_text(json.dumps(settings), encoding="utf-8")
+
+    def fails_to_start(mode, code):
+        result = subprocess.run([transport, mode, config], capture_output=True, timeout=8)
+        assert result.returncode != 0
+        assert not result.stdout
+        assert code.encode() in result.stderr
+
+    async def send(address, did, uri, credentials, message_id, goal="Synthetic request"):
+        peer = EnrolledAgentPeer(
+            settings["local_did"], _SERVER_URI, f"https://{address}/message:send", root
+        )
+        channel = PostQuantumAgentChannel(
+            transport, WorkloadCredentials(did, uri, *credentials), {"receiver": peer}, timeout=8
+        )
+        return await channel.send_task(
+            {
+                "sender": {"agent_did": did},
+                "recipient": {"agent_did": settings["local_did"]},
+                "message_id": message_id,
+                "content": {"goal": goal},
+            },
+            "receiver",
+        )
+
+    async def race(first, second):
+        return await asyncio.gather(
+            send(first, sender_did, _CLIENT_URI, sender, "once"),
+            send(second, sender_did, _CLIENT_URI, sender, "once", "Changed content"),
+            return_exceptions=True,
+        )
+
+    fails_to_start("serve", "receiver_state_unavailable")
+    assert not state_db.exists()
+    initialize_receiver_state(transport, config)
+    fails_to_start("init-state", "receiver_state_initialization_failed")
+
+    with (
+        running_receiver(transport, config) as first,
+        running_receiver(transport, config) as second,
+    ):
+        results = asyncio.run(race(first, second))
+        assert [item for item in results if isinstance(item, dict)] == [
+            {"message": {"messageId": "once-reply"}}
+        ]
+        refusals = [item for item in results if isinstance(item, ProtectedChannelError)]
+        assert [item.code for item in refusals] == ["message_already_admitted"]
+        assert asyncio.run(send(first, partner_did, _PARTNER_URI, partner, "once")) == {
+            "message": {"messageId": "once-reply"}
+        }
+        with pytest.raises(ProtectedChannelError) as failure:
+            asyncio.run(send(first, sender_did, _CLIENT_URI, sender, "fails"))
+        assert failure.value.code == "handler_failed"
+
+    write_enrollment(enrollment, 2, [sender_record])
+    current = enrollment.read_bytes()
+    with running_receiver(transport, config) as restarted:
+        for message_id in ("once", "fails"):
+            with pytest.raises(ProtectedChannelError) as refusal:
+                asyncio.run(send(restarted, sender_did, _CLIENT_URI, sender, message_id))
+            assert refusal.value.code == "message_already_admitted"
+        with pytest.raises(ProtectedChannelError) as refusal:
+            asyncio.run(send(restarted, sender_did, _CLIENT_URI, sender, "new"))
+        assert refusal.value.code == "replay_capacity_exhausted"
+
+    enrollment.write_bytes(original)
+    fails_to_start("serve", "enrollment_unavailable")
+    enrollment.write_bytes(current)
+    sender_root.write_bytes(partner_root.read_bytes())
+    fails_to_start("serve", "enrollment_unavailable")
+    sender_root.write_bytes(root.read_bytes())
+    config.write_text(
+        json.dumps({**settings, "local_did": "did:nexus:different"}), encoding="utf-8"
+    )
+    fails_to_start("serve", "receiver_state_unavailable")
+    config.write_text(json.dumps(settings), encoding="utf-8")
+    with running_receiver(transport, config) as restarted:
+        with pytest.raises(ProtectedChannelError) as refusal:
+            asyncio.run(send(restarted, sender_did, _CLIENT_URI, sender, "once"))
+        assert refusal.value.code == "message_already_admitted"
+
+    assert [json.loads(line) for line in sink.read_text().splitlines()] == [
+        [sender_did, "once"],
+        [partner_did, "once"],
+        [sender_did, "fails"],
+    ]

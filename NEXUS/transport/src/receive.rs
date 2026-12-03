@@ -23,6 +23,7 @@ use tokio::time::{MissedTickBehavior, interval, timeout};
 use tokio_rustls::TlsAcceptor;
 
 use super::enrollment::{AuthenticatedPeer, Enrollments, MembershipError};
+use super::state::{DEFAULT_REPLAY_CAPACITY, MAX_REPLAY_CAPACITY, ReceiverState, StateError};
 use super::tls;
 use super::{A2A_MEDIA_TYPE, MAX_IPC_BYTES, MAX_MESSAGE_BYTES, PROFILE, a2a_media_type};
 
@@ -40,7 +41,14 @@ struct Configuration {
     certificate_chain: PathBuf,
     private_key: PathBuf,
     enrollment_file: PathBuf,
+    state_db: PathBuf,
+    #[serde(default = "default_replay_capacity")]
+    replay_capacity: u32,
     handler: Handler,
+}
+
+fn default_replay_capacity() -> u32 {
+    DEFAULT_REPLAY_CAPACITY
 }
 
 #[derive(Deserialize)]
@@ -55,6 +63,7 @@ struct Receiver {
     local_did: String,
     handler: Handler,
     enrollments: Arc<Enrollments>,
+    state: Arc<ReceiverState>,
 }
 
 #[derive(Serialize)]
@@ -70,11 +79,21 @@ struct Admission<'a> {
 
 pub(super) async fn serve(path: &Path) -> io::Result<()> {
     let config = load_configuration(path).map_err(io::Error::other)?;
+    let state = Arc::new(
+        ReceiverState::open(
+            &config.state_db,
+            &config.local_did,
+            &config.local_uri,
+            config.replay_capacity,
+        )
+        .map_err(|_| io::Error::other("receiver_state_unavailable"))?,
+    );
     let (tls_config, enrollments) = tls::server_config(
         &config.local_uri,
         &config.certificate_chain,
         &config.private_key,
         config.enrollment_file,
+        state.clone(),
     )
     .map_err(io::Error::other)?;
     let listener = TcpListener::bind(config.listen).await?;
@@ -95,6 +114,7 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
         local_did: config.local_did,
         handler: config.handler,
         enrollments,
+        state,
     });
     let publisher = receiver.enrollments.clone();
     tokio::spawn(async move {
@@ -147,6 +167,12 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
     }
 }
 
+pub(super) fn init_state(path: &Path) -> io::Result<()> {
+    let config = load_configuration(path).map_err(io::Error::other)?;
+    ReceiverState::initialize(&config.state_db, &config.local_did, &config.local_uri)
+        .map_err(|_| io::Error::other("receiver_state_initialization_failed"))
+}
+
 fn load_configuration(path: &Path) -> Result<Configuration, &'static str> {
     if !path.is_absolute() {
         return Err("invalid_configuration");
@@ -164,6 +190,9 @@ fn load_configuration(path: &Path) -> Result<Configuration, &'static str> {
         serde_json::from_slice(&data).map_err(|_| "invalid_configuration")?;
     if config.profile != PROFILE
         || !tls::valid_did(&config.local_did)
+        || !tls::valid_workload_uri(&config.local_uri)
+        || !config.state_db.is_absolute()
+        || !(1..=MAX_REPLAY_CAPACITY).contains(&config.replay_capacity)
         || !config.handler.executable.is_absolute()
     {
         return Err("invalid_configuration");
@@ -236,16 +265,25 @@ impl Receiver {
             return Err((StatusCode::FORBIDDEN, "enrollment_mismatch"));
         }
 
+        let revision = self
+            .enrollments
+            .authorize(peer)
+            .map_err(membership_refusal)?;
+        self.state
+            .reserve(revision, &peer.agent_did, message_id)
+            .map_err(state_refusal)?;
+        // File and database operations can outlast the enrollment lease or a revocation.
+        let revision = self
+            .enrollments
+            .authorize(peer)
+            .map_err(membership_refusal)?;
         let admission = Admission {
             profile: PROFILE,
             sender_did: &peer.agent_did,
             workload_uri: &peer.workload_uri,
             recipient_did: &self.local_did,
             message_id,
-            enrollment_revision: self
-                .enrollments
-                .authorize(peer)
-                .map_err(membership_refusal)?,
+            enrollment_revision: revision.number,
             body: &body,
         };
         match timeout(HANDLER_TIMEOUT, self.handler.dispatch(admission)).await {
@@ -265,6 +303,20 @@ fn membership_refusal(error: MembershipError) -> (StatusCode, &'static str) {
     match error {
         MembershipError::Changed => (StatusCode::FORBIDDEN, "enrollment_changed"),
         MembershipError::Unavailable => (StatusCode::SERVICE_UNAVAILABLE, "enrollment_unavailable"),
+    }
+}
+
+fn state_refusal(error: StateError) -> (StatusCode, &'static str) {
+    match error {
+        StateError::AlreadyAdmitted => (StatusCode::CONFLICT, "message_already_admitted"),
+        StateError::CapacityReached => {
+            (StatusCode::SERVICE_UNAVAILABLE, "replay_capacity_exhausted")
+        }
+        StateError::FloorChanged => membership_refusal(MembershipError::Unavailable),
+        StateError::Unavailable => (
+            StatusCode::SERVICE_UNAVAILABLE,
+            "receiver_state_unavailable",
+        ),
     }
 }
 
