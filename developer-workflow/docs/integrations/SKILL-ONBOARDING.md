@@ -41,6 +41,11 @@ response as authorization.
   exact-head dispatch, evidence attachment, decision reevaluation, and a pinned
   source repair for the public admission dependency. See the
   [evidence package](../../evidence/skillgate-canary-2026-12-02/README.md).
+- The public `ai-safe2==1.1.0` wheel was checked against its PyPI SHA-256.
+  Its metadata omits the `admission` extra and its files omit
+  `safe2.admission`. The canary's pinned-source repair supports its own
+  test run. Keep the clean public install pending until a published wheel
+  passes an admission import and invocation check in an isolated environment.
 - Hosted service and provider acceptance: not tested.
 - Production identity, signing-key custody, revocation distribution, retention,
   billing, and deployment: not configured by this profile.

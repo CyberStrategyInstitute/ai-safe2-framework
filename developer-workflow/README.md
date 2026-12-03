@@ -70,10 +70,18 @@ Plans, reviews and receipts support decisions. They do not authorize deployment.
 | Switching providers changes the process | Claude, Codex, scanners, and later adapters can change behind stable contracts |
 | Review history explains what ran, not why | The route, evidence requirements, limitations, and human decision can be replayed |
 
-This preview establishes that structure and includes a deterministic bridge
-for attaching validated evidence envelopes. Repository-specific automation
-must still collect native CI and reviewer results and map them into envelopes.
-Missing required evidence keeps the decision record at `hold`.
+This preview establishes that structure and includes deterministic adapters for
+validating a CI execution receipt, mapping it to named decision capabilities,
+attaching it to the same-revision decision record, and reevaluating the record.
+Repository-specific automation must still collect the native result and create
+the source observation. Missing required evidence keeps the decision at `hold`.
+
+The starter verifies the checked-out revision, uses the repository's configured
+profile, and uploads an artifact manifest with file hashes and the observed CLI
+version. The reusable product-evidence workflow carries a repository-owned CI
+observation into the decision record for the exact tested commit. Use the
+[product evidence steps](docs/ADOPTION-GUIDE.md#attach-product-validation) to
+configure the bounded capability mapping.
 
 ### Scope CI to the change
 

@@ -49,15 +49,16 @@ profile, routes, critical paths, review options, authority boundary, preview
 limitations, and safe extension points. The starter workflow places this
 report in the GitHub Actions summary and retains it as an artifact.
 
-This closes the discoverability gap. The attachment bridge now verifies
-envelope schema, digest, subject, and revision. It does not close native-result
-collection, envelope mapping, authenticity, or provider-execution gaps.
+The attachment bridge verifies envelope schema, digest, subject, and revision.
+The CI adapter maps a validated execution receipt to explicitly configured
+decision capabilities and the reusable job attaches and reevaluates it. Native
+result collection, observation generation, signature authenticity, and provider
+execution remain repository or provider responsibilities.
 
-The bundled CI execution receipt closes a narrower attribution gap: adopting
-repositories can now distinguish environment, transport, harness, assertion,
-post-processing, and publication outcomes before mapping a deterministic check
-into an evidence envelope. It does not perform that mapping or collect provider
-results.
+The bundled CI execution receipt distinguishes environment, transport, harness,
+assertion, post-processing, and publication outcomes. The mapper preserves that
+attribution in an evidence envelope. It does not collect native results, decide
+which capabilities a test supports, or collect provider results.
 
 The documentation ownership map names canonical, hand-authored, generated,
 historical, and vendored surfaces. The local gate detects unowned Markdown and

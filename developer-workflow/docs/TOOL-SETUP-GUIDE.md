@@ -43,7 +43,9 @@ replace it.
 
 2. Copy `repository-template/` into the adopting repository.
 3. Replace every `REPLACE-*` value in `.ai-safe2/` and the PR template.
-4. Adapt the profile's critical and enhanced paths to the real repository.
+4. Set `profile` in `.ai-safe2/workflow.json` to the installed profile ID.
+   Use the same ID for the JSON filename under `.ai-safe2/profiles/`.
+   Adapt the critical and enhanced paths to the real repository.
 5. Validate the installation:
 
    ```console
@@ -55,6 +57,14 @@ replace it.
 7. Confirm the CLI decision result and human decision record name the exact
    candidate revision. They must remain at `hold` while required evidence is
    absent.
+8. Download `ai-safe2-artifact-manifest` with the evidence it indexes. Compare
+   the checked-out revision with the subject revision and record the observed
+   CLI version. The manifest records requested retention. Check GitHub for the
+   actual expiration and retain the files with your decision evidence.
+9. Have the existing product-test job upload a schema-valid CI observation.
+   Call `.github/workflows/ai-safe2-product-evidence.yml` from a dependent job
+   with the exact base, exact tested head, and a bounded capability list. Confirm
+   the uploaded decision bundle retains missing review evidence as `hold`.
 
 ### Scope checks to the change
 

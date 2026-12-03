@@ -171,7 +171,17 @@ def test_local_gate_scripts_match_documented_strict_type_boundary():
     config = json.loads((ROOT / "local-gate.json").read_text(encoding="utf-8"))
     type_check = next(check for check in config["checks"] if check["id"] == "discovery-types")
     assert type_check["required"] is True
-    for script in ("measure_repository_baseline.py", "discover_project.py", "run_local_gate.py", "validate_agent_handoff.py", "attach_evidence.py", "evaluate_adversarial_assurance.py", "validate_documentation_ownership.py", "evaluate_release_qualification.py"):
+    for script in (
+        "measure_repository_baseline.py",
+        "discover_project.py",
+        "run_local_gate.py",
+        "validate_agent_handoff.py",
+        "attach_evidence.py",
+        "map_ci_receipt_to_evidence.py",
+        "evaluate_adversarial_assurance.py",
+        "validate_documentation_ownership.py",
+        "evaluate_release_qualification.py",
+    ):
         assert f"scripts/{script}" in type_check["command"]
 
 
@@ -739,6 +749,23 @@ def test_starter_contract_workflow_checks_out_recorded_head_revision():
     assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in workflow
 
 
+def test_reusable_product_evidence_workflow_is_exact_head_and_fail_closed():
+    workflow = (
+        ROOT / "repository-template" / ".github" / "workflows" / "ai-safe2-product-evidence.yml"
+    ).read_text(encoding="utf-8")
+    assert "workflow_call:" in workflow
+    assert "ref: ${{ inputs.head_revision }}" in workflow
+    assert "persist-credentials: false" in workflow
+    assert "actions: read" in workflow
+    assert "contents: read" in workflow
+    assert "pull_request_target" not in workflow
+    assert "map_ci_receipt_to_evidence.py" in workflow
+    assert "attach_evidence.py" in workflow
+    assert "evaluate_decision.py" in workflow
+    assert "Fail closed when product evidence was not produced" in workflow
+    assert "cannot authorize merge, release, deployment, or risk acceptance" in workflow
+
+
 def test_ci_execution_receipt_is_revision_bound_and_schema_valid():
     module = load_script("evaluate_ci_execution.py")
     receipt = module.evaluate(ci_observation())
@@ -828,6 +855,97 @@ def test_ci_execution_contract_and_evaluator_match_repository_template():
             encoding="utf-8"
         )
     )
+
+
+def test_ci_receipt_maps_to_revision_bound_evidence_and_reevaluates():
+    evaluator = load_script("evaluate_ci_execution.py")
+    mapper = load_script("map_ci_receipt_to_evidence.py")
+    attacher = load_script("attach_evidence.py")
+    decision_evaluator = load_script("evaluate_decision.py")
+    source = ci_observation()
+    source["subject"]["identifier"] = "pr-1"
+    for index, phase in enumerate(source["phases"]):
+        phase["started_at"] = f"2026-12-02T20:0{index}:00Z"
+        phase["completed_at"] = f"2026-12-02T20:0{index}:30Z"
+    receipt = evaluator.evaluate(source)
+    record = decision_record()
+    record["required_evidence"] = ["targeted-validation", "regression-validation"]
+    envelope = mapper.build_envelope(
+        receipt,
+        record,
+        ["targeted-validation", "regression-validation"],
+        adapter_id="sample-product-tests",
+        adapter_name="Sample product tests",
+        adapter_version="1.0.0",
+        run_url="https://github.example/runs/1",
+        receipt_path="ci-execution-receipt.json",
+    )
+    schema = json.loads((ROOT / "schemas" / "evidence-envelope-v1.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema, format_checker=FormatChecker()).validate(envelope)
+    assert envelope["subject"]["revision"] == "abc123"
+    assert envelope["producer"]["capabilities"] == ["targeted-validation", "regression-validation"]
+    assert envelope["execution"]["status"] == "produced"
+    assert envelope["execution"]["policy_digest"] == "sha256:policy"
+    assert envelope["integrity"]["content_digest"] == mapper.canonical_digest(envelope)
+
+    attached, errors = attacher.attach(record, [envelope])
+    assert errors == []
+    evaluated = decision_evaluator.evaluate(attached)
+    assert evaluated["outcome"] == "ready_for_human_decision"
+    assert evaluated["human_authority"]["decision_owner"] is None
+
+
+def test_ci_receipt_mapping_rejects_revision_and_capability_drift():
+    evaluator = load_script("evaluate_ci_execution.py")
+    mapper = load_script("map_ci_receipt_to_evidence.py")
+    source = ci_observation()
+    source["subject"]["identifier"] = "pr-1"
+    for phase in source["phases"]:
+        phase["started_at"] = "2026-12-02T20:00:00Z"
+        phase["completed_at"] = "2026-12-02T20:01:00Z"
+    receipt = evaluator.evaluate(source)
+    record = decision_record()
+    receipt["subject"]["revision"] = "different"
+    with pytest.raises(ValueError, match="revision does not match"):
+        mapper.build_envelope(
+            receipt,
+            record,
+            ["targeted-validation"],
+            adapter_id="sample",
+            adapter_name="Sample",
+            adapter_version="1",
+            run_url="https://github.example/runs/1",
+            receipt_path="receipt.json",
+        )
+    receipt["subject"]["revision"] = "abc123"
+    with pytest.raises(ValueError, match="not required"):
+        mapper.build_envelope(
+            receipt,
+            record,
+            ["rollback-evidence"],
+            adapter_id="sample",
+            adapter_name="Sample",
+            adapter_version="1",
+            run_url="https://github.example/runs/1",
+            receipt_path="receipt.json",
+        )
+    with pytest.raises(ValueError, match="cannot satisfy: semantic-review"):
+        mapper.build_envelope(
+            receipt,
+            record,
+            ["semantic-review"],
+            adapter_id="sample",
+            adapter_name="Sample",
+            adapter_version="1",
+            run_url="https://github.example/runs/1",
+            receipt_path="receipt.json",
+        )
+
+
+def test_ci_receipt_mapper_matches_repository_template():
+    assert (ROOT / "scripts" / "map_ci_receipt_to_evidence.py").read_text(encoding="utf-8").rstrip() == (
+        ROOT / "repository-template" / "scripts" / "map_ci_receipt_to_evidence.py"
+    ).read_text(encoding="utf-8").rstrip()
 
 
 def test_setup_assistant_matches_template_and_is_goal_based():

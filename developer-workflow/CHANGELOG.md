@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Adds a reusable exact-head product-evidence workflow and deterministic CI
+  receipt mapper. The adapter accepts only capabilities required by the current
+  decision, rejects review and rollback capabilities, retains failure
+  attribution, attaches the evidence, reevaluates the decision, and fails
+  closed when product evidence was not produced.
+- Verifies the checked-out revision, selects the repository's configured
+  profile, and indexes hosted artifacts with upload IDs, hashes, and requested
+  retention. Documents how to attach a real test result and reevaluate the
+  decision.
+
 - Adds the 2026-12-02 SkillGate external canary evidence package with standard,
   enhanced, and critical route results from one baseline, exact run and
   artifact identifiers, evidence attachment, and a controlled `hold` result.
