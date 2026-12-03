@@ -10,6 +10,11 @@
   capabilities that both the adapter declares and the selected route requires.
 - Keeps the mapper portable when an installer cannot preserve executable mode;
   the workflow invokes it explicitly through Python.
+- Records the automated SkillGate exact-head canary: 59 tests passed, five
+  machine capabilities attached, and the critical decision held for four
+  missing independent capabilities. Preserves the final observation, receipt,
+  route, decision, artifact IDs, digests, expiry, and two corrective run
+  findings.
 - Verifies the checked-out revision, selects the repository's configured
   profile, and indexes hosted artifacts with upload IDs, hashes, and requested
   retention. Documents how to attach a real test result and reevaluate the

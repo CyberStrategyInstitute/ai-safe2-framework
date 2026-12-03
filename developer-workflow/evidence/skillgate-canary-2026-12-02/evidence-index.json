@@ -10,7 +10,7 @@
     "merged_rollup_pr": "https://github.com/CyberStrategyInstitute/skillgate/pull/7",
     "baseline_revision": "91c851533aca057198fe36d9031e03bbce0a48a0",
     "upstream_revision": "347ec884e41f4db615a58925c269d1866ea205fe",
-    "profile_extension_revision": "9f7927ae0f4d06ea8998f99bb8b63de6d850ff0a",
+    "profile_extension_revision": "392e70dbe2108b780cde9144c1495c59c9c2013a",
     "local_cli_version": "1.1.0",
     "hosted_contract_cli_version": "1.0.1"
   },
@@ -126,6 +126,72 @@
       ]
     }
   ],
+  "automation_canary": {
+    "pr": "https://github.com/CyberStrategyInstitute/skillgate/pull/12",
+    "base_revision": "e45c660967a5b26728ada5e37f96ccb9747850a6",
+    "head_revision": "fe6eea87fa1c746d65772b3b652cd946e63471ab",
+    "framework_revision": "392e70dbe2108b780cde9144c1495c59c9c2013a",
+    "product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47020071296",
+    "observed_route": "critical",
+    "receipt_outcome": "produced",
+    "receipt_content_digest": "sha256:c2ce7938b3c00c0dcf1e1826b4160d1c28924e40fe05682f9b5c6105c8227957",
+    "test_results": {
+      "discovered": 59,
+      "executed": 59,
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0
+    },
+    "produced_capabilities": [
+      "targeted-validation",
+      "regression-validation",
+      "exact-byte-admission",
+      "service-authorization-tests",
+      "installed-package"
+    ],
+    "reevaluated_outcome": "hold",
+    "missing_evidence": [
+      "human-specialist-review",
+      "rollback-evidence",
+      "security-diff",
+      "semantic-review"
+    ],
+    "merge_authorized": false,
+    "artifacts": [
+      {
+        "name": "skillgate-ci-observation",
+        "artifact_id": 15677014207,
+        "artifact_digest": "sha256:be137c9253f304cb3fbafe4133717f2ecc2c70f7f1afed4920bda8f8ff7ee8ca",
+        "expires_at": "2027-03-03T02:29:12Z",
+        "preserved_files": {
+          "automated-product-observation.json": "150c973f4f2b5c2073fd4217c292038a840e1ac8fbb472f4e7d086cd7a02a347"
+        }
+      },
+      {
+        "name": "ai-safe2-product-decision-evidence",
+        "artifact_id": 15678840611,
+        "artifact_digest": "sha256:810e1a965bf502cd8d2bda2586024036d80dd091143bb92d0a4fbcb3dcffbb89",
+        "expires_at": "2027-03-03T02:29:12Z",
+        "preserved_files": {
+          "automated-product-change-route.json": "3da8d27c23ee6bce92ec22f077798a68898503af86aac80805b9b67842e746a0",
+          "automated-product-ci-receipt.json": "497ba49e1cd81f23161cd30bc7fdf592affa8821d87a186021a26d7a13a52af0",
+          "automated-product-reevaluated-decision-record.json": "56fea41ee37655ba3a22ba243e76cff21150519eeb11605796ac203c86c3b812"
+        }
+      }
+    ],
+    "prior_runs": [
+      {
+        "run_id": 47018571747,
+        "result": "failed_closed",
+        "finding": "Executable-mode assumption and observation filename mismatch"
+      },
+      {
+        "run_id": 47019418070,
+        "result": "incomplete_evidence",
+        "finding": "Pytest JUnit wrapper count omitted from an otherwise green receipt"
+      }
+    ]
+  },
   "assistant_compatibility": {
     "codex": "observed",
     "claude": "not_tested"

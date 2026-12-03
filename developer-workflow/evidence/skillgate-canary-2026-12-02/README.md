@@ -19,7 +19,7 @@ Game profile, and it does not authorize a SkillGate release or merge.
 | Merged delivery | [SkillGate PR 7](https://github.com/CyberStrategyInstitute/skillgate/pull/7), merge `dc1519f8e62eb91bc25f8f07ceb6351f1dfa6746` |
 | Canary baseline | `91c851533aca057198fe36d9031e03bbce0a48a0` on `main` after [SkillGate PR 8](https://github.com/CyberStrategyInstitute/skillgate/pull/8) |
 | Public upstream | `CyberStrategyInstitute/ai-safe2-framework` at `347ec884e41f4db615a58925c269d1866ea205fe` |
-| Skill Onboarding extension | Draft framework PR 475, branch `feat/skillgate-developer-workflow`, commit `9f7927ae0f4d06ea8998f99bb8b63de6d850ff0a` before this evidence update |
+| Skill Onboarding extension | Draft framework PR 475, branch `feat/skillgate-developer-workflow`, commit `392e70dbe2108b780cde9144c1495c59c9c2013a` |
 | Installed profile | `skill-onboarding` |
 | Local CLI observed | `safe2, version 1.1.0` |
 | Hosted contract CLI observed | CLI 1.0.1 from the installed SkillGate workflow |
@@ -55,8 +55,8 @@ envelope supplies `targeted-validation` and `regression-validation` for that
 revision. Reevaluation correctly preserves `hold` because no semantic review
 provider or review evidence was available.
 
-This proves that a developer can carry a real test result into the decision
-record. It also shows that the starter does not do that work automatically.
+This proved that a developer could carry a real test result into the decision
+record before the automated adapter was added.
 
 ## Critical hold control
 
@@ -80,6 +80,38 @@ rollback check, and installed-package repair. It supplies every configured
 critical capability except `human-specialist-review`. Reevaluation remains
 `hold`, so the fail-closed requirement passed.
 
+## Automated exact-head adapter canary
+
+[SkillGate draft PR 12](https://github.com/CyberStrategyInstitute/skillgate/pull/12)
+tests the reusable adapter added by framework draft PR 475. The final candidate
+is `fe6eea87fa1c746d65772b3b652cd946e63471ab`, based on
+`e45c660967a5b26728ada5e37f96ccb9747850a6`. Hosted run
+[`47020071296`](https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47020071296)
+checked out that exact head and observed the `critical` route.
+
+The native CI receipt records 59 tests discovered, 59 executed, 59 passed, zero
+failed, and zero skipped. The adapter attached five machine capabilities:
+`targeted-validation`, `regression-validation`, `exact-byte-admission`,
+`service-authorization-tests`, and `installed-package`. Reevaluation remains at
+`hold` with exactly four missing capabilities: `semantic-review`,
+`security-diff`, `human-specialist-review`, and `rollback-evidence`. The route
+record sets `merge_authorized` to `false`.
+
+The downloaded artifact contents are preserved in this directory. The hosted
+observation artifact is ID `15677014207`, digest
+`sha256:be137c9253f304cb3fbafe4133717f2ecc2c70f7f1afed4920bda8f8ff7ee8ca`.
+The decision artifact is ID `15678840611`, digest
+`sha256:810e1a965bf502cd8d2bda2586024036d80dd091143bb92d0a4fbcb3dcffbb89`.
+Both are scheduled to expire on 2027-03-03.
+
+Two earlier runs failed or proved incomplete in useful ways. Run `47018571747`
+failed closed because non-executable Python files retained shebangs and the
+generic adapter looked for the wrong observation filename. Run `47019418070`
+passed, but artifact inspection showed that the real Pytest JUnit wrapper was
+counted as zero. The final run proves the portable invocation, explicit
+artifact selection, wrapped JUnit aggregation, stale-risk cleanup, and exact
+head decision path together.
+
 ## Adoption feedback
 
 ### Clear
@@ -91,16 +123,22 @@ critical capability except `human-specialist-review`. Reevaluation remains
 - Codex followed the repository guidance and the verified-signature and
   matching sign-off requirement.
 
-### Required manual repair
+### Resolved in this draft update
 
 - Pull-request checkout used GitHub's temporary merge commit even though the
   step was named `Check out exact candidate`. The decision record named the PR
   head SHA. Direct branch dispatches were needed to obtain exact-head product
-  evidence. The starter workflow is corrected in this PR by setting checkout
-  `ref` to the PR head SHA.
+  evidence. The workflow now checks out and verifies the PR head SHA.
 - The starter creates a decision-record skeleton but does not attach product
-  evidence or run `evaluate_decision.py`. Both evidence attachment and
-  reevaluation were manual.
+  evidence or run `evaluate_decision.py`. The reusable adapter now validates a
+  native CI receipt, maps route-required machine capabilities, attaches the
+  envelope, reevaluates the decision, and uploads the exact-head result.
+- Artifact inspection exposed and corrected executable-mode assumptions, an
+  observation filename mismatch, omitted wrapped JUnit counts, and a stale
+  placeholder risk.
+
+### Remaining manual repair and gaps
+
 - The installed SkillGate contract workflow still pins CLI 1.0.1 while the
   current starter and local environment use 1.1.0.
 - The public `ai-safe2==1.1.0` package did not supply the admission module that
@@ -120,17 +158,13 @@ critical capability except `human-specialist-review`. Reevaluation remains
 
 ## Recommended workflow updates
 
-1. Check out the PR head explicitly anywhere an artifact or decision is bound
-   to the head SHA.
-2. Add a standard product-evidence adapter that emits a validated evidence
-   envelope, attaches it, reevaluates the decision, and uploads the result.
-3. Fix and independently verify the public CLI 1.1.0 admission package before
+1. Merge and release the exact-head checkout, product-evidence adapter, and
+   artifact-manifest changes after independent review.
+2. Fix and independently verify the public CLI 1.1.0 admission package before
    using it as the clean install path.
-4. Use one CLI pin across the starter, installed workflow, decision replay
+3. Use one CLI pin across the starter, installed workflow, decision replay
    metadata, and release qualification.
-5. Emit a machine-readable artifact manifest with artifact IDs, expiry,
-   content hashes, run URL, tested revision, and checkout revision.
-6. Keep the Skill Onboarding profile in preview until these findings are fixed
+4. Keep the Skill Onboarding profile in preview until these findings are fixed
    and a second clean repository reproduces the canary without repair.
-7. Run a separate external game canary before changing the Game profile's
+5. Run a separate external game canary before changing the Game profile's
    release status.
