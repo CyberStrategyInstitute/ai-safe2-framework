@@ -197,6 +197,58 @@
       }
     ]
   },
+  "continued_adoption_observations": [
+    {
+      "id": "controlled-deletion-stacked",
+      "pull_request": "https://github.com/CyberStrategyInstitute/skillgate/pull/27",
+      "head_revision": "b286cfd0b1da4ae5cf07dfec506a2134be334af1",
+      "contract_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194095179",
+      "product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194095336",
+      "route": "critical",
+      "outcome": "hold",
+      "test_results": {
+        "discovered": 102,
+        "executed": 102,
+        "passed": 102,
+        "failed": 0,
+        "skipped": 0
+      },
+      "security_diff_findings": 0,
+      "rollback_status": "produced",
+      "merge_state": "draft_unmerged"
+    },
+    {
+      "id": "controlled-deletion-main-rollup",
+      "pull_request": "https://github.com/CyberStrategyInstitute/skillgate/pull/21",
+      "head_revision": "b286cfd0b1da4ae5cf07dfec506a2134be334af1",
+      "contract_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194874872",
+      "product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194874843",
+      "provenance_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194874685",
+      "route": "critical",
+      "outcome": "hold",
+      "rollback_status": "failed",
+      "rollback_failure": "Merged base test hard-coded scanner version 1.1.0 while rollback retained AI SAFE2 1.1.1.",
+      "artifact_inspection": "unavailable",
+      "artifact_download_failure": "GitHub returned 503 Egress is over the account limit.",
+      "security_diff_findings": null,
+      "merge_state": "draft_unmerged"
+    },
+    {
+      "id": "main-version-compatibility-repair",
+      "pull_request": "https://github.com/CyberStrategyInstitute/skillgate/pull/28",
+      "head_revision": "fa18d2d99dfb1a2f7b76fc351871eb9e44fff1d7",
+      "contract_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47196721240",
+      "product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47196721467",
+      "provenance_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47196721556",
+      "route": "enhanced",
+      "outcome": "hold",
+      "missing_evidence": [
+        "semantic-review"
+      ],
+      "merge_state": "draft_unmerged",
+      "rollup_rollback_rerun": "not_run"
+    }
+  ],
   "assistant_compatibility": {
     "codex": "observed",
     "claude": "not_tested"

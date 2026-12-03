@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Records continued SkillGate adoption through guarded deletion and a
+  main-compatibility repair. The evidence shows a successful stacked rollback,
+  a failed main-base rollback caused by stale version-bound test data, and a
+  GitHub artifact download blocked by the account egress limit. Adds guidance
+  to keep a compact evidence summary inspectable outside retained artifacts.
 - Records the permanent framework and SkillGate squash-merge revisions for the
   external canary. Keeps product evidence bound to the tested pull-request head
   and records the separate successful post-merge provenance run.
