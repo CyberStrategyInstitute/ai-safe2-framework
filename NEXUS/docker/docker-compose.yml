@@ -8,7 +8,7 @@
 #   modifying the underlying MCP servers.
 #
 # SECURITY PROPERTIES:
-#   - mTLS 1.3 enforced on all inter-service communication
+#   - Production deployments require an independently configured secure transport
 #   - OPA runs as isolated policy sidecar (agents cannot read or modify policies)
 #   - SPIFFE/SPIRE workload attestation via local trust anchor (dev mode)
 #   - Guardian inline verdict on every tool call, memory write, and sub-agent delegation
@@ -67,7 +67,7 @@ services:
       UPSTREAM_MCP_URLS: "${UPSTREAM_MCP_URLS:-}"
       JOULEWORK_INITIAL_CREDIT: "${JOULEWORK_INITIAL_CREDIT:-10000}"
       LOG_LEVEL: "${LOG_LEVEL:-INFO}"
-      # PQC: set to 1 to enable ML-KEM-1024 + ML-DSA-65 in NEXUS-Full mode
+      # Reserved setting. This gateway does not read it or activate post-quantum TLS.
       NEXUS_PQC_ENABLED: "${NEXUS_PQC_ENABLED:-0}"
     volumes:
       - ../opa:/app/opa:ro

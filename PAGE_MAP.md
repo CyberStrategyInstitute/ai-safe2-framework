@@ -104,6 +104,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/CODE_OF_CONDUCT.md](NEXUS/CODE_OF_CONDUCT.md) | document |
 | [NEXUS/CONTRIBUTING.md](NEXUS/CONTRIBUTING.md) | document |
 | [NEXUS/DOCUMENTATION.md](NEXUS/DOCUMENTATION.md) | document |
+| [NEXUS/POST-QUANTUM-A2A.md](NEXUS/POST-QUANTUM-A2A.md) | document |
 | [NEXUS/README.md](NEXUS/README.md) | document |
 | [NEXUS/RELEASE-NOTES-v0.5.0.md](NEXUS/RELEASE-NOTES-v0.5.0.md) | document |
 | [NEXUS/RELEASE-NOTES-v0.6.0.md](NEXUS/RELEASE-NOTES-v0.6.0.md) | document |
