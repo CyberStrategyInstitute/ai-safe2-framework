@@ -1,6 +1,6 @@
 # Installed package validation
 
-Revision under test: `798d31f6af363d261a8d4e2f68b5a4cd76ed7ebf`.
+Release candidate revision under test: `8b058925fde4d87a8c2762fe6f6bc84715212848`.
 
 - Source distribution and wheel built successfully.
 - `ai-safe2[admission]==1.1.1` installed into a new Python environment with 27
@@ -10,8 +10,8 @@ Revision under test: `798d31f6af363d261a8d4e2f68b5a4cd76ed7ebf`.
 - Installed-wheel qualification imported `safe2.admission`, required the
   `admission` extra in distribution metadata, and exercised the public
   admission command from outside the source checkout.
-- Release-selection, publication, admission, and schema tests completed with
-  56 passed and one platform-dependent skip. Changed release qualification
+- Release-selection, publication, version, component, admission, and schema
+  tests completed with 77 passed and one platform-dependent skip. Changed release qualification
   files passed Ruff.
 - The post-publication smoke installer now resolves runtime dependencies from
   the selected package index. It no longer uses `--no-index`, which caused the
