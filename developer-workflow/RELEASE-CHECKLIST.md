@@ -44,6 +44,9 @@
 - [x] OpenRouter/PR-Agent, Greptile, planning, security, runtime, and upstream
   setup tasks have one linked owner/maintainer/acceptance guide
 - [ ] Validate the onboarding flow in a clean external canary repository
+  without repair. The 2026-12-02 SkillGate canary supplied partial adoption
+  evidence but required exact-head dispatch, manual evidence attachment, and a
+  pinned source dependency fallback.
 - [ ] Add mobile, API/service, and AI-agent profiles only after each has a
   tested canary and documented trust boundaries
 

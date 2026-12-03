@@ -9,7 +9,6 @@ import subprocess
 from pathlib import Path
 from urllib.parse import urlparse
 
-
 IGNORED_PARTS = {".git", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".venv", "node_modules", "venv"}
 
 

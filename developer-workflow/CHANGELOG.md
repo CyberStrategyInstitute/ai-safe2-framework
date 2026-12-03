@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+- Adds a reusable exact-head product-evidence workflow and deterministic CI
+  receipt mapper. The adapter accepts only capabilities required by the current
+  decision, rejects review and rollback capabilities, retains failure
+  attribution, attaches the evidence, reevaluates the decision, and fails
+  closed when product evidence was not produced. The reusable job maps only
+  capabilities that both the adapter declares and the selected route requires.
+- Keeps the mapper portable when an installer cannot preserve executable mode;
+  the workflow invokes it explicitly through Python.
+- Records the automated SkillGate exact-head canary: 59 tests passed, five
+  machine capabilities attached, and the critical decision held for four
+  missing independent capabilities. Preserves the final observation, receipt,
+  route, decision, artifact IDs, digests, expiry, and two corrective run
+  findings.
+- Verifies the checked-out revision, selects the repository's configured
+  profile, and indexes hosted artifacts with upload IDs, hashes, and requested
+  retention. Documents how to attach a real test result and reevaluate the
+  decision.
+
+- Adds the 2026-12-02 SkillGate external canary evidence package with standard,
+  enhanced, and critical route results from one baseline, exact run and
+  artifact identifiers, evidence attachment, and a controlled `hold` result.
+- Checks out the pull-request head explicitly in the starter contract workflow
+  and removes stale placeholder risks when attached evidence is reevaluated.
+- Records open adoption findings for automatic evidence attachment, CLI pin
+  drift, expiring artifacts, and the public 1.1.0 admission package.
+- Adds a Skill Onboarding preview profile for quarantine, exact-byte admission,
+  read-only MCP, control API, provider-package, and offline-package changes.
+- Documents that Developer Workflow routes source changes while SAFE2 admission
+  receipts and host enforcement remain separate authority boundaries.
 - Adds a stable clean-wheel verdict and documents the required-check migration
   before scoped CI can skip a matrix.
 - Documents scoped PR checks, deployment in shadow mode, and the upgrade and

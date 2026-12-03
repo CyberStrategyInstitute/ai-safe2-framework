@@ -29,7 +29,7 @@ Use these capabilities for the first external preview candidate:
    freshness checks;
 2. `hosted-ci`: the same candidate revision passes the repository's hosted
    workflow;
-3. `clean-game-canary`: a new game repository installs the export template,
+3. `external-canary`: a clean external repository installs the export template,
    replaces placeholders, routes representative changes, and preserves hold;
 4. `security-review`: an attributable review covers untrusted pull requests,
    permissions, secrets, artifact publication, and script inputs;
@@ -40,6 +40,10 @@ Use these capabilities for the first external preview candidate:
 
 Record each result as `not_requested`, `unavailable`, `failed`, or `produced`.
 Evidence from another revision does not satisfy the candidate.
+
+Existing records may use `clean-game-canary` as a compatibility alias for
+`external-canary`. New profiles and records use the generic capability and
+describe the repository type in the evidence itself.
 
 ## Evaluation
 
@@ -59,10 +63,16 @@ risk, or claim that an external canary or security review occurred.
 
 ## Profile qualification
 
-The game profile is a bundled preview with local routing fixtures. It remains a
-preview until a clean external game-repository canary is retained. Mobile,
-API/service, AI-agent, and infrastructure profiles remain planned. Do not copy
-the game profile, rename it, and present it as a qualified specialized profile.
+The game and Skill Onboarding profiles are bundled previews with local routing
+fixtures. Game remains preview until a clean external game-repository canary is
+retained. Skill Onboarding has partial external evidence from the
+[SkillGate canary](../evidence/skillgate-canary-2026-12-02/README.md), but the
+run required manual exact-head dispatch, evidence attachment, reevaluation,
+and a pinned source repair for the public admission dependency. It remains
+preview until a second clean private-repository canary completes without those
+repairs. Mobile, API/service, general AI-agent, and infrastructure profiles
+remain planned. Do not rename a bundled profile and present it as a qualified
+specialized profile.
 
 A profile marked `qualified` must identify an external-repository canary and
 evidence reference under `ai-safe2.product-profile.v1`. Repository owners still

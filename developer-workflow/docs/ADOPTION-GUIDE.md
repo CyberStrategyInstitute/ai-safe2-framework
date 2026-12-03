@@ -68,15 +68,62 @@ candidates for required merge gates because their completion criteria are
 defined and repeatable.
 
 The bundled evidence bridge validates and attaches evidence envelopes for the
-same subject and revision. Repository-specific automation must still collect
-native results and map them into those envelopes. Missing required evidence
-keeps the decision at `hold`.
+same subject and revision. The CI mapper converts a validated execution receipt
+into an envelope for explicitly named decision capabilities. Repository-specific
+automation must still collect the native result and write the source
+observation. Missing required evidence keeps the decision at `hold`.
 
 Use the bundled CI execution receipt to make that repository-specific
 automation truthful. Record environment preflight, build, test,
 post-processing, and evidence-publication phases separately. Preserve actual
 test counts and distinguish transport or harness failures from application
 assertions. See [CI execution evidence and failure attribution](CI-EXECUTION-EVIDENCE.md).
+
+### Attach product validation
+
+Use the adopting repository's product workflow to collect the tested commit,
+native test result, run URL, and test scope. Bind the evidence envelope to that
+commit, PR identifier, and the decision record's policy digest. If the product
+tests run on GitHub's merge checkout, keep that result with the merge
+revision. Use an exact-head run for a decision about the PR head.
+
+The product job should upload one `ci-execution-observation.json` artifact. The
+observation must name the exact subject and revision, record each required
+phase, include real test counts, and include phase timestamps. Then call the
+starter's reusable workflow from a dependent job:
+
+```yaml
+  product-evidence:
+    needs: product-tests
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/ai-safe2-product-evidence.yml
+    with:
+      observation_artifact: product-ci-observation
+      subject: ${{ format('pr-{0}', github.event.pull_request.number) }}
+      base_revision: ${{ github.event.pull_request.base.sha }}
+      head_revision: ${{ github.event.pull_request.head.sha }}
+      capabilities_json: '["targeted-validation", "regression-validation"]'
+      adapter_id: repository-product-tests
+      adapter_name: Repository product tests
+      adapter_version: 1.0.0
+```
+
+The reusable workflow checks out the exact head, classifies the change, creates
+the decision skeleton, validates the observation, builds the receipt, maps only
+the listed capabilities that the selected route requires, attaches the
+envelope, reevaluates the record, and
+uploads the complete evidence bundle. It fails after preserving the bundle if
+the product evidence is `failed` or `unavailable`. A passing product result does
+not satisfy semantic, security, specialist, rollback, or other evidence unless
+the repository uses a separate evidence adapter built for that evidence type.
+The generic CI mapper rejects those four capability classes.
+
+SkillGate's initial canary attached evidence manually. Its enhanced decision
+stayed at `hold` while semantic review was missing, and its critical decision
+stayed at `hold` while specialist review was missing. Retain the native result,
+source observation, receipt, envelope, and reevaluated record together.
 
 ### Deploy scoped pull-request checks
 
@@ -145,10 +192,11 @@ deployed environment.
 | Game | Game profile, save/economy/authority/performance tests | Critical review for multiplayer authority, purchases, signing, or migrations |
 | API or service | API profile, schema compatibility, authz, migration, rollback evidence | Security review for identity, secrets, tenant isolation, or infrastructure |
 | Agent or MCP system | Agent/MCP profile, tool-surface and prompt-injection tests | Runtime receipts and enforcement when tools or delegated authority are enabled |
+| Agent skill import or marketplace | Skill Onboarding profile, exact-byte admission, capability-envelope, and provider-package tests | Host enforcement and deployed identity evidence before protected actions are trusted |
 | Major integration or release | Compare prior and current evidence | Strategic reviewer and named specialist for cross-cutting risk |
 
-Only the game profile ships in v0.1.0. Other profiles in this table describe
-the intended modular structure, not delivered files.
+The game and Skill Onboarding profiles ship as bundled previews. Other profiles
+in this table describe the intended modular structure, not delivered files.
 
 ## What installation does not do
 

@@ -1,0 +1,43 @@
+{
+  "schema_version": "ai-safe2.change-route.v1",
+  "route": "critical",
+  "profile": "skill-onboarding",
+  "paths": [
+    ".ai-safe2/developer-workflow-source.json",
+    ".ai-safe2/hosted-product-validation.json",
+    ".github/workflows/ai-safe2-product-evidence.yml",
+    ".github/workflows/skillgate-product-validation.yml",
+    ".gitignore",
+    "README.md",
+    "docs/DEVELOPER-WORKFLOW-ADOPTION.md",
+    "docs/HOSTED-VALIDATION.md",
+    "pyproject.toml",
+    "scripts/build_ci_observation.py",
+    "scripts/evaluate_decision.py",
+    "scripts/map_ci_receipt_to_evidence.py",
+    "scripts/run_product_check.py",
+    "tests/test_ci_observation.py",
+    "tests/test_hosted_product_validation.py"
+  ],
+  "matched_paths": [
+    ".ai-safe2/developer-workflow-source.json",
+    ".ai-safe2/hosted-product-validation.json",
+    ".github/workflows/ai-safe2-product-evidence.yml",
+    ".github/workflows/skillgate-product-validation.yml",
+    "pyproject.toml"
+  ],
+  "review_lenses": [
+    "untrusted-skill-quarantine",
+    "complete-inventory-and-path-safety",
+    "prompt-injection-and-active-content",
+    "deterministic-remediation-and-source-preservation",
+    "receipt-trust-revocation-and-expiry",
+    "invocation-conditions-and-capability-envelope",
+    "model-facing-read-only-mcp",
+    "tenant-identity-replay-and-idempotency",
+    "provider-package-and-oauth-boundaries",
+    "offline-package-and-supply-chain-integrity"
+  ],
+  "merge_authorized": false
+}
+

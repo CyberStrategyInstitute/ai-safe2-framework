@@ -2,6 +2,10 @@
   "framework_version": "3.5.0",
   "paths": [
     {
+      "path": ".ai-safe2/PR_BODY_SKILLGATE_DEVELOPER_WORKFLOW.md",
+      "kind": "document"
+    },
+    {
       "path": ".ai-safe2/component-versions.json",
       "kind": "machine-data"
     },
@@ -786,11 +790,55 @@
       "kind": "document"
     },
     {
+      "path": "developer-workflow/docs/integrations/SKILL-ONBOARDING.md",
+      "kind": "document"
+    },
+    {
       "path": "developer-workflow/documentation-ownership.json",
       "kind": "machine-data"
     },
     {
       "path": "developer-workflow/evidence/repository-baseline.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/README.md",
+      "kind": "document"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-change-route.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-ci-receipt.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-observation.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-reevaluated-decision-record.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/critical-composite-envelope.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/critical-reevaluated-decision-record.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-hosted-test-envelope.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-reevaluated-decision-record.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/evidence-index.json",
       "kind": "machine-data"
     },
     {
@@ -803,6 +851,10 @@
     },
     {
       "path": "developer-workflow/profiles/game.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/profiles/skill-onboarding.json",
       "kind": "machine-data"
     },
     {
@@ -819,6 +871,10 @@
     },
     {
       "path": "developer-workflow/repository-template/.ai-safe2/profiles/game.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/repository-template/.ai-safe2/profiles/skill-onboarding.json",
       "kind": "machine-data"
     },
     {
