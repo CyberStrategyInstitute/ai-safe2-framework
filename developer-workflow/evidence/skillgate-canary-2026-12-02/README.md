@@ -1,5 +1,9 @@
 # SkillGate external canary evidence
 
+<!-- REPOSITORY-ROUTES:START -->
+[Framework home](../../../README.md) | [Topic map](../../../docs/README.md) | [Mapping validation](../../../docs/ROSETTA-STONE-V35.md) | [Component status](../../../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../../../llms.txt)
+<!-- REPOSITORY-ROUTES:END -->
+
 Status date: 2026-12-02.
 
 Status: **PARTIAL external adoption evidence**. SkillGate exercises the Skill
