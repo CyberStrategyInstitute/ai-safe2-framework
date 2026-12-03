@@ -4,7 +4,7 @@ Base integrated: `347ec88`
 
 Head: `feat/skill-admission-core`
 
-## Outcome
+## Decision summary
 
 Add provider-neutral inventory, signed admission, trust, revocation, invocation,
 and capability-envelope contracts to SAFE2 CLI. Verification fails closed on
