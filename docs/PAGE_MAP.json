@@ -6,6 +6,10 @@
       "kind": "document"
     },
     {
+      "path": ".ai-safe2/PR_BODY_SKILL_ADMISSION_CORE.md",
+      "kind": "document"
+    },
+    {
       "path": ".ai-safe2/component-versions.json",
       "kind": "machine-data"
     },
@@ -42,11 +46,59 @@
       "kind": "machine-data"
     },
     {
+      "path": ".ai-safe2/evidence/skill-admission-core/design-review.md",
+      "kind": "document"
+    },
+    {
+      "path": ".ai-safe2/evidence/skill-admission-core/full-suite-status.md",
+      "kind": "document"
+    },
+    {
+      "path": ".ai-safe2/evidence/skill-admission-core/manifest-status.md",
+      "kind": "document"
+    },
+    {
+      "path": ".ai-safe2/evidence/skill-admission-core/package-validation.md",
+      "kind": "document"
+    },
+    {
+      "path": ".ai-safe2/evidence/skill-admission-core/red-green.md",
+      "kind": "document"
+    },
+    {
+      "path": ".ai-safe2/evidence/skill-admission-core/security-review.md",
+      "kind": "document"
+    },
+    {
+      "path": ".ai-safe2/evidence/skill-admission-core/static-analysis-status.md",
+      "kind": "document"
+    },
+    {
+      "path": ".ai-safe2/evidence/skill-admission-core/targeted-validation.md",
+      "kind": "document"
+    },
+    {
       "path": ".ai-safe2/pr-agent-preflight-policy.json",
       "kind": "machine-data"
     },
     {
       "path": ".ai-safe2/review-policy.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": ".ai-safe2/skill-admission-core-plan.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": ".ai-safe2/skill-admission-core-receipt-source.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": ".ai-safe2/skill-admission-core-receipt.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": ".ai-safe2/skill-admission-core-source.json",
       "kind": "machine-data"
     },
     {
@@ -1479,6 +1531,10 @@
     },
     {
       "path": "docs/engineering/REVIEW-AND-SECURITY-STACK.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/engineering/SKILL-ADMISSION-THREAT-MODEL.md",
       "kind": "document"
     },
     {
@@ -2938,6 +2994,34 @@
       "kind": "machine-data"
     },
     {
+      "path": "safe2/data/skill-admission-receipt-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/skill-admission-source-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/skill-admission-verification-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/skill-inventory-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/skill-revocations-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/skill-runtime-request-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/skill-trust-store-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "safe2/data/skillspector-evidence-v1.schema.json",
       "kind": "machine-data"
     },
@@ -3103,6 +3187,10 @@
     },
     {
       "path": "safe2/docs/SECURITY-BRIEF-2026-09-13-TRIAGE.md",
+      "kind": "document"
+    },
+    {
+      "path": "safe2/docs/SKILL-ADMISSION.md",
       "kind": "document"
     },
     {

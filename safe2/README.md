@@ -56,6 +56,7 @@ Plans, reviews and receipts support decisions. They do not authorize deployment.
 | Understand a workstation or repository that runs several agents | `safe2 doctor . --assess --card-format markdown --card-output environment-card.md` | Harness inventory, coverage gaps, findings, and a human-readable Decision Card |
 | Assess a project before adoption or release | `safe2 assess . --scan-content --inspect-config` | A sealed assessment bundle with canonical JSON and a Decision Card |
 | Screen a downloaded or newly created agent skill | `safe2 gate skill PATH --strict` | An approve or reject decision with findings; the skill is never executed |
+| Bind reviewed skill bytes to a signed admission envelope | `safe2 admission inventory`, then `safe2 admission issue` and `verify` | Exact file inventory, reviewer and policy binding, signer trust, expiry, revocation, and optional runtime-capability checks |
 | Check whether an agent's completion claim has receipts | `safe2 evidence claims ...` | Evidence-consistent, contradicted, unverifiable, or limited claim results |
 | Determine which model, harness, tools, memory, and policy were assessed | `safe2 evidence system ...` | A versioned system identity graph rather than only a model name |
 | Diagnose where an agent-system failure likely occurred | `safe2 evidence diagnose ...` | Evidence-backed investigation priorities, conflicts, assumptions, and next actions |
@@ -99,7 +100,7 @@ That workflow deliberately separates machine evidence from human authority.
 | First useful local assessment | Preview, approve, then execute `safe2 start` | [Guided start](docs/GUIDED-START.md) |
 | First installation or upgrade | Self-check and offline acceptance | [Installation](docs/INSTALLATION-CHECK.md) · [Acceptance](docs/STRANGER-ACCEPTANCE.md) |
 | New repository or unfamiliar agent environment | Initialize, discover, then assess | [Operator workflow](docs/CLI-1.0-WORKFLOW.md) · [Unified assessment](docs/UNIFIED-ASSESSMENT.md) · [Hosted manifest (`--manifest`)](docs/ASSESS-MANIFEST.md) |
-| New skill, plugin, or copied agent instruction | Quarantine, native gate, optional SkillSpector evidence, human decision | [Skill-screening demo](docs/SKILL-SCREENING-DEMO.md) · [Lessons learned](docs/SKILL-SCREENING-SECOND-PASS.md) |
+| New skill, plugin, or copied agent instruction | Quarantine, native gate, optional SkillSpector evidence, exact-byte admission, human decision | [Skill admission](docs/SKILL-ADMISSION.md) · [Skill-screening demo](docs/SKILL-SCREENING-DEMO.md) · [Lessons learned](docs/SKILL-SCREENING-SECOND-PASS.md) |
 | Agent says work is complete | Capture or import receipts, then audit explicit claims | [Task receipts](docs/TASK-RECEIPTS.md) · [Claim audit](docs/CLAIM-AUDIT.md) |
 | Several harnesses contributed to one task | Normalize attributed exports and evaluate operational truth | [Operational truth](docs/OPERATIONAL-TRUTH.md) · [Adapter SDK](docs/ADAPTER-SDK.md) |
 | Release or deployment decision | Bind system identity, scope, changes, evidence, and residual risks | [Release readiness](docs/RELEASE-READINESS.md) · [Change attribution](../docs/CHANGE-ATTRIBUTION.md) |
@@ -120,7 +121,7 @@ CI workers, and custom runtimes.
 | Native evidence translation | Supported where an explicit adapter exists | Codex JSONL and OpenTelemetry JSON exports |
 | Provider-neutral evidence | Supported | Versioned adapter, harness, system-identity, receipt, usage, scanner, and challenge contracts |
 | Automatic account/session access | Not supported | The CLI does not log into or scrape an agent service |
-| Universal pre-install or pre-action interception | Not supported in 1.0 | Requires a harness-specific hook or an external admission layer |
+| Universal pre-install or pre-action interception | Portable admission verification is supported in source 1.1.0; universal interception is not | Each harness still requires a pre-install, pre-load, update, or invocation hook, or an external enforcement layer |
 
 Do not confuse “works when invoked by this harness” with “native integration.”
 Named products change quickly; adapters must preserve provider version, scope,
@@ -139,6 +140,9 @@ AI SAFE² decision.
   successful task completion, verified billing, or absence of vulnerabilities.
 - It does not authorize remediation, installation, release, deployment,
   exceptions, or risk acceptance.
+- It does not force every agent harness to call the skill admission verifier.
+  A receipt controls a protected action only when a hook or external enforcement
+  point denies non-`ALLOW` verification results.
 
 ## Reference library
 
@@ -251,6 +255,9 @@ pytest tests/ scanner/tests/
 | `safe2 score project PATH` | Compact project score | Reports score only |
 | `safe2 gate project PATH` | CI/CD project decision | Enforces tier or `--fail-under` threshold |
 | `safe2 gate skill PATH --strict` | Skill trust decision | Approve, reject, or hold for review |
+| `safe2 admission inventory PATH --output FILE` | Inventory every candidate file without loading or executing the skill | Refuses links, special files, hard links, collisions, missing `SKILL.md`, and incomplete bounded coverage |
+| `safe2 admission issue SOURCE PATH ...` | Sign a reviewer-approved exact package and maximum capability envelope | Requires the current CLI scanner version, matching reviewed digest, current review window, strict gate approval, and Ed25519 key |
+| `safe2 admission verify RECEIPT PATH ...` | Verify signer trust, current revocations, exact bytes, current strict gate, and optional runtime request | Returns `ALLOW` only for the named evidence and conditions; does not itself perform or authorize the protected action |
 | `safe2 scan mcp PATH` | Static MCP source analysis | Informational |
 | `safe2 score mcp URL` | Remote MCP assessment | Reports evidence-backed score |
 | `safe2 report ...` | JSON, SARIF, Markdown, or HTML artifacts | Preserves native engine semantics |
