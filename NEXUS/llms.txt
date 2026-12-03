@@ -14,6 +14,7 @@
 - [Live Sender Enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment): Operator-owned outbound routes, leases, and local revocation evidence
 - [Protected Delivery Recovery](POST-QUANTUM-A2A.md#recover-an-uncertain-delivery): Check receiver admission and close an unadmitted message ID before a replacement attempt
 - [Sender Capacity Limits](POST-QUANTUM-A2A.md#limit-capacity-per-sender): Connection quotas and durable replay budgets for authenticated senders
+- [Transport measurements](POST-QUANTUM-A2A.md#measure-the-protected-transport): Reproducible TLS size, latency, receiver resource use, and overload evidence
 
 ## Sovereign Payment Gateway
 

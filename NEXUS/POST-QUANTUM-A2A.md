@@ -251,7 +251,7 @@ The acknowledgement follows persistence of the revision and its snapshot fingerp
 
 ## Design decision
 
-**Human name:** Post-Quantum Agent Channel. **Technical profile:** `nexus-a2a-pq/1` (proposed). Use a maintained TLS implementation with TLS 1.3 and only the RFC 10024 `X25519MLKEM768` group. Require mutual workload authentication with ML-DSA-65 and a post-quantum trust chain. Both endpoints verify the negotiated group, the certificate path, and the expected workload identity before accepting application data. Use dedicated trust roots and bind an operator-enrolled workload identity to the permitted NEXUS agent DID and peer endpoint. Treat Agent Cards and message-supplied identifiers as untrusted discovery data until they match that binding. [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) · [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [RFC 9881](https://www.rfc-editor.org/rfc/rfc9881.html)
+**Human name:** Post-Quantum Agent Channel. **Technical profile:** `nexus-a2a-pq/1` (experimental source). Use a maintained TLS implementation with TLS 1.3 and only the RFC 10024 `X25519MLKEM768` group. Require mutual workload authentication with ML-DSA-65 and a post-quantum trust chain. Both endpoints verify the negotiated group, the certificate path, and the expected workload identity before accepting application data. Use dedicated trust roots and bind an operator-enrolled workload identity to the permitted NEXUS agent DID and peer endpoint. Treat Agent Cards and message-supplied identifiers as untrusted discovery data until they match that binding. [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) · [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [RFC 9881](https://www.rfc-editor.org/rfc/rfc9881.html)
 
 Bind each enrolled workload URI to the roots authorized to issue it. Verify exactly one URI SAN and compare it to the enrolled URI. Require ML-DSA-65 for the workload key, certificate path and TLS proof of possession. Accept a refreshed leaf for the same identity under its approved roots, subject to current expiry and revocation state. Keep retirement of the old credential and changes to the trust roots explicit. A shared root pool by itself lets one organization issue a name from another organization's namespace. [SPIFFE X.509 workload identity](https://spiffe.io/docs/latest/spiffe-specs/x509-svid/)
 
@@ -314,6 +314,54 @@ An authenticated agent can request an unauthorized payment or send instructions 
 | Setup for people and agents | Use named enrolled routes and one documented setup path. Publish stable failure codes, profile and peer evidence, examples, and the checks operators can run before enabling a route. Exercise misconfiguration, partial fan-out and version mismatches without sending payloads to unapproved endpoints. |
 
 Use measured results to set limits and call out unknown coverage. [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) · [CycloneDX CBOM](https://cyclonedx.org/capabilities/cbom/)
+
+## Measure the protected transport
+
+The [loopback measurements](transport/benchmarks/windows-loopback-2026-12-03.json) record the native source revision, executable SHA-256, software versions, and repeat runs. The Windows 11 test host reported 16 logical CPUs. The test used an optimized build, OpenSSL 3.5.10, and synthetic workload identities.
+
+The OpenSSL comparison counts complete TLS records in memory. It uses mutual authentication, disables session tickets, and sends two certificates per direction. It measures handshake time from both endpoints together. [Python SSL memory BIO](https://docs.python.org/3.15/library/ssl.html#memory-bio-support)
+
+| OpenSSL TLS 1.3 profile | Total bytes per handshake | Leaf certificate | Handshake p50 |
+| --- | ---: | ---: | ---: |
+| X25519 with ECDSA P-256 | 2,838–2,842 | 503–504 bytes | 1.60–1.81 ms |
+| X25519MLKEM768 with ML-DSA-65 | 31,948 | 5,596–5,599 bytes | 10.95–13.02 ms |
+
+The NEXUS timing starts before the SDK launches the sender process and ends when the app reply returns. It includes active enrollment, the receiver's SQLite admission write, launching a Python handler, and a fixed 25 ms handler delay. The receiver records a digest at the handler so each successful reply can be checked against the actual received payload. CPU measurements cover the native receiver process. The memory figures sample the native receiver and its live handler children every 50 ms. [psutil process measurements](https://psutil.io/)
+
+| Synthetic goal | Offered concurrent calls | Sender DIDs | Replies across both runs | Successful p95 |
+| --- | ---: | ---: | ---: | ---: |
+| 4 KiB | 1 | 1 | 40 of 40 | 518–571 ms |
+| 4 KiB | 4 | 1 | 48 of 48 | 591–616 ms |
+| 4 KiB | 8 | 1 | 32 of 64 | 742–796 ms |
+| 4 KiB | 8 | 2 | 64 of 64 | 909–913 ms |
+| 4 KiB | 16 | 2 | 32 of 64 | 1,071–1,090 ms |
+| 256 KiB | 1 | 1 | 16 of 16 | 493–568 ms |
+
+All overload refusals were `sender_concurrency_exhausted` and reached no handler. The two-sender, eight-concurrent case used 0.48–0.55 CPU seconds in the native receiver for 32 calls per run. The largest sampled working set was about 17 MiB for the native receiver and 75 MiB for the receiver plus live children.
+
+The local TCP relay counted 25,540 TLS bytes for a complete 4 KiB goal exchange and 283,942 for a 256 KiB goal. A 4 KiB goal also reached its handler with the relay forwarding at most 512 bytes per read and sleeping after each chunk. The receiver accepted a 1,048,576-byte serialized message body. The sender refused a body of 1,048,577 bytes before delivery.
+
+These samples describe one synthetic workload on Windows loopback. Qualify path MTU, VPNs, production middleboxes, independent hosts, and side-channel behavior before setting deployment targets.
+
+### Reproduce the measurement
+
+Build the release executable using the [source setup](#try-the-protected-client-from-source). Use Python 3.15 with OpenSSL that supports both the hybrid group and ML-DSA. Install the SDK and the optional benchmark requirements in the local test environment.
+
+```sh
+python -m pip install -e ./NEXUS pytest psutil==7.2.2
+```
+
+| Environment variable | Value |
+| --- | --- |
+| `NEXUS_PQ_BENCHMARK` | `1` |
+| `NEXUS_PQ_TEST_TRANSPORT` | Absolute path to the release `nexus-pq-transport` executable |
+| `NEXUS_PQ_TEST_OPENSSL` | Absolute path to the OpenSSL executable for synthetic test certificates |
+
+```sh
+python -m pytest NEXUS/sdk/python/tests/test_pq_channel_loopback.py -k test_measure_protected_transport -s
+```
+
+Read the `NEXUS_PQ_MEASUREMENT` JSON line. Repeat with a fresh process and credentials before using a timing figure in a deployment decision.
 
 ## Local compatibility evidence
 

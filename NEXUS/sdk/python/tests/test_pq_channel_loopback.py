@@ -50,7 +50,7 @@ def initialize_receiver_state(transport, config):
 
 
 @pytest.fixture(scope="module")
-def wire_pki(tmp_path_factory):
+def wire_pki_factory(tmp_path_factory):
     transport_path = os.environ.get("NEXUS_PQ_TEST_TRANSPORT")
     openssl_path = os.environ.get("NEXUS_PQ_TEST_OPENSSL")
     if not transport_path or not openssl_path:
@@ -64,14 +64,18 @@ def wire_pki(tmp_path_factory):
     def command(*args):
         subprocess.run([openssl, *args], check=True, capture_output=True, timeout=15)
 
-    def authority(name):
+    def key_options(classical):
+        if classical:
+            return ("-newkey", "EC", "-pkeyopt", "ec_paramgen_curve:prime256v1")
+        return ("-newkey", "ML-DSA-65")
+
+    def authority(name, *, classical=False):
         cert, key = directory / f"{name}.pem", directory / f"{name}-key.pem"
         command(
             "req",
             "-new",
             "-x509",
-            "-newkey",
-            "ML-DSA-65",
+            *key_options(classical),
             "-noenc",
             "-days",
             "1",
@@ -88,10 +92,7 @@ def wire_pki(tmp_path_factory):
         )
         return cert, key
 
-    root, root_key = authority("test-root")
-    partner_root, partner_key = authority("partner-root")
-
-    def issue(name, uri, usage, serial, issuer=(root, root_key)):
+    def issue(name, uri, usage, serial, issuer, *, classical=False):
         cert, key = directory / f"{name}.pem", directory / f"{name}-key.pem"
         csr, ext = directory / f"{name}.csr", directory / f"{name}.ext"
         ext.write_text(
@@ -102,8 +103,7 @@ def wire_pki(tmp_path_factory):
         command(
             "req",
             "-new",
-            "-newkey",
-            "ML-DSA-65",
+            *key_options(classical),
             "-noenc",
             "-subj",
             f"/CN={name}",
@@ -132,7 +132,18 @@ def wire_pki(tmp_path_factory):
         )
         return cert, key
 
-    return transport, (root, root_key), (partner_root, partner_key), issue
+    return transport, authority, issue
+
+
+@pytest.fixture(scope="module")
+def wire_pki(wire_pki_factory):
+    transport, authority, issue_leaf = wire_pki_factory
+    root, partner = authority("test-root"), authority("partner-root")
+
+    def issue(name, uri, usage, serial, issuer=root):
+        return issue_leaf(name, uri, usage, serial, issuer)
+
+    return transport, root, partner, issue
 
 
 @pytest.fixture(scope="module")
@@ -676,7 +687,7 @@ def test_native_receiver_applies_enrollment_cutoff_at_dispatch_and_release(
 
 
 @contextmanager
-def running_receiver(transport, config):
+def running_receiver(transport, config, *, observe=None):
     with (
         subprocess.Popen(
             [transport, "serve", config],
@@ -692,6 +703,8 @@ def running_receiver(transport, config):
                 pytest.fail(f"receiver did not start: {server.stderr.read().decode()}")
             readiness = json.loads(line)
             assert readiness["status"] == "listening"
+            if observe is not None:
+                observe(server.pid, readiness)
             yield readiness["address"]
         finally:
             server.kill()
@@ -1755,3 +1768,114 @@ def test_receiver_limits_follow_authenticated_sender(wire_pki, tmp_path, protect
     assert sorted(tuple(json.loads(call.read_bytes())) for call in sink.iterdir()) == sorted(
         expected
     )
+
+
+@pytest.mark.skipif(os.environ.get("NEXUS_PQ_BENCHMARK") != "1", reason="opt-in measurement")
+def test_measure_protected_transport(tls_fixture, wire_pki_factory, tmp_path):
+    import psutil
+
+    from .pq_transport_benchmark import (
+        HANDLER_DELAY_SECONDS,
+        measure_deliveries,
+        measure_handshakes,
+    )
+
+    transport, root, sender, receiver, partner_root, partner, _ = tls_fixture
+    _, authority, issue = wire_pki_factory
+    classical_root = authority("measurement-classical-root", classical=True)
+    classical_client = issue(
+        "measurement-ec-client", _CLIENT_URI, "clientAuth", "51", classical_root, classical=True
+    )
+    classical_server = issue(
+        "measurement-ec-server", _SERVER_URI, "serverAuth", "52", classical_root, classical=True
+    )
+    comparisons = {
+        "classical_x25519_and_ecdsa_p256": measure_handshakes(
+            "X25519", classical_root[0], classical_client, classical_server
+        ),
+        "hybrid_x25519_mlkem768_and_ml_dsa_65": measure_handshakes(
+            "X25519MLKEM768", root, sender, receiver
+        ),
+    }
+
+    sink = tmp_path / "calls"
+    sink.mkdir()
+    handler = tmp_path / "measurement_handler.py"
+    handler.write_text(
+        "import hashlib, json, sys, time\n"
+        "from pathlib import Path\n"
+        "from uuid import uuid4\n"
+        "from nexus_sdk.pq_channel import run_protected_handler\n"
+        "def handle(message):\n"
+        "    text = message.body['message']['parts'][0]['text']\n"
+        "    digest = hashlib.sha256(text.encode()).hexdigest()\n"
+        "    path = Path(sys.argv[1]) / (uuid4().hex + '.json')\n"
+        "    staging = path.with_suffix('.tmp')\n"
+        "    staging.write_text(json.dumps([message.sender_did, message.message_id, digest]), encoding='utf-8')\n"
+        "    staging.replace(path)\n"
+        f"    time.sleep({HANDLER_DELAY_SECONDS})\n"
+        "    return {'message': {'messageId': message.message_id, 'role': 'ROLE_AGENT', 'parts': [{'text': digest}]}}\n"
+        "run_protected_handler(handle)\n",
+        encoding="utf-8",
+    )
+    sender_did, partner_did = "did:nexus:sender", "did:nexus:partner"
+    enrollment, config = tmp_path / "enrollment.json", tmp_path / "receiver.json"
+    write_enrollment(
+        enrollment,
+        1,
+        [enroll(sender_did, _CLIENT_URI, root), enroll(partner_did, _PARTNER_URI, partner_root)],
+        valid_until=int(time.time()) + 240,
+    )
+    config.write_text(
+        json.dumps(
+            {
+                "profile": "nexus-a2a-pq/1",
+                "listen": "127.0.0.1:0",
+                "local_did": "did:nexus:receiver",
+                "local_uri": _SERVER_URI,
+                "certificate_chain": str(receiver[0]),
+                "private_key": str(receiver[1]),
+                "enrollment_file": str(enrollment),
+                "state_db": str(tmp_path / "receiver.sqlite3"),
+                "handler": {"executable": sys.executable, "args": [str(handler), str(sink)]},
+            }
+        ),
+        encoding="utf-8",
+    )
+    observation = {}
+
+    def observe(pid, reading):
+        observation.update(
+            process=psutil.Process(pid),
+            limits={
+                key: reading[key]
+                for key in (
+                    "connection_limit",
+                    "sender_connection_limit",
+                    "replay_capacity",
+                    "sender_replay_capacity",
+                )
+            },
+        )
+
+    initialize_receiver_state(transport, config)
+    with running_receiver(transport, config, observe=observe) as address:
+        data = asyncio.run(
+            measure_deliveries(
+                tmp_path=tmp_path,
+                transport=transport,
+                address=address,
+                recipient_uri=_SERVER_URI,
+                root=root,
+                senders=[(sender_did, _CLIENT_URI, *sender), (partner_did, _PARTNER_URI, *partner)],
+                sink=sink,
+                process=observation["process"],
+                psutil=psutil,
+            )
+        )
+    data.update(
+        receiver_limits=observation["limits"],
+        stock_openssl_handshakes=comparisons,
+        process_inspector_version=psutil.__version__,
+    )
+    print("NEXUS_PQ_MEASUREMENT", json.dumps(data, sort_keys=True))
