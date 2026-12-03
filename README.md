@@ -45,7 +45,7 @@ Start with one task and one operating boundary. The CLI produces evidence and a 
 
 ### The shortest safe start
 
-For the v3.5 commands below, use a reviewed clone of this branch. The source CLI is 1.1.0; installing from this checkout does not publish it to PyPI. [Source and published versions](docs/COMPONENT-VERSIONS.md) are tracked separately.
+For the v3.5 commands below, use a reviewed clone of this branch. The source CLI is 1.1.1; installing from this checkout does not publish it to PyPI. [Source and published versions](docs/COMPONENT-VERSIONS.md) are tracked separately.
 
 ```bash
 python -m pip install ".[all]"

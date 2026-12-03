@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
-from pathlib import Path
 import shutil
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -92,7 +92,7 @@ def test_stale_claims_and_unpublished_install_pins_fail(repository, text):
 @pytest.mark.parametrize(
     "path,old,new",
     [
-        ("safe2/__init__.py", '"1.1.0"', '"0.8.0"'),
+        ("safe2/__init__.py", '"1.1.1"', '"0.8.0"'),
         ("NEXUS/docker/gateway/gateway.py", '"0.6.0"', '"0.3.0"'),
         ("NEXUS/docker/otel/collector-config.yaml", '"0.6.0"', '"0.3.0"'),
         ("skills/mcp/src/mcp_server/config.py", '"3.5.0"', '"3.0.0"'),

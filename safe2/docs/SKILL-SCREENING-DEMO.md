@@ -95,7 +95,7 @@ For today's manual workflow, save only the candidate text into a dedicated revie
 file and scan its containing directory; this does not validate referenced code or
 retroactively protect context already delivered to a model.
 
-Source version 1.1.0 now implements the provider-neutral receipt core described
+Source version 1.1.1 implements the provider-neutral receipt core described
 above. Use [`safe2 admission`](SKILL-ADMISSION.md) to inventory exact bytes,
 bind a named review, sign the admission, and verify trust, expiry, revocation,
 byte equality, and an optional runtime request. Store receipts, trust stores,

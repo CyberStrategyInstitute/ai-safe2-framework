@@ -12,7 +12,7 @@ import yaml
 from scripts import check_cli_release as release
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 RECORD = {"schema_version": "safe2-cli-release/v1", "version": VERSION}
 
 
@@ -37,9 +37,9 @@ def repo(tmp_path: Path) -> tuple[Path, str]:
     release.git(tmp_path, "init", "--quiet")
     (tmp_path / "safe2" / "releases").mkdir(parents=True)
     (tmp_path / "pyproject.toml").write_text(
-        '[project]\nname = "ai-safe2"\nversion = "1.1.0"\n', encoding="utf-8"
+        '[project]\nname = "ai-safe2"\nversion = "1.1.1"\n', encoding="utf-8"
     )
-    (tmp_path / "safe2" / "RELEASE-NOTES-v1.1.0.md").write_text("# Release notes\n", encoding="utf-8")
+    (tmp_path / "safe2" / "RELEASE-NOTES-v1.1.1.md").write_text("# Release notes\n", encoding="utf-8")
     return tmp_path, commit(tmp_path)
 
 
@@ -87,7 +87,7 @@ def test_package_version_mismatch_is_refused(repo) -> None:
 def test_missing_notes_is_refused(repo) -> None:
     root, before = repo
     write_record(root, VERSION, RECORD)
-    (root / "safe2" / "RELEASE-NOTES-v1.1.0.md").unlink()
+    (root / "safe2" / "RELEASE-NOTES-v1.1.1.md").unlink()
     with pytest.raises(ValueError, match="release record and notes"):
         release.select_release(root, before, commit(root))
 
@@ -96,7 +96,7 @@ def test_duplicate_record_fields_are_refused(repo) -> None:
     root, before = repo
     path = root / "safe2" / "releases" / f"{VERSION}.json"
     path.write_text(
-        '{"schema_version":"safe2-cli-release/v1","version":"1.1.0","version":"1.1.0"}',
+        '{"schema_version":"safe2-cli-release/v1","version":"1.1.1","version":"1.1.1"}',
         encoding="utf-8",
     )
     with pytest.raises(ValueError, match="Duplicate release record field"):
@@ -112,9 +112,9 @@ def test_checkout_mismatch_is_refused(repo) -> None:
 
 
 def test_pypi_preflight_refuses_existing_and_older_version(monkeypatch) -> None:
-    monkeypatch.setattr(release, "index_metadata", lambda _: {"releases": {"1.1.0": []}})
+    monkeypatch.setattr(release, "index_metadata", lambda _: {"releases": {"1.1.1": []}})
     with pytest.raises(ValueError, match="already has"):
-        release.check_new_version("pypi", "1.1.0")
+        release.check_new_version("pypi", "1.1.1")
     with pytest.raises(ValueError, match="advance"):
         release.check_new_version("pypi", "1.0.1")
     release.check_new_version("pypi", "1.2.0")
@@ -122,7 +122,7 @@ def test_pypi_preflight_refuses_existing_and_older_version(monkeypatch) -> None:
 
 def test_index_must_serve_verified_bytes(tmp_path, monkeypatch) -> None:
     files = []
-    for name in ("ai_safe2-1.1.0-py3-none-any.whl", "ai_safe2-1.1.0.tar.gz"):
+    for name in ("ai_safe2-1.1.1-py3-none-any.whl", "ai_safe2-1.1.1.tar.gz"):
         data = name.encode()
         (tmp_path / name).write_bytes(data)
         files.append(

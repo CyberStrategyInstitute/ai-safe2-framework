@@ -75,7 +75,7 @@ def _source(package_digest: str) -> dict:
         },
         "policy": {
             "policy_id": "org.skill-admission.v1",
-            "scanner_version": "safe2-1.1.0",
+            "scanner_version": "safe2-1.1.1",
             "policy_version": "1.0.0",
         },
         "validity": {"not_before": _time(-5), "expires_at": _time(60)},

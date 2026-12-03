@@ -21,7 +21,7 @@ build system, Claude configuration, Codex configuration, or repository tests.
    same CLI and JSON Schema validator used by the starter CI:
 
    ```console
-   python -m pip install "ai-safe2[all]==1.1.0" "jsonschema==4.25.1"
+   python -m pip install "ai-safe2[all]==1.1.1" "jsonschema==4.25.1"
    safe2 self-check --strict
    ```
 5. Validate the package and generate the repository-specific explanation:
