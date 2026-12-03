@@ -270,7 +270,10 @@ publication must exist. A plain provider response, `Failed to review PR`, API
 verification failure, or silence produces a retained `review_unavailable`
 receipt and a failed advisory-availability check. That check is not included in
 the required-status ruleset, so it cannot silently pass and cannot stop an
-otherwise authorized merge.
+otherwise authorized merge. A review that discloses token-budget coverage limits
+can still satisfy the publication postcondition. The receipt preserves the
+coverage limit as partial evidence instead of reclassifying the entire review as
+unavailable.
 
 Framework and content routes do not invoke PR-Agent or the repository's Greptile
 status verifier. This avoids consuming advisory-review capacity where there is no
