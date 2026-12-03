@@ -204,6 +204,12 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [developer-workflow/docs/integrations/SKILL-ONBOARDING.md](developer-workflow/docs/integrations/SKILL-ONBOARDING.md) | document |
 | [developer-workflow/documentation-ownership.json](developer-workflow/documentation-ownership.json) | machine-data |
 | [developer-workflow/evidence/repository-baseline.json](developer-workflow/evidence/repository-baseline.json) | machine-data |
+| [developer-workflow/evidence/skillgate-canary-2026-12-02/README.md](developer-workflow/evidence/skillgate-canary-2026-12-02/README.md) | document |
+| [developer-workflow/evidence/skillgate-canary-2026-12-02/critical-composite-envelope.json](developer-workflow/evidence/skillgate-canary-2026-12-02/critical-composite-envelope.json) | machine-data |
+| [developer-workflow/evidence/skillgate-canary-2026-12-02/critical-reevaluated-decision-record.json](developer-workflow/evidence/skillgate-canary-2026-12-02/critical-reevaluated-decision-record.json) | machine-data |
+| [developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-hosted-test-envelope.json](developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-hosted-test-envelope.json) | machine-data |
+| [developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-reevaluated-decision-record.json](developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-reevaluated-decision-record.json) | machine-data |
+| [developer-workflow/evidence/skillgate-canary-2026-12-02/evidence-index.json](developer-workflow/evidence/skillgate-canary-2026-12-02/evidence-index.json) | machine-data |
 | [developer-workflow/local-gate.json](developer-workflow/local-gate.json) | machine-data |
 | [developer-workflow/profiles/catalog.json](developer-workflow/profiles/catalog.json) | machine-data |
 | [developer-workflow/profiles/game.json](developer-workflow/profiles/game.json) | machine-data |

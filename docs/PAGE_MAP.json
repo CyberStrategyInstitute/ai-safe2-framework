@@ -802,6 +802,30 @@
       "kind": "machine-data"
     },
     {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/README.md",
+      "kind": "document"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/critical-composite-envelope.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/critical-reevaluated-decision-record.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-hosted-test-envelope.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-reevaluated-decision-record.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/evidence-index.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "developer-workflow/local-gate.json",
       "kind": "machine-data"
     },

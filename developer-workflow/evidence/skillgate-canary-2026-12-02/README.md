@@ -18,7 +18,7 @@ Game profile, and it does not authorize a SkillGate release or merge.
 | Skill Onboarding extension | Draft framework PR 475, branch `feat/skillgate-developer-workflow`, commit `9f7927ae0f4d06ea8998f99bb8b63de6d850ff0a` before this evidence update |
 | Installed profile | `skill-onboarding` |
 | Local CLI observed | `safe2, version 1.1.0` |
-| Hosted contract CLI observed | `ai-safe2[all]==1.0.1` from the installed SkillGate workflow |
+| Hosted contract CLI observed | CLI 1.0.1 from the installed SkillGate workflow |
 
 The installation required a local profile, repository policy, documentation
 ownership, hosted product gate, source-pin manifest, and workflow adaptations.
