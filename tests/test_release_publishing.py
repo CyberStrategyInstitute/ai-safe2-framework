@@ -14,8 +14,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from check_pypi_release import audit, wait_for  # noqa: E402
-from check_release_installation import check_tag, cli_version_from_tag  # noqa: E402
+from check_pypi_release import audit, wait_for
+from check_release_installation import check_tag, cli_version_from_tag
 
 WORKFLOWS = ROOT / ".github" / "workflows"
 
@@ -98,6 +98,9 @@ def test_publish_workflow_uses_merge_driven_intent_and_verifies_upload():
     steps = " ".join(s.get("run", "") for s in verify["steps"])
     assert "check_cli_release.py verify-files" in steps
     assert "cmp " in steps and "safe2\" --version" in steps
+    assert "pip --isolated install --no-index" not in steps
+    assert 'install_index=(--index-url "$INDEX_URL")' in steps
+    assert "check_release_installation.py" in steps
     assert jobs["github-release"]["needs"] == ["build", "publish-pypi", "verify-index"]
 
 
@@ -112,8 +115,15 @@ def test_drift_audit_runs_weekly():
 def test_release_qualification_default_tracks_pyproject():
     import re
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    version = re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.M).group(1)
+    version = re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.MULTILINE).group(1)
     script = (ROOT / "scripts" / "check_release_installation.py").read_text(encoding="utf-8")
     assert f'"--expected-version", default="{version}"' in script
     from safe2 import __package_version__
     assert __package_version__ == version
+
+
+def test_release_qualification_requires_admission_public_surfaces():
+    script = (ROOT / "scripts" / "check_release_installation.py").read_text(encoding="utf-8")
+    assert '"admission" not in extras' in script
+    assert 'importlib.import_module("safe2.admission")' in script
+    assert '"aism", "admission"' in script

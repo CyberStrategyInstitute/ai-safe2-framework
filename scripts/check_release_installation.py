@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import importlib.metadata
 import json
 import os
@@ -60,6 +61,14 @@ def qualify(expected_version: str) -> None:
     version = run_entry(entry, "--version").stdout.strip()
     if expected_version not in version:
         raise RuntimeError(f"unexpected version output: {version!r}")
+    metadata = importlib.metadata.metadata("ai-safe2")
+    extras = set(metadata.get_all("Provides-Extra") or [])
+    if "admission" not in extras:
+        raise RuntimeError("installed distribution does not advertise the admission extra")
+    try:
+        importlib.import_module("safe2.admission")
+    except ImportError as error:
+        raise RuntimeError("installed distribution does not provide safe2.admission") from error
     self_check = json.loads(run("self-check", "--format", "json", "--strict").stdout)
     if self_check["verdict"] != "pass" or self_check["distribution"]["version"] != expected_version:
         raise RuntimeError("installed self-check did not pass for the expected distribution")
@@ -84,7 +93,7 @@ def qualify(expected_version: str) -> None:
         write_new_atomic(target, b'{"status":"ok"}\n')
         if read_regular_bounded(target, limit=64) != b'{"status":"ok"}\n':
             raise RuntimeError("installed secure-I/O round trip changed the published bytes")
-    for command in ("assess", "doctor", "evidence", "challenge", "aism"):
+    for command in ("assess", "doctor", "evidence", "challenge", "aism", "admission"):
         run(command, "--help")
 
 
