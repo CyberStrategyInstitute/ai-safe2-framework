@@ -25,7 +25,7 @@ on:
         required: true
         type: string
       capabilities_json:
-        description: JSON array of decision capabilities supported by this product result.
+        description: JSON array of capabilities this product adapter can support.
         required: true
         type: string
       adapter_id:
@@ -155,10 +155,38 @@ jobs:
             --workflow .ai-safe2/workflow.json \
             --output "$RUNNER_TEMP/ai-safe2-decision-skeleton.json"
 
+      - name: Select capabilities required for this route
+        id: capabilities
+        env:
+          SUPPORTED_CAPABILITIES_JSON: ${{ inputs.capabilities_json }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          supported = json.loads(os.environ["SUPPORTED_CAPABILITIES_JSON"])
+          if not isinstance(supported, list) or not supported or not all(
+              isinstance(item, str) and item for item in supported
+          ):
+              raise SystemExit("capabilities_json must be a non-empty string array.")
+          if len(supported) != len(set(supported)):
+              raise SystemExit("capabilities_json must not contain duplicates.")
+          decision = json.loads(
+              (Path(os.environ["RUNNER_TEMP"]) / "ai-safe2-decision-skeleton.json").read_text(encoding="utf-8")
+          )
+          required = set(decision["required_evidence"])
+          selected = [item for item in supported if item in required]
+          if not selected:
+              raise SystemExit("This route requires none of the product adapter's declared capabilities.")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              print("json=" + json.dumps(selected, separators=(",", ":")), file=output)
+          PY
+
       - name: Evaluate, map, attach, and reevaluate product evidence
         env:
           OBSERVATION: ${{ steps.observation.outputs.path }}
-          CAPABILITIES_JSON: ${{ inputs.capabilities_json }}
+          CAPABILITIES_JSON: ${{ steps.capabilities.outputs.json }}
           ADAPTER_ID: ${{ inputs.adapter_id }}
           ADAPTER_NAME: ${{ inputs.adapter_name }}
           ADAPTER_VERSION: ${{ inputs.adapter_version }}

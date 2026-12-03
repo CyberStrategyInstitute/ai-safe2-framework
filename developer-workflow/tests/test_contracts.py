@@ -762,6 +762,8 @@ def test_reusable_product_evidence_workflow_is_exact_head_and_fail_closed():
     assert "map_ci_receipt_to_evidence.py" in workflow
     assert "attach_evidence.py" in workflow
     assert "evaluate_decision.py" in workflow
+    assert "Select capabilities required for this route" in workflow
+    assert "selected = [item for item in supported if item in required]" in workflow
     assert "Fail closed when product evidence was not produced" in workflow
     assert "cannot authorize merge, release, deployment, or risk acceptance" in workflow
 

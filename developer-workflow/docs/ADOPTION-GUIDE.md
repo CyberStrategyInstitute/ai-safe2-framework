@@ -112,7 +112,8 @@ starter's reusable workflow from a dependent job:
 
 The reusable workflow checks out the exact head, classifies the change, creates
 the decision skeleton, validates the observation, builds the receipt, maps only
-the listed capabilities, attaches the envelope, reevaluates the record, and
+the listed capabilities that the selected route requires, attaches the
+envelope, reevaluates the record, and
 uploads the complete evidence bundle. It fails after preserving the bundle if
 the product evidence is `failed` or `unavailable`. A passing product result does
 not satisfy semantic, security, specialist, rollback, or other evidence unless

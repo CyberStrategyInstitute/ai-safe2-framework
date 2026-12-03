@@ -6,7 +6,8 @@
   receipt mapper. The adapter accepts only capabilities required by the current
   decision, rejects review and rollback capabilities, retains failure
   attribution, attaches the evidence, reevaluates the decision, and fails
-  closed when product evidence was not produced.
+  closed when product evidence was not produced. The reusable job maps only
+  capabilities that both the adapter declares and the selected route requires.
 - Verifies the checked-out revision, selects the repository's configured
   profile, and indexes hosted artifacts with upload IDs, hashes, and requested
   retention. Documents how to attach a real test result and reevaluate the

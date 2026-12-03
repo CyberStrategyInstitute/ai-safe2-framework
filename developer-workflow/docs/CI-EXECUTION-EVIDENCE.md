@@ -193,6 +193,8 @@ The reusable
 `repository-template/.github/workflows/ai-safe2-product-evidence.yml` performs
 the receipt, mapping, attachment, and reevaluation steps against an exact-head
 checkout. The adopting repository still owns native result collection, the
-source observation, and the capability mapping. The reusable job cannot infer
+source observation, and the adapter capability list. The job maps only the
+intersection of that list and the selected route's requirements. The strict
+mapper rejects any capability outside the decision. The reusable job cannot infer
 that one passing test satisfies a review, security, rollback, or specialist
 requirement.
