@@ -1,6 +1,6 @@
 # Skill Admission Receipts
 
-Status: implementation design for SAFE2 CLI source version 1.1.0.
+Status: implemented in SAFE2 CLI source version 1.1.1.
 
 ## Decision boundary
 

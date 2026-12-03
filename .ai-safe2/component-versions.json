@@ -1,13 +1,14 @@
 {
   "schema_version": "ai-safe2.component-versions.v1",
-  "published_versions_verified_on": "2026-12-01",
+  "published_versions_verified_on": "2026-12-02",
   "published": {
-    "cli": {"package": "ai-safe2", "version": "1.1.0"},
+    "cli": {"package": "ai-safe2", "version": "1.1.1"},
     "nexus": {"package": "nexus-a2a-sdk", "version": "0.5.0"}
   },
   "historical_paths": [
     "releases/**", "research/**", "docs/assessments/**", "docs/advisories/**",
     "**/CHANGELOG*.md", "MIGRATION.md", "NEXUS/RELEASE-NOTES-*.md",
+    "safe2/RELEASE-NOTES-*.md",
     "guides/*release-overview.md", "safe2/docs/*VALIDATION.md",
     "safe2/docs/SKILL-SCREENING-SECOND-PASS.md", "challenges/001-*/**",
     "safe2/data/cli-*-source.json"

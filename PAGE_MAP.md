@@ -671,6 +671,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/AGENTS.md](safe2/AGENTS.md) | document |
 | [safe2/README.md](safe2/README.md) | document |
 | [safe2/RELEASE-NOTES-v1.1.0.md](safe2/RELEASE-NOTES-v1.1.0.md) | document |
+| [safe2/RELEASE-NOTES-v1.1.1.md](safe2/RELEASE-NOTES-v1.1.1.md) | document |
 | [safe2/challenge/README.md](safe2/challenge/README.md) | document |
 | [safe2/data/acceptance-report-v1.schema.json](safe2/data/acceptance-report-v1.schema.json) | machine-data |
 | [safe2/data/adapter-conformance-v1.schema.json](safe2/data/adapter-conformance-v1.schema.json) | machine-data |
@@ -812,6 +813,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/docs/TASK-RECEIPTS.md](safe2/docs/TASK-RECEIPTS.md) | document |
 | [safe2/docs/UNIFIED-ASSESSMENT.md](safe2/docs/UNIFIED-ASSESSMENT.md) | document |
 | [safe2/releases/1.1.0.json](safe2/releases/1.1.0.json) | machine-data |
+| [safe2/releases/1.1.1.json](safe2/releases/1.1.1.json) | machine-data |
 | [safe2/safe2-docs.manifest.json](safe2/safe2-docs.manifest.json) | machine-data |
 | [scanner/README.md](scanner/README.md) | document |
 | [skill.md](skill.md) | document |

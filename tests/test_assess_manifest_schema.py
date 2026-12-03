@@ -43,7 +43,7 @@ def _vendored_bytes() -> bytes:
 def _good_manifest() -> dict:
     return {
         "manifest_version": "aisafe2-project-manifest/1",
-        "generator": {"name": GENERATOR_NAME, "version": "1.1.0"},
+        "generator": {"name": GENERATOR_NAME, "version": "1.1.1"},
         "generated_at": "2026-11-11T12:00:00Z",
         "project": {"name": "demo"},
         "agents": [],
