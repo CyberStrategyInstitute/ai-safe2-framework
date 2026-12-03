@@ -250,3 +250,43 @@ def test_protected_batch_treats_unsupported_reply_as_unknown(channel, envelope, 
         "response_rejected",
         None,
     )
+
+
+@pytest.mark.parametrize(
+    "recovery_response",
+    [
+        {"messageId": "another-id"},
+        {"nexusRecipientDID": "did:nexus:other"},
+        {"admission": "not_recorded"},
+    ],
+)
+def test_admission_fence_needs_a_matching_committed_decision(
+    channel, envelope, monkeypatch, recovery_response
+):
+    protected, dispatched = channel
+
+    async def exchange(request):
+        dispatched.append(request)
+        return {
+            "status": "ok",
+            "profile": PQ_PROFILE,
+            "body": {
+                **request["body"],
+                "admission": "fenced",
+                "enrollmentRevision": 1,
+                **recovery_response,
+            },
+        }
+
+    monkeypatch.setattr(protected, "_exchange", exchange)
+    with pytest.raises(ProtectedChannelError) as error:
+        asyncio.run(protected.fence_admission(envelope, "remote"))
+    assert error.value.code == "response_rejected"
+    (request,) = dispatched
+    assert request["operation"] == "fence_admission"
+    assert request["body"] == {
+        "profile": PQ_PROFILE,
+        "messageId": "msg-1",
+        "nexusSenderDID": "did:nexus:local",
+        "nexusRecipientDID": "did:nexus:remote",
+    }

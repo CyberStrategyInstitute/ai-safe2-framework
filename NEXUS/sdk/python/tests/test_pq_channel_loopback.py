@@ -5,12 +5,13 @@ import json
 import os
 import select
 import socket
+import sqlite3
 import ssl
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, closing, contextmanager
 from http.client import HTTPResponse
 from pathlib import Path
 from threading import Event
@@ -1309,3 +1310,247 @@ def test_live_sender_cutoff_at_an_independent_peer(wire_pki, tmp_path):
         ("before-reply-cutoff", "did:nexus:primary", "for-primary"),
         ("unaffected", "did:nexus:unaffected", "for-unaffected"),
     ]
+
+
+def test_protected_admission_recovery_and_race(tls_fixture, tmp_path):
+    transport, root, sender, receiver, partner_root, partner, _ = tls_fixture
+    receiver_config, enrollment = tmp_path / "receiver.json", tmp_path / "enrollment.json"
+    sender_config, publication = tmp_path / "sender.json", tmp_path / "sender-enrollment.json"
+    receiver_db, handler, sink = (
+        tmp_path / "receiver.sqlite3",
+        tmp_path / "handler.py",
+        tmp_path / "sink",
+    )
+    sink.mkdir()
+    handler.write_text(
+        "import json, sys\n"
+        "from pathlib import Path\n"
+        "from uuid import uuid4\n"
+        "from nexus_sdk.pq_channel import run_protected_handler\n"
+        "def handle(message):\n"
+        "    with (Path(sys.argv[1]) / uuid4().hex).open('x', encoding='utf-8') as call:\n"
+        "        json.dump([message.sender_did, message.message_id], call)\n"
+        "    if message.message_id == 'uncertain':\n"
+        "        raise RuntimeError('synthetic failure after admission')\n"
+        "    return {'message': {'messageId': 'reply'}}\n"
+        "run_protected_handler(handle)\n",
+        encoding="utf-8",
+    )
+    sender_did, recipient_did, partner_did = (
+        "did:nexus:sender",
+        "did:nexus:receiver",
+        "did:nexus:partner",
+    )
+    sender_record = enroll(sender_did, _CLIENT_URI, root)
+    partner_record = enroll(partner_did, _PARTNER_URI, partner_root)
+    write_enrollment(enrollment, 1, [sender_record, partner_record])
+    receiver_config.write_text(
+        json.dumps(
+            {
+                "profile": "nexus-a2a-pq/1",
+                "listen": "127.0.0.1:0",
+                "local_did": recipient_did,
+                "local_uri": _SERVER_URI,
+                "certificate_chain": str(receiver[0]),
+                "private_key": str(receiver[1]),
+                "enrollment_file": str(enrollment),
+                "state_db": str(receiver_db),
+                "replay_capacity": 7,
+                "handler": {"executable": sys.executable, "args": [str(handler), str(sink)]},
+            }
+        ),
+        encoding="utf-8",
+    )
+    initialize_receiver_state(transport, receiver_config)
+
+    def envelope(message_id, did=sender_did):
+        return {
+            "sender": {"agent_did": did},
+            "recipient": {"agent_did": recipient_did},
+            "message_id": message_id,
+            "content": {"goal": "A synthetic request. Do not include this in admission recovery."},
+        }
+
+    def static_channel(address, did, uri, credentials):
+        return PostQuantumAgentChannel(
+            transport,
+            WorkloadCredentials(did, uri, *credentials),
+            {
+                "first": EnrolledAgentPeer(
+                    recipient_did, _SERVER_URI, f"https://{address}/message:send", root
+                )
+            },
+            timeout=8,
+        )
+
+    def publish_sender(first, second):
+        sender_config.write_text(
+            json.dumps(
+                {
+                    "profile": "nexus-a2a-pq/1",
+                    "local_did": sender_did,
+                    "local_uri": _CLIENT_URI,
+                    "certificate_chain": str(sender[0]),
+                    "private_key": str(sender[1]),
+                    "state_db": str(tmp_path / "sender.sqlite3"),
+                }
+            ),
+            encoding="utf-8",
+        )
+        subprocess.run(
+            [transport, "init-sender", sender_config], capture_output=True, timeout=6, check=True
+        )
+        write_enrollment(
+            publication,
+            1,
+            [
+                {
+                    "name": name,
+                    "agent_did": recipient_did,
+                    "workload_uri": _SERVER_URI,
+                    "endpoint": f"https://{address}/message:send",
+                    "trust_bundle": str(root),
+                }
+                for name, address in (("first", first), ("second", second))
+            ],
+        )
+        subprocess.run(
+            [transport, "publish-sender", sender_config, publication],
+            capture_output=True,
+            timeout=6,
+            check=True,
+        )
+
+    def check_as_wrong_sender(address):
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
+        context.set_groups("X25519MLKEM768")
+        context.set_alpn_protocols(["http/1.1"])
+        context.load_verify_locations(cafile=root)
+        context.load_cert_chain(*partner)
+        host, port = address.split(":")
+        body = json.dumps(
+            {
+                "profile": "nexus-a2a-pq/1",
+                "messageId": "blocked",
+                "nexusSenderDID": sender_did,
+                "nexusRecipientDID": recipient_did,
+            }
+        ).encode()
+        with (
+            socket.create_connection((host, int(port)), timeout=5) as raw,
+            context.wrap_socket(raw, server_hostname=host) as wire,
+        ):
+            wire.sendall(
+                b"POST /nexus/message-admission:check HTTP/1.1\r\nHost: localhost\r\n"
+                b"A2A-Version: 1.0\r\nContent-Type: application/json\r\n"
+                + f"Content-Length: {len(body)}\r\n\r\n".encode()
+                + body
+            )
+            with HTTPResponse(wire) as response:
+                response.begin()
+                assert response.status == 403
+                assert json.loads(response.read())["code"] == "enrollment_mismatch"
+
+    with running_receiver(transport, receiver_config) as first:
+        client = static_channel(first, sender_did, _CLIENT_URI, sender)
+        assert asyncio.run(client.send_task(envelope("older"), "first")) == {
+            "message": {"messageId": "reply"}
+        }
+
+    # Recreate the version 1 schema with a real admission and a persisted enrollment.
+    with closing(sqlite3.connect(receiver_db)) as connection, connection:
+        connection.execute("ALTER TABLE admitted_message DROP COLUMN disposition")
+        connection.execute("PRAGMA user_version = 1")
+
+    async def race(client, original):
+        return await asyncio.gather(
+            client.send_task(original, "first"),
+            client.fence_admission(original, "second"),
+            return_exceptions=True,
+        )
+
+    application_calls = {
+        (sender_did, "older"),
+        (partner_did, "blocked"),
+        (sender_did, "replacement"),
+        (sender_did, "uncertain"),
+    }
+    with (
+        running_receiver(transport, receiver_config) as first,
+        running_receiver(transport, receiver_config) as second,
+    ):
+        publish_sender(first, second)
+        client = PostQuantumAgentChannel(transport, sender_config=sender_config, timeout=8)
+        other = static_channel(first, partner_did, _PARTNER_URI, partner)
+        blocked = envelope("blocked")
+        migrated = asyncio.run(client.check_admission(envelope("older"), "second"))
+        assert (migrated.admission, migrated.enrollment_revision) == ("admitted", 1)
+        assert (
+            asyncio.run(client.fence_admission(envelope("older"), "first")).admission == "admitted"
+        )
+        assert asyncio.run(client.check_admission(blocked, "first")).admission == "not_recorded"
+
+        fence = asyncio.run(client.fence_admission(blocked, "second"))
+        assert (fence.admission, fence.message_id, fence.recipient_did) == (
+            "fenced",
+            "blocked",
+            recipient_did,
+        )
+        assert asyncio.run(client.check_admission(blocked, "first")) == fence
+        assert asyncio.run(client.fence_admission(blocked, "first")) == fence
+        with pytest.raises(ProtectedChannelError) as denial:
+            asyncio.run(client.send_task(blocked, "first"))
+        assert denial.value.code == "message_fenced"
+        replacement = {**blocked, "message_id": "replacement"}
+        replacement_reply = asyncio.run(client.send_task(replacement, "first"))
+        assert replacement_reply["message"]["messageId"] == "reply"
+        check_as_wrong_sender(first)
+
+        other_message = envelope("blocked", partner_did)
+        assert (
+            asyncio.run(other.check_admission(other_message, "first")).admission == "not_recorded"
+        )
+        assert (
+            asyncio.run(other.send_task(other_message, "first"))["message"]["messageId"] == "reply"
+        )
+
+        for message_id in ("race-1", "race-2"):
+            message, decision = asyncio.run(race(client, envelope(message_id)))
+            if decision.admission == "fenced":
+                assert isinstance(message, ProtectedChannelError)
+                assert message.code == "message_fenced"
+            else:
+                assert decision.admission == "admitted"
+                assert message == {"message": {"messageId": "reply"}}
+                application_calls.add((sender_did, message_id))
+
+        with pytest.raises(ProtectedChannelError) as uncertain:
+            asyncio.run(client.send_task(envelope("uncertain"), "first"))
+        assert uncertain.value.code == "handler_failed"
+        assert (
+            asyncio.run(client.check_admission(envelope("uncertain"), "second")).admission
+            == "admitted"
+        )
+
+        beyond = envelope("over-capacity")
+        with pytest.raises(ProtectedChannelError) as full:
+            asyncio.run(client.fence_admission(beyond, "first"))
+        assert full.value.code == "replay_capacity_exhausted"
+        assert asyncio.run(client.check_admission(beyond, "first")).admission == "not_recorded"
+
+        write_enrollment(enrollment, 2, [sender_record])
+        with pytest.raises(ProtectedChannelError) as withdrawn:
+            asyncio.run(other.check_admission(other_message, "first"))
+        assert withdrawn.value.code in {"handshake_rejected", "response_rejected"}
+        assert asyncio.run(client.check_admission(blocked, "second")).enrollment_revision == 2
+
+    with running_receiver(transport, receiver_config) as restarted:
+        client = static_channel(restarted, sender_did, _CLIENT_URI, sender)
+        assert asyncio.run(client.check_admission(blocked, "first")).admission == "fenced"
+        with pytest.raises(ProtectedChannelError) as denial:
+            asyncio.run(client.send_task(blocked, "first"))
+        assert denial.value.code == "message_fenced"
+
+    observed = [tuple(json.loads(call.read_bytes())) for call in sink.iterdir()]
+    assert sorted(observed) == sorted(application_calls)

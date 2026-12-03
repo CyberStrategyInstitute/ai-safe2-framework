@@ -15,7 +15,7 @@ use std::task::{Context as TaskContext, Poll};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 
 use super::state::{create_connection, hash_field, open_connection};
-use super::{Exchange, MAX_IPC_BYTES, PROFILE, outbound_uri, tls};
+use super::{Exchange, MAX_IPC_BYTES, Operation, PROFILE, outbound_uri, tls};
 
 const APPLICATION_ID: i32 = 0x4e585053; // NXPS
 const SCHEMA_VERSION: i32 = 1;
@@ -66,6 +66,8 @@ struct VerifiedRoute {
 #[serde(deny_unknown_fields)]
 pub(super) struct Request {
     profile: String,
+    #[serde(default)]
+    operation: Operation,
     peer_name: String,
     body: serde_json::Value,
 }
@@ -292,7 +294,7 @@ pub(super) fn prepare(
     if request.profile != PROFILE || !valid_name(&request.peer_name) {
         return Err("invalid_configuration");
     }
-    let metadata = &request.body["message"]["metadata"];
+    let metadata = request.operation.identity_fields(&request.body);
     if metadata["nexusSenderDID"].as_str() != Some(&settings.local_did) {
         return Err("sender_mismatch");
     }
@@ -335,6 +337,7 @@ pub(super) fn prepare(
     });
     let exchange = Exchange {
         profile: request.profile,
+        operation: request.operation,
         endpoint,
         peer_uri,
         trust_bundle: None,

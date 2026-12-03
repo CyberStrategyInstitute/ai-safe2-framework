@@ -22,7 +22,7 @@ _ERRORS = {
     "peer_not_enrolled": "Enroll the peer before sending a protected task.",
     "sender_mismatch": "The message sender does not match the local enrollment.",
     "recipient_mismatch": "The message recipient does not match the selected peer.",
-    "invalid_message": "A protected task requires a message ID and a text goal.",
+    "invalid_message": "Check the message ID and, for sends, the text goal.",
     "invalid_configuration": "Check the transport profile, endpoint and credential paths.",
     "message_too_large": "The protected task exceeds the configured byte limit.",
     "transport_unavailable": "Check that the configured transport executable is installed.",
@@ -32,6 +32,8 @@ _ERRORS = {
     "enrollment_mismatch": "The receiving endpoint rejected the message identities against its enrollment.",
     "enrollment_unavailable": "The receiving endpoint could not establish fresh enrollment.",
     "message_already_admitted": "The receiver admitted this message ID previously. Check the existing task before taking further action.",
+    "message_fenced": "The receiver blocked admission of this message ID before any handler could start.",
+    "admission_recovery_unsupported": "The enrolled route does not expose NEXUS admission recovery.",
     "handler_failed": "The receiver's handler failed after admission. Check the existing task before taking further action.",
     "handler_timeout": "The receiver's handler timed out after admission. Check the existing task before taking further action.",
     "receiver_state_unavailable": "The receiver could not verify or persist its admission state.",
@@ -57,7 +59,12 @@ _NOT_SENT = {
     "sender_mismatch",
     "recipient_mismatch",
 }
-_PEER_REFUSALS = {"enrollment_mismatch", "receiver_state_unavailable", "replay_capacity_exhausted"}
+_PEER_REFUSALS = {
+    "enrollment_mismatch",
+    "message_fenced",
+    "receiver_state_unavailable",
+    "replay_capacity_exhausted",
+}
 
 
 class ProtectedChannelError(RuntimeError):
@@ -89,6 +96,16 @@ class ProtectedDeliveryResult:
     status: Literal["reply_received", "not_sent", "peer_refused", "outcome_unknown"]
     code: str | None = None
     response: dict | None = field(default=None, repr=False)
+
+
+@dataclass(frozen=True)
+class ProtectedAdmission:
+    """The authenticated receiver's admission result for one sender-owned message ID."""
+
+    message_id: str
+    recipient_did: str
+    admission: Literal["not_recorded", "admitted", "fenced"]
+    enrollment_revision: int
 
 
 def run_protected_handler(handler: Callable[[ReceivedProtectedMessage], dict]) -> None:
@@ -217,6 +234,14 @@ class PostQuantumAgentChannel:
     async def send_task(self, envelope: dict, peer_name: str) -> dict:
         return await self._send(self._prepare(envelope, peer_name))
 
+    async def check_admission(self, envelope: dict, peer_name: str) -> ProtectedAdmission:
+        """Check admission using the original sender, recipient, and message ID."""
+        return await self._reconcile(envelope, peer_name, "check_admission")
+
+    async def fence_admission(self, envelope: dict, peer_name: str) -> ProtectedAdmission:
+        """Block future admission of the original ID if no admission was recorded."""
+        return await self._reconcile(envelope, peer_name, "fence_admission")
+
     async def send_tasks(
         self,
         deliveries: Mapping[str, dict],
@@ -303,7 +328,7 @@ class PostQuantumAgentChannel:
             await asyncio.gather(*pending, return_exceptions=True)
         return results
 
-    def _prepare(self, envelope: dict, peer_name: str) -> dict:
+    def _prepare(self, envelope: dict, peer_name: str, *, operation: str = "send_message") -> dict:
         peer = self._peers.get(peer_name)
         if self._sender_config is None and peer is None:
             raise ProtectedChannelError("peer_not_enrolled")
@@ -326,12 +351,34 @@ class PostQuantumAgentChannel:
         ):
             raise ProtectedChannelError("recipient_mismatch")
         message_id = envelope.get("message_id")
-        content = envelope.get("content")
-        goal = content.get("goal") if isinstance(content, Mapping) else None
-        if not isinstance(message_id, str) or not message_id or not isinstance(goal, str):
+        if not isinstance(message_id, str) or not message_id:
             raise ProtectedChannelError("invalid_message")
 
         metadata = {"nexusSenderDID": sender_did, "nexusRecipientDID": recipient_did}
+        if operation == "send_message":
+            body = self._message_body(envelope, message_id, metadata)
+            request = {"profile": PQ_PROFILE, "body": body}
+        else:
+            body = {"profile": PQ_PROFILE, "messageId": message_id, **metadata}
+            request = {"profile": PQ_PROFILE, "operation": operation, "body": body}
+        if self._sender_config is not None:
+            return {**request, "peer_name": peer_name}
+        return {
+            **request,
+            "endpoint": peer.endpoint,
+            "peer_uri": peer.workload_uri,
+            "trust_bundle": str(peer.trust_bundle),
+            "local_uri": self._local.workload_uri,
+            "certificate_chain": str(self._local.certificate_chain),
+            "private_key": str(self._local.private_key),
+        }
+
+    @staticmethod
+    def _message_body(envelope: dict, message_id: str, metadata: dict) -> dict:
+        content = envelope.get("content")
+        goal = content.get("goal") if isinstance(content, Mapping) else None
+        if not isinstance(goal, str):
+            raise ProtectedChannelError("invalid_message")
         for key, envelope_field in (
             ("nexusThreadId", "thread_id"),
             ("nexusTaskId", "task_id"),
@@ -339,7 +386,7 @@ class PostQuantumAgentChannel:
         ):
             if isinstance(value := envelope.get(envelope_field), str) and value:
                 metadata[key] = value
-        body = {
+        return {
             "message": {
                 "messageId": message_id,
                 "role": "ROLE_USER",
@@ -347,20 +394,38 @@ class PostQuantumAgentChannel:
                 "metadata": metadata,
             },
         }
-        if self._sender_config is not None:
-            return {"profile": PQ_PROFILE, "peer_name": peer_name, "body": body}
-        return {
-            "profile": peer.profile,
-            "endpoint": peer.endpoint,
-            "peer_uri": peer.workload_uri,
-            "trust_bundle": str(peer.trust_bundle),
-            "local_uri": self._local.workload_uri,
-            "certificate_chain": str(self._local.certificate_chain),
-            "private_key": str(self._local.private_key),
-            "body": body,
-        }
 
     async def _send(self, request: dict) -> dict:
+        body = await self._exchange_body(request)
+        if ("task" in body) == ("message" in body):
+            raise ProtectedChannelError("response_rejected")
+        item, key = (body["task"], "id") if "task" in body else (body["message"], "messageId")
+        if not isinstance(item, dict) or not isinstance(item.get(key), str) or not item[key]:
+            raise ProtectedChannelError("response_rejected")
+        return body
+
+    async def _reconcile(
+        self, envelope: dict, peer_name: str, operation: str
+    ) -> ProtectedAdmission:
+        request = self._prepare(envelope, peer_name, operation=operation)
+        body = await self._exchange_body(request)
+        expected = request["body"]
+        if any(body.get(key) != value for key, value in expected.items()):
+            raise ProtectedChannelError("response_rejected")
+        admission = body.get("admission")
+        revision = body.get("enrollmentRevision")
+        if (
+            admission not in ("not_recorded", "admitted", "fenced")
+            or (operation == "fence_admission" and admission == "not_recorded")
+            or type(revision) is not int
+            or not 0 < revision < 2**64
+        ):
+            raise ProtectedChannelError("response_rejected")
+        return ProtectedAdmission(
+            expected["messageId"], expected["nexusRecipientDID"], admission, revision
+        )
+
+    async def _exchange_body(self, request: dict) -> dict:
         result = await self._exchange(request)
         if result.get("status") == "rejected":
             code = result.get("code")
@@ -373,13 +438,7 @@ class PostQuantumAgentChannel:
             or not isinstance(result.get("body"), dict)
         ):
             raise ProtectedChannelError("transport_protocol_error")
-        body = result["body"]
-        if ("task" in body) == ("message" in body):
-            raise ProtectedChannelError("response_rejected")
-        item, key = (body["task"], "id") if "task" in body else (body["message"], "messageId")
-        if not isinstance(item, dict) or not isinstance(item.get(key), str) or not item[key]:
-            raise ProtectedChannelError("response_rejected")
-        return body
+        return result["body"]
 
     async def _exchange(self, request: dict) -> dict:
         encoded = json.dumps(request, ensure_ascii=True, separators=(",", ":")).encode("utf-8")

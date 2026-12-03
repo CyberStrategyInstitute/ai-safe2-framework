@@ -1,12 +1,13 @@
-use aws_lc_rs::digest::{Context, SHA384};
-use rusqlite::{Connection, OpenFlags, TransactionBehavior};
+use aws_lc_rs::digest::{Context, Digest, SHA384};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior};
+use serde::Serialize;
 use std::fs::OpenOptions;
 use std::path::Path;
 use std::sync::Mutex;
 use std::time::Duration;
 
 const APPLICATION_ID: i32 = 0x4e585051; // NXPQ
-const SCHEMA_VERSION: i32 = 1;
+const SCHEMA_VERSION: i32 = 2;
 const FINGERPRINT_BYTES: usize = 48;
 pub(super) const DEFAULT_REPLAY_CAPACITY: u32 = 100_000;
 pub(super) const MAX_REPLAY_CAPACITY: u32 = 1_000_000;
@@ -28,7 +29,16 @@ pub(super) enum StateError {
     Unavailable,
     FloorChanged,
     AlreadyAdmitted,
+    AlreadyFenced,
     CapacityReached,
+}
+
+#[derive(Clone, Copy, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum AdmissionStatus {
+    NotRecorded,
+    Admitted,
+    Fenced,
 }
 
 impl From<rusqlite::Error> for StateError {
@@ -52,7 +62,8 @@ impl ReceiverState {
                 CHECK((revision IS NULL) = (fingerprint IS NULL))
             ) STRICT;
             CREATE TABLE admitted_message (
-                message_key BLOB PRIMARY KEY CHECK(length(message_key) = 48)
+                message_key BLOB PRIMARY KEY CHECK(length(message_key) = 48),
+                disposition INTEGER NOT NULL DEFAULT 1 CHECK(disposition IN (1, 2))
             ) STRICT, WITHOUT ROWID;",
         )?;
         tx.execute(
@@ -71,12 +82,10 @@ impl ReceiverState {
         uri: &str,
         capacity: u32,
     ) -> Result<Self, StateError> {
-        let connection = open_connection(path)?;
+        let mut connection = open_connection(path)?;
         let application_id: i32 =
             connection.pragma_query_value(None, "application_id", |row| row.get(0))?;
-        let schema_version: i32 =
-            connection.pragma_query_value(None, "user_version", |row| row.get(0))?;
-        if (application_id, schema_version) != (APPLICATION_ID, SCHEMA_VERSION) {
+        if application_id != APPLICATION_ID {
             return Err(StateError::Unavailable);
         }
         let matches_identity: bool = connection.query_row(
@@ -87,6 +96,7 @@ impl ReceiverState {
         if !matches_identity {
             return Err(StateError::Unavailable);
         }
+        migrate(&mut connection)?;
         Ok(Self {
             connection: Mutex::new(connection),
             capacity,
@@ -132,38 +142,118 @@ impl ReceiverState {
         sender_did: &str,
         message_id: &str,
     ) -> Result<(), StateError> {
-        let mut digest = Context::new(&SHA384);
-        digest.update(b"nexus-a2a-pq/1 admitted message");
-        hash_field(&mut digest, sender_did.as_bytes());
-        hash_field(&mut digest, message_id.as_bytes());
-        let digest = digest.finish();
-        let key = digest.as_ref();
-
+        let key = admission_key(sender_did, message_id);
         let mut connection = self
             .connection
             .lock()
             .map_err(|_| StateError::Unavailable)?;
         let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
         require_floor(&tx, revision)?;
-        let exists: bool = tx.query_row(
-            "SELECT EXISTS(SELECT 1 FROM admitted_message WHERE message_key = ?1)",
-            [key],
-            |row| row.get(0),
-        )?;
-        if exists {
-            return Err(StateError::AlreadyAdmitted);
+        match admission_status(&tx, key.as_ref())? {
+            AdmissionStatus::Admitted => return Err(StateError::AlreadyAdmitted),
+            AdmissionStatus::Fenced => return Err(StateError::AlreadyFenced),
+            AdmissionStatus::NotRecorded => write_admission(&tx, key.as_ref(), self.capacity, 1)?,
         }
-        let admitted = tx.execute(
-            "UPDATE receiver SET admitted = admitted + 1 WHERE id = 1 AND admitted < ?1",
-            [self.capacity],
-        )?;
-        if admitted == 0 {
-            return Err(StateError::CapacityReached);
-        }
-        tx.execute("INSERT INTO admitted_message VALUES (?1)", [key])?;
         tx.commit()?;
         Ok(())
     }
+
+    pub(super) fn reconcile(
+        &self,
+        revision: EnrollmentRevision,
+        sender_did: &str,
+        message_id: &str,
+        fence: bool,
+    ) -> Result<AdmissionStatus, StateError> {
+        let key = admission_key(sender_did, message_id);
+        let mut connection = self
+            .connection
+            .lock()
+            .map_err(|_| StateError::Unavailable)?;
+        let behavior = if fence {
+            TransactionBehavior::Immediate
+        } else {
+            TransactionBehavior::Deferred
+        };
+        let tx = connection.transaction_with_behavior(behavior)?;
+        require_floor(&tx, revision)?;
+        let mut status = admission_status(&tx, key.as_ref())?;
+        if fence && matches!(status, AdmissionStatus::NotRecorded) {
+            write_admission(&tx, key.as_ref(), self.capacity, 2)?;
+            status = AdmissionStatus::Fenced;
+        }
+        tx.commit()?;
+        Ok(status)
+    }
+}
+
+fn migrate(connection: &mut Connection) -> Result<(), StateError> {
+    let version = |db: &Connection| -> rusqlite::Result<i32> {
+        db.pragma_query_value(None, "user_version", |row| row.get(0))
+    };
+    match version(connection)? {
+        SCHEMA_VERSION => return Ok(()),
+        1 => {}
+        _ => return Err(StateError::Unavailable),
+    }
+    let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    match version(&tx)? {
+        1 => {
+            tx.execute_batch(
+                "ALTER TABLE admitted_message ADD COLUMN disposition INTEGER NOT NULL DEFAULT 1
+                 CHECK(disposition IN (1, 2));",
+            )?;
+            tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+        }
+        SCHEMA_VERSION => {}
+        _ => return Err(StateError::Unavailable),
+    }
+    tx.commit()?;
+    Ok(())
+}
+
+fn admission_key(sender_did: &str, message_id: &str) -> Digest {
+    let mut digest = Context::new(&SHA384);
+    digest.update(b"nexus-a2a-pq/1 admitted message");
+    hash_field(&mut digest, sender_did.as_bytes());
+    hash_field(&mut digest, message_id.as_bytes());
+    digest.finish()
+}
+
+fn admission_status(tx: &Connection, key: &[u8]) -> Result<AdmissionStatus, StateError> {
+    let value: Option<i32> = tx
+        .query_row(
+            "SELECT disposition FROM admitted_message WHERE message_key = ?1",
+            [key],
+            |row| row.get(0),
+        )
+        .optional()?;
+    match value {
+        None => Ok(AdmissionStatus::NotRecorded),
+        Some(1) => Ok(AdmissionStatus::Admitted),
+        Some(2) => Ok(AdmissionStatus::Fenced),
+        Some(_) => Err(StateError::Unavailable),
+    }
+}
+
+fn write_admission(
+    tx: &Connection,
+    key: &[u8],
+    capacity: u32,
+    disposition: i32,
+) -> Result<(), StateError> {
+    let recorded = tx.execute(
+        "UPDATE receiver SET admitted = admitted + 1 WHERE id = 1 AND admitted < ?1",
+        [capacity],
+    )?;
+    if recorded == 0 {
+        return Err(StateError::CapacityReached);
+    }
+    tx.execute(
+        "INSERT INTO admitted_message (message_key, disposition) VALUES (?1, ?2)",
+        (key, disposition),
+    )?;
+    Ok(())
 }
 
 pub(super) fn create_connection(path: &Path) -> Result<Connection, StateError> {

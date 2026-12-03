@@ -1,6 +1,6 @@
 use http_body_util::{BodyExt, Full, Limited};
 use hyper::body::{Bytes, Incoming};
-use hyper::header::{CONNECTION, CONTENT_ENCODING, CONTENT_TYPE};
+use hyper::header::{CACHE_CONTROL, CONNECTION, CONTENT_ENCODING, CONTENT_TYPE};
 use hyper::server::conn::http1;
 use hyper::service::service_fn;
 use hyper::{Method, Request, Response, StatusCode};
@@ -25,7 +25,7 @@ use tokio_rustls::TlsAcceptor;
 use super::enrollment::{AuthenticatedPeer, Enrollments, MembershipError};
 use super::state::{DEFAULT_REPLAY_CAPACITY, MAX_REPLAY_CAPACITY, ReceiverState, StateError};
 use super::tls;
-use super::{A2A_MEDIA_TYPE, MAX_IPC_BYTES, MAX_MESSAGE_BYTES, PROFILE, a2a_media_type};
+use super::{MAX_IPC_BYTES, MAX_MESSAGE_BYTES, Operation, PROFILE};
 
 const MAX_CONNECTIONS: usize = 16;
 const CONNECTION_TIMEOUT: Duration = Duration::from_secs(20);
@@ -75,6 +75,17 @@ struct Admission<'a> {
     message_id: &'a str,
     enrollment_revision: u64,
     body: &'a Value,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RecoveryRequest {
+    profile: String,
+    message_id: String,
+    #[serde(rename = "nexusSenderDID")]
+    sender_did: String,
+    #[serde(rename = "nexusRecipientDID")]
+    recipient_did: String,
 }
 
 pub(super) async fn serve(path: &Path) -> io::Result<()> {
@@ -206,27 +217,28 @@ impl Receiver {
         peer: &AuthenticatedPeer,
         request: Request<Incoming>,
     ) -> Response<Full<Bytes>> {
-        match self.admit(peer, request).await {
-            Ok(reply) => response(StatusCode::OK, reply),
-            Err((status, code)) => response(status, Bytes::from(serde_json::json!({
+        match self.handle(peer, request).await {
+            Ok((operation, reply)) => response(StatusCode::OK, operation.media_type(), reply),
+            Err((status, code)) => response(status, "application/problem+json", Bytes::from(serde_json::json!({
                 "type": "about:blank", "status": status.as_u16(),
                 "title": status.canonical_reason().unwrap_or("Request rejected"), "code": code,
             }).to_string())),
         }
     }
 
-    async fn admit(
+    async fn handle(
         &self,
         peer: &AuthenticatedPeer,
         request: Request<Incoming>,
-    ) -> Result<Bytes, (StatusCode, &'static str)> {
+    ) -> Result<(Operation, Bytes), (StatusCode, &'static str)> {
         if request.uri().authority().is_some()
             || request.uri().scheme().is_some()
-            || request.uri().path() != "/message:send"
             || request.uri().query().is_some()
         {
             return Err((StatusCode::NOT_FOUND, "route_not_enrolled"));
         }
+        let operation = Operation::from_path(request.uri().path())
+            .ok_or((StatusCode::NOT_FOUND, "route_not_enrolled"))?;
         if request.method() != Method::POST {
             return Err((StatusCode::METHOD_NOT_ALLOWED, "unsupported_method"));
         }
@@ -236,7 +248,9 @@ impl Receiver {
         {
             return Err((StatusCode::BAD_REQUEST, "unsupported_a2a_version"));
         }
-        if !a2a_media_type(request.headers()) || request.headers().contains_key(CONTENT_ENCODING) {
+        if !operation.accepts_media(request.headers())
+            || request.headers().contains_key(CONTENT_ENCODING)
+        {
             return Err((StatusCode::UNSUPPORTED_MEDIA_TYPE, "unsupported_media_type"));
         }
         let bytes = Limited::new(request.into_body(), MAX_MESSAGE_BYTES)
@@ -244,8 +258,26 @@ impl Receiver {
             .await
             .map_err(|_| (StatusCode::PAYLOAD_TOO_LARGE, "body_rejected"))?
             .to_bytes();
-        let body: Value = serde_json::from_slice(&bytes)
-            .map_err(|_| (StatusCode::BAD_REQUEST, "invalid_message"))?;
+        let reply = match operation {
+            Operation::SendMessage => {
+                let body = serde_json::from_slice(&bytes)
+                    .map_err(|_| (StatusCode::BAD_REQUEST, "invalid_message"))?;
+                self.admit(peer, body).await?
+            }
+            Operation::CheckAdmission | Operation::FenceAdmission => {
+                let query = serde_json::from_slice(&bytes)
+                    .map_err(|_| (StatusCode::BAD_REQUEST, "invalid_message"))?;
+                self.reconcile(peer, query, operation == Operation::FenceAdmission)?
+            }
+        };
+        Ok((operation, reply))
+    }
+
+    async fn admit(
+        &self,
+        peer: &AuthenticatedPeer,
+        body: Value,
+    ) -> Result<Bytes, (StatusCode, &'static str)> {
         let message = &body["message"];
         let message_id = message["messageId"]
             .as_str()
@@ -298,6 +330,42 @@ impl Receiver {
             Err(_) => Err((StatusCode::GATEWAY_TIMEOUT, "handler_timeout")),
         }
     }
+
+    fn reconcile(
+        &self,
+        peer: &AuthenticatedPeer,
+        query: RecoveryRequest,
+        fence: bool,
+    ) -> Result<Bytes, (StatusCode, &'static str)> {
+        if query.profile != PROFILE || query.message_id.is_empty() {
+            return Err((StatusCode::BAD_REQUEST, "invalid_message"));
+        }
+        if query.sender_did != peer.agent_did || query.recipient_did != self.local_did {
+            return Err((StatusCode::FORBIDDEN, "enrollment_mismatch"));
+        }
+        let revision = self
+            .enrollments
+            .authorize(peer)
+            .map_err(membership_refusal)?;
+        let status = self
+            .state
+            .reconcile(revision, &peer.agent_did, &query.message_id, fence)
+            .map_err(state_refusal)?;
+        self.enrollments
+            .authorize(peer)
+            .map_err(membership_refusal)?;
+        Ok(Bytes::from(
+            serde_json::json!({
+                "profile": PROFILE,
+                "messageId": query.message_id,
+                "nexusRecipientDID": self.local_did,
+                "nexusSenderDID": peer.agent_did,
+                "admission": status,
+                "enrollmentRevision": revision.number,
+            })
+            .to_string(),
+        ))
+    }
 }
 
 fn membership_refusal(error: MembershipError) -> (StatusCode, &'static str) {
@@ -310,6 +378,7 @@ fn membership_refusal(error: MembershipError) -> (StatusCode, &'static str) {
 fn state_refusal(error: StateError) -> (StatusCode, &'static str) {
     match error {
         StateError::AlreadyAdmitted => (StatusCode::CONFLICT, "message_already_admitted"),
+        StateError::AlreadyFenced => (StatusCode::CONFLICT, "message_fenced"),
         StateError::CapacityReached => {
             (StatusCode::SERVICE_UNAVAILABLE, "replay_capacity_exhausted")
         }
@@ -366,15 +435,11 @@ impl Handler {
     }
 }
 
-fn response(status: StatusCode, body: Bytes) -> Response<Full<Bytes>> {
-    let media_type = if status.is_success() {
-        A2A_MEDIA_TYPE
-    } else {
-        "application/problem+json"
-    };
+fn response(status: StatusCode, media_type: &'static str, body: Bytes) -> Response<Full<Bytes>> {
     let mut builder = Response::builder()
         .status(status)
         .header(CONTENT_TYPE, media_type)
+        .header(CACHE_CONTROL, "no-store")
         .header(CONNECTION, "close");
     if status == StatusCode::METHOD_NOT_ALLOWED {
         builder = builder.header(hyper::header::ALLOW, "POST");

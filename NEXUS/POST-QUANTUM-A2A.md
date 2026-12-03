@@ -118,7 +118,7 @@ The returned dictionary is keyed by route and preserves the input order. Each re
 | `reply_received` | The enrolled peer returned an A2A message or task with an ID. Read `response` for application status. |
 | `not_sent` | A local check, queue deadline, or connection failure stopped the send. `code` explains the reason. |
 | `peer_refused` | The authenticated receiver reported an admission refusal. |
-| `outcome_unknown` | The exchange may have reached a handler. Check the original operation before retrying. This includes a transport timeout and an already-admitted message ID. |
+| `outcome_unknown` | The exchange may have reached a handler. Use [delivery recovery](#recover-an-uncertain-delivery) before retrying. This includes a transport timeout and an already-admitted message ID. |
 
 A batch supports up to 32 recipients and defaults to four simultaneous exchanges. Set `concurrency` from 1 to 16 per batch. `queue_timeout` defaults to 15 seconds and limits how long a request can wait to start. Each started exchange uses the channel timeout. The SDK makes one attempt per route and keeps successful results when another route fails.
 
@@ -199,11 +199,33 @@ The receiver commits a replay record before starting the handler. Use an opaque,
 | SDK code | Operator or caller action |
 | --- | --- |
 | `message_already_admitted` | The receiver previously reserved this ID. Check the original task or operation status before proceeding. A lost reply or handler failure can leave the outcome unknown. |
+| `message_fenced` | The authenticated sender closed this ID to future admission before the receiver reserved it. |
 | `handler_failed`, `handler_timeout` | Admission was recorded before the handler failed or timed out. Check the original task or operation status. |
 | `receiver_state_unavailable` | Check database access, local storage, and receiver configuration. |
 | `replay_capacity_exhausted` | Contact the receiver operator. `replay_capacity` defaults to 100,000 records and accepts 1 to 1,000,000. Existing IDs still return the duplicate result. |
 
 Records remain in the store while message lifetimes are unbounded. Plan capacity for that retention. Restoring an older database restores older state and can permit previously refused work. Reconcile the current enrollment revision and in-flight requests before bringing a recovered receiver back online. Route one logical receiver through a single local state store. Independent state files on different hosts require a separate shared admission design. The store uses SQLite immediate write transactions and the `EXTRA` synchronization setting in rollback-journal mode. [SQLite transactions](https://www.sqlite.org/lang_transaction.html) · [SQLite synchronization](https://www.sqlite.org/pragma.html#pragma_synchronous)
+
+### Recover an uncertain delivery
+
+**Protected Delivery Recovery** gives the original authenticated sender two operations. Pass the original envelope or its sender DID, recipient DID, and message ID. The SDK sends only those identifiers and the profile. Recovery uses the same protected route and current enrollment as a send.
+
+| Operation | What the receiver does |
+| --- | --- |
+| `check_admission(envelope, peer_name)` | Reads the sender's admission record. A `not_recorded` result is a point-in-time observation. An earlier send can still arrive. |
+| `fence_admission(envelope, peer_name)` | Closes the original ID to future admission if no send reserved it. The same transaction that decides admission decides which operation wins. |
+
+| Result | What the caller can conclude |
+| --- | --- |
+| `admitted` | The receiver reserved the ID. The handler could have started, failed, or completed. Check the application's task or business record before starting another operation. |
+| `fenced` | The receiver closed the original ID before admission. A late original send to the same receiver store receives `message_fenced`. |
+| `not_recorded` | A read found no record. Keep the original outcome unresolved until you obtain a fence or confirm the outcome through the application. |
+
+Call `fence_admission` when you intend to discard the original transport attempt if it has yet to be admitted. After an authenticated `fenced` response, a caller can make one replacement attempt with a new message ID if the original and replacement use the same continuous receiver state and the action still has authority. Keep the same business operation ID for the application's idempotency checks. An unavailable or unsupported recovery route leaves the result unknown. The SDK gives the caller the decision and performs one exchange per call.
+
+The reference routes use JSON POSTs at `/nexus/message-admission:check` and `/nexus/message-admission:fence`, derived from the enrolled `/message:send` endpoint. They return the profile, message ID, sender and recipient DIDs, admission result, and enrollment revision. A2A `GetTask` uses a task ID and retrieves application task state separately. [A2A HTTP operations](https://a2a-protocol.org/latest/specification/#113-url-patterns-and-http-methods)
+
+Fences and admissions share the receiver's capacity and survive a restart. A check does not consume capacity. Stop old receiver instances before upgrading the experimental receiver store from schema 1 to 2. The new receiver migrates existing records as admitted on startup. The earlier binary understands schema 1 only. Handle a store restore or a move to an independent store through application reconciliation before retrying an uncertain operation.
 
 ### Verify a local revocation cutoff
 
@@ -302,8 +324,10 @@ The native receiver wire test ran two NEXUS senders concurrently under separate 
 
 The live receiver tests acknowledged a higher revision, refused a removed member on reconnect, blocked an open connection waiting to send its request body, and withheld an in-progress handler's reply. An unaffected peer continued to receive replies. Re-enrollment restored access on a fresh connection while the earlier connection stayed blocked. A missing snapshot, a rolled-back revision, changed bytes under the same revision, and an expired lease prevented delivery. The durable-state wire test races two processes using one local store, restarts the receiver, and checks handler calls for repeated IDs. It also checks rejection of an older revision and a replaced issuer root on restart.
 
-The four-agent wire test uses two separate issuer roots and checks each handler's observed sender, recipient, message ID, and payload. It covers direct fan-out with a nested handoff, fan-in, exchanges in both directions between the domains, partial results after a timeout, duplicate refusal, and live replacement of an enrolled member. This is Windows loopback evidence. Distributed cutoffs, remote task recovery, and deployment-scale measurements remain open.
+The four-agent wire test uses two separate issuer roots and checks each handler's observed sender, recipient, message ID, and payload. It covers direct fan-out with a nested handoff, fan-in, exchanges in both directions between the domains, partial results after a timeout, duplicate refusal, and live replacement of an enrolled member. This is Windows loopback evidence. Distributed cutoffs, application task reconciliation, and deployment-scale measurements remain open.
 
 The separate OpenSSL sender-cutoff test holds connections at handshake and reply boundaries. A withdrawn and re-enrolled route receives no HTTP bytes on its earlier connection. A queued batch send skips the withdrawn route before opening a socket. A reply from a request that reached the peer before the cutoff is withheld from the SDK, and the healthy route continues. This test also checks lease expiry and rejected publication rollback.
+
+The admission recovery wire test races a send and a fence through two native receivers sharing one store, then compares both responses with actual handler calls. It verifies that a second sender sees only its own records, a removed sender loses recovery access, a fence survives restart, and a prior-schema admission survives migration.
 
 The owner approved implementation of the Rustls/AWS-LC transport, bilateral workload identity binding, and multi-agent release criteria on 2026-12-03. The change remains architectural and critical under the repository development policy. Rollback disables the strict route and holds queued protected requests until the previous verified configuration is restored.
