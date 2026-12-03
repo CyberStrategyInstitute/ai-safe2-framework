@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from http.client import HTTPResponse
 from pathlib import Path
 
@@ -47,7 +47,7 @@ def initialize_receiver_state(transport, config):
 
 
 @pytest.fixture(scope="module")
-def tls_fixture(tmp_path_factory):
+def wire_pki(tmp_path_factory):
     transport_path = os.environ.get("NEXUS_PQ_TEST_TRANSPORT")
     openssl_path = os.environ.get("NEXUS_PQ_TEST_OPENSSL")
     if not transport_path or not openssl_path:
@@ -129,14 +129,20 @@ def tls_fixture(tmp_path_factory):
         )
         return cert, key
 
+    return transport, (root, root_key), (partner_root, partner_key), issue
+
+
+@pytest.fixture(scope="module")
+def tls_fixture(wire_pki):
+    transport, local, partner, issue = wire_pki
     return (
         transport,
-        root,
+        local[0],
         issue("sender", _CLIENT_URI, "clientAuth", "1"),
         issue("receiver", _SERVER_URI, "serverAuth", "2"),
-        partner_root,
-        issue("partner", _PARTNER_URI, "clientAuth", "3", (partner_root, partner_key)),
-        issue("wrong-issuer", _CLIENT_URI, "clientAuth", "4", (partner_root, partner_key)),
+        partner[0],
+        issue("partner", _PARTNER_URI, "clientAuth", "3", partner),
+        issue("wrong-issuer", _CLIENT_URI, "clientAuth", "4", partner),
     )
 
 
@@ -222,6 +228,7 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case):
         assert response["message"]["messageId"] == "wire-reply"
         assert line.strip() == b"POST /message:send HTTP/1.1"
         assert headers[b"a2a-version"] == b"1.0"
+        assert payload["message"]["role"] == "ROLE_USER"
         assert payload["message"]["parts"] == [{"text": "Synthetic test payload"}]
         assert group.lower() == "x25519mlkem768"
         assert client == ssl.PEM_cert_to_DER_cert(local[0].read_text(encoding="ascii"))
@@ -810,3 +817,241 @@ def test_native_receiver_durable_state(tls_fixture, tmp_path):
         [partner_did, "once"],
         [sender_did, "fails"],
     ]
+
+
+def test_protected_batches_across_two_trust_domains(wire_pki, tmp_path):
+    transport, alpha_root, beta_root, issue = wire_pki
+    names = ("alpha", "alpha-worker", "beta", "beta-worker")
+    agents = {}
+    for serial, name in enumerate(names, start=10):
+        domain = name.split("-")[0]
+        issuer = alpha_root if domain == "alpha" else beta_root
+        uri = f"spiffe://{domain}.example/agents/{name}"
+        cert, key = issue(name, uri, "clientAuth,serverAuth", str(serial), issuer)
+        agents[name] = {
+            "did": f"did:nexus:{name}",
+            "uri": uri,
+            "root": str(issuer[0]),
+            "cert": str(cert),
+            "key": str(key),
+        }
+
+    handler = tmp_path / "topology_handler.py"
+    handler.write_text(
+        """
+import asyncio
+import json
+import sys
+import time
+from pathlib import Path
+from uuid import uuid4
+
+from nexus_sdk.pq_channel import (
+    EnrolledAgentPeer, PostQuantumAgentChannel, WorkloadCredentials, run_protected_handler,
+)
+
+options = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+
+def handle(envelope):
+    message = envelope.body["message"]
+    goal = message["parts"][0]["text"]
+    metadata = message["metadata"]
+    record = {
+        "sender": envelope.sender_did,
+        "recipient": envelope.recipient_did,
+        "message_id": envelope.message_id,
+        "revision": envelope.enrollment_revision,
+        "goal": goal,
+        "parent": metadata.get("nexusParentMessageId"),
+        "thread": metadata.get("nexusThreadId"),
+        "task": metadata.get("nexusTaskId"),
+    }
+    with (Path(options["sink"]) / uuid4().hex).open("x", encoding="utf-8") as call:
+        json.dump(record, call)
+    result = {"agent": envelope.recipient_did}
+    if goal == "assign-child":
+        child = options["child"]
+        me = options["local"]
+        channel = PostQuantumAgentChannel(
+            Path(options["transport"]),
+            WorkloadCredentials(me["did"], me["uri"], Path(me["cert"]), Path(me["key"])),
+            {"child": EnrolledAgentPeer(
+                child["did"], child["uri"], child["endpoint"], Path(child["root"])
+            )},
+            timeout=4,
+        )
+        batch = asyncio.run(channel.send_tasks({"child": {
+            "sender": {"agent_did": envelope.recipient_did},
+            "recipient": {"agent_did": child["did"]},
+            "message_id": "child-1",
+            "thread_id": record["thread"],
+            "task_id": record["task"],
+            "parent_message_id": envelope.message_id,
+            "content": {"goal": "child-only"},
+        }}))
+        result["child"] = batch["child"].status
+    if goal == "delay-reply":
+        time.sleep(8)
+    return {"message": {"messageId": "reply", "role": "ROLE_AGENT", "parts": [{"data": result}]}}
+
+run_protected_handler(handle)
+""",
+        encoding="utf-8",
+    )
+    sink = tmp_path / "topology-sink"
+    sink.mkdir()
+    bridge = NEXUSAIBridge()
+
+    def publish(receiver, revision, senders):
+        write_enrollment(
+            tmp_path / f"{receiver}-enrollment.json",
+            revision,
+            [
+                enroll(agents[name]["did"], agents[name]["uri"], Path(agents[name]["root"]))
+                for name in senders
+            ],
+        )
+
+    def boot(stack, name, permitted, *, child=None):
+        local = agents[name]
+        options = tmp_path / f"{name}-handler.json"
+        options.write_text(
+            json.dumps(
+                {"sink": str(sink), "local": local, "transport": str(transport), "child": child}
+            ),
+            encoding="utf-8",
+        )
+        config = tmp_path / f"{name}.json"
+        config.write_text(
+            json.dumps(
+                {
+                    "profile": "nexus-a2a-pq/1",
+                    "listen": "127.0.0.1:0",
+                    "local_did": local["did"],
+                    "local_uri": local["uri"],
+                    "certificate_chain": local["cert"],
+                    "private_key": local["key"],
+                    "enrollment_file": str(tmp_path / f"{name}-enrollment.json"),
+                    "state_db": str(tmp_path / f"{name}.sqlite3"),
+                    "handler": {"executable": sys.executable, "args": [str(handler), str(options)]},
+                }
+            ),
+            encoding="utf-8",
+        )
+        initialize_receiver_state(transport, config)
+        publish(name, 1, permitted)
+        address = stack.enter_context(running_receiver(transport, config))
+        local["endpoint"] = f"https://{address}/message:send"
+
+    async def batch(source, tasks, *, timeout=8):
+        local = agents[source]
+        routes, deliveries = {}, {}
+        for target, (message_id, goal) in tasks.items():
+            if target in agents:
+                peer = agents[target]
+                routes[target] = EnrolledAgentPeer(
+                    peer["did"], peer["uri"], peer["endpoint"], Path(peer["root"])
+                )
+            deliveries[target] = {
+                "sender": {"agent_did": local["did"]},
+                "recipient": {"agent_did": f"did:nexus:{target}"},
+                "message_id": message_id,
+                "thread_id": "thread-1",
+                "task_id": "task-1",
+                "content": {"goal": goal},
+            }
+        channel = PostQuantumAgentChannel(
+            transport,
+            WorkloadCredentials(
+                local["did"], local["uri"], Path(local["cert"]), Path(local["key"])
+            ),
+            routes,
+            timeout=timeout,
+        )
+        return await bridge.send_protected_tasks(deliveries, channel)
+
+    async def fan_in():
+        return await asyncio.gather(
+            batch("beta", {"alpha": ("fanin-b", "reply-from-beta")}),
+            batch("beta-worker", {"alpha": ("fanin-worker", "reply-from-worker")}),
+        )
+
+    with ExitStack() as stack:
+        boot(stack, "beta-worker", ["beta"])
+        boot(stack, "alpha-worker", ["alpha"])
+        boot(stack, "alpha", ["beta", "beta-worker"])
+        boot(stack, "beta", ["alpha"], child=agents["beta-worker"])
+
+        result = asyncio.run(
+            batch(
+                "alpha",
+                {
+                    "alpha-worker": ("local-1", "alpha-worker-only"),
+                    "beta": ("parent-1", "assign-child"),
+                    "unknown": ("withheld", "withheld-payload"),
+                },
+            )
+        )
+        assert result["alpha-worker"].status == "reply_received"
+        assert result["alpha-worker"].message_id == "local-1"
+        assert result["beta"].status == "reply_received"
+        assert result["beta"].message_id == "parent-1"
+        assert result["beta"].response["message"]["parts"] == [
+            {"data": {"agent": "did:nexus:beta", "child": "reply_received"}}
+        ]
+        assert (result["unknown"].status, result["unknown"].code) == (
+            "not_sent",
+            "peer_not_enrolled",
+        )
+
+        for output in asyncio.run(fan_in()):
+            assert output["alpha"].status == "reply_received"
+        replay = asyncio.run(batch("beta", {"alpha": ("fanin-b", "replayed-payload")}))
+        assert (replay["alpha"].status, replay["alpha"].code) == (
+            "outcome_unknown",
+            "message_already_admitted",
+        )
+
+        partial = asyncio.run(
+            batch(
+                "alpha",
+                {
+                    "alpha-worker": ("delay", "delay-reply"),
+                    "beta": ("parallel", "beta-only"),
+                },
+                timeout=5,
+            )
+        )
+        assert partial["beta"].status == "reply_received"
+        assert (partial["alpha-worker"].status, partial["alpha-worker"].code) == (
+            "outcome_unknown",
+            "transport_timeout",
+        )
+
+        publish("beta", 2, ["alpha-worker"])
+        eligible = asyncio.run(batch("alpha-worker", {"beta": ("new-member", "new-member-only")}))
+        assert eligible["beta"].status == "reply_received"
+        removed = asyncio.run(batch("alpha", {"beta": ("removed", "removed-member-payload")}))
+        assert removed["beta"].status != "reply_received"
+
+    calls = [json.loads(record.read_bytes()) for record in sink.iterdir()]
+    assert len(calls) == 8
+    assert {
+        (call["sender"], call["recipient"], call["message_id"], call["goal"], call["revision"])
+        for call in calls
+    } == {
+        ("did:nexus:alpha", "did:nexus:alpha-worker", "local-1", "alpha-worker-only", 1),
+        ("did:nexus:alpha", "did:nexus:beta", "parent-1", "assign-child", 1),
+        ("did:nexus:beta", "did:nexus:beta-worker", "child-1", "child-only", 1),
+        ("did:nexus:beta", "did:nexus:alpha", "fanin-b", "reply-from-beta", 1),
+        ("did:nexus:beta-worker", "did:nexus:alpha", "fanin-worker", "reply-from-worker", 1),
+        ("did:nexus:alpha", "did:nexus:alpha-worker", "delay", "delay-reply", 1),
+        ("did:nexus:alpha", "did:nexus:beta", "parallel", "beta-only", 1),
+        ("did:nexus:alpha-worker", "did:nexus:beta", "new-member", "new-member-only", 2),
+    }
+    (delegated,) = [call for call in calls if call["message_id"] == "child-1"]
+    assert (delegated["parent"], delegated["thread"], delegated["task"]) == (
+        "parent-1",
+        "thread-1",
+        "task-1",
+    )

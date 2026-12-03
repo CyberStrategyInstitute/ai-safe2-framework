@@ -7,13 +7,16 @@ import json
 import math
 import sys
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 PQ_PROFILE = "nexus-a2a-pq/1"
 _MAX_IPC_BYTES = 2 * 1024 * 1024
 _MAX_HANDLER_REPLY_BYTES = 1024 * 1024
+_MAX_BATCH_RECIPIENTS = 32
+_MAX_BATCH_CONCURRENCY = 16
 
 _ERRORS = {
     "peer_not_enrolled": "Enroll the peer before sending a protected task.",
@@ -36,7 +39,18 @@ _ERRORS = {
     "peer_unreachable": "The enrolled HTTPS endpoint could not be reached.",
     "response_rejected": "The enrolled peer returned an unsupported or unsuccessful A2A response.",
     "transport_protocol_error": "The local transport returned an invalid or oversized result.",
+    "delivery_queue_expired": "The request did not leave the batch queue before its deadline.",
 }
+
+_NOT_SENT = {
+    "handshake_rejected",
+    "invalid_configuration",
+    "invalid_message",
+    "message_too_large",
+    "peer_unreachable",
+    "transport_unavailable",
+}
+_PEER_REFUSALS = {"enrollment_mismatch", "receiver_state_unavailable", "replay_capacity_exhausted"}
 
 
 class ProtectedChannelError(RuntimeError):
@@ -57,6 +71,17 @@ class ReceivedProtectedMessage:
     message_id: str
     enrollment_revision: int
     body: dict
+
+
+@dataclass(frozen=True)
+class ProtectedDeliveryResult:
+    """The result of one addressed exchange, correlated by the local caller."""
+
+    message_id: str | None
+    recipient_did: str | None
+    status: Literal["reply_received", "not_sent", "peer_refused", "outcome_unknown"]
+    code: str | None = None
+    response: dict | None = field(default=None, repr=False)
 
 
 def run_protected_handler(handler: Callable[[ReceivedProtectedMessage], dict]) -> None:
@@ -173,9 +198,97 @@ class PostQuantumAgentChannel:
         self._timeout = timeout
 
     async def send_task(self, envelope: dict, peer_name: str) -> dict:
+        return await self._send(self._prepare(envelope, peer_name))
+
+    async def send_tasks(
+        self,
+        deliveries: Mapping[str, dict],
+        *,
+        concurrency: int = 4,
+        queue_timeout: float = 15.0,
+    ) -> dict[str, ProtectedDeliveryResult]:
+        """Send one explicit envelope per named peer and report each outcome."""
+        if not 1 <= len(deliveries) <= _MAX_BATCH_RECIPIENTS:
+            raise ValueError(f"A batch requires 1 to {_MAX_BATCH_RECIPIENTS} recipients")
+        if type(concurrency) is not int or not 1 <= concurrency <= _MAX_BATCH_CONCURRENCY:
+            raise ValueError(f"Concurrency must be 1 to {_MAX_BATCH_CONCURRENCY}")
+        if not math.isfinite(queue_timeout) or not 0 < queue_timeout <= 120:
+            raise ValueError("Queue timeout must be greater than zero and at most 120 seconds")
+
+        requests = {}
+        results = {}
+        message_ids = set()
+        recipients = set()
+        for name, envelope in deliveries.items():
+            if not isinstance(name, str) or not name:
+                raise ValueError("A batch requires nonempty named peers")
+            peer = self._peers.get(name)
+            recipient = peer.agent_did if peer else None
+            message_id = envelope.get("message_id") if isinstance(envelope, Mapping) else None
+            result = ProtectedDeliveryResult(
+                message_id if isinstance(message_id, str) and message_id else None,
+                recipient,
+                "not_sent",
+            )
+            try:
+                requests[name] = self._prepare(envelope, name)
+            except ProtectedChannelError as error:
+                results[name] = replace(result, code=error.code)
+                continue
+            if message_id in message_ids:
+                raise ValueError("A batch requires unique message IDs")
+            if recipient in recipients:
+                raise ValueError("A batch permits only one delivery per enrolled recipient DID")
+            message_ids.add(message_id)
+            recipients.add(recipient)
+            results[name] = result
+
+        slots = asyncio.Semaphore(concurrency)
+        clock = asyncio.get_running_loop().time
+        deadline = clock() + queue_timeout
+
+        async def deliver(name: str, request: dict) -> None:
+            result = results[name]
+            try:
+                await asyncio.wait_for(slots.acquire(), max(0.0, deadline - clock()))
+            except asyncio.TimeoutError:
+                results[name] = replace(result, code="delivery_queue_expired")
+                return
+            try:
+                if clock() >= deadline:
+                    results[name] = replace(result, code="delivery_queue_expired")
+                    return
+                response = await self._send(request)
+                results[name] = replace(result, status="reply_received", response=response)
+            except ProtectedChannelError as error:
+                if error.code in _NOT_SENT:
+                    status = "not_sent"
+                elif error.code in _PEER_REFUSALS:
+                    status = "peer_refused"
+                else:
+                    status = "outcome_unknown"
+                results[name] = replace(result, status=status, code=error.code)
+            finally:
+                slots.release()
+
+        pending = [
+            asyncio.create_task(deliver(name, request)) for name, request in requests.items()
+        ]
+        try:
+            await asyncio.gather(*pending)
+        finally:
+            for task in pending:
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(*pending, return_exceptions=True)
+        return results
+
+    def _prepare(self, envelope: dict, peer_name: str) -> dict:
         peer = self._peers.get(peer_name)
         if peer is None:
             raise ProtectedChannelError("peer_not_enrolled")
+        if not isinstance(envelope, Mapping):
+            raise ProtectedChannelError("invalid_message")
         sender = envelope.get("sender")
         recipient = envelope.get("recipient")
         if not isinstance(sender, Mapping) or sender.get("agent_did") != self._local.agent_did:
@@ -189,32 +302,33 @@ class PostQuantumAgentChannel:
             raise ProtectedChannelError("invalid_message")
 
         metadata = {"nexusSenderDID": self._local.agent_did, "nexusRecipientDID": peer.agent_did}
-        for key, field in (
+        for key, envelope_field in (
             ("nexusThreadId", "thread_id"),
             ("nexusTaskId", "task_id"),
             ("nexusParentMessageId", "parent_message_id"),
         ):
-            if isinstance(value := envelope.get(field), str) and value:
+            if isinstance(value := envelope.get(envelope_field), str) and value:
                 metadata[key] = value
-        result = await self._exchange(
-            {
-                "profile": peer.profile,
-                "endpoint": peer.endpoint,
-                "peer_uri": peer.workload_uri,
-                "trust_bundle": str(peer.trust_bundle),
-                "local_uri": self._local.workload_uri,
-                "certificate_chain": str(self._local.certificate_chain),
-                "private_key": str(self._local.private_key),
-                "body": {
-                    "message": {
-                        "messageId": message_id,
-                        "role": "ROLE_AGENT",
-                        "parts": [{"text": goal}],
-                        "metadata": metadata,
-                    }
+        return {
+            "profile": peer.profile,
+            "endpoint": peer.endpoint,
+            "peer_uri": peer.workload_uri,
+            "trust_bundle": str(peer.trust_bundle),
+            "local_uri": self._local.workload_uri,
+            "certificate_chain": str(self._local.certificate_chain),
+            "private_key": str(self._local.private_key),
+            "body": {
+                "message": {
+                    "messageId": message_id,
+                    "role": "ROLE_USER",
+                    "parts": [{"text": goal}],
+                    "metadata": metadata,
                 },
-            }
-        )
+            },
+        }
+
+    async def _send(self, request: dict) -> dict:
+        result = await self._exchange(request)
         if result.get("status") == "rejected":
             code = result.get("code")
             raise ProtectedChannelError(
@@ -222,11 +336,17 @@ class PostQuantumAgentChannel:
             )
         if (
             result.get("status") != "ok"
-            or result.get("profile") != peer.profile
+            or result.get("profile") != request["profile"]
             or not isinstance(result.get("body"), dict)
         ):
             raise ProtectedChannelError("transport_protocol_error")
-        return result["body"]
+        body = result["body"]
+        if ("task" in body) == ("message" in body):
+            raise ProtectedChannelError("response_rejected")
+        item, key = (body["task"], "id") if "task" in body else (body["message"], "messageId")
+        if not isinstance(item, dict) or not isinstance(item.get(key), str) or not item[key]:
+            raise ProtectedChannelError("response_rejected")
+        return body
 
     async def _exchange(self, request: dict) -> dict:
         encoded = json.dumps(request, ensure_ascii=True, separators=(",", ":")).encode("utf-8")

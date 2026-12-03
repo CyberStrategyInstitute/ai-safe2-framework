@@ -258,7 +258,8 @@ impl Receiver {
             return Err((StatusCode::BAD_REQUEST, "invalid_message"));
         }
         let metadata = &message["metadata"];
-        if message["role"].as_str() != Some("ROLE_AGENT")
+        // A2A uses ROLE_USER for the request side. Admit legacy experimental senders as well.
+        if !matches!(message["role"].as_str(), Some("ROLE_USER" | "ROLE_AGENT"))
             || metadata["nexusSenderDID"].as_str() != Some(peer.agent_did.as_str())
             || metadata["nexusRecipientDID"].as_str() != Some(self.local_did.as_str())
         {

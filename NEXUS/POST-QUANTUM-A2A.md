@@ -44,6 +44,46 @@ async def send(envelope: dict, directory: Path, executable: Path) -> dict:
 
 Pass absolute paths and a CAEL envelope whose sender and recipient DIDs match enrollment. `ProtectedChannelError.code` exposes a stable result such as `peer_not_enrolled`, `handshake_rejected`, or `transport_timeout`. A timeout may follow delivery, so resolve task status before retrying. Keep this path independent of any classical route.
 
+### Send to several enrolled agents
+
+**Protected Multi-Agent Delivery** is exposed as `PostQuantumAgentChannel.send_tasks()` and `NEXUSAIBridge.send_protected_tasks()`. Pass one CAEL envelope per route. Each envelope needs its own message ID and a recipient DID that matches the named enrollment. Each peer receives only its addressed payload.
+
+```python
+from uuid import uuid4
+
+from nexus_sdk.bridges import NEXUSAIBridge
+
+async def send_to_workers(channel, sender_did):
+    deliveries = {
+        name: {
+            "sender": {"agent_did": sender_did},
+            "recipient": {"agent_did": recipient_did},
+            "message_id": str(uuid4()),
+            "content": {"goal": goal},
+        }
+        for name, recipient_did, goal in (
+            ("inventory", "did:nexus:inventory", "Check stock for item 427."),
+            ("shipping", "did:nexus:shipping", "Estimate transit time for item 427."),
+        )
+    }
+    return await NEXUSAIBridge().send_protected_tasks(deliveries, channel)
+```
+
+The returned dictionary is keyed by route and preserves the input order. Each result reports the request message ID, enrolled recipient DID when known, and a stable status. The SDK correlates each HTTP response to its own request. A message reply or task ID comes from the peer and is local to that peer's application.
+
+| Result | Meaning |
+| --- | --- |
+| `reply_received` | The enrolled peer returned an A2A message or task with an ID. Read `response` for application status. |
+| `not_sent` | A local check, queue deadline, or connection failure stopped the send. `code` explains the reason. |
+| `peer_refused` | The authenticated receiver reported an admission refusal. |
+| `outcome_unknown` | The exchange may have reached a handler. Check the original operation before retrying. This includes a transport timeout and an already-admitted message ID. |
+
+A batch supports up to 32 recipients and defaults to four simultaneous exchanges. Set `concurrency` from 1 to 16 per batch. `queue_timeout` defaults to 15 seconds and limits how long a request can wait to start. Each started exchange uses the channel timeout. The SDK makes one attempt per route and keeps successful results when another route fails.
+
+For a nested handoff, use the receiving agent's own credentials and an explicitly enrolled child route. Set the new envelope's `parent_message_id` to the inbound request ID. Copy `thread_id` and `task_id` where the application needs lineage. These fields record the sender's stated context. Check any delegated authority where the action executes.
+
+The sender uses A2A's request-side `ROLE_USER`, including when the sender is an agent. The receiver authenticates the workload certificate and enrolled DID and also accepts the earlier experimental request role. [A2A message roles](https://a2a-protocol.org/latest/specification/#415-role) · [A2A SendMessage](https://a2a-protocol.org/latest/specification/#1041-sendmessage)
+
 The loopback wire suite runs from the SDK to the compiled transport and a separate OpenSSL server. Set `NEXUS_PQ_TEST_TRANSPORT` to the compiled binary and `NEXUS_PQ_TEST_OPENSSL` to the OpenSSL executable used to generate synthetic credentials. Run `python -m pytest NEXUS/sdk/python/tests/test_pq_channel_loopback.py` with Python 3.15 and OpenSSL with ML-DSA and hybrid TLS support. The receiver checks the actual HTTP request, the hybrid group, and the verified client certificate. The TLS 1.2, classical-only, wrong workload URI, and missing client authentication cases must deliver zero request bytes to the application.
 
 ## Host a protected receiver from source
@@ -218,6 +258,8 @@ The outbound SDK wire test passed on Windows with Python 3.15.2 and OpenSSL 3.5.
 
 The native receiver wire test ran two NEXUS senders concurrently under separate synthetic trust roots and recorded their authenticated identities and distinct message IDs at the Python handler. An independent OpenSSL client also received a reply from the native receiver. Wrong issuer, wrong sender DID, wrong recipient DID, missing client certificate, classical-only key exchange, and TLS 1.2 attempts left the application sink untouched. An oversized outbound message was refused before dialing.
 
-The live receiver tests acknowledged a higher revision, refused a removed member on reconnect, blocked an open connection waiting to send its request body, and withheld an in-progress handler's reply. An unaffected peer continued to receive replies. Re-enrollment restored access on a fresh connection while the earlier connection stayed blocked. A missing snapshot, a rolled-back revision, changed bytes under the same revision, and an expired lease prevented delivery. The durable-state wire test races two processes using one local store, restarts the receiver, and checks handler calls for repeated IDs. It also checks rejection of an older revision and a replaced issuer root on restart. These are Windows loopback tests. Distributed cutoffs, nested delegation, and scale qualification remain open.
+The live receiver tests acknowledged a higher revision, refused a removed member on reconnect, blocked an open connection waiting to send its request body, and withheld an in-progress handler's reply. An unaffected peer continued to receive replies. Re-enrollment restored access on a fresh connection while the earlier connection stayed blocked. A missing snapshot, a rolled-back revision, changed bytes under the same revision, and an expired lease prevented delivery. The durable-state wire test races two processes using one local store, restarts the receiver, and checks handler calls for repeated IDs. It also checks rejection of an older revision and a replaced issuer root on restart.
+
+The four-agent wire test uses two separate issuer roots and checks each handler's observed sender, recipient, message ID, and payload. It covers direct fan-out with a nested handoff, fan-in, exchanges in both directions between the domains, partial results after a timeout, duplicate refusal, and live replacement of an enrolled member. This is Windows loopback evidence. Distributed cutoffs, remote task recovery, and deployment-scale measurements remain open.
 
 The owner approved implementation of the Rustls/AWS-LC transport, bilateral workload identity binding, and multi-agent release criteria on 2026-12-03. The change remains architectural and critical under the repository development policy. Rollback disables the strict route and holds queued protected requests until the previous verified configuration is restored.

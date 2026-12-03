@@ -7,6 +7,13 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- Experimental [Protected Multi-Agent Delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents)
+  sends separate requests to enrolled peers and returns a correlated result per route.
+
 ## [0.6.0]
 
 See the [0.6.0 release notes](RELEASE-NOTES-v0.6.0.md) for the upgrade and payment integration details.

@@ -60,7 +60,7 @@ def test_protected_bridge_uses_enrollment_and_standard_a2a_message(channel, enve
     assert request["endpoint"] == "https://remote.example:8443/message:send"
     assert request["peer_uri"] == "spiffe://remote.example/agent/remote"
     assert request["body"]["message"] == {
-        "role": "ROLE_AGENT",
+        "role": "ROLE_USER",
         "messageId": "msg-1",
         "parts": [{"text": "Inspect the sample."}],
         "metadata": {
@@ -105,3 +105,148 @@ def test_no_fallback_on_transport_rejection(channel, envelope, monkeypatch):
     with pytest.raises(ProtectedChannelError) as error:
         asyncio.run(NEXUSAIBridge().send_protected_task(envelope, "remote", protected))
     assert error.value.code == "handshake_rejected"
+
+
+def test_protected_batch_isolates_failures_and_correlates_out_of_order_replies(
+    channel, envelope, monkeypatch
+):
+    protected, dispatched = channel
+    local = envelope["sender"]["agent_did"]
+    peers = {
+        name: EnrolledAgentPeer(
+            agent_did=f"did:nexus:{name}",
+            workload_uri=f"spiffe://{name}.example/agent/worker",
+            endpoint=f"https://{name}.example/message:send",
+            trust_bundle=protected._peers["remote"].trust_bundle,
+        )
+        for name in ("slow", "fast", "timeout")
+    }
+    protected._peers.update(peers)
+
+    def task(name, message_id):
+        return {
+            **envelope,
+            "sender": {"agent_did": local},
+            "recipient": {"agent_did": f"did:nexus:{name}"},
+            "message_id": message_id,
+            "content": {"goal": f"Private payload for {name}"},
+        }
+
+    completed = []
+
+    async def exchange(request):
+        payload = request["body"]["message"]
+        name = payload["metadata"]["nexusRecipientDID"].split(":")[-1]
+        dispatched.append((name, payload))
+        if name == "timeout":
+            raise ProtectedChannelError("transport_timeout")
+        if name == "slow":
+            await fast_replied.wait()
+        else:
+            fast_replied.set()
+        completed.append(name)
+        # A peer can choose its own reply ID, so both use the same one here.
+        return {
+            "status": "ok",
+            "profile": PQ_PROFILE,
+            "body": {"message": {"messageId": "local-reply", "parts": [{"text": name}]}},
+        }
+
+    async def send():
+        nonlocal fast_replied
+        fast_replied = asyncio.Event()
+        return await NEXUSAIBridge().send_protected_tasks(
+            {
+                "slow": task("slow", "request-a"),
+                "fast": task("fast", "request-b"),
+                "timeout": task("timeout", "request-c"),
+                "unknown": task("unknown", "request-d"),
+                "remote": task("fast", "wrong-recipient"),
+            },
+            protected,
+        )
+
+    fast_replied = None
+    monkeypatch.setattr(protected, "_exchange", exchange)
+    result = asyncio.run(send())
+    assert list(result) == ["slow", "fast", "timeout", "unknown", "remote"]
+    assert completed == ["fast", "slow"]
+    for name, message_id in (("slow", "request-a"), ("fast", "request-b")):
+        assert result[name].status == "reply_received"
+        assert result[name].recipient_did == f"did:nexus:{name}"
+        assert result[name].message_id == message_id
+        assert result[name].response["message"]["parts"] == [{"text": name}]
+    assert (result["timeout"].status, result["timeout"].code) == (
+        "outcome_unknown",
+        "transport_timeout",
+    )
+    assert (result["unknown"].status, result["unknown"].code) == ("not_sent", "peer_not_enrolled")
+    assert (result["remote"].status, result["remote"].code) == ("not_sent", "recipient_mismatch")
+    assert [name for name, _ in dispatched] == ["slow", "fast", "timeout"]
+    for name, payload in dispatched:
+        assert payload["parts"] == [{"text": f"Private payload for {name}"}]
+
+
+def test_protected_batch_expires_queued_work_without_dispatch(channel, envelope, monkeypatch):
+    protected, dispatched = channel
+    same_config = protected._peers["remote"]
+    protected._peers["other"] = EnrolledAgentPeer(
+        "did:nexus:other",
+        "spiffe://remote.example/agent/other",
+        same_config.endpoint,
+        same_config.trust_bundle,
+    )
+    other = {**envelope, "message_id": "msg-2", "recipient": {"agent_did": "did:nexus:other"}}
+
+    async def slow_response(request):
+        dispatched.append(request)
+        await asyncio.sleep(0.1)
+        return {"status": "ok", "profile": PQ_PROFILE, "body": {"task": {"id": "t1"}}}
+
+    monkeypatch.setattr(protected, "_exchange", slow_response)
+    results = asyncio.run(
+        protected.send_tasks(
+            {"remote": envelope, "other": other}, concurrency=1, queue_timeout=0.05
+        )
+    )
+    assert results["remote"].status == "reply_received"
+    assert (results["other"].status, results["other"].code) == (
+        "not_sent",
+        "delivery_queue_expired",
+    )
+    assert len(dispatched) == 1
+
+
+def test_protected_batch_rejects_duplicate_message_ids_before_dispatch(channel, envelope):
+    protected, dispatched = channel
+    remote = protected._peers["remote"]
+    protected._peers["other"] = EnrolledAgentPeer(
+        "did:nexus:other",
+        "spiffe://remote.example/agent/other",
+        remote.endpoint,
+        remote.trust_bundle,
+    )
+    other = {**envelope, "recipient": {"agent_did": "did:nexus:other"}}
+
+    with pytest.raises(ValueError, match="unique message IDs"):
+        asyncio.run(protected.send_tasks({"remote": envelope, "other": other}))
+    assert not dispatched
+
+
+@pytest.mark.parametrize(
+    "body",
+    [{}, {"task": {}}, {"message": {"messageId": "reply"}, "task": {"id": "task"}}],
+)
+def test_protected_batch_treats_unsupported_reply_as_unknown(channel, envelope, monkeypatch, body):
+    protected, _ = channel
+
+    async def exchange(request):
+        return {"status": "ok", "profile": PQ_PROFILE, "body": body}
+
+    monkeypatch.setattr(protected, "_exchange", exchange)
+    result = asyncio.run(protected.send_tasks({"remote": envelope}))["remote"]
+    assert (result.status, result.code, result.response) == (
+        "outcome_unknown",
+        "response_rejected",
+        None,
+    )

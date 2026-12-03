@@ -37,7 +37,7 @@ pip install "nexus-a2a-sdk[full]"
 | `nexus_sdk.otel` | NOR output receipts, OpenTelemetry/OCSF audit export |
 | `nexus_sdk.agbom` | Dynamic Agent Bill of Materials: real-time, hash-chained |
 | `nexus_sdk.bridges` | Protocol bridges: MCP, ACS, A2A, LangChain, CrewAI, n8n, REST |
-| `nexus_sdk.pq_channel` | Experimental source client and receive-handler adapter for the Post-Quantum Agent Channel (`nexus-a2a-pq/1`). [Send](../../POST-QUANTUM-A2A.md#try-the-protected-client-from-source) and [receive](../../POST-QUANTUM-A2A.md#host-a-protected-receiver-from-source) |
+| `nexus_sdk.pq_channel` | Experimental Post-Quantum Agent Channel (`nexus-a2a-pq/1`). [Send](../../POST-QUANTUM-A2A.md#try-the-protected-client-from-source), [receive](../../POST-QUANTUM-A2A.md#host-a-protected-receiver-from-source), or [send to several agents](../../POST-QUANTUM-A2A.md#send-to-several-enrolled-agents) |
 | `nexus_sdk.payments` | Sovereign Payment Gateway contracts, deterministic controls, evidence, and readiness gates |
 | `nexus_sdk.payments.scitt` | RFC 9943 payment-evidence Signed Statements and independent issuer verification |
 | `nexus_sdk.payments.scitt_receipts` | RFC 9162 transparency registration and RFC 9942 inclusion-receipt verification |
