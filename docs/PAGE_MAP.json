@@ -806,6 +806,22 @@
       "kind": "document"
     },
     {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-change-route.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-ci-receipt.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-observation.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-reevaluated-decision-record.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/critical-composite-envelope.json",
       "kind": "machine-data"
     },

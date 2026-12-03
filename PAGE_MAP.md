@@ -205,6 +205,10 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [developer-workflow/documentation-ownership.json](developer-workflow/documentation-ownership.json) | machine-data |
 | [developer-workflow/evidence/repository-baseline.json](developer-workflow/evidence/repository-baseline.json) | machine-data |
 | [developer-workflow/evidence/skillgate-canary-2026-12-02/README.md](developer-workflow/evidence/skillgate-canary-2026-12-02/README.md) | document |
+| [developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-change-route.json](developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-change-route.json) | machine-data |
+| [developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-ci-receipt.json](developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-ci-receipt.json) | machine-data |
+| [developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-observation.json](developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-observation.json) | machine-data |
+| [developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-reevaluated-decision-record.json](developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-reevaluated-decision-record.json) | machine-data |
 | [developer-workflow/evidence/skillgate-canary-2026-12-02/critical-composite-envelope.json](developer-workflow/evidence/skillgate-canary-2026-12-02/critical-composite-envelope.json) | machine-data |
 | [developer-workflow/evidence/skillgate-canary-2026-12-02/critical-reevaluated-decision-record.json](developer-workflow/evidence/skillgate-canary-2026-12-02/critical-reevaluated-decision-record.json) | machine-data |
 | [developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-hosted-test-envelope.json](developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-hosted-test-envelope.json) | machine-data |
