@@ -2614,6 +2614,10 @@
       "kind": "document"
     },
     {
+      "path": "safe2/RELEASE-NOTES-v1.1.1.md",
+      "kind": "document"
+    },
+    {
       "path": "safe2/challenge/README.md",
       "kind": "document"
     },
@@ -3175,6 +3179,10 @@
     },
     {
       "path": "safe2/releases/1.1.0.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/releases/1.1.1.json",
       "kind": "machine-data"
     },
     {

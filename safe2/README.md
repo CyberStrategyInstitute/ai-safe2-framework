@@ -12,12 +12,13 @@
 [![Area: CLI](https://img.shields.io/badge/Area-CLI-005696?style=flat-square)](README.md)
 ### Agent-facing assessment, evidence, decision support, and enforcement for AI SAFE² v3.5
 
-[![CLI](https://img.shields.io/badge/CLI-1.1.0-F6921E?style=flat-square)](../README.md)
+[![CLI](https://img.shields.io/badge/CLI-1.1.1-F6921E?style=flat-square)](../README.md)
 [![Framework](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-820F1A?style=flat-square)](../README.md)
 
-The CLI badge identifies source version **1.1.0**, not a PyPI publication.
-Release target: **1.1.0**, qualified for merge-driven publication. Guided start is
-version until 1.1.0 is published. See [component versions](../docs/COMPONENT-VERSIONS.md).
+The CLI badge identifies source version **1.1.1**, not a completed PyPI publication.
+Release target **1.1.1** repairs the public package boundary for skill admission.
+PyPI 1.1.0 does not contain `safe2.admission` or the `admission` extra. See
+[component versions](../docs/COMPONENT-VERSIONS.md).
 
 [Start](#start-with-the-outcome) | [Give this to your agent](#give-this-to-your-agent) | [Install](#install) | [Choose a workflow](#choose-a-workflow) | [Harness compatibility](#harness-compatibility) | [Command reference](#command-map) | [Limits](#what-it-does-not-do)
 
@@ -75,9 +76,9 @@ Paste this into Codex, Claude Code, Hermes, OpenClaw, Antigravity, or another
 agent that can run local commands and read files:
 
 ```text
-Install AI SAFE² CLI in an isolated Python environment. For guided start, use
-included in the reviewed 1.1.0 source and package build. Earlier published packages do not include
-that command. Do not use elevated
+Install AI SAFE² CLI in an isolated Python environment. Use version 1.1.1 or a
+reviewed source checkout that contains the guided-start and skill-admission
+commands. Public version 1.1.0 does not contain the admission package. Do not use elevated
 privileges, do not expose secrets, do not enable a daemon, and do not connect to
 remote systems unless I explicitly authorize a named target. Run `safe2
 self-check --strict`, then run `safe2 start .` and show me its read-only plan.
@@ -121,7 +122,7 @@ CI workers, and custom runtimes.
 | Native evidence translation | Supported where an explicit adapter exists | Codex JSONL and OpenTelemetry JSON exports |
 | Provider-neutral evidence | Supported | Versioned adapter, harness, system-identity, receipt, usage, scanner, and challenge contracts |
 | Automatic account/session access | Not supported | The CLI does not log into or scrape an agent service |
-| Universal pre-install or pre-action interception | Portable admission verification is supported in source 1.1.0; universal interception is not | Each harness still requires a pre-install, pre-load, update, or invocation hook, or an external enforcement layer |
+| Universal pre-install or pre-action interception | Portable admission verification is supported in source 1.1.1; universal interception is not | Each harness still requires a pre-install, pre-load, update, or invocation hook, or an external enforcement layer |
 
 Do not confuse “works when invoked by this harness” with “native integration.”
 Named products change quickly; adapters must preserve provider version, scope,
@@ -186,9 +187,9 @@ SAFE² remains 161 core controls with CP.1 through CP.15. UAS is a separate
 
 ## Install
 
-For this release, use `pip install "ai-safe2[all]==1.1.0"` after PyPI publication succeeds.
+For this release, use `pip install "ai-safe2[all]==1.1.1"` after PyPI publication succeeds.
 Use `safe2 init` and `safe2 assess` with that package. The instructions below
-install source version 1.1.0 and enable its guided-start command.
+install source version 1.1.1 and enable its guided-start and admission commands.
 
 From a repository clone:
 

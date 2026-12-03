@@ -6,7 +6,7 @@ Reviewed: 2026-11-23
 
 | Area | Current capability | Release status |
 | --- | --- | --- |
-| AI SAFE2 CLI | Consolidated scanning, gates, evidence, decisions, MCP controls, acceptance and self-check | 1.1.0 release target; publication remains pending until the merge-driven workflow verifies PyPI |
+| AI SAFE2 CLI | Consolidated scanning, gates, admission evidence, decisions, MCP controls, acceptance and self-check | 1.1.1 release target; 1.1.0 lacks admission surfaces in its public wheel |
 | NEXUS | Runtime/distributed trust and enforcement option | Adapter manifest included; deployment-specific integration remains separate |
 | Skills | Agent-facing governance and development methods | Supported surface; individual harness installation remains separate |
 | Developer Workflow | Provider-neutral risk routing, evidence contracts, validated envelope attachment, documentation ownership, PR templates, adoption guide, and generated repository explanation | Contract preview available; native-result collection and envelope mapping remain repository-specific |

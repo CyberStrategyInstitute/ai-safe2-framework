@@ -36,7 +36,7 @@ replace it.
 1. Install and verify the pinned CLI in an isolated environment:
 
    ```console
-   python -m pip install "ai-safe2[all]==1.1.0"
+   python -m pip install "ai-safe2[all]==1.1.1"
    safe2 --version
    safe2 self-check --strict
    ```

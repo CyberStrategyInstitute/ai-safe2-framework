@@ -85,7 +85,7 @@ performs no remote access or remediation.
 **Problem:** Polling and manual skill gates detect change, but cannot reliably
 block a skill, tool, or configuration before a harness activates it.
 
-**Current source:** Version 1.1.0 includes provider-neutral exact-byte inventory,
+**Current source:** Version 1.1.1 includes provider-neutral exact-byte inventory,
 signed admission receipts, external trust and revocation inputs, and optional
 runtime-envelope verification. These contracts do not intercept a harness.
 

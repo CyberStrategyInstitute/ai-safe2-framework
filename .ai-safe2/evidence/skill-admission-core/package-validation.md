@@ -3,7 +3,7 @@
 Revision under test: `798d31f6af363d261a8d4e2f68b5a4cd76ed7ebf`.
 
 - Source distribution and wheel built successfully.
-- `ai-safe2[admission]==1.1.0` installed into a new Python environment with 27
+- `ai-safe2[admission]==1.1.1` installed into a new Python environment with 27
   resolved packages.
 - `safe2 admission --help` exposed inventory, issue, keygen, and verify.
 - `safe2 admission keygen` created a new Ed25519 private and public key pair.

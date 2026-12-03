@@ -1,11 +1,25 @@
 # safe2 CLI 1.0 migration and compatibility
 
+## Upgrade to 1.1.1
+
+Version 1.1.1 is the public package repair for skill admission. PyPI 1.1.0
+contains guided start and project assessment but does not contain
+`safe2.admission` or advertise the `admission` extra. Developer Workflow
+SkillGate canaries therefore require 1.1.1.
+
+```console
+python -m pip install --upgrade "ai-safe2[all]==1.1.1"
+safe2 self-check --strict
+safe2 admission --help
+```
+
+Existing 1.1.0 evidence remains valid for the scope and producing version it
+records. Do not relabel that evidence as 1.1.1.
+
 ## Upgrade to 1.1.0
 
-Publication status (verified 2026-10-16): 1.1.0 is a source version;
-1.0.1 is the latest PyPI release. Use a reviewed clone with
-`python -m pip install ".[all]"` to try 1.1.0 now. The package-index upgrade
-command below applies only after 1.1.0 is published.
+Publication status: 1.1.0 reached PyPI, but its wheel predates the skill
+admission package. Use 1.1.1 when admission support is required.
 
 1.1.0 adds the backward-compatible `safe2 start` guided onboarding command and
 two additive contracts: `safe2.onboarding-plan.v1` and
