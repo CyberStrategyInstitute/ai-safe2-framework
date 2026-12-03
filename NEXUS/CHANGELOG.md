@@ -17,6 +17,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   operator-approved outbound route changes to queued and open protected exchanges.
 - [Protected Delivery Recovery](POST-QUANTUM-A2A.md#recover-an-uncertain-delivery) lets the
   original sender check admission and close an unadmitted message ID to late delivery.
+- [Sender Capacity Limits](POST-QUANTUM-A2A.md#limit-capacity-per-sender) bound concurrent
+  connections and retained admission records per authenticated sender DID.
 
 ## [0.6.0]
 

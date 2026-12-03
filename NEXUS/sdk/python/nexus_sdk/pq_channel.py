@@ -38,6 +38,8 @@ _ERRORS = {
     "handler_timeout": "The receiver's handler timed out after admission. Check the existing task before taking further action.",
     "receiver_state_unavailable": "The receiver could not verify or persist its admission state.",
     "replay_capacity_exhausted": "The receiver's admission store reached capacity. Contact the receiver operator.",
+    "sender_replay_capacity_exhausted": "This sender reached its retained admission limit at the receiver. Contact the receiver operator.",
+    "sender_concurrency_exhausted": "This sender has too many open exchanges at the receiver. Wait for an exchange to close.",
     "peer_unreachable": "The enrolled HTTPS endpoint could not be reached.",
     "response_rejected": "The enrolled peer returned an unsupported or unsuccessful A2A response.",
     "transport_protocol_error": "The local transport returned an invalid or oversized result.",
@@ -64,6 +66,8 @@ _PEER_REFUSALS = {
     "message_fenced",
     "receiver_state_unavailable",
     "replay_capacity_exhausted",
+    "sender_replay_capacity_exhausted",
+    "sender_concurrency_exhausted",
 }
 
 

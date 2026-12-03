@@ -7,10 +7,15 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 const APPLICATION_ID: i32 = 0x4e585051; // NXPQ
-const SCHEMA_VERSION: i32 = 2;
+const SCHEMA_VERSION: i32 = 3;
 const FINGERPRINT_BYTES: usize = 48;
 pub(super) const DEFAULT_REPLAY_CAPACITY: u32 = 100_000;
 pub(super) const MAX_REPLAY_CAPACITY: u32 = 1_000_000;
+
+const CREATE_SENDER_COUNTS: &str = "CREATE TABLE sender_admission_count (
+    sender_key BLOB PRIMARY KEY CHECK(length(sender_key) = 48),
+    recorded INTEGER NOT NULL CHECK(recorded > 0)
+) STRICT, WITHOUT ROWID;";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct EnrollmentRevision {
@@ -22,6 +27,7 @@ pub(super) struct EnrollmentRevision {
 pub(super) struct ReceiverState {
     connection: Mutex<Connection>,
     capacity: u32,
+    sender_capacity: u32,
 }
 
 #[derive(Debug)]
@@ -31,6 +37,7 @@ pub(super) enum StateError {
     AlreadyAdmitted,
     AlreadyFenced,
     CapacityReached,
+    SenderCapacityReached,
 }
 
 #[derive(Clone, Copy, Serialize)]
@@ -66,6 +73,7 @@ impl ReceiverState {
                 disposition INTEGER NOT NULL DEFAULT 1 CHECK(disposition IN (1, 2))
             ) STRICT, WITHOUT ROWID;",
         )?;
+        tx.execute_batch(CREATE_SENDER_COUNTS)?;
         tx.execute(
             "INSERT INTO receiver (id, did, uri) VALUES (1, ?1, ?2)",
             (did, uri),
@@ -81,6 +89,7 @@ impl ReceiverState {
         did: &str,
         uri: &str,
         capacity: u32,
+        sender_capacity: u32,
     ) -> Result<Self, StateError> {
         let mut connection = open_connection(path)?;
         let application_id: i32 =
@@ -100,6 +109,7 @@ impl ReceiverState {
         Ok(Self {
             connection: Mutex::new(connection),
             capacity,
+            sender_capacity,
         })
     }
 
@@ -152,7 +162,9 @@ impl ReceiverState {
         match admission_status(&tx, key.as_ref())? {
             AdmissionStatus::Admitted => return Err(StateError::AlreadyAdmitted),
             AdmissionStatus::Fenced => return Err(StateError::AlreadyFenced),
-            AdmissionStatus::NotRecorded => write_admission(&tx, key.as_ref(), self.capacity, 1)?,
+            AdmissionStatus::NotRecorded => {
+                self.write_admission(&tx, key.as_ref(), sender_did, 1)?
+            }
         }
         tx.commit()?;
         Ok(())
@@ -179,11 +191,41 @@ impl ReceiverState {
         require_floor(&tx, revision)?;
         let mut status = admission_status(&tx, key.as_ref())?;
         if fence && matches!(status, AdmissionStatus::NotRecorded) {
-            write_admission(&tx, key.as_ref(), self.capacity, 2)?;
+            self.write_admission(&tx, key.as_ref(), sender_did, 2)?;
             status = AdmissionStatus::Fenced;
         }
         tx.commit()?;
         Ok(status)
+    }
+
+    fn write_admission(
+        &self,
+        tx: &Connection,
+        key: &[u8],
+        sender_did: &str,
+        disposition: i32,
+    ) -> Result<(), StateError> {
+        let recorded = tx.execute(
+            "UPDATE receiver SET admitted = admitted + 1 WHERE id = 1 AND admitted < ?1",
+            [self.capacity],
+        )?;
+        if recorded == 0 {
+            return Err(StateError::CapacityReached);
+        }
+        let sender = sender_key(sender_did);
+        let added = tx.execute(
+            "INSERT INTO sender_admission_count (sender_key, recorded) VALUES (?1, 1)
+             ON CONFLICT(sender_key) DO UPDATE SET recorded = recorded + 1 WHERE recorded < ?2",
+            (sender.as_ref(), self.sender_capacity),
+        )?;
+        if added == 0 {
+            return Err(StateError::SenderCapacityReached);
+        }
+        tx.execute(
+            "INSERT INTO admitted_message (message_key, disposition) VALUES (?1, ?2)",
+            (key, disposition),
+        )?;
+        Ok(())
     }
 }
 
@@ -193,7 +235,7 @@ fn migrate(connection: &mut Connection) -> Result<(), StateError> {
     };
     match version(connection)? {
         SCHEMA_VERSION => return Ok(()),
-        1 => {}
+        1 | 2 => {}
         _ => return Err(StateError::Unavailable),
     }
     let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -203,11 +245,13 @@ fn migrate(connection: &mut Connection) -> Result<(), StateError> {
                 "ALTER TABLE admitted_message ADD COLUMN disposition INTEGER NOT NULL DEFAULT 1
                  CHECK(disposition IN (1, 2));",
             )?;
-            tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
         }
-        SCHEMA_VERSION => {}
+        2 => {}
+        SCHEMA_VERSION => return Ok(()),
         _ => return Err(StateError::Unavailable),
     }
+    tx.execute_batch(CREATE_SENDER_COUNTS)?;
+    tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
     tx.commit()?;
     Ok(())
 }
@@ -217,6 +261,13 @@ fn admission_key(sender_did: &str, message_id: &str) -> Digest {
     digest.update(b"nexus-a2a-pq/1 admitted message");
     hash_field(&mut digest, sender_did.as_bytes());
     hash_field(&mut digest, message_id.as_bytes());
+    digest.finish()
+}
+
+fn sender_key(sender_did: &str) -> Digest {
+    let mut digest = Context::new(&SHA384);
+    digest.update(b"nexus-a2a-pq/1 sender admission count");
+    hash_field(&mut digest, sender_did.as_bytes());
     digest.finish()
 }
 
@@ -234,26 +285,6 @@ fn admission_status(tx: &Connection, key: &[u8]) -> Result<AdmissionStatus, Stat
         Some(2) => Ok(AdmissionStatus::Fenced),
         Some(_) => Err(StateError::Unavailable),
     }
-}
-
-fn write_admission(
-    tx: &Connection,
-    key: &[u8],
-    capacity: u32,
-    disposition: i32,
-) -> Result<(), StateError> {
-    let recorded = tx.execute(
-        "UPDATE receiver SET admitted = admitted + 1 WHERE id = 1 AND admitted < ?1",
-        [capacity],
-    )?;
-    if recorded == 0 {
-        return Err(StateError::CapacityReached);
-    }
-    tx.execute(
-        "INSERT INTO admitted_message (message_key, disposition) VALUES (?1, ?2)",
-        (key, disposition),
-    )?;
-    Ok(())
 }
 
 pub(super) fn create_connection(path: &Path) -> Result<Connection, StateError> {

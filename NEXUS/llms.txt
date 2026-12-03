@@ -13,6 +13,7 @@
 - [Protected Multi-Agent Delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents): Explicit per-peer payloads, bounded batches, nested handoffs, and correlated outcomes
 - [Live Sender Enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment): Operator-owned outbound routes, leases, and local revocation evidence
 - [Protected Delivery Recovery](POST-QUANTUM-A2A.md#recover-an-uncertain-delivery): Check receiver admission and close an unadmitted message ID before a replacement attempt
+- [Sender Capacity Limits](POST-QUANTUM-A2A.md#limit-capacity-per-sender): Connection quotas and durable replay budgets for authenticated senders
 
 ## Sovereign Payment Gateway
 

@@ -1356,6 +1356,7 @@ def test_protected_admission_recovery_and_race(tls_fixture, tmp_path):
                 "enrollment_file": str(enrollment),
                 "state_db": str(receiver_db),
                 "replay_capacity": 7,
+                "sender_replay_capacity": 7,
                 "handler": {"executable": sys.executable, "args": [str(handler), str(sink)]},
             }
         ),
@@ -1460,6 +1461,7 @@ def test_protected_admission_recovery_and_race(tls_fixture, tmp_path):
 
     # Recreate the version 1 schema with a real admission and a persisted enrollment.
     with closing(sqlite3.connect(receiver_db)) as connection, connection:
+        connection.execute("DROP TABLE sender_admission_count")
         connection.execute("ALTER TABLE admitted_message DROP COLUMN disposition")
         connection.execute("PRAGMA user_version = 1")
 
@@ -1554,3 +1556,202 @@ def test_protected_admission_recovery_and_race(tls_fixture, tmp_path):
 
     observed = [tuple(json.loads(call.read_bytes())) for call in sink.iterdir()]
     assert sorted(observed) == sorted(application_calls)
+
+
+@pytest.mark.parametrize("protection", ["connections", "records"])
+def test_receiver_limits_follow_authenticated_sender(wire_pki, tmp_path, protection):
+    transport, alpha, beta, issue = wire_pki
+    first_uri = "spiffe://local.example/agents/first"
+    alias_uri = "spiffe://partner.example/agents/alias"
+    good_uri = "spiffe://partner.example/agents/healthy"
+    first = issue("limits-first", first_uri, "clientAuth", "31", alpha)
+    alias = issue("limits-alias", alias_uri, "clientAuth", "32", beta)
+    healthy = issue("limits-healthy", good_uri, "clientAuth", "33", beta)
+    receiver = issue("limits-receiver", _SERVER_URI, "serverAuth", "34", alpha)
+    sender_did, other_did, receiver_did = (
+        "did:nexus:sender",
+        "did:nexus:healthy",
+        "did:nexus:receiver",
+    )
+    state_db, config, enrollment = (
+        tmp_path / "receiver.sqlite3",
+        tmp_path / "receiver.json",
+        tmp_path / "enrollment.json",
+    )
+    sink, handler = tmp_path / "calls", tmp_path / "handler.py"
+    sink.mkdir()
+    handler.write_text(
+        "import json, sys\n"
+        "from pathlib import Path\n"
+        "from uuid import uuid4\n"
+        "from nexus_sdk.pq_channel import run_protected_handler\n"
+        "def handle(message):\n"
+        "    with (Path(sys.argv[1]) / uuid4().hex).open('x', encoding='utf-8') as call:\n"
+        "        json.dump([message.sender_did, message.message_id], call)\n"
+        "    return {'message': {'messageId': 'reply'}}\n"
+        "run_protected_handler(handle)\n",
+        encoding="utf-8",
+    )
+    write_enrollment(
+        enrollment,
+        1,
+        [
+            enroll(sender_did, first_uri, alpha[0]),
+            enroll(sender_did, alias_uri, beta[0]),
+            enroll(other_did, good_uri, beta[0]),
+        ],
+    )
+    config.write_text(
+        json.dumps(
+            {
+                "profile": "nexus-a2a-pq/1",
+                "listen": "127.0.0.1:0",
+                "local_did": receiver_did,
+                "local_uri": _SERVER_URI,
+                "certificate_chain": str(receiver[0]),
+                "private_key": str(receiver[1]),
+                "enrollment_file": str(enrollment),
+                "state_db": str(state_db),
+                "replay_capacity": 8,
+                "handler": {"executable": sys.executable, "args": [str(handler), str(sink)]},
+            }
+        ),
+        encoding="utf-8",
+    )
+    initialize_receiver_state(transport, config)
+
+    def task(message_id, did=sender_did):
+        return {
+            "sender": {"agent_did": did},
+            "recipient": {"agent_did": receiver_did},
+            "message_id": message_id,
+            "content": {"goal": "Counter only"},
+        }
+
+    def channel(address, did=sender_did, uri=first_uri, credentials=first):
+        return PostQuantumAgentChannel(
+            transport,
+            WorkloadCredentials(did, uri, *credentials),
+            {
+                "receiver": EnrolledAgentPeer(
+                    receiver_did, _SERVER_URI, f"https://{address}/message:send", alpha[0]
+                )
+            },
+            timeout=8,
+        )
+
+    def blocked(operation, message, code):
+        with pytest.raises(ProtectedChannelError) as refusal:
+            asyncio.run(operation(message, "receiver"))
+        assert refusal.value.code == code
+
+    def open_slow_connection(stack, address, credentials):
+        host, port = address.split(":")
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
+        context.set_groups("X25519MLKEM768")
+        context.set_alpn_protocols(["http/1.1"])
+        context.load_verify_locations(cafile=alpha[0])
+        context.load_cert_chain(*credentials)
+        raw = stack.enter_context(socket.create_connection((host, int(port)), timeout=5))
+        connection = stack.enter_context(context.wrap_socket(raw, server_hostname=host))
+        connection.sendall(
+            b"POST /message:send HTTP/1.1\r\nHost: localhost\r\nA2A-Version: 1.0\r\n"
+            b"Content-Type: application/a2a+json\r\nContent-Length: 12\r\n"
+            b"Expect: 100-continue\r\n\r\n"
+        )
+        with connection.makefile("rb") as response:
+            assert response.readline().startswith(b"HTTP/1.1 100 ")
+            assert response.readline() == b"\r\n"
+
+    if protection == "connections":
+        with running_receiver(transport, config) as address, ExitStack() as connections:
+            for credentials in (first, first, alias, alias):
+                open_slow_connection(connections, address, credentials)
+
+            blocked(
+                channel(address, sender_did, alias_uri, alias).send_task,
+                task("overflow"),
+                "sender_concurrency_exhausted",
+            )
+            other = channel(address, other_did, good_uri, healthy)
+            assert (
+                asyncio.run(other.send_task(task("healthy", other_did), "receiver"))["message"][
+                    "messageId"
+                ]
+                == "reply"
+            )
+            connections.close()
+            resumed = asyncio.run(channel(address).send_task(task("after-close"), "receiver"))
+            assert resumed["message"]["messageId"] == "reply"
+        assert sorted(json.loads(call.read_bytes()) for call in sink.iterdir()) == [
+            [other_did, "healthy"],
+            [sender_did, "after-close"],
+        ]
+        return
+
+    with running_receiver(transport, config) as previous:
+        asyncio.run(channel(previous).send_task(task("legacy"), "receiver"))
+    # Prior stores contain the combined replay hash and the global count.
+    with closing(sqlite3.connect(state_db)) as connection, connection:
+        connection.execute("DROP TABLE IF EXISTS sender_admission_count")
+        connection.execute("PRAGMA user_version = 2")
+
+    with running_receiver(transport, config) as one, running_receiver(transport, config) as two:
+        original = channel(one)
+        alias_client = channel(two, sender_did, alias_uri, alias)
+        assert (
+            asyncio.run(original.check_admission(task("legacy"), "receiver")).admission
+            == "admitted"
+        )
+        asyncio.run(original.send_task(task("new-1"), "receiver"))
+        assert (
+            asyncio.run(alias_client.fence_admission(task("new-2"), "receiver")).admission
+            == "fenced"
+        )
+        asyncio.run(alias_client.send_task(task("new-3"), "receiver"))
+
+        async def compete():
+            return await asyncio.gather(
+                original.send_task(task("last-send"), "receiver"),
+                alias_client.fence_admission(task("last-fence"), "receiver"),
+                return_exceptions=True,
+            )
+
+        results = asyncio.run(compete())
+        refusals = [result for result in results if isinstance(result, ProtectedChannelError)]
+        assert [result.code for result in refusals] == ["sender_replay_capacity_exhausted"]
+        winner = "last-fence" if isinstance(results[0], ProtectedChannelError) else "last-send"
+        blocked(alias_client.send_task, task("overflow"), "sender_replay_capacity_exhausted")
+        blocked(alias_client.fence_admission, task("overflow"), "sender_replay_capacity_exhausted")
+        assert asyncio.run(
+            alias_client.check_admission(task("overflow"), "receiver")
+        ).admission == ("not_recorded")
+
+    with running_receiver(transport, config) as restarted:
+        blocked(
+            channel(restarted).send_task, task("after-restart"), "sender_replay_capacity_exhausted"
+        )
+        good = channel(restarted, other_did, good_uri, healthy)
+        for message_id in ("healthy-1", "healthy-2", "healthy-3"):
+            assert (
+                asyncio.run(good.send_task(task(message_id, other_did), "receiver"))["message"][
+                    "messageId"
+                ]
+                == "reply"
+            )
+        blocked(good.fence_admission, task("globally-full", other_did), "replay_capacity_exhausted")
+
+    expected = [
+        (sender_did, "legacy"),
+        (sender_did, "new-1"),
+        (sender_did, "new-3"),
+        (other_did, "healthy-1"),
+        (other_did, "healthy-2"),
+        (other_did, "healthy-3"),
+    ]
+    if winner == "last-send":
+        expected.append((sender_did, winner))
+    assert sorted(tuple(json.loads(call.read_bytes())) for call in sink.iterdir()) == sorted(
+        expected
+    )

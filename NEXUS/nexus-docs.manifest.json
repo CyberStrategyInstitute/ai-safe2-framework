@@ -29,6 +29,7 @@
     "multi_agent_guide": "POST-QUANTUM-A2A.md#send-to-several-enrolled-agents",
     "receiver_enrollment_guide": "POST-QUANTUM-A2A.md#verify-a-local-revocation-cutoff",
     "receiver_state_guide": "POST-QUANTUM-A2A.md#keep-admission-state-across-restarts",
+    "receiver_limits_guide": "POST-QUANTUM-A2A.md#limit-capacity-per-sender",
     "guide": "POST-QUANTUM-A2A.md",
     "sdk_module": "nexus_sdk.pq_channel",
     "native_transport": "transport/Cargo.toml"

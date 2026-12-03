@@ -302,7 +302,9 @@ async fn peer_rejection(response: hyper::Response<Incoming>) -> &'static str {
         .headers()
         .get(CONTENT_TYPE)
         .and_then(|value| value.to_str().ok());
-    if !matches!(status, 403 | 409 | 502 | 503 | 504) || mime != Some("application/problem+json") {
+    if !matches!(status, 403 | 409 | 429 | 502 | 503 | 504)
+        || mime != Some("application/problem+json")
+    {
         return "response_rejected";
     }
     let Ok(body) = Limited::new(response.into_body(), 4096).collect().await else {
@@ -316,6 +318,8 @@ async fn peer_rejection(response: hyper::Response<Incoming>) -> &'static str {
         (403, Some("enrollment_mismatch")) => "enrollment_mismatch",
         (409, Some("message_already_admitted")) => "message_already_admitted",
         (409, Some("message_fenced")) => "message_fenced",
+        (429, Some("sender_concurrency_exhausted")) => "sender_concurrency_exhausted",
+        (429, Some("sender_replay_capacity_exhausted")) => "sender_replay_capacity_exhausted",
         (502, Some("handler_failed")) => "handler_failed",
         (503, Some("enrollment_unavailable")) => "enrollment_unavailable",
         (503, Some("receiver_state_unavailable")) => "receiver_state_unavailable",

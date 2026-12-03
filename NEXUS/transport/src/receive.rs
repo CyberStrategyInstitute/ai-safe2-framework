@@ -7,18 +7,19 @@ use hyper::{Method, Request, Response, StatusCode};
 use hyper_util::rt::TokioIo;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::collections::HashMap;
 use std::convert::Infallible;
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio::process::Command;
-use tokio::sync::Semaphore;
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio::time::{MissedTickBehavior, interval, timeout};
 use tokio_rustls::TlsAcceptor;
 
@@ -28,7 +29,9 @@ use super::tls;
 use super::{MAX_IPC_BYTES, MAX_MESSAGE_BYTES, Operation, PROFILE};
 
 const MAX_CONNECTIONS: usize = 16;
+const DEFAULT_SENDER_CONNECTIONS: usize = 4;
 const CONNECTION_TIMEOUT: Duration = Duration::from_secs(20);
+const REFUSAL_TIMEOUT: Duration = Duration::from_secs(1);
 const HANDLER_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[derive(Deserialize)]
@@ -44,11 +47,18 @@ struct Configuration {
     state_db: PathBuf,
     #[serde(default = "default_replay_capacity")]
     replay_capacity: u32,
+    sender_replay_capacity: Option<u32>,
+    #[serde(default = "default_sender_connection_limit")]
+    sender_connection_limit: usize,
     handler: Handler,
 }
 
 fn default_replay_capacity() -> u32 {
     DEFAULT_REPLAY_CAPACITY
+}
+
+fn default_sender_connection_limit() -> usize {
+    DEFAULT_SENDER_CONNECTIONS
 }
 
 #[derive(Deserialize)]
@@ -64,6 +74,25 @@ struct Receiver {
     handler: Handler,
     enrollments: Arc<Enrollments>,
     state: Arc<ReceiverState>,
+    sender_connections: SenderConnections,
+}
+
+struct SenderConnections {
+    limit: usize,
+    active: Mutex<HashMap<String, Weak<Semaphore>>>,
+}
+
+impl SenderConnections {
+    fn try_acquire(&self, sender_did: &str) -> Option<OwnedSemaphorePermit> {
+        let mut active = self.active.lock().ok()?;
+        if let Some(slots) = active.get(sender_did).and_then(Weak::upgrade) {
+            return slots.try_acquire_owned().ok();
+        }
+        active.retain(|_, slots| slots.strong_count() != 0);
+        let slots = Arc::new(Semaphore::new(self.limit));
+        active.insert(sender_did.to_owned(), Arc::downgrade(&slots));
+        slots.try_acquire_owned().ok()
+    }
 }
 
 #[derive(Serialize)]
@@ -90,12 +119,16 @@ struct RecoveryRequest {
 
 pub(super) async fn serve(path: &Path) -> io::Result<()> {
     let config = load_configuration(path).map_err(io::Error::other)?;
+    let sender_replay_capacity = config
+        .sender_replay_capacity
+        .unwrap_or_else(|| config.replay_capacity.div_ceil(2));
     let state = Arc::new(
         ReceiverState::open(
             &config.state_db,
             &config.local_did,
             &config.local_uri,
             config.replay_capacity,
+            sender_replay_capacity,
         )
         .map_err(|_| io::Error::other("receiver_state_unavailable"))?,
     );
@@ -115,6 +148,8 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
             "{}",
             serde_json::json!({
                 "status": "listening", "profile": PROFILE, "address": listener.local_addr()?.to_string(),
+                "connection_limit": MAX_CONNECTIONS, "sender_connection_limit": config.sender_connection_limit,
+                "replay_capacity": config.replay_capacity, "sender_replay_capacity": sender_replay_capacity,
             })
         )?;
         stdout.flush()?;
@@ -126,6 +161,10 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
         handler: config.handler,
         enrollments,
         state,
+        sender_connections: SenderConnections {
+            limit: config.sender_connection_limit,
+            active: Mutex::new(HashMap::new()),
+        },
     });
     let publisher = receiver.enrollments.clone();
     tokio::spawn(async move {
@@ -164,14 +203,29 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
                 let Ok(peer) = receiver.enrollments.authenticated_peer(stream.get_ref().1) else {
                     return;
                 };
+                let _sender_slot = receiver.sender_connections.try_acquire(&peer.agent_did);
+                let congested = _sender_slot.is_none();
                 let service = service_fn(|request| async {
-                    Ok::<_, Infallible>(receiver.receive(&peer, request).await)
+                    let reply = if congested {
+                        problem_response(
+                            StatusCode::TOO_MANY_REQUESTS,
+                            "sender_concurrency_exhausted",
+                        )
+                    } else {
+                        receiver.receive(&peer, request).await
+                    };
+                    Ok::<_, Infallible>(reply)
                 });
-                let _ = http1::Builder::new()
+                let connection = http1::Builder::new()
                     .keep_alive(false)
                     .max_buf_size(32 * 1024)
-                    .serve_connection(TokioIo::new(stream), service)
-                    .await;
+                    .serve_connection(TokioIo::new(stream), service);
+                if congested {
+                    // Refused connections can exchange headers briefly, with no body admission.
+                    let _ = timeout(REFUSAL_TIMEOUT, connection).await;
+                } else {
+                    let _ = connection.await;
+                }
             })
             .await;
         });
@@ -204,6 +258,10 @@ fn load_configuration(path: &Path) -> Result<Configuration, &'static str> {
         || !tls::valid_workload_uri(&config.local_uri)
         || !config.state_db.is_absolute()
         || !(1..=MAX_REPLAY_CAPACITY).contains(&config.replay_capacity)
+        || config
+            .sender_replay_capacity
+            .is_some_and(|limit| !(1..=config.replay_capacity).contains(&limit))
+        || !(1..=MAX_CONNECTIONS).contains(&config.sender_connection_limit)
         || !config.handler.executable.is_absolute()
     {
         return Err("invalid_configuration");
@@ -219,10 +277,7 @@ impl Receiver {
     ) -> Response<Full<Bytes>> {
         match self.handle(peer, request).await {
             Ok((operation, reply)) => response(StatusCode::OK, operation.media_type(), reply),
-            Err((status, code)) => response(status, "application/problem+json", Bytes::from(serde_json::json!({
-                "type": "about:blank", "status": status.as_u16(),
-                "title": status.canonical_reason().unwrap_or("Request rejected"), "code": code,
-            }).to_string())),
+            Err((status, code)) => problem_response(status, code),
         }
     }
 
@@ -382,6 +437,10 @@ fn state_refusal(error: StateError) -> (StatusCode, &'static str) {
         StateError::CapacityReached => {
             (StatusCode::SERVICE_UNAVAILABLE, "replay_capacity_exhausted")
         }
+        StateError::SenderCapacityReached => (
+            StatusCode::TOO_MANY_REQUESTS,
+            "sender_replay_capacity_exhausted",
+        ),
         StateError::FloorChanged => membership_refusal(MembershipError::Unavailable),
         StateError::Unavailable => (
             StatusCode::SERVICE_UNAVAILABLE,
@@ -433,6 +492,18 @@ impl Handler {
         }
         Ok(Bytes::from(reply))
     }
+}
+
+fn problem_response(status: StatusCode, code: &'static str) -> Response<Full<Bytes>> {
+    let body = serde_json::json!({
+        "type": "about:blank", "status": status.as_u16(),
+        "title": status.canonical_reason().unwrap_or("Request rejected"), "code": code,
+    });
+    response(
+        status,
+        "application/problem+json",
+        Bytes::from(body.to_string()),
+    )
 }
 
 fn response(status: StatusCode, media_type: &'static str, body: Bytes) -> Response<Full<Bytes>> {
