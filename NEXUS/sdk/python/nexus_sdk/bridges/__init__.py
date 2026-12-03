@@ -32,6 +32,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
 
+from nexus_sdk.pq_channel import PostQuantumAgentChannel
+
 
 class NEXUSMCPBridge:
     """
@@ -299,6 +301,12 @@ class NEXUSAIBridge:
 
     Reference: A2A Protocol - https://a2aprotocol.ai/docs/
     """
+
+    async def send_protected_task(
+        self, cael_envelope: dict, peer_name: str, channel: PostQuantumAgentChannel
+    ) -> dict:
+        """Send to a named enrollment over the strict post-quantum route."""
+        return await channel.send_task(cael_envelope, peer_name)
 
     def build_a2a_task(self, cael_envelope: dict) -> dict:
         """

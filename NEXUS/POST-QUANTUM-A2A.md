@@ -2,7 +2,7 @@
 
 [NEXUS documentation](DOCUMENTATION.md) · [NEXUS security policy](SECURITY.md) · [Framework home](../README.md)
 
-**Status:** design awaiting owner approval. **Reviewed source:** `7d087c6d700c16ea42e8ce6b5250828ccadb6238`. The SDK publication is 0.6.0.
+**Status:** design approved on 2026-12-03, implementation underway. **Reviewed release source:** `7d087c6d700c16ea42e8ce6b5250828ccadb6238`. The SDK publication is 0.6.0.
 
 ## What NEXUS protects today
 
@@ -15,6 +15,37 @@
 
 Sources: [A2A bridge](sdk/python/nexus_sdk/bridges/__init__.py), [CAEL](sdk/python/nexus_sdk/cael.py), [NOR](sdk/python/nexus_sdk/otel.py), [AgBOM](sdk/python/nexus_sdk/agbom.py), [Compose](docker/docker-compose.yml), [payment transparency](payments/SOVEREIGN-GATEWAY.md#transparency-statement-issuer).
 
+## Try the protected client from source
+
+The experimental source client sends an Agent2Agent 1.0 HTTP+JSON `SendMessage` to a fixed enrolled endpoint. Use an HTTPS peer configured to verify ML-DSA-65 client certificates and to serve the selected endpoint over hybrid TLS 1.3 and HTTP/1.1. The source client checks the negotiated profile and enrolled server identity before sending the task. The peer's client verification is part of its deployment configuration.
+
+1. Install the SDK from the reviewed checkout with `python -m pip install ./NEXUS`.
+2. Build the native transport with `cargo build --locked --release --manifest-path NEXUS/transport/Cargo.toml`. Use the resulting `nexus-pq-transport` binary, or `nexus-pq-transport.exe` on Windows.
+3. Provision a workload certificate chain and protected key for the sender. Add the receiver's exact endpoint, workload URI, DID, and issuer root bundle to the operator's enrollment configuration. Keep separate issuer bundles for separate trust domains.
+
+```python
+from pathlib import Path
+
+from nexus_sdk.bridges import NEXUSAIBridge
+from nexus_sdk.pq_channel import EnrolledAgentPeer, PostQuantumAgentChannel, WorkloadCredentials
+
+async def send(envelope: dict, directory: Path, executable: Path) -> dict:
+    sender = WorkloadCredentials(
+        "did:nexus:sender", "spiffe://local.example/agents/sender",
+        directory / "sender-chain.pem", directory / "sender-key.pem",
+    )
+    receiver = EnrolledAgentPeer(
+        "did:nexus:receiver", "spiffe://peer.example/agents/receiver",
+        "https://peer.example/message:send", directory / "peer-roots.pem",
+    )
+    channel = PostQuantumAgentChannel(executable, sender, {"receiver": receiver})
+    return await NEXUSAIBridge().send_protected_task(envelope, "receiver", channel)
+```
+
+Pass absolute paths and a CAEL envelope whose sender and recipient DIDs match enrollment. `ProtectedChannelError.code` exposes a stable result such as `peer_not_enrolled`, `handshake_rejected`, or `transport_timeout`. A timeout may follow delivery, so resolve task status before retrying. Keep this path independent of any classical route. This source slice covers outbound single-message exchange. Native receiving, distributed membership, brokered encryption, and platform packaging remain separate acceptance gates.
+
+The loopback wire suite runs from the SDK to the compiled transport and a separate OpenSSL server. Set `NEXUS_PQ_TEST_TRANSPORT` to the compiled binary and `NEXUS_PQ_TEST_OPENSSL` to the OpenSSL executable used to generate synthetic credentials. Run `python -m pytest NEXUS/sdk/python/tests/test_pq_channel_loopback.py` with Python 3.15 and OpenSSL with ML-DSA and hybrid TLS support. The receiver checks the actual HTTP request, the hybrid group, and the verified client certificate. The TLS 1.2, classical-only, wrong workload URI, and missing client authentication cases must deliver zero request bytes to the application.
+
 ## Design decision
 
 **Human name:** Post-Quantum Agent Channel. **Technical profile:** `nexus-a2a-pq/1` (proposed). Use a maintained TLS implementation with TLS 1.3 and only the RFC 10024 `X25519MLKEM768` group. Require mutual workload authentication with ML-DSA-65 and a post-quantum trust chain. Both endpoints verify the negotiated group, the certificate path, and the expected workload identity before accepting application data. Use dedicated trust roots and bind an operator-enrolled workload identity to the permitted NEXUS agent DID and peer endpoint. Treat Agent Cards and message-supplied identifiers as untrusted discovery data until they match that binding. [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) · [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [RFC 9881](https://www.rfc-editor.org/rfc/rfc9881.html)
@@ -25,7 +56,7 @@ Expose the strict peer transport through the Python SDK. Keep the route explicit
 
 Use Rustls with AWS-LC as the proposed managed transport and stock OpenSSL as the independent interoperability peer. The loopback results below qualify this pair for SDK integration work. The SDK qualification gate requires mutual authentication with an all-ML-DSA chain, negotiated group and enrolled workload identity checks at both endpoints, and observed delivery in both client/server directions using supported builds. Go 1.27.4 remains useful for same-runtime tests. Reconsider it for production interoperability when an upstream release passes the cross-provider gate. [OpenSSL group controls](https://docs.openssl.org/3.5/man3/SSL_CTX_set1_curves/) · [Rustls 0.23.48](https://github.com/rustls/rustls/releases/tag/v%2F0.23.48) · [Rustls hybrid group](https://docs.rs/rustls/0.23.48/rustls/crypto/aws_lc_rs/kx_group/index.html)
 
-The supported Python 3.14 runtime on the development host lacks APIs to set a hybrid-only group and inspect the negotiated group. A Python-native transport is a candidate once the supported runtime exposes those controls and passes the same peer tests. An externally configured mesh can protect a particular deployment boundary if it provides the same evidence for both peers and every termination point. [Python `ssl` documentation](https://docs.python.org/3.15/library/ssl.html)
+Python 3.15 exposes APIs to set and inspect the negotiated TLS group. The managed transport keeps the outbound route available to the SDK's supported Python versions. A Python-native implementation can qualify separately on runtimes that expose the required controls. An externally configured mesh can protect a particular deployment boundary if it provides the same evidence for both peers and every termination point. [Python `ssl` documentation](https://docs.python.org/3.15/library/ssl.html)
 
 ## Required communication patterns
 
@@ -68,6 +99,19 @@ An authenticated agent can request an unauthorized payment or send instructions 
 2. **Multi-agent delivery.** Qualify all four communication patterns for the direct profile before claiming multi-agent support. Exercise nested delegation, per-recipient failure and retry, reply correlation, live membership changes, and cross-domain isolation. Record supported concurrency and recipients under test. Keep any execution authorization checks at the destination.
 3. **Relays and retained evidence.** Qualify payload protection across intermediaries for deployments that need it, including tests that a relay cannot read the payload and revoked recipients cannot receive newly protected messages. Qualify long-lived signing and verification for approvals and receipts independently of messaging. Publish supported runtimes, deployment boundaries, and tested capabilities with each profile.
 
+## Operational release gates
+
+| Concern | Evidence required before making a deployment claim |
+| --- | --- |
+| Downgrade and interoperability | Exercise the strict path with independent peers, downgraded or unavailable peers, and unsupported versions. Keep a protected route bound to a versioned profile. Report an actionable refusal before dispatch if an endpoint lacks that profile. |
+| Crypto agility and vendor dependency | Pin supported implementations and record their versions. Qualify each new profile and provider separately. Operators select tested profile versions through trusted configuration. Rollback holds protected work. Track changes and advisories for the TLS provider, issuer, keys and third-party dependencies. |
+| Size, network behavior and side channels | Measure certificate and handshake bytes, latency, CPU, memory and failure rates at representative concurrency and across the middleboxes in scope. Bound payloads and timeouts. Inventory traffic metadata exposure, review key custody and provider side-channel evidence, and keep payloads, keys and private prompts out of logs. |
+| Inventory and data lifetime | Record path, owners, endpoints, termination points, crypto algorithms, provider versions, key custody, data sensitivity, required confidentiality lifetime and evidence. Extend AgBOM with CycloneDX CBOM references where applicable. Include adjacent MCP/tool paths, KMS, model-weight storage and training pipelines in the deployment inventory with their own evidence status. Prioritize sensitive material that must remain confidential long after capture. |
+| Signature and identity lifecycle | Keep workload authentication, software provenance and retained signatures independently verifiable. Qualify a PQ or hybrid signature profile for approvals and receipts against the retention period and interoperability requirements. Require every component signature when the selected profile uses two, and test signer rotation, expiry and old-credential revocation separately. |
+| Setup for people and agents | Use named enrolled routes and one documented setup path. Publish stable failure codes, profile and peer evidence, examples, and the checks operators can run before enabling a route. Exercise misconfiguration, partial fan-out and version mismatches without sending payloads to unapproved endpoints. |
+
+Use measured results to set limits and call out unknown coverage. [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) · [CycloneDX CBOM](https://cyclonedx.org/capabilities/cbom/)
+
 ## Local compatibility evidence
 
 On Windows, an isolated Go 1.27.4 loopback probe used a synthetic ML-DSA-65 root and distinct ML-DSA-65 workload certificates. Both endpoints checked TLS 1.3, the negotiated `X25519MLKEM768` group, the chain and the enrolled URI before accepting application data. The peers exchanged one synthetic request and reply. The receiver received no application body in seven negative cases covering classical key exchange, a classical client key signed by the trusted root, wrong client and server identities, a missing or expired client certificate, and an untrusted chain. This probe exercised a single TLS implementation with test credentials. NEXUS bridge integration, replay and revocation enforcement, and deployment qualification remain pending.
@@ -85,4 +129,6 @@ In a separate Windows loopback comparison, two OpenSSL agents used distinct ML-D
 
 A separate workload identity probe ran nine cases with Rustls as client and the same nine with Rustls as server, using stock OpenSSL at the other end. With the roots scoped to the expected workload, Rustls accepted both the original credential and a reissued certificate with a fresh private key for the same URI. It blocked a sibling URI, a certificate with two URI names, a DNS-only certificate, the correct URI from the wrong issuer, a classical leaf under a post-quantum root, and a classical intermediate under a post-quantum root. When the test pooled both roots, the wrong issuer's certificate reached the application in both roles. This probe exercised the URI and root policy on the Rustls side. It used synthetic credentials and tested leaf rotation. Deployment root changes, superseded credential revocation and NEXUS DID binding remain to qualify.
 
-**Owner decision:** approve the proposed Rustls/AWS-LC transport, bilateral workload identity binding, and the multi-agent release criteria before reusable security code is introduced. Treat the change as architectural and critical under the repository development policy. Rollback disables the strict route and holds queued protected requests until the previous verified configuration is restored.
+The outbound SDK wire test passed on Windows with Python 3.15.2 and OpenSSL 3.5.10 at the receiving endpoint. The receiver observed an A2A 1.0 request over `X25519MLKEM768`, verified the synthetic client certificate, and returned an application reply. The four refusal cases delivered no application request. This evidence covers the outbound SDK path and an independent receiver with synthetic credentials. It leaves native receiving, distributed revocation and full multi-agent qualification open.
+
+The owner approved implementation of the Rustls/AWS-LC transport, bilateral workload identity binding, and multi-agent release criteria on 2026-12-03. The change remains architectural and critical under the repository development policy. Rollback disables the strict route and holds queued protected requests until the previous verified configuration is restored.

@@ -12,8 +12,8 @@
 [![Area: NEXUS](https://img.shields.io/badge/Area-NEXUS-820F1A?style=flat-square)](README.md)
 
 This is the **0.6.0 source version**. The latest published PyPI SDK is
-**0.5.0**, verified 2026-10-16. Source metadata and release notes do not prove
-publication. See [component versions](../docs/COMPONENT-VERSIONS.md).
+**0.6.0**, verified 2026-12-03. The experimental [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md)
+is source-only. See [component versions](../docs/COMPONENT-VERSIONS.md).
 
 **Non-repudiable, Extensible, eXecutive-Unified, Sovereign Agent-to-Agent Governance**
 

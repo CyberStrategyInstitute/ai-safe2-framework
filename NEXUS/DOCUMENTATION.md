@@ -11,7 +11,7 @@ discover the complete implementation from one boundary.
 | --- | --- | --- |
 | Understand what NEXUS protects | [Overview](README.md) | [Threat model](payments/THREAT-MODEL.md) |
 | Install and integrate the SDK | [Python SDK](sdk/python/README.md) | [Examples](examples/) and SDK tests |
-| Review post-quantum agent communication | [Post-Quantum Agent Channel design](POST-QUANTUM-A2A.md) | Current support, communication patterns, and acceptance criteria |
+| Try or review post-quantum agent communication | [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md) | Source setup, interoperability, and acceptance criteria |
 | Protect agent-initiated payments | [Payment profile](payments/README.md) | [Gateway](payments/SOVEREIGN-GATEWAY.md) and [controls](payments/CONTROLS.md) |
 | Decide whether a deployment is ready | [Deployment readiness](payments/DEPLOYMENT-READINESS.md) | [Sandbox readiness](payments/SANDBOX-READINESS.md) |
 | Review security or assurance claims | [Security policy](SECURITY.md) | [Threat model](payments/THREAT-MODEL.md) and [Challenge Lab](payments/CHALLENGE-LAB.md) |

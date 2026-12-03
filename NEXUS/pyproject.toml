@@ -33,9 +33,9 @@ classifiers = [
 ]
 requires-python = ">=3.10"
 
-# Core dependencies: intentionally minimal.
-# All security-critical logic is pure Python with stdlib only.
-# Optional extras below unlock production capabilities.
+# The core SDK depends only on the Python standard library.
+# The protected A2A route uses a separately built native transport.
+# Other integrations can use the optional dependencies below.
 dependencies = []
 
 [project.optional-dependencies]

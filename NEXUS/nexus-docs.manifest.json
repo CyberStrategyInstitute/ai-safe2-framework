@@ -19,6 +19,14 @@
     {"audience": "security-reviewer", "purpose": "threat-model", "path": "payments/THREAT-MODEL.md"},
     {"audience": "operator", "purpose": "deployment-readiness", "path": "payments/DEPLOYMENT-READINESS.md"}
   ],
+  "post_quantum_agent_channel": {
+    "status": "experimental",
+    "profile_id": "nexus-a2a-pq/1",
+    "published_sdk_support": false,
+    "guide": "POST-QUANTUM-A2A.md",
+    "sdk_module": "nexus_sdk.pq_channel",
+    "native_transport": "transport/Cargo.toml"
+  },
   "payment_gateway": {
     "status": "reference",
     "profile": "payments/README.md",
