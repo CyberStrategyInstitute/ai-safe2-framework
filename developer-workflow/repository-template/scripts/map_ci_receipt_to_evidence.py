@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Map a validated CI execution receipt into a revision-bound evidence envelope."""
 
 from __future__ import annotations

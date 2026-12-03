@@ -8,6 +8,8 @@
   attribution, attaches the evidence, reevaluates the decision, and fails
   closed when product evidence was not produced. The reusable job maps only
   capabilities that both the adapter declares and the selected route requires.
+- Keeps the mapper portable when an installer cannot preserve executable mode;
+  the workflow invokes it explicitly through Python.
 - Verifies the checked-out revision, selects the repository's configured
   profile, and indexes hosted artifacts with upload IDs, hashes, and requested
   retention. Documents how to attach a real test result and reevaluate the
