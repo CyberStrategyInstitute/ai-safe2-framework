@@ -20,9 +20,30 @@
 - [Adapter guide](payments/ADAPTER-GUIDE.md): Integration and fail-closed boundaries
 - [Agency Check receipt evidence](payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md): Shadow-mode receipt evidence profile
 
+## Standards contributions
+
+- [Standards home](standards/README.md): Scope, artifact types, and safe interpretation
+- [Execution authority crosswalk](standards/EXECUTION-AUTHORITY-CROSSWALK.md): ETA-1 through ETA-20 status and evidence
+- [Submission plan](standards/SUBMISSION-PLAN.md): Review, submission, and stop gates
+- [Machine crosswalk](standards/execution-authority-crosswalk.json): Agent-readable status and evidence paths
+
 ## Machine resources
 
 - [Schemas](schemas/): Versioned JSON contracts
 - [OPA policy](opa/): Deterministic policy artifacts
 - [Examples](examples/): Integration examples
 - [Changelog](CHANGELOG.md): Release history
+
+## Source structure and framework adoption
+
+```text
+sdk/python/nexus_sdk/   Python SDK implementation
+schemas/               Versioned exchange contracts
+opa/                   Policy definitions
+adapters/mcp/          Fail-closed MCP adapter scaffolding
+payments/              Payment profile, threats and readiness requirements
+docker/                Gateway reference container
+integrations/          Integration and legacy-reference documentation
+```
+
+Read `../docs/V35-ECOSYSTEM-ADOPTION.md` and `../docs/data/v35-ecosystem-adoption.json` for framework v3.5 gaps. Preserve component v0.6.0 source identity and pinned schema versions. Use `../llms.txt` for the full repository map.

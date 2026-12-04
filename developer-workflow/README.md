@@ -1,12 +1,23 @@
 <div align="center">
 
+[![Area: Developer Workflow](https://img.shields.io/badge/Area-Developer_Workflow-0F766E?style=flat-square)](README.md)
+
 # AI SAFE² Developer Workflow
+
+<!-- ENTRY-ROUTES:START -->
+**On this page:** [Adopt](#use-developer-workflow-with-v35) · [Install](#what-changes-after-installation)
+<!-- ENTRY-ROUTES:END -->
+
+<!-- REPOSITORY-ROUTES:START -->
+[![Framework context: v3.5](https://img.shields.io/badge/Framework_Context-v3.5-F6921E?style=flat-square)](../README.md)
+[Framework home](../README.md) | [Topic map](../docs/README.md) | [Mapping validation](../docs/ROSETTA-STONE-V35.md) | [Component status](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../llms.txt)
+<!-- REPOSITORY-ROUTES:END -->
 
 ### Replayable evidence and human-owned decisions for software delivery
 
-[![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.1-F6921E?style=flat-square)](../README.md)
+[![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../README.md)
 [![Developer Workflow](https://img.shields.io/badge/Developer_Workflow-v0.1.0-820F1A?style=flat-square)](docs/RELEASE-PLAN.md)
-[![Minimum CLI](https://img.shields.io/badge/Minimum_CLI-1.0.1-808080?style=flat-square)](../safe2/README.md)
+[![Minimum CLI](https://img.shields.io/badge/Minimum_CLI-1.1.1-808080?style=flat-square)](../safe2/README.md)
 
 [Framework Home](../README.md) | [Documentation Map](../docs/README.md) | [CLI](../safe2/README.md) | [Architecture](docs/ARCHITECTURE.md) | [Adoption Guide](docs/ADOPTION-GUIDE.md) | [CI Evidence](docs/CI-EXECUTION-EVIDENCE.md) | [Tool Setup](docs/TOOL-SETUP-GUIDE.md) | [Game Quickstart](docs/GAME-DEVELOPER-QUICKSTART.md)
 
@@ -18,11 +29,11 @@
 
 Version: 0.1.0 contract preview
 
-Minimum AI SAFE2 CLI: 1.0.1
+Minimum AI SAFE2 CLI: 1.1.1
 
-This is a compatibility floor and the current published installation pin,
-not the CLI source version. Main contains CLI 1.1.0; do not pin PyPI installs
-to that version until it is published. See [component versions](../docs/COMPONENT-VERSIONS.md).
+This compatibility floor includes the public admission package required by the
+SkillGate canary. PyPI 1.1.0 does not contain `safe2.admission` or advertise the
+`admission` extra. See [component versions](../docs/COMPONENT-VERSIONS.md).
 
 AI SAFE2 Developer Workflow gives a software repository a visible,
 provider-neutral decision process for pull requests and releases. It determines
@@ -33,6 +44,20 @@ merge or release.
 It does not replace Claude, Codex, Superpowers, tests, scanners, or human
 review. It gives those tools a common evidence contract and prevents silence,
 provider failure, or a green wrapper from becoming approval.
+
+<!-- V35-ADOPTION:START -->
+![Build with criteria and evidence](../assets/delivery-evidence-v35.svg)
+
+Plans, reviews and receipts support decisions. They do not authorize deployment.
+
+## Use Developer Workflow with v3.5
+
+**Source status: contract-preview.** Change routing and evidence receipts retain human merge/release decisions; v3.5 adoption guidance is explicit.
+
+**Next:** Bind consequential plans to exact revision, target, delegated scope, success criteria and rollback. A plan or review cannot authorize a runtime effect.
+
+[Review the adoption requirements](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../docs/CONTROLS-V3.5.md) | [Research rationale](../research/README.md) | [Source and published versions](../docs/COMPONENT-VERSIONS.md)
+<!-- V35-ADOPTION:END -->
 
 ## What changes after installation
 
@@ -45,9 +70,31 @@ provider failure, or a green wrapper from becoming approval.
 | Switching providers changes the process | Claude, Codex, scanners, and later adapters can change behind stable contracts |
 | Review history explains what ran, not why | The route, evidence requirements, limitations, and human decision can be replayed |
 
-This preview establishes that structure. Automatic collection of every CI and
-review result is follow-on work; until an evidence bridge is configured,
-decision records correctly remain at `hold`.
+This preview establishes that structure and includes deterministic adapters for
+validating a CI execution receipt, mapping it to named decision capabilities,
+attaching it to the same-revision decision record, and reevaluating the record.
+Repository-specific automation must still collect the native result and create
+the source observation. Missing required evidence keeps the decision at `hold`.
+
+The starter verifies the checked-out revision, uses the repository's configured
+profile, and uploads an artifact manifest with file hashes and the observed CLI
+version. The reusable product-evidence workflow carries a repository-owned CI
+observation into the decision record for the exact tested commit. Use the
+[product evidence steps](docs/ADOPTION-GUIDE.md#attach-product-validation) to
+configure the bounded capability mapping.
+
+### Scope CI to the change
+
+The framework repository includes a reference implementation for editorial,
+static-web, framework, and solution changes. Its CI verdict shows the detected
+scope, results, and which application suites scoped mode would skip. The
+implementation starts in shadow mode with the full suite running.
+
+The portable starter continues to use `standard`, `enhanced`, and `critical`
+risk tiers and produce the CLI result and human decision record. To scope an
+adopting repository's jobs, map those tiers and the changes in that project to
+its checks using the [adoption and deployment steps](docs/ADOPTION-GUIDE.md#deploy-scoped-pull-request-checks).
+For an existing install, follow the [upgrade and rollback steps](docs/UPGRADE-BASELINE-AND-ACCEPTANCE.md#upgrade-an-existing-installation).
 
 ## The workflow at a glance
 
@@ -77,7 +124,7 @@ The workflow may prepare a decision. It cannot authorize one.
 - deterministic standard, enhanced, and critical change routes;
 - required AI SAFE2 CLI decision routing and a revision-bound human decision
   record initialized to `hold` on every pull request;
-- a ready-to-customize game-development profile;
+- ready-to-customize game-development and Skill Onboarding profiles;
 - a read-only starter GitHub workflow that emits a replayable route artifact;
 - shared Claude and Codex repository instructions without replacing either
   provider's configuration;
@@ -94,6 +141,44 @@ The workflow may prepare a decision. It cannot authorize one.
 
 AI SAFE2 CLI decision routing and the human decision record are required core
 capabilities. External reviewer and scanner execution remains opt-in.
+
+The next release is governed by a measured
+[upgrade baseline and acceptance contract](docs/UPGRADE-BASELINE-AND-ACCEPTANCE.md).
+It distinguishes repository configuration from observed execution and does not
+infer human-review enforcement from `CODEOWNERS` alone.
+
+Use [project discovery](docs/PROJECT-DISCOVERY.md) to create a read-only map of
+observed languages, ecosystems, automation, instructions, documentation entry
+points, and paths that require human boundary review. Planning and receipts
+remain owned by the AI SAFE2 CLI contracts.
+
+Use the [local validation and type boundary](docs/LOCAL-VALIDATION-AND-TYPES.md)
+to catch Developer Workflow contract, test, and strict-type failures before a
+push. A local pass does not replace hosted revision-bound evidence.
+
+Use [bounded agent execution](docs/BOUNDED-AGENT-EXECUTION.md) to name task
+ownership, scope, allowed tools, admitted skills, budgets, stop conditions, and
+the structured handoff expected from an agent. Existing CLI plans, skill-gate
+evidence, task receipts, and development receipts remain the owning evidence.
+
+Use the [evidence bridge and review-provenance
+contract](docs/EVIDENCE-BRIDGE-AND-REVIEW-PROVENANCE.md) to attach validated,
+same-revision evidence to a decision record and record known reviewer
+dependence. Attachment does not run, evaluate, or authenticate a provider.
+
+Use [adversarial software assurance](docs/ADVERSARIAL-SOFTWARE-ASSURANCE.md)
+to report property, mutation, and fuzz campaigns without hiding findings,
+skips, timeouts, failures, or unavailable tools. The evaluator reports the
+campaigns; it does not run the tools or accept residual risk.
+
+Use [documentation ownership and freshness](docs/DOCUMENTATION-OWNERSHIP.md)
+to identify canonical, hand-authored, generated, historical, and vendored
+surfaces. The local gate detects unowned Markdown and stale export mirrors.
+
+Use [release qualification](docs/RELEASE-QUALIFICATION.md) to separate a built
+candidate from a qualified release. Local, hosted, canary, security,
+placeholder, and package-integrity evidence must match the candidate revision
+before a named human makes the release decision.
 Installing this pack does not call an external model, add credentials, or
 change Claude or Codex settings.
 
@@ -111,6 +196,7 @@ and risk boundary, not because every tool exists.
 | Strategic integration or release review | Greptile or another reviewer | Selective repository-context review at major integration points | Optional advisory integration |
 | Runtime authority and tool-call enforcement | NEXUS or another implementation | Enforcement evidence beyond source review | Separate runtime surface |
 | Human-readable action review | Agency Check | Translates evidence into a bounded human decision card | Separate product surface |
+| Agent skill supply-chain changes | Skill Onboarding profile | Routes quarantine, admission, MCP, control, provider, and packaging boundaries | Bundled preview; partial external SkillGate canary with repair findings |
 
 The table is a decision menu, not a claim that every integration executes in
 this preview. See [Adoption and capability guide](docs/ADOPTION-GUIDE.md).
@@ -148,7 +234,7 @@ requests. It does not need to copy the AI SAFE2 framework content.
 1. Install and verify AI SAFE2 in an isolated environment:
 
    ```console
-   python -m pip install "ai-safe2[all]==1.0.1"
+   python -m pip install "ai-safe2[all]==1.1.1"
    safe2 --version
    safe2 self-check --strict
    ```

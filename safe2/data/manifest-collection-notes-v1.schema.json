@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cyberstrategyinstitute.com/schemas/safe2/manifest-collection-notes-v1.schema.json",
+  "title": "AI SAFE2 Manifest Collection Notes",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "files",
+    "agent_signals",
+    "mcp_integrity",
+    "flag_reasons",
+    "omitted_keys",
+    "not_collected",
+    "heuristics",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "safe2.manifest-collection-notes.v1"},
+    "files": {"type": "array", "items": {"type": "object"}},
+    "agent_signals": {"type": "array", "items": {"type": "object"}},
+    "mcp_integrity": {"type": "array", "items": {"type": "object"}},
+    "flag_reasons": {"type": "array", "items": {"type": "object"}},
+    "omitted_keys": {"type": "array", "items": {"type": "object"}},
+    "not_collected": {"type": "array", "items": {"type": "object"}},
+    "manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "heuristics": {
+      "type": "object",
+      "required": ["schema_version", "sha256"],
+      "properties": {
+        "schema_version": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

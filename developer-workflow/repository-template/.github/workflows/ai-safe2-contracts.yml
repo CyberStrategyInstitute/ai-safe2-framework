@@ -15,6 +15,7 @@ jobs:
       - name: Check out exact candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -24,7 +25,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install pinned validation dependencies
-        run: python -m pip install "ai-safe2[all]==1.0.1" "jsonschema==4.25.1"
+        run: python -m pip install "ai-safe2[all]==1.1.1" "jsonschema==4.25.1"
 
       - name: Verify required AI SAFE2 CLI
         run: |
@@ -33,6 +34,38 @@ jobs:
 
       - name: Validate workflow configuration
         run: python scripts/validate_workflow.py --root .
+
+      - name: Verify candidate revision and select configured profile
+        id: candidate
+        env:
+          EXPECTED_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          if revision != os.environ["EXPECTED_REVISION"]:
+              raise SystemExit("Checkout revision differs from the evidence subject.")
+
+          workflow = json.loads(Path(".ai-safe2/workflow.json").read_text(encoding="utf-8"))
+          profile_id = workflow.get("profile")
+          if not isinstance(profile_id, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", profile_id):
+              raise SystemExit("Workflow profile must be a lowercase profile ID.")
+          profiles = Path(".ai-safe2/profiles")
+          profile = profiles / f"{profile_id}.json"
+          if profile.resolve().parent != profiles.absolute() or profile.is_symlink() or not profile.is_file():
+              raise SystemExit("Configured profile must be a file in .ai-safe2/profiles.")
+          if json.loads(profile.read_text(encoding="utf-8")).get("profile_id") != profile_id:
+              raise SystemExit("Configured profile ID differs from the profile file.")
+
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              print(f"revision={revision}", file=output)
+              print(f"profile={profile.as_posix()}", file=output)
+          PY
 
       - name: Identify changed paths
         id: changes
@@ -49,9 +82,11 @@ jobs:
           fi
 
       - name: Classify change route
+        env:
+          PROFILE: ${{ steps.candidate.outputs.profile }}
         run: >-
           python scripts/classify_change.py
-          --profile .ai-safe2/profiles/game.json
+          --profile "$PROFILE"
           --paths-file "$RUNNER_TEMP/changed-paths.txt"
           --output "$RUNNER_TEMP/ai-safe2-change-route.json"
 
@@ -59,7 +94,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          HEAD_SHA: ${{ steps.candidate.outputs.revision }}
         shell: bash
         run: |
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
@@ -98,10 +133,12 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Explain the installed workflow
+        env:
+          PROFILE: ${{ steps.candidate.outputs.profile }}
         run: >-
           python scripts/explain_workflow.py
           --workflow .ai-safe2/workflow.json
-          --profile .ai-safe2/profiles/game.json
+          --profile "$PROFILE"
           --output "$RUNNER_TEMP/AI-SAFE2-DEVELOPER-WORKFLOW.md"
 
       - name: Add workflow explanation to the job summary
@@ -109,6 +146,7 @@ jobs:
         run: cat "$RUNNER_TEMP/AI-SAFE2-DEVELOPER-WORKFLOW.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload replayable route evidence
+        id: route_artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: ai-safe2-change-route
@@ -117,6 +155,7 @@ jobs:
           retention-days: 14
 
       - name: Upload required decision artifacts
+        id: decisions_artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: ai-safe2-decision-records
@@ -128,12 +167,82 @@ jobs:
           retention-days: 90
 
       - name: Upload workflow explanation
+        id: explanation_artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
           name: ai-safe2-workflow-explanation
           path: ${{ runner.temp }}/AI-SAFE2-DEVELOPER-WORKFLOW.md
           if-no-files-found: error
           retention-days: 14
+
+      - name: Record artifact manifest
+        env:
+          SUBJECT_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+          CHECKOUT_REVISION: ${{ steps.candidate.outputs.revision }}
+          PROFILE: ${{ steps.candidate.outputs.profile }}
+          ROUTE_ID: ${{ steps.route_artifact.outputs.artifact-id }}
+          ROUTE_DIGEST: ${{ steps.route_artifact.outputs.artifact-digest }}
+          DECISIONS_ID: ${{ steps.decisions_artifact.outputs.artifact-id }}
+          DECISIONS_DIGEST: ${{ steps.decisions_artifact.outputs.artifact-digest }}
+          EXPLANATION_ID: ${{ steps.explanation_artifact.outputs.artifact-id }}
+          EXPLANATION_DIGEST: ${{ steps.explanation_artifact.outputs.artifact-digest }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          groups = (
+              ("ROUTE", "ai-safe2-change-route", 14, ("ai-safe2-change-route.json",)),
+              ("DECISIONS", "ai-safe2-decision-records", 90, (
+                  "ai-safe2-cli-decision-request.json",
+                  "ai-safe2-cli-decision-result.json",
+                  "ai-safe2-human-decision-record.json",
+              )),
+              ("EXPLANATION", "ai-safe2-workflow-explanation", 14, ("AI-SAFE2-DEVELOPER-WORKFLOW.md",)),
+          )
+          artifacts = []
+          for prefix, name, retention, files in groups:
+              artifact_id = os.environ[f"{prefix}_ID"]
+              digest = os.environ[f"{prefix}_DIGEST"].removeprefix("sha256:")
+              if not artifact_id.isdigit() or not re.fullmatch(r"[a-f0-9]{64}", digest):
+                  raise SystemExit(f"Missing or invalid upload metadata for {name}.")
+              artifacts.append({
+                  "name": name,
+                  "artifact_id": artifact_id,
+                  "archive_sha256": digest,
+                  "requested_retention_days": retention,
+                  "files": [
+                      {"path": file, "sha256": hashlib.sha256((root / file).read_bytes()).hexdigest()}
+                      for file in files
+                  ],
+              })
+          manifest = {
+              "schema_version": "ai-safe2.contract-artifact-manifest.v1",
+              "run_url": f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              "run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+              "subject_revision": os.environ["SUBJECT_REVISION"],
+              "checkout_revision": os.environ["CHECKOUT_REVISION"],
+              "profile": Path(os.environ["PROFILE"]).stem,
+              "cli_version": subprocess.check_output(["safe2", "--version"], text=True).strip(),
+              "artifacts": artifacts,
+          }
+          (root / "ai-safe2-artifact-manifest.json").write_text(
+              json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+
+      - name: Upload artifact manifest
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: ai-safe2-artifact-manifest
+          path: ${{ runner.temp }}/ai-safe2-artifact-manifest.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Explain authority boundary
         run: echo "Validation supplies evidence. A named human still decides whether to merge or release." >> "$GITHUB_STEP_SUMMARY"

@@ -3,15 +3,6 @@ name: CLI Release Qualification
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "safe2/**"
-      - "scanner/**"
-      - "aisafe2_mcp_tools/**"
-      - "gateway/**"
-      - "examples/**"
-      - "scripts/check_release_installation.py"
-      - "pyproject.toml"
-      - ".github/workflows/cli-release-qualification.yml"
   push:
     branches: [main]
 
@@ -23,7 +14,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  route:
+    uses: ./.github/workflows/pr-test-route.yml
+
   clean-wheel:
+    needs: route
+    if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')
     name: Clean wheel / ${{ matrix.os }} / Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -38,7 +34,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python ${{ matrix.python }}
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
 
@@ -65,3 +61,39 @@ jobs:
         run: |
           python -m pip uninstall --yes ai-safe2
           python -I scripts/check_release_installation.py --verify-uninstalled
+
+  wheel-verdict:
+    name: AI SAFE2 / Clean wheel verdict
+    needs: [route, clean-wheel]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify the expected wheel result
+        shell: bash
+        env:
+          ROUTE: ${{ needs.route.outputs.route }}
+          ROUTE_RESULT: ${{ needs.route.result }}
+          WHEEL_RESULT: ${{ needs.clean-wheel.result }}
+          ROUTED_CI: ${{ vars.AI_SAFE2_ROUTED_CI }}
+        run: |
+          set -euo pipefail
+          if [[ "$ROUTE_RESULT" != success ]]; then
+            echo "The candidate route could not be verified."
+            exit 1
+          fi
+          case "$ROUTE" in
+            content|static_web|framework|solution) ;;
+            *) echo "Unrecognized candidate route."; exit 1 ;;
+          esac
+
+          expected=success
+          if [[ "$ROUTED_CI" == true && "$ROUTE" != solution ]]; then
+            expected=skipped
+          fi
+          printf 'Clean wheel qualification for `%s`: `%s` (expected `%s`).\n' \
+            "$ROUTE" "$WHEEL_RESULT" "$expected" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$WHEEL_RESULT" != "$expected" ]]; then
+            echo "Unexpected result for the clean-wheel matrix."
+            exit 1
+          fi

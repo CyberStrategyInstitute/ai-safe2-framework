@@ -1,15 +1,16 @@
 # Current State and Release Gap
 
-Reviewed: 2026-10-08
+Reviewed: 2026-12-02
 
 ## What exists now
 
 | Area | Current capability | Release status |
 | --- | --- | --- |
-| AI SAFE2 CLI | Consolidated scanning, gates, evidence, decisions, MCP controls, acceptance and self-check | Available; pin 1.0.1 |
+| AI SAFE2 CLI | Consolidated scanning, gates, admission evidence, decisions, MCP controls, acceptance and self-check | 1.1.1 release target; 1.1.0 lacks admission surfaces in its public wheel |
 | NEXUS | Runtime/distributed trust and enforcement option | Adapter manifest included; deployment-specific integration remains separate |
 | Skills | Agent-facing governance and development methods | Supported surface; individual harness installation remains separate |
-| Developer Workflow | Provider-neutral risk routing, evidence contracts, PR templates, adoption guide, and generated repository explanation | Contract preview available; repository-specific evidence bridge remains to be implemented |
+| Developer Workflow | Provider-neutral risk routing, evidence contracts, validated envelope attachment, documentation ownership, PR templates, adoption guide, generated repository explanation, and game and Skill Onboarding preview profiles | Contract preview available; native-result collection and envelope mapping remain repository-specific |
+| Skill Onboarding | Quarantine, derivative review, exact-byte admission, read-only MCP, and separate control surface | Preview profile included; partial SkillGate private-repository canary retained; clean repeat canary, hosted deployment, and provider acceptance remain not tested |
 | MCP Pro | Public professional MCP product for coding tools | External product surface; adapter contract included |
 | Agency Check | Public everyday decision experience and Decision Card model | Deployment in progress; adapter contract included |
 | Codex and Claude | Both can continue coding and reviewing | Optional adapters; no configuration takeover |
@@ -29,7 +30,8 @@ Reviewed: 2026-10-08
 5. Verify MCP Pro entitlement, authentication, rate-limit, and hosted-endpoint
    behavior against the deployed service.
 6. Add end-to-end canary repositories for game, mobile, API, and AI-agent
-   profiles.
+   profiles, and repeat Skill Onboarding in a clean repository without manual
+   repair.
 7. Conduct a security review of workflows, untrusted pull-request handling,
    secrets, artifact publication, and adapter execution.
 8. Establish upgrade compatibility tests and rollback fixtures.
@@ -47,21 +49,28 @@ profile, routes, critical paths, review options, authority boundary, preview
 limitations, and safe extension points. The starter workflow places this
 report in the GitHub Actions summary and retains it as an artifact.
 
-This closes the discoverability gap. It does not close the evidence-bridge or
-provider-execution gaps above.
+The attachment bridge verifies envelope schema, digest, subject, and revision.
+The CI adapter maps a validated execution receipt to explicitly configured
+decision capabilities and the reusable job attaches and reevaluates it. Native
+result collection, observation generation, signature authenticity, and provider
+execution remain repository or provider responsibilities.
 
-The bundled CI execution receipt closes a narrower attribution gap: adopting
-repositories can now distinguish environment, transport, harness, assertion,
-post-processing, and publication outcomes before mapping a deterministic check
-into an evidence envelope. It does not collect provider results automatically
-and is not the general-purpose evidence bridge.
+The bundled CI execution receipt distinguishes environment, transport, harness,
+assertion, post-processing, and publication outcomes. The mapper preserves that
+attribution in an evidence envelope. It does not collect native results, decide
+which capabilities a test supports, or collect provider results.
+
+The documentation ownership map names canonical, hand-authored, generated,
+historical, and vendored surfaces. The local gate detects unowned Markdown and
+stale exported scripts or schemas. It does not verify the truth of manually
+maintained prose, external links, or rendered layouts.
 
 ## 0.1 exit criteria
 
 This preview is ready to share when:
 
 - every JSON file validates and every bundled test passes;
-- the game profile can classify representative changes;
+- the game and Skill Onboarding profiles can classify representative changes;
 - Claude and Codex instructions reference the same policy without changing
   either tool's configuration;
 - required evidence cannot be satisfied by `unavailable`, `failed`, or

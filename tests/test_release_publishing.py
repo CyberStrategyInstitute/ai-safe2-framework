@@ -14,8 +14,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from check_pypi_release import audit, wait_for  # noqa: E402
-from check_release_installation import check_tag, cli_version_from_tag  # noqa: E402
+from check_pypi_release import audit, wait_for
+from check_release_installation import check_tag, cli_version_from_tag
 
 WORKFLOWS = ROOT / ".github" / "workflows"
 
@@ -81,21 +81,27 @@ def test_wait_for_succeeds_once_pypi_lists_the_version_and_times_out_otherwise()
     assert not wait_for("1.0.1", lambda: {"0.9.0"}, timeout_s=0, interval_s=0, sleep=lambda _: None)
 
 
-def test_publish_workflow_runs_for_dated_cli_tags_and_verifies_upload():
+def test_publish_workflow_uses_merge_driven_intent_and_verifies_upload():
     wf = yaml.safe_load((WORKFLOWS / "publish.yml").read_text(encoding="utf-8"))
     jobs = wf["jobs"]
-    assert "contains(github.event.release.tag_name, 'CLI')" in jobs["build"]["if"]
+    triggers = wf.get("on") or wf[True]
+    assert triggers["push"]["branches"] == ["main"]
+    assert "release" not in triggers
+    assert jobs["select"]["outputs"]["version"]
     assert jobs["build"]["outputs"]["version"]
-    # The OIDC publishing token is scoped to the publish jobs, not the build that runs tests.
     assert "id-token" not in wf.get("permissions", {})
     for name in ("publish-pypi", "publish-testpypi"):
         assert jobs[name]["permissions"]["id-token"] == "write"
-        assert "startsWith" not in jobs[name]["if"]
-    verify = jobs["verify-pypi"]
-    assert set(verify["needs"]) == {"build", "publish-pypi"}
+    verify = jobs["verify-index"]
+    assert set(verify["needs"]) == {"build", "publish-pypi", "publish-testpypi"}
     assert "id-token" not in verify["permissions"]
     steps = " ".join(s.get("run", "") for s in verify["steps"])
-    assert "check_pypi_release.py wait" in steps and "safe2 --version" in steps
+    assert "check_cli_release.py verify-files" in steps
+    assert "cmp " in steps and "safe2\" --version" in steps
+    assert "pip --isolated install --no-index" not in steps
+    assert 'install_index=(--index-url "$INDEX_URL")' in steps
+    assert "check_release_installation.py" in steps
+    assert jobs["github-release"]["needs"] == ["build", "publish-pypi", "verify-index"]
 
 
 def test_drift_audit_runs_weekly():
@@ -109,8 +115,15 @@ def test_drift_audit_runs_weekly():
 def test_release_qualification_default_tracks_pyproject():
     import re
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    version = re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.M).group(1)
+    version = re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.MULTILINE).group(1)
     script = (ROOT / "scripts" / "check_release_installation.py").read_text(encoding="utf-8")
     assert f'"--expected-version", default="{version}"' in script
     from safe2 import __package_version__
     assert __package_version__ == version
+
+
+def test_release_qualification_requires_admission_public_surfaces():
+    script = (ROOT / "scripts" / "check_release_installation.py").read_text(encoding="utf-8")
+    assert '"admission" not in extras' in script
+    assert 'importlib.import_module("safe2.admission")' in script
+    assert '"aism", "admission"' in script

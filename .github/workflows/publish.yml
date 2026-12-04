@@ -1,76 +1,122 @@
-name: Publish to PyPI
+name: Publish AI SAFE2 CLI to PyPI
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/publish.yml
+      - scripts/check_cli_release.py
+      - safe2/releases/**
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Package index used for release-candidate validation
+        required: true
+        default: testpypi
+        type: choice
+        options: [testpypi]
 
 permissions:
-  contents: read    # id-token: write is granted only to the two publish jobs
+  contents: read
 
 jobs:
-  # CLI releases may be tagged `v1.0.1` or in the dated house style
-  # `2026-10-05_CLI_1.0.1[_Title]`. Until 2026-10-07 only `v*` tags ran, so the
-  # 1.0.0 release (`2026-10-5_CLI_1.0.0`) skipped every job and never reached
-  # PyPI. A tag that names no version, or a different version than
-  # pyproject.toml, now fails the build step with an explanation.
-  build:
-    name: Build distribution
+  select:
+    name: Validate CLI release intent
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
-    if: startsWith(github.event.release.tag_name, 'v') || contains(github.event.release.tag_name, 'CLI')
+    outputs:
+      version: ${{ steps.intent.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Select one newly added release record
+        id: intent
+        env:
+          BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          version=$(python -I scripts/check_cli_release.py select --before "$BEFORE" --after "$GITHUB_SHA")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -z "$version" ]; then echo "No AI SAFE2 CLI release requested." >> "$GITHUB_STEP_SUMMARY"; fi
+
+  build:
+    name: Build and verify CLI distribution
+    needs: select
+    if: >-
+      !cancelled() &&
+      (github.event_name == 'workflow_dispatch' ||
+       (needs.select.result == 'success' &&
+        (github.event_name == 'pull_request' || needs.select.outputs.version != '')))
+    runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.package.outputs.version }}
-
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-
       - name: Set up Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.11"
-
-      - name: Install build tools
-        run: python -m pip install build twine ".[all,dev]"
-
+          python-version: "3.12"
+      - name: Install build and repository test tools
+        run: python -m pip install build twine ".[all,dev]" requests flask
       - name: Read package version
         id: package
         shell: bash
+        run: echo "version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')" >> "$GITHUB_OUTPUT"
+      - name: Check release identity and index availability
+        if: github.event_name != 'pull_request'
+        env:
+          INTENT_VERSION: ${{ needs.select.outputs.version }}
+          VERSION: ${{ steps.package.outputs.version }}
+          INDEX: ${{ github.event_name == 'push' && 'pypi' || 'testpypi' }}
+        shell: bash
         run: |
-          PACKAGE_VERSION=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
-          echo "version=$PACKAGE_VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Verify release tag matches package version
-        run: python scripts/check_release_installation.py --expected-version "${{ steps.package.outputs.version }}" --check-tag "$GITHUB_REF_NAME"
-
+          set -euo pipefail
+          if [ "$INDEX" = pypi ]; then
+            test "$VERSION" = "$INTENT_VERSION"
+            tag_ref="refs/tags/v$VERSION"
+            existing=$(git ls-remote --tags origin "$tag_ref")
+            if [ -n "$existing" ]; then echo "::error::Release tag $tag_ref already exists."; exit 1; fi
+          fi
+          python -I scripts/check_cli_release.py check-index --index "$INDEX" --version "$VERSION"
       - name: Run tests before publish
         run: python -m pytest tests/ scanner/tests/ -q
-
       - name: Run release invariants before publish
         run: |
           python scripts/check_agent_manifest.py
+          python scripts/check_component_versions.py
           safe2 example verify aism-decision-card
           python examples/aism-decision-card/smoke_test.py
           safe2 example verify environment-decision-card
           python examples/environment-decision-card/smoke_test.py
-
-      - name: Build wheel and sdist
-        run: python -m build --outdir dist/
-
-      - name: Verify distribution
+      - name: Build wheel and source distribution
+        run: python -m build --outdir dist
+      - name: Verify clean wheel installation
+        shell: bash
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
         run: |
+          set -euo pipefail
           python -m twine check dist/*
           python -m venv wheel-smoke
           wheel-smoke/bin/python -m pip install dist/*.whl
           cd /tmp
-          "$GITHUB_WORKSPACE/wheel-smoke/bin/safe2" --version
-          "$GITHUB_WORKSPACE/wheel-smoke/bin/python" -m safe2 --version
+          "$GITHUB_WORKSPACE/wheel-smoke/bin/safe2" --version | grep "$VERSION"
+          "$GITHUB_WORKSPACE/wheel-smoke/bin/python" -m safe2 --version | grep "$VERSION"
           "$GITHUB_WORKSPACE/wheel-smoke/bin/safe2" example verify aism-decision-card
           "$GITHUB_WORKSPACE/wheel-smoke/bin/safe2" example verify environment-decision-card
-          "$GITHUB_WORKSPACE/wheel-smoke/bin/python" -I "$GITHUB_WORKSPACE/scripts/check_release_installation.py" --expected-version "${{ steps.package.outputs.version }}"
-
+          "$GITHUB_WORKSPACE/wheel-smoke/bin/python" -I "$GITHUB_WORKSPACE/scripts/check_release_installation.py" --expected-version "$VERSION"
       - name: Build release decision evidence
         shell: bash
         run: |
@@ -89,109 +135,165 @@ jobs:
             --markdown-output release-evidence/release-decision.md \
             --decision-request-output release-evidence/decision-request.json
           python -m safe2 decision evaluate release-evidence/decision-request.json \
-            --output release-evidence/decision-gateway.json \
-            --ledger release-evidence/decision-ledger.jsonl
-          python -m safe2 decision replay .ai-safe2/decision-evals \
-            --output release-evidence/decision-replay.json
-          sha256sum dist/* release-evidence/*.json release-evidence/*.md > release-evidence/SHA256SUMS
+            --output release-evidence/decision-gateway.json --ledger release-evidence/decision-ledger.jsonl
+          python -m safe2 decision replay .ai-safe2/decision-evals --output release-evidence/decision-replay.json
+          sha256sum dist/* release-evidence/*.json release-evidence/*.jsonl release-evidence/*.md > release-evidence/SHA256SUMS
           cat release-evidence/release-decision.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload build artifacts
+      - name: Upload verified distribution
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: dist
+          name: cli-dist
           path: dist/
-
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload release decision evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: release-evidence
+          name: cli-release-evidence
           path: release-evidence/
           retention-days: 365
           if-no-files-found: error
 
-  publish-pypi:
-    name: Publish to PyPI
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.event.release.prerelease == false
-    permissions:
-      contents: read
-      id-token: write   # OIDC trusted publishing (no API key needed)
-    environment:
-      name: pypi
-      url: https://pypi.org/project/ai-safe2/
-
-    steps:
-      - name: Download build artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: dist
-          path: dist/
-
-      - name: Publish to PyPI (OIDC trusted publishing)
-        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # release/v1
-        # No API token needed -- uses OIDC trusted publishing
-        # Configure at: https://pypi.org/manage/project/ai-safe2/settings/publishing/
-
-  verify-pypi:
-    name: Verify PyPI serves the release
-    needs: [build, publish-pypi]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: "3.11"
-
-      - name: Wait until PyPI lists the version
-        env:
-          VERSION: ${{ needs.build.outputs.version }}
-        run: python -I scripts/check_pypi_release.py wait --version "$VERSION" --timeout 900
-
-      - name: Install from PyPI in a clean environment and check the version
-        shell: bash
-        env:
-          VERSION: ${{ needs.build.outputs.version }}
-        run: |
-          set -euo pipefail
-          python -m venv /tmp/pypi-smoke
-          for attempt in 1 2 3 4 5; do
-            /tmp/pypi-smoke/bin/pip install --no-cache-dir "ai-safe2==${VERSION}" && break
-            echo "index not consistent yet (attempt ${attempt}); retrying"; sleep 30
-          done
-          cd /tmp
-          reported="$(/tmp/pypi-smoke/bin/safe2 --version)"
-          echo "$reported"
-          [[ "$reported" == *"version ${VERSION}" ]] || { echo "::error::installed safe2 reports '$reported', expected ${VERSION}"; exit 1; }
-
   publish-testpypi:
-    name: Publish to TestPyPI (pre-release)
+    name: Publish CLI to TestPyPI
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' &&
+      needs.build.result == 'success'
     needs: build
     runs-on: ubuntu-latest
-    if: github.event.release.prerelease == true
     permissions:
       contents: read
-      id-token: write   # OIDC trusted publishing (no API key needed)
+      id-token: write
     environment:
       name: testpypi
       url: https://test.pypi.org/project/ai-safe2/
-
     steps:
-      - name: Download build artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: dist
+          name: cli-dist
           path: dist/
-
-      - name: Publish to TestPyPI
-        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # release/v1
+      - name: Publish verified CLI package
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
+
+  publish-pypi:
+    name: Publish CLI to PyPI
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'CyberStrategyInstitute/ai-safe2-framework' &&
+      needs.select.outputs.version != '' &&
+      needs.select.outputs.version == needs.build.outputs.version
+    needs: [select, build]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cli-pypi-${{ needs.select.outputs.version }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: pypi
+      url: https://pypi.org/project/ai-safe2/
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: cli-dist
+          path: dist/
+      - name: Publish verified CLI package
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+
+  verify-index:
+    name: Verify CLI files served by the package index
+    needs: [build, publish-pypi, publish-testpypi]
+    if: >-
+      !cancelled() &&
+      (needs.publish-pypi.result == 'success' || needs.publish-testpypi.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: cli-dist
+          path: dist/
+      - name: Verify published digests and install the wheel served by the index
+        shell: bash
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          INDEX: ${{ github.event_name == 'push' && 'pypi' || 'testpypi' }}
+          INDEX_URL: ${{ github.event_name == 'push' && 'https://pypi.org/simple/' || 'https://test.pypi.org/simple/' }}
+        run: |
+          set -euo pipefail
+          python -I scripts/check_cli_release.py verify-files --index "$INDEX" --version "$VERSION" --dist dist
+          python -m venv "$RUNNER_TEMP/cli-index-smoke"
+          smoke="$RUNNER_TEMP/cli-index-smoke/bin/python"
+          mkdir -p "$RUNNER_TEMP/cli-served"
+          wheel=$(basename dist/*.whl)
+          for attempt in 1 2 3 4 5; do
+            if "$smoke" -m pip --isolated download --no-cache-dir --no-deps --only-binary=:all: \
+              --index-url "$INDEX_URL" --dest "$RUNNER_TEMP/cli-served" "ai-safe2==$VERSION"; then break; fi
+            if [ "$attempt" = 5 ]; then exit 1; fi
+            sleep 15
+          done
+          cmp "dist/$wheel" "$RUNNER_TEMP/cli-served/$wheel"
+          install_index=(--index-url "$INDEX_URL")
+          if [ "$INDEX" = testpypi ]; then
+            install_index+=(--extra-index-url https://pypi.org/simple/)
+          fi
+          "$smoke" -m pip --isolated install --no-cache-dir "${install_index[@]}" \
+            "$RUNNER_TEMP/cli-served/$wheel"
+          cd /tmp
+          "$RUNNER_TEMP/cli-index-smoke/bin/safe2" --version | grep "$VERSION"
+          "$RUNNER_TEMP/cli-index-smoke/bin/python" -m safe2 --version | grep "$VERSION"
+          "$RUNNER_TEMP/cli-index-smoke/bin/safe2" example verify aism-decision-card
+          "$RUNNER_TEMP/cli-index-smoke/bin/safe2" example verify environment-decision-card
+          "$RUNNER_TEMP/cli-index-smoke/bin/python" -I "$GITHUB_WORKSPACE/scripts/check_release_installation.py" \
+            --expected-version "$VERSION"
+
+  github-release:
+    name: Create GitHub release from the published revision
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.publish-pypi.result == 'success' && needs.verify-index.result == 'success'
+    needs: [build, publish-pypi, verify-index]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: cli-dist
+          path: dist/
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: cli-release-evidence
+          path: release-evidence/
+      - name: Tag the exact built commit and post release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if ! gh api --silent --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"; then
+            existing=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')
+            test "$existing" = "$GITHUB_SHA"
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
+            --title "AI SAFE² CLI v$VERSION" --notes-file "safe2/RELEASE-NOTES-v$VERSION.md" \
+            dist/* release-evidence/SHA256SUMS

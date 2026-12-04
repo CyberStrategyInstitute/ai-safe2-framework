@@ -127,6 +127,81 @@ the configured receipt issuer. Key Guardian additionally requires a non-empty
 policy snapshot digest pinned by policy identifier, so a policy label cannot
 silently stand in for different rules or configuration.
 
+## Shared Budget Authority
+
+`BudgetPartitionIssuer` is the **Shared Budget Authority**. It atomically
+divides one parent ceiling into signed partitions before independent decision
+points receive spending authority. The allocator pins the parent scope,
+currency, and original ceiling on its first allocation. It refuses duplicate
+holders, changed parent ceilings, and allocations whose sum would exceed the
+parent budget.
+
+Each `BudgetPartition` binds its holder, currency, exclusive ceiling, parent
+ceiling, allocation sequence, cumulative allocated amount, validity window,
+and issuer. `PartitionBudgetLedger` then enforces reservation, replay,
+commitment, release, and expiry within that partition. Two hosts with distinct
+partitions can operate without a shared runtime counter because neither can
+spend the other's allocation.
+
+`PartitionedCoordinatorStateStore` connects that partition to the Sovereign
+Payment Coordinator. It rejects caller-supplied ceilings that differ from the
+signed partition, reserves partition exposure before gateway state advances,
+commits exposure before settlement is recorded, and releases it only after an
+authoritative non-settlement. A state conflict may retain capacity, but cannot
+restore spendable authority or create an overspend path.
+
+The included allocator and HMAC proof backend provide reference and adversarial
+test behavior. Production use requires a durable atomic allocation store, a
+protected signing backend, and one authoritative ledger for each partition.
+Cloning the same holder identity or partition ledger across hosts violates this
+deployment contract and must fail readiness review.
+
+## Transparency Statement Issuer
+
+`SCITTSignedStatementIssuer` is the **Transparency Statement Issuer**. It turns
+canonical NEXUS payment evidence into an RFC 9943 Signed Statement encoded as a
+CBOR-tagged COSE_Sign1 object. Its protected header binds EdDSA, the payload
+media type, key identifier, issuer, and subject. `SCITTStatementVerifier`
+reconstructs the COSE signature input, rejects malformed or non-deterministic
+CBOR, enforces configured size limits, resolves the exact trusted issuer and
+key, and can pin the expected subject and payload type.
+
+Install `nexus-a2a-sdk[scitt]` for the Ed25519 adapter. Production deployments
+must keep the private key outside the agent process and bind the issuer to a
+deployment-assured signing service. The included adapter accepts an Ed25519 key
+object so an HSM or remote signer wrapper can preserve that boundary.
+
+Issuance is separate from transparency registration. A Signed Statement proves
+the identified issuer signed the protected header and payload. Registration
+with a transparency service and verification of an RFC 9942 receipt establish
+inclusion in that service's verifiable data structure. Neither fact proves the
+payload is accurate or grants execution authority.
+
+`RFC9162TransparencyService` is the **Transparency Registration Service**. It
+is a bounded in-memory reference that verifies the issuer signature, registers
+the exact Signed Statement as an RFC 9162 leaf, and returns a detached-payload
+RFC 9942 inclusion receipt. `SCITTReceiptVerifier`, the **Transparency Receipt
+Verifier**, recomputes the Merkle root from the candidate statement and proof,
+then verifies the trusted service signature. A receipt attached under COSE
+header `394` becomes a Transparent Statement without changing the issuer's
+signature.
+
+The verifiers reject malformed or unsupported COSE critical headers.
+Registration and receipt verification check the statement envelope size
+before decoding and default to at most 16 attached receipts per statement.
+The reference log reports `REFERENCE` assurance even with a deployment-grade
+signing adapter.
+
+Registration checks the original statement before clearing its unprotected
+header for the log. The log keeps the entry count and complete Merkle subtree
+hashes in memory. Retain the signed statement and receipt together for later
+verification.
+
+The reference log does not provide durable storage, authenticated remote
+registration, split-view detection, consistency proofs, service discovery,
+monitoring, or independent operation. Deployments need those controls before
+claiming production transparency or non-equivocation.
+
 ## Runtime Verifier
 
 `IndependentRuntimeVerifier` is the independent **Runtime Verifier**. It checks
@@ -140,6 +215,14 @@ methods, permitted workload identities, maximum measurement age, and trust-root
 configuration. Key Guardian pins that profile digest by verifier identifier,
 preventing a familiar verifier name from silently using different trust roots
 or weaker evidence rules.
+
+The human-readable **Reversibility-Aware Freshness Policy**, technically
+`FinalityFreshnessPolicy`, makes the maximum evidence age shrink as settlement
+becomes harder to undo. The reference ceilings are 120 seconds for reversible,
+60 seconds for mediated, and 30 seconds for irreversible settlement. A profile
+may tighten those values, but cannot invert their order. The authenticated
+runtime receipt records the finality and effective ceiling used for the
+decision, so a user or investigator can verify the rule after the fact.
 
 The portable reference verifier cryptographically binds the runtime measurement
 identity, workload identity, attested status, attestation method, baseline,

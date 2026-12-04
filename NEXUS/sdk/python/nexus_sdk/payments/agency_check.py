@@ -182,7 +182,7 @@ def verify_agency_check_receipt(
         return _empty(["ACR_SCHEMA_INVALID"])
     try:
         size = len(_nor_canonical(receipt))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):
         return _empty(["ACR_SCHEMA_INVALID"])
     if size > MAX_RECEIPT_BYTES:
         return _empty(["ACR_RECEIPT_TOO_LARGE"])
@@ -249,7 +249,8 @@ def verify_agency_check_receipt(
         findings.append("ACR_BINDING_MISMATCH")
 
     # Declared, unsigned. Only kept when it names this receipt and is a known enum.
-    if isinstance(meta, Mapping) and meta.get("receipt_id") == out["receipt_id"]:
+    receipt_id = out["receipt_id"]
+    if isinstance(meta, Mapping) and receipt_id and _SHORT.fullmatch(receipt_id) and meta.get("receipt_id") == receipt_id:
         state = meta.get("card_state")
         if state in CARD_STATES:
             out["card_state"] = state

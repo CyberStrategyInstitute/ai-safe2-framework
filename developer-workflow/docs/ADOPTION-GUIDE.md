@@ -67,15 +67,97 @@ builds, and smoke tests into evidence envelopes. These are the strongest
 candidates for required merge gates because their completion criteria are
 defined and repeatable.
 
-The general-purpose CI evidence bridge is not bundled in v0.1.0. Until it is
-implemented, evidence must be attached by repository-specific automation or a
-human and the decision remains `hold`.
+The bundled evidence bridge validates and attaches evidence envelopes for the
+same subject and revision. The CI mapper converts a validated execution receipt
+into an envelope for explicitly named decision capabilities. Repository-specific
+automation must still collect the native result and write the source
+observation. Missing required evidence keeps the decision at `hold`.
 
 Use the bundled CI execution receipt to make that repository-specific
 automation truthful. Record environment preflight, build, test,
 post-processing, and evidence-publication phases separately. Preserve actual
 test counts and distinguish transport or harness failures from application
 assertions. See [CI execution evidence and failure attribution](CI-EXECUTION-EVIDENCE.md).
+
+### Attach product validation
+
+Use the adopting repository's product workflow to collect the tested commit,
+native test result, run URL, and test scope. Bind the evidence envelope to that
+commit, PR identifier, and the decision record's policy digest. If the product
+tests run on GitHub's merge checkout, keep that result with the merge
+revision. Use an exact-head run for a decision about the PR head.
+
+The product job should upload one `ci-execution-observation.json` artifact. The
+observation must name the exact subject and revision, record each required
+phase, include real test counts, and include phase timestamps. Then call the
+starter's reusable workflow from a dependent job:
+
+```yaml
+  product-evidence:
+    needs: product-tests
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/ai-safe2-product-evidence.yml
+    with:
+      observation_artifact: product-ci-observation
+      subject: ${{ format('pr-{0}', github.event.pull_request.number) }}
+      base_revision: ${{ github.event.pull_request.base.sha }}
+      head_revision: ${{ github.event.pull_request.head.sha }}
+      capabilities_json: '["targeted-validation", "regression-validation"]'
+      adapter_id: repository-product-tests
+      adapter_name: Repository product tests
+      adapter_version: 1.0.0
+```
+
+The reusable workflow checks out the exact head, classifies the change, creates
+the decision skeleton, validates the observation, builds the receipt, maps only
+the listed capabilities that the selected route requires, attaches the
+envelope, reevaluates the record, and
+uploads the complete evidence bundle. It fails after preserving the bundle if
+the product evidence is `failed` or `unavailable`. A passing product result does
+not satisfy semantic, security, specialist, rollback, or other evidence unless
+the repository uses a separate evidence adapter built for that evidence type.
+The generic CI mapper rejects those four capability classes.
+
+SkillGate's initial canary attached evidence manually. Its enhanced decision
+stayed at `hold` while semantic review was missing, and its critical decision
+stayed at `hold` while specialist review was missing. Retain the native result,
+source observation, receipt, envelope, and reevaluated record together.
+
+### Deploy scoped pull-request checks
+
+The starter supplies risk routing, CLI decision evaluation, and the human
+decision record. Integrate scoped execution into your existing CI workflow.
+Keep the decision artifacts on every PR.
+
+1. List the required checks and what each protects. Keep baseline security,
+   secrets, and policy checks. Select a higher-risk tier for executable UI
+   behavior, build and deployment settings, auth, policy, and ambiguous files.
+2. Define which jobs apply to each change. Use link and asset checks for
+   editorial updates, local routes and a rendered preview for approved static
+   pages, an impact report for framework or policy prose, and product suites
+   for solution changes. Require the most protective applicable checks for
+   mixed changes.
+3. Apply conditions to individual jobs. Publish a verdict against the
+   candidate revision that shows the selected scope, the expected jobs and
+   observed outcomes. A policy skip satisfies the applicability decision only.
+   It does not count as test or review evidence.
+4. Run in shadow mode with existing checks active. Retain hosted results from
+   each applicable change type and one deliberate failure. Verify that a
+   missing route or an unexpected skip fails the verdict and that an ordinary
+   content update does not request an external AI review.
+5. Have the repository owner require the verified verdict before enabling
+   skips. If the ruleset requires individual matrix jobs, test what check
+   names the host emits when a matrix is skipped. Require the verified matrix
+   verdict before removing any per-leg requirement. Verify the ruleset and
+   run a second set of representative PRs. Keep deployment approval and live
+   hosting verification on their own gates.
+
+See the [AI SAFE2 reference rollout](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/docs/engineering/PR-DECISION-EVIDENCE-WORKFLOW.md#ci-rollout)
+for the source repository's variable, allowlist, and exception procedure.
+Use the [upgrade steps](UPGRADE-BASELINE-AND-ACCEPTANCE.md#upgrade-an-existing-installation)
+when adding this to an installed workflow.
 
 ### Level 3: Development methods
 
@@ -110,10 +192,11 @@ deployed environment.
 | Game | Game profile, save/economy/authority/performance tests | Critical review for multiplayer authority, purchases, signing, or migrations |
 | API or service | API profile, schema compatibility, authz, migration, rollback evidence | Security review for identity, secrets, tenant isolation, or infrastructure |
 | Agent or MCP system | Agent/MCP profile, tool-surface and prompt-injection tests | Runtime receipts and enforcement when tools or delegated authority are enabled |
+| Agent skill import or marketplace | Skill Onboarding profile, exact-byte admission, capability-envelope, and provider-package tests | Host enforcement and deployed identity evidence before protected actions are trusted |
 | Major integration or release | Compare prior and current evidence | Strategic reviewer and named specialist for cross-cutting risk |
 
-Only the game profile ships in v0.1.0. Other profiles in this table describe
-the intended modular structure, not delivered files.
+The game and Skill Onboarding profiles ship as bundled previews. Other profiles
+in this table describe the intended modular structure, not delivered files.
 
 ## What installation does not do
 
@@ -138,7 +221,8 @@ the intended modular structure, not delivered files.
 6. Add hostile fixtures for timeout, stale revision, empty success, malformed
    output, and provider unavailability.
 7. Pin the dependency and update it in an isolated pull request.
-8. Keep authorization with a named human.
+8. Add new documentation to the ownership map and name its canonical sources.
+9. Keep authorization with a named human.
 
 ## What good adoption evidence looks like
 

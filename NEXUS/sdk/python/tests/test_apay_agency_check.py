@@ -227,6 +227,22 @@ def test_unknown_field_is_a_schema_failure(issuer):
     assert not ev["schema_valid"] and "ACR_SCHEMA_UNKNOWN_FIELD" in ev["findings"]
 
 
+def test_deeply_nested_object_returns_invalid_evidence(issuer):
+    nested = None
+    for _ in range(2000):
+        nested = [nested]
+    evidence = _verify(dict(issuer.receipt(TX), extra=nested), issuer)
+    assert not evidence["schema_valid"]
+    assert not evidence["signature_verified"]
+
+
+def test_metadata_requires_a_valid_receipt_id(issuer):
+    receipt = dict(issuer.receipt(TX), receipt_id=None)
+    evidence = _verify(receipt, issuer, meta={"card_state": "ready"})
+    assert evidence["card_state"] is None
+    assert not evidence["signature_verified"]
+
+
 def test_missing_required_field_stops_early_and_credits_nothing(issuer):
     rec = issuer.receipt(TX)
     del rec["outcome"]

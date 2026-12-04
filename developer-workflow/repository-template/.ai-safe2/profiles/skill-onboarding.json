@@ -1,0 +1,60 @@
+{
+  "schema_version": "ai-safe2.product-profile.v1",
+  "profile_id": "skill-onboarding",
+  "name": "Agent skill onboarding and MCP service",
+  "maturity": "preview",
+  "canary": {
+    "status": "external_repository",
+    "evidence_ref": "https://github.com/CyberStrategyInstitute/ai-safe2-framework/pull/475"
+  },
+  "lenses": [
+    "untrusted-skill-quarantine",
+    "complete-inventory-and-path-safety",
+    "prompt-injection-and-active-content",
+    "deterministic-remediation-and-source-preservation",
+    "receipt-trust-revocation-and-expiry",
+    "invocation-conditions-and-capability-envelope",
+    "model-facing-read-only-mcp",
+    "tenant-identity-replay-and-idempotency",
+    "provider-package-and-oauth-boundaries",
+    "offline-package-and-supply-chain-integrity"
+  ],
+  "critical_patterns": [
+    ".github/workflows/**",
+    ".ai-safe2/**",
+    "hooks/**",
+    "schemas/**",
+    "packages/**",
+    "packaging/**",
+    "pyproject.toml",
+    "service/migrations/**",
+    "service/package.json",
+    "service/package-lock.json",
+    "service/src/control.ts",
+    "service/src/mcp.ts",
+    "service/src/security.ts",
+    "src/skill_onboarding/contracts.py",
+    "src/skill_onboarding/engine.py"
+  ],
+  "enhanced_patterns": [
+    "docs/public/**",
+    "integrations/**",
+    "service/src/**",
+    "service/tests/**",
+    "service/tools/**",
+    "src/**",
+    "tests/**",
+    "tools/**"
+  ],
+  "required_human_roles_for_critical": [
+    "maintainer",
+    "security-owner",
+    "release-owner"
+  ],
+  "limitations": [
+    "Local route fixtures and a private-repository SkillGate canary have passed routing; the external canary required manual exact-head dispatch, evidence attachment, reevaluation, and a pinned source dependency fallback.",
+    "The profile remains preview until a second clean external repository reproduces the canary without manual repair.",
+    "The profile routes source changes and required evidence; it does not prove runtime enforcement, provider acceptance, or hosted deployment.",
+    "Repositories must adapt identity, tenancy, signing-key custody, retention, billing, provider, deployment, and rollback boundaries."
+  ]
+}

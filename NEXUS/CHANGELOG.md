@@ -7,24 +7,75 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [Unreleased] -- false-assurance hardening (2026-10-06)
+## [Unreleased]
+
+### Added
+
+- [Agency Check Receipt Evidence](payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md)
+  (`nexus-apay-acr/0.1`) verifies optional, transaction-bound evidence for
+  advisory review. It preserves the existing payment decision and credential
+  release behavior. The receipt signature does not cover the declared card state.
+- [MCP Tool Authorization](adapters/mcp/README.md) adds
+  `MCPAdapter.authorize_tool_call` and tests against OPA. Tool dispatch and
+  production enforcement still require a configured adapter.
+
+## [0.6.0]
+
+See the [0.6.0 release notes](RELEASE-NOTES-v0.6.0.md) for the upgrade and payment integration details.
+
+### Added
+
+- Adds the Transparency Registration Service (`RFC9162TransparencyService`)
+  and Transparency Receipt Verifier (`SCITTReceiptVerifier`). The reference
+  service registers exact RFC 9943 Signed Statements, attaches RFC 9942
+  receipts, and independently verifies RFC 9162 SHA-256 inclusion proofs and
+  trusted-service signatures. Its in-memory log is not production assurance.
+- Implements ETA-19 with the human-readable Transparency Statement Issuer
+  (`SCITTSignedStatementIssuer`). It emits deterministic RFC 9943 COSE_Sign1
+  statements over canonical payment evidence and independently verifies
+  issuer, subject, key, content type, signature, encoding, and size bounds.
+  Transparency-service registration and RFC 9942 receipt verification remain
+  separate deployment evidence and are never inferred from an attached receipt.
+- Implements ETA-9 with the human-readable Shared Budget Authority
+  (`BudgetPartitionIssuer`). It atomically pre-partitions a pinned parent
+  ceiling into signed, holder-bound budgets, while independent ledgers enforce
+  reservation, replay, commitment, release, expiry, and fail-closed behavior.
+- Implements ETA-6 with the human-readable Reversibility-Aware Freshness Policy
+  (`FinalityFreshnessPolicy`). Runtime evidence ceilings tighten from reversible
+  to mediated to irreversible settlement, and authenticated runtime receipts
+  record the applied finality and ceiling.
+- Implements ETA-5 with the human-readable Execution Authority State contract
+  (`EvaluationState`), preserving established, not-established, denied, and
+  indeterminate outcomes in Python, OPA, and payment receipt evidence. Only an
+  established state can carry execution authority.
+
+### Documentation
+
+- Corrects payment documentation to distinguish the SafePay Exact shadow-mode
+  structural binding from production rail bindings, records Challenge Lab test
+  coverage, cites the 2025 DPRK theft figure, and separates the APAY profile
+  identifier from the NEXUS source-package version.
+- Adds the proposed Execution-Time Authority Internet-Draft source, ETA-1 through
+  ETA-20 implementation crosswalk, machine-readable evidence index, mailing-list
+  review drafts, standards-body briefs, and a gated submission plan. The package
+  records eleven implemented requirements, eight partial requirements, and one
+  gap. It does not claim standards adoption, independent evaluation, or
+  production conformance.
 
 Found by the four-area battery in `tests/battery/`. Assessment record:
 `docs/assessments/2026-10-06-false-assurance/`.
 
-### Added -- Agency Check receipt evidence and MCP authorization (2026-10-30)
+### Fixed
 
-- **Agency Check receipt as payment evidence** (`nexus-apay-acr/0.1`, draft, shadow
-  only). Spec `payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md`; verifier
-  `nexus_sdk.payments.agency_check`; optional `agency_check_evidence` OPA input;
-  advisory at `data.nexus.apay.agency_check_advisory`. It never changes `decision`,
-  `reason_codes` or `release_credential`, and `card_state` is reported as declared,
-  not attested.
-- **OPA tests for `nexus-apay.rego`** (`opa/nexus_apay_test.rego`), including
-  decision-parity with and without a receipt.
-- **`MCPAdapter.authorize_tool_call`** and `adapters/mcp/authz.py`: a Python mirror of
-  `opa/nexus-authz.rego` ported back from Agency Check, with OPA parity tests. The
-  adapter remains not production-ready; see `adapters/mcp/README.md`.
+- Enforces COSE critical headers for SCITT statements and receipts, bounds
+  statement size and attached receipt count, and keeps the in-memory log at
+  reference assurance regardless of the signing adapter.
+- Validates SCITT statements before clearing their unprotected headers.
+  Registration reuses complete Merkle subtree hashes and retains no statement
+  payloads in the reference log.
+- Repairs the Compose gateway build context and SDK packaging-root installation,
+  declares the FastAPI runtime, and adds image-build and health smoke coverage
+  in CI for issue #416.
 
 ### Security
 

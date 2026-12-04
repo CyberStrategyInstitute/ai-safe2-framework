@@ -1,6 +1,6 @@
 """
 nexus_sdk.payments - CP.5.APAY Agentic Payments Integrity Profile
-Cyber Strategy Institute | NEXUS v0.6.0 | CP.5.APAY/0.4 | AI SAFE2 v3.1
+Cyber Strategy Institute | NEXUS v0.6.0 | CP.5.APAY/0.4 | AI SAFE2 v3.5
 
 The agent-to-payment enforcement plane.
 
@@ -32,6 +32,7 @@ from nexus_sdk.payments.objects import (
     AuthorityGrant,
     CanonicalTransaction,
     ConsequenceClass,
+    EvaluationState,
     Money,
     PaymentDecision,
     PaymentRail,
@@ -136,10 +137,42 @@ from nexus_sdk.payments.policy_parity import (
     PolicyParityReport,
 )
 from nexus_sdk.payments.runtime_verifier import (
+    FinalityFreshnessPolicy,
     IndependentRuntimeVerifier,
     RuntimeReceiptIssuer,
     RuntimeVerificationDecision,
     RuntimeVerifierProfile,
+)
+from nexus_sdk.payments.shared_budget import (
+    AtomicPartitionStore,
+    BudgetPartition,
+    BudgetPartitionAuthenticator,
+    BudgetPartitionConflictError,
+    BudgetPartitionIssuer,
+    BudgetPartitionUnavailableError,
+    InMemoryAtomicPartitionStore,
+    InProcessHMACTestBudgetAuthenticator,
+    PartitionAllocation,
+    PartitionBudgetLedger,
+    PartitionedCoordinatorStateStore,
+    PartitionReservation,
+)
+from nexus_sdk.payments.scitt import (
+    Ed25519SCITTSigner,
+    Ed25519SCITTVerifier,
+    SCITTError,
+    SCITTSignatureVerifier,
+    SCITTSigner,
+    SCITTSignedStatement,
+    SCITTSignedStatementIssuer,
+    SCITTStatementVerifier,
+    SCITTVerificationResult,
+)
+from nexus_sdk.payments.scitt_receipts import (
+    RFC9162TransparencyService,
+    SCITTReceiptVerificationResult,
+    SCITTReceiptVerifier,
+    TransparencyRegistrationClient,
 )
 from nexus_sdk.payments.human_intent import (
     HumanApprovalEvidence,
@@ -245,7 +278,7 @@ __all__ = [
     "__profile_version__",
     # objects
     "AssuranceLevel", "AuthorityConstraints", "AuthorityGrant", "CanonicalTransaction",
-    "ConsequenceClass", "Money", "PaymentDecision", "PaymentRail", "PaymentReasonCode",
+    "ConsequenceClass", "EvaluationState", "Money", "PaymentDecision", "PaymentRail", "PaymentReasonCode",
     "PrincipalBinding", "RuntimeMeasurement", "SettlementFinality", "TransactionIntent",
     "canonical_hash",
     # authority
@@ -287,8 +320,22 @@ __all__ = [
     "PolicyEvaluationAuthenticator",
     "PolicyInputProvider", "PolicyParityProfile", "PolicyParityReport",
     # Independent runtime attestation verification
-    "IndependentRuntimeVerifier", "RuntimeReceiptIssuer",
+    "FinalityFreshnessPolicy", "IndependentRuntimeVerifier", "RuntimeReceiptIssuer",
     "RuntimeVerificationDecision", "RuntimeVerifierProfile",
+    # Shared or pre-partitioned authority budgets
+    "AtomicPartitionStore", "BudgetPartition", "BudgetPartitionAuthenticator",
+    "BudgetPartitionConflictError", "BudgetPartitionIssuer",
+    "BudgetPartitionUnavailableError", "InMemoryAtomicPartitionStore",
+    "InProcessHMACTestBudgetAuthenticator", "PartitionAllocation",
+    "PartitionBudgetLedger", "PartitionedCoordinatorStateStore",
+    "PartitionReservation",
+    # RFC 9943 payment-evidence transparency statements
+    "Ed25519SCITTSigner", "Ed25519SCITTVerifier", "SCITTError",
+    "SCITTSignatureVerifier", "SCITTSigner",
+    "SCITTSignedStatement", "SCITTSignedStatementIssuer",
+    "SCITTStatementVerifier", "SCITTVerificationResult",
+    "RFC9162TransparencyService", "SCITTReceiptVerificationResult",
+    "SCITTReceiptVerifier", "TransparencyRegistrationClient",
     # Trusted human intent and exact approval
     "HumanApprovalEvidence", "HumanApprovalEvidenceVerifier",
     "HumanIntentAuthorityProfile", "InMemoryTestApprovalChallengeStore",

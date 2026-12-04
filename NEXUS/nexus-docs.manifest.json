@@ -14,6 +14,7 @@
     {"audience": "agent", "purpose": "instructions", "path": "AGENTS.md"},
     {"audience": "agent", "purpose": "retrieval-index", "path": "llms.txt"},
     {"audience": "developer", "purpose": "sdk", "path": "sdk/python/README.md"},
+    {"audience": "maintainer", "purpose": "sdk-release-workflow", "path": "CONTRIBUTING.md"},
     {"audience": "security-reviewer", "purpose": "threat-model", "path": "payments/THREAT-MODEL.md"},
     {"audience": "operator", "purpose": "deployment-readiness", "path": "payments/DEPLOYMENT-READINESS.md"}
   ],
@@ -26,5 +27,12 @@
     "agency_check_receipt_evidence": "payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md",
     "schemas": "schemas/",
     "policy": "opa/"
+  },
+  "standards": {
+    "status": "draft-contribution",
+    "entry_point": "standards/README.md",
+    "execution_authority_draft": "standards/ietf/draft-sullivan-wimse-execution-authority-00.xml",
+    "crosswalk": "standards/execution-authority-crosswalk.json",
+    "submission_plan": "standards/SUBMISSION-PLAN.md"
   }
 }

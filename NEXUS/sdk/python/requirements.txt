@@ -1,11 +1,11 @@
 # NEXUS Python SDK test/runtime requirements
 # Core test mode: unit tests run with these dependencies.
 pytest>=7.0
+cryptography>=42.0  # RFC 9943 Ed25519 Signed Statement tests
 
 # Production add-ons (install what you need for your deployment phase):
 
 # P0 Identity + P1 Transport:
-# cryptography>=42.0     # ML-DSA-65 / Ed25519 signing (stub replaced in production)
 # pyspiffe>=0.3          # SPIFFE SVID handling
 
 # P4 Memory Vaccine (production embeddings):

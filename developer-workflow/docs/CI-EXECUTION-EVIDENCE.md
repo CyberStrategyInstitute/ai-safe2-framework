@@ -176,6 +176,25 @@ The receipt is an artifact for a deterministic-check evidence envelope:
 - failure class and phase remain observations, not authorization or risk
   acceptance.
 
-This helper is not a general-purpose CI evidence bridge. Repositories still
-need bounded automation that collects their native results and maps the receipt
-to the appropriate capability.
+The package maps a validated receipt with
+`scripts/map_ci_receipt_to_evidence.py`. The mapper:
+
+- requires the receipt subject and revision to match the decision record;
+- accepts only capabilities required by that decision;
+- refuses to satisfy semantic review, security diff, human specialist review,
+  or rollback evidence with generic CI execution results;
+- preserves runner facts, test counts, failure attribution, limitations, the
+  receipt digest, and run URL;
+- binds the envelope to the decision policy digest; and
+- requires timestamps before a successful receipt can become `produced`
+  evidence.
+
+The reusable
+`repository-template/.github/workflows/ai-safe2-product-evidence.yml` performs
+the receipt, mapping, attachment, and reevaluation steps against an exact-head
+checkout. The adopting repository still owns native result collection, the
+source observation, and the adapter capability list. The job maps only the
+intersection of that list and the selected route's requirements. The strict
+mapper rejects any capability outside the decision. The reusable job cannot infer
+that one passing test satisfies a review, security, rollback, or specialist
+requirement.

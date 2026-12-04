@@ -52,20 +52,20 @@ jobs:
         run: cat "$EVIDENCE_DIR/change-review.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Enforce lightweight changed-artifact validation
-        if: steps.route.outputs.route == 'content' && steps.route.outputs.validation_passed != 'true'
+        if: steps.route.outputs.route != 'solution' && steps.route.outputs.validation_passed != 'true'
         run: |
           cat "${{ runner.temp }}/review-evidence/change-review.md"
           exit 1
 
       - name: Set up Python
         if: steps.route.outputs.route == 'solution'
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Install released AI SAFE2 CLI
         if: steps.route.outputs.route == 'solution'
-        run: python -m pip install "ai-safe2==1.0.1"
+        run: python -m pip install ".[all]"
 
       - name: Capture comparable AI SAFE2 environment evidence
         if: steps.route.outputs.route == 'solution'

@@ -439,6 +439,20 @@ test_service_paused_is_not_a_card if {
 	"ACR_SERVICE_PAUSED" in advisory(with_evidence(base, {"nor_outcome": "deny", "nor_deny_reason": "frozen"})).findings
 }
 
+test_service_pause_requires_current_bound_verified_agency_check_evidence if {
+	pause := {"nor_outcome": "deny", "nor_deny_reason": "kill_switch"}
+	rejections := [
+		{"signature_verified": false},
+		{"binding_verified": false},
+		{"issued_at": "2020-01-01T00:00:00Z"},
+		{"tool_name": "get_receipt"},
+	]
+	every rejection in rejections {
+		a := advisory(with_evidence(base, object.union(pause, rejection)))
+		not "ACR_SERVICE_PAUSED" in a.findings
+	}
+}
+
 test_receipt_for_another_tool_did_not_check if {
 	advisory(with_evidence(base, {"tool_name": "get_receipt"})).status == "check_not_run"
 }

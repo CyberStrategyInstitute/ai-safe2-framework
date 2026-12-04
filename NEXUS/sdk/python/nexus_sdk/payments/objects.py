@@ -17,7 +17,7 @@ The seven canonical identifiers:
     transaction_intent_id   what this specific movement of value is for
     revocation_epoch        monotonic counter; stale epoch == no authority
 
-Reference: NEXUS v0.6.0, CP.5.APAY/0.4, AI SAFE2 v3.1 CP.4 / CP.5 / CP.9 / CP.10
+Reference: NEXUS v0.6.0, CP.5.APAY/0.4, AI SAFE2 v3.5 CP.4 / CP.5 / CP.9 / CP.10
 """
 
 from __future__ import annotations
@@ -132,6 +132,19 @@ class PaymentDecision(str, Enum):
     DENY = "deny"
     ESCALATE = "escalate"      # requires HEAR / named human authority
     RECONCILE = "reconcile"    # ambiguous state: governed reconciliation, never blind retry
+
+
+class EvaluationState(str, Enum):
+    """Whether deterministic execution authority was established.
+
+    Human name: Execution Authority State.
+    Technical name: ``EvaluationState``.
+    """
+
+    ESTABLISHED = "established"
+    NOT_ESTABLISHED = "not_established"
+    DENIED = "denied"
+    INDETERMINATE = "indeterminate"
 
 
 class PaymentReasonCode(str, Enum):

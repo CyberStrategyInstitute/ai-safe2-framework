@@ -9,6 +9,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 SCHEMAS = {
+    "deployment-readiness-v1": "deployment-readiness-v1.schema.json",
     "onboarding-plan-v1": "onboarding-plan-v1.schema.json",
     "onboarding-result-v1": "onboarding-result-v1.schema.json",
     "adapter-descriptor-v1": "adapter-descriptor-v1.schema.json",
@@ -70,6 +71,21 @@ SCHEMAS = {
     "development-receipt-source-v1": "development-receipt-source-v1.schema.json",
     "development-receipt-v1": "development-receipt-v1.schema.json",
     "review-policy-v1": "review-policy-v1.schema.json",
+    # Hosted schema contract with a local CLI description update; the test pins and compares
+    # that single allowed metadata-field delta.
+    "aisafe2-project-manifest-1": "aisafe2-project-manifest-1.schema.json",
+    "manifest-collection-notes-v1": "manifest-collection-notes-v1.schema.json",
+    "mcp-integrity-lock-v1": "mcp-integrity-lock-v1.schema.json",
+    "skill-inventory-v1": "skill-inventory-v1.schema.json",
+    "skill-admission-source-v1": "skill-admission-source-v1.schema.json",
+    "skill-admission-receipt-v1": "skill-admission-receipt-v1.schema.json",
+    "skill-trust-store-v1": "skill-trust-store-v1.schema.json",
+    "skill-revocations-v1": "skill-revocations-v1.schema.json",
+    "skill-runtime-request-v1": "skill-runtime-request-v1.schema.json",
+    "skill-admission-verification-v1": "skill-admission-verification-v1.schema.json",
+    "manifest-collection-status-v1": "manifest-collection-status-v1.schema.json",
+    "external-manifest-receipt-v1": "external-manifest-receipt-v1.schema.json",
+    "partial-manifest-publication-receipt-v1": "partial-manifest-publication-receipt-v1.schema.json",
 }
 
 

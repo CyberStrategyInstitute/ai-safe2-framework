@@ -179,9 +179,9 @@ def _rego(opa: str, doc: dict, tmp_path: Path) -> dict:
     (tmp_path / "input.json").write_text(json.dumps(doc))
     (tmp_path / "data.json").write_text(json.dumps({"nexus": DATA}))
     out = subprocess.run(
-        [opa, "eval", "-f", "json", "-d", str(POLICY), "-d", str(tmp_path / "data.json"),
-         "-i", str(tmp_path / "input.json"), "data.nexus.authz.authorize_tool_call"],
-        capture_output=True, text=True, check=True)
+        [opa, "eval", "-f", "json", "-d", str(POLICY), "-d", "data.json",
+         "-i", "input.json", "data.nexus.authz.authorize_tool_call"],
+        cwd=tmp_path, capture_output=True, text=True, check=True)
     return json.loads(out.stdout)["result"][0]["expressions"][0]["value"]
 
 

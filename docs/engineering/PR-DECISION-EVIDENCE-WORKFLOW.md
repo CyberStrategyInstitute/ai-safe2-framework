@@ -33,11 +33,51 @@ not mistake a text-only framework change for executable code.
 | --- | --- | --- | --- |
 | Solution | Executable code, tests, automation, configuration, enforcement policy, or a shipped contract changes | Full deterministic evidence, PR-Agent availability, and optional Greptile status | Full candidate; still requires human authority |
 | Framework | Normative pillar, control, architecture, or development-method meaning changes without solution code | Cross-reference and framework-impact report plus human consistency decision | Partial until impact is confirmed |
+| Static web | Presentation-only changes to an explicitly allowed HTML page | Changed-artifact checks, local routes and anchors, plus review of the rendered preview | Partial, scoped to the changed page |
 | Content | Images, links, research notes, release prose, or simple editorial changes | Changed-artifact and ordinary deterministic validation only | Partial; no code or framework-conformance claim |
 
-`review:solution`, `review:framework`, and `review:content` labels may explicitly
-select a route for ambiguous prose. A label can escalate review, but it cannot
-downgrade a detected solution change. Conflicting route labels fail closed.
+Use `review:solution`, `review:framework`, `review:static-web`, or
+`review:content` to identify ambiguous changes. Labels can only increase the
+review scope. Conflicting route labels fail closed.
+
+### CI rollout
+
+The AI SAFE2 repository applies the route at job level so each required workflow
+still starts on every PR. The **AI SAFE2 / Routed CI verdict** lists the detected
+route and checks the expected result for each job. Review Evidence identifies
+changed files, local Markdown links, and possible framework references. PR-Agent
+and the strategic Greptile status check use the same change classification.
+
+- **Shadow by default.** The existing suites and clean-wheel matrix still run.
+  Compare the verdict and artifacts on a docs/image PR, a framework PR, an
+  allowed static-page PR, and a solution PR before changing enforcement.
+- **Scoped CI.** First verify both **AI SAFE2 / Routed CI verdict** and
+  **AI SAFE2 / Clean wheel verdict** on hosted runs and have the repository
+  owner require them from GitHub Actions. Compare the ruleset with
+  `.github/required-checks.json`. Replace the required per-leg SAFE2 CLI,
+  NEXUS, and clean-wheel matrix checks with their corresponding verdicts in a
+  coordinated ruleset and policy update. Whole-matrix skips can omit the
+  per-leg checks that the current ruleset expects. Keep the security, policy,
+  and documentation requirements.
+  [Isolated GitHub canary #471](https://github.com/CyberStrategyInstitute/ai-safe2-framework/pull/471)
+  confirmed that all 13 per-leg check names were absent when the three
+  matrices were skipped. The live ruleset was outside that experiment.
+- **Activation.** After verifying the ruleset transition, set
+  `AI_SAFE2_ROUTED_CI=true`. Editorial, framework and eligible static-web PRs
+  then skip the application suites and clean-wheel matrix. Solution PRs and
+  qualifying pushes run the full suite. Unset the variable and rerun affected
+  PRs if the first scoped runs do not match policy.
+- **Static-page boundary.** The initial allowlist is `dashboard/index.html`.
+  Copy and basic presentation may qualify when protected markup stays the same.
+  New pages, scripts, CSS, embeds, changed active attributes, and hosting or
+  security configuration use the solution route. Review the changed page in a
+  preview at desktop and mobile sizes before merge. Local route checks cover
+  links and anchors. Preview and hosting checks cover rendered behavior and
+  the actual response headers.
+- **Exceptions.** First rerun a fixed check on the candidate revision. If an
+  authorized admin accepts a temporary exception under repository policy,
+  record the exact revision, check, reason, substitute evidence, owner, and
+  expiration in the human decision record. Keep failed evidence visible.
 
 Kev currently exposes TypeSafe-compatible typed questions and a local
 `/v1/systemone` endpoint. Its own server documentation also makes clear that
@@ -58,6 +98,7 @@ flowchart TD
     A --> R{Deterministic change route}
     R -->|Solution| B[Exact base and head revisions]
     R -->|Framework| RI[Framework impact and dependency report]
+    R -->|Static web| RW[Local page checks and rendered preview]
     R -->|Content| RC[Lightweight changed-artifact verification]
     B --> C[Deterministic path-risk policy]
     B --> D[AI SAFE2 0.9 environment baseline and current inventory]
@@ -176,7 +217,7 @@ configuration, CI, dependency verification, and release inputs.
 
 ### 3. Capture comparable evidence
 
-Published AI SAFE2 CLI 1.0.1 runs `safe2 doctor` against the base checkout and again
+AI SAFE2 CLI 1.1.1 runs `safe2 doctor` against the base checkout and again
 against the head checkout with the base as its comparison. Both inventories,
 the drift result, the CLI version, the decision JSON, the Markdown card, and
 hashes are retained.

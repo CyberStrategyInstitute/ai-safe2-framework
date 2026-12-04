@@ -23,8 +23,9 @@ import click
 from safe2 import __version__
 from safe2.commands.acceptance import acceptance
 from safe2.commands.adapter import adapter
+from safe2.commands.admission import admission
 from safe2.commands.aism import aism
-from safe2.commands.assess import assess_project
+from safe2.commands.assess import assess_command
 from safe2.commands.challenge import challenge
 from safe2.commands.configuration import config, init_project
 from safe2.commands.decision import decision
@@ -33,6 +34,7 @@ from safe2.commands.doctor import doctor
 from safe2.commands.evidence import evidence
 from safe2.commands.example import example
 from safe2.commands.feedback import feedback
+from safe2.commands.framework import framework
 from safe2.commands.gate import gate
 from safe2.commands.mcp import mcp
 from safe2.commands.report import report
@@ -46,18 +48,21 @@ from safe2.commands.start import start
 @click.group()
 @click.version_option(__version__, prog_name="safe2")
 def cli():
-    """AI SAFE2 v3.1 - agent-facing governance and evidence CLI.
+    """AI SAFE2 v3.5 - agent-facing governance and evidence CLI.
 
     \b
-    safe2 scan project .            161-control static audit, findings only
+    safe2 scan project .            173-control static audit, findings only
     safe2 init .                    secure-default project configuration
     safe2 start .                   preview a guided local first assessment
     safe2 assess .                  bounded project assessment bundle
+    safe2 assess . --manifest --scan-content --inspect-config   plus hosted-assessment manifest
     safe2 config show              effective configuration and source
     safe2 scan skill ./my-skill     skill package static scan, findings only
     safe2 scan mcp ./my-server      MCP server source scan, findings only
     safe2 gate project . --tier Tier2       exit 0/1 for CI
     safe2 gate skill ./my-skill --strict    exit 0/1/2 for CI
+    safe2 admission inventory ./my-skill -o inventory.json
+    safe2 admission verify receipt.json ./my-skill --trust-store trust.json --revocations revoked.json
     safe2 gate mcp https://host/mcp         exit 0/1 for CI
     safe2 score project .                    score + verdict only
     safe2 score mcp https://host/mcp         remote MCP server score
@@ -84,15 +89,18 @@ def cli():
     safe2 aism score assessment.json         human Decision Card
     safe2 example verify aism-decision-card  executable reference validation
     safe2 mcp wrap-stdio -- python -m server runtime injection scanning
+    safe2 mcp pin-executable . --server NAME --command PATH --accept-current
     safe2 serve                              launch the enforcement gateway
     """
 
 
+cli.add_command(framework)
+cli.add_command(admission)
 cli.add_command(scan)
 cli.add_command(adapter)
 cli.add_command(acceptance)
 cli.add_command(aism)
-cli.add_command(assess_project)
+cli.add_command(assess_command)
 cli.add_command(challenge)
 cli.add_command(config)
 cli.add_command(init_project)

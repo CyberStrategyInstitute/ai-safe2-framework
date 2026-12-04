@@ -28,12 +28,14 @@ __all__ = [
 
 DEFAULT_DEPLOYMENT_CONTROLS = frozenset({
     "execution_plane_ready",
+    "shared_budget_authority_ready",
     "policy_parity_live",
     "key_guardian_isolated",
     "runtime_verifier_independent",
     "state_backup_restore",
     "evidence_chain_restore",
     "evidence_completeness",
+    "scitt_statement_issuer_ready",
     "revocation_kill_drill",
     "ambiguous_recovery_drill",
     "sandbox_enforced_ready",

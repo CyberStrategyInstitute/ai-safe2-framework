@@ -1,12 +1,24 @@
 # AI SAFE² CLI
-### Agent-facing assessment, evidence, decision support, and enforcement for AI SAFE² v3.1
 
-[![CLI](https://img.shields.io/badge/CLI-1.1.0-F6921E?style=flat-square)](../README.md)
-[![Framework](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.1-820F1A?style=flat-square)](../README.md)
+<!-- ENTRY-ROUTES:START -->
+**On this page:** [Adopt](#use-safe2-cli-with-v35) · [Start](#start-with-the-outcome) · [Limits](#what-it-does-not-do) · [Install](#install) · [Evidence](#evidence-and-trust-rules) · [Next](#continue-from-your-result)
+<!-- ENTRY-ROUTES:END -->
 
-The CLI badge identifies source version **1.1.0**, not a PyPI publication.
-Published CLI: **1.0.1**, verified 2026-10-16. Guided start requires the source
-candidate until 1.1.0 is published. See [component versions](../docs/COMPONENT-VERSIONS.md).
+<!-- REPOSITORY-ROUTES:START -->
+[![Framework context: v3.5](https://img.shields.io/badge/Framework_Context-v3.5-F6921E?style=flat-square)](../README.md)
+[Framework home](../README.md) | [Topic map](../docs/README.md) | [Mapping validation](../docs/ROSETTA-STONE-V35.md) | [Component status](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../llms.txt)
+<!-- REPOSITORY-ROUTES:END -->
+
+[![Area: CLI](https://img.shields.io/badge/Area-CLI-005696?style=flat-square)](README.md)
+### Agent-facing assessment, evidence, decision support, and enforcement for AI SAFE² v3.5
+
+[![CLI](https://img.shields.io/badge/CLI-1.1.1-F6921E?style=flat-square)](../README.md)
+[![Framework](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-820F1A?style=flat-square)](../README.md)
+
+The CLI badge identifies source version **1.1.1**, not a completed PyPI publication.
+Release target **1.1.1** repairs the public package boundary for skill admission.
+PyPI 1.1.0 does not contain `safe2.admission` or the `admission` extra. See
+[component versions](../docs/COMPONENT-VERSIONS.md).
 
 [Start](#start-with-the-outcome) | [Give this to your agent](#give-this-to-your-agent) | [Install](#install) | [Choose a workflow](#choose-a-workflow) | [Harness compatibility](#harness-compatibility) | [Command reference](#command-map) | [Limits](#what-it-does-not-do)
 
@@ -23,6 +35,20 @@ It produces bounded JSON evidence for machines and readable Decision Cards for
 people. It does not silently connect to an agent account, approve deployment,
 or turn a self-assessment into a compliance claim.
 
+<!-- V35-ADOPTION:START -->
+![Build with criteria and evidence](../assets/delivery-evidence-v35.svg)
+
+Plans, reviews and receipts support decisions. They do not authorize deployment.
+
+## Use SAFE2 CLI with v3.5
+
+**Source status: implemented-bounded.** Source CLI exposes current catalogs, exact lookup, mapping audit and declared-evidence readiness checks.
+
+**Next:** Integrating deployments must authenticate observers, decide applicability and attach independent boundary evidence. Preserve existing score semantics.
+
+[Review the adoption requirements](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../docs/CONTROLS-V3.5.md) | [Research rationale](../research/README.md) | [Source and published versions](../docs/COMPONENT-VERSIONS.md)
+<!-- V35-ADOPTION:END -->
+
 ## Start with the outcome
 
 | If you need to... | Start here | What you receive |
@@ -31,6 +57,7 @@ or turn a self-assessment into a compliance claim.
 | Understand a workstation or repository that runs several agents | `safe2 doctor . --assess --card-format markdown --card-output environment-card.md` | Harness inventory, coverage gaps, findings, and a human-readable Decision Card |
 | Assess a project before adoption or release | `safe2 assess . --scan-content --inspect-config` | A sealed assessment bundle with canonical JSON and a Decision Card |
 | Screen a downloaded or newly created agent skill | `safe2 gate skill PATH --strict` | An approve or reject decision with findings; the skill is never executed |
+| Bind reviewed skill bytes to a signed admission envelope | `safe2 admission inventory`, then `safe2 admission issue` and `verify` | Exact file inventory, reviewer and policy binding, signer trust, expiry, revocation, and optional runtime-capability checks |
 | Check whether an agent's completion claim has receipts | `safe2 evidence claims ...` | Evidence-consistent, contradicted, unverifiable, or limited claim results |
 | Determine which model, harness, tools, memory, and policy were assessed | `safe2 evidence system ...` | A versioned system identity graph rather than only a model name |
 | Diagnose where an agent-system failure likely occurred | `safe2 evidence diagnose ...` | Evidence-backed investigation priorities, conflicts, assumptions, and next actions |
@@ -49,9 +76,9 @@ Paste this into Codex, Claude Code, Hermes, OpenClaw, Antigravity, or another
 agent that can run local commands and read files:
 
 ```text
-Install AI SAFE² CLI in an isolated Python environment. For guided start, use
-the reviewed 1.1.0 source checkout; the published 1.0.1 package does not include
-that command. Do not use elevated
+Install AI SAFE² CLI in an isolated Python environment. Use version 1.1.1 or a
+reviewed source checkout that contains the guided-start and skill-admission
+commands. Public version 1.1.0 does not contain the admission package. Do not use elevated
 privileges, do not expose secrets, do not enable a daemon, and do not connect to
 remote systems unless I explicitly authorize a named target. Run `safe2
 self-check --strict`, then run `safe2 start .` and show me its read-only plan.
@@ -73,8 +100,8 @@ That workflow deliberately separates machine evidence from human authority.
 |---|---|---|
 | First useful local assessment | Preview, approve, then execute `safe2 start` | [Guided start](docs/GUIDED-START.md) |
 | First installation or upgrade | Self-check and offline acceptance | [Installation](docs/INSTALLATION-CHECK.md) · [Acceptance](docs/STRANGER-ACCEPTANCE.md) |
-| New repository or unfamiliar agent environment | Initialize, discover, then assess | [Operator workflow](docs/CLI-1.0-WORKFLOW.md) · [Unified assessment](docs/UNIFIED-ASSESSMENT.md) |
-| New skill, plugin, or copied agent instruction | Quarantine, native gate, optional SkillSpector evidence, human decision | [Skill-screening demo](docs/SKILL-SCREENING-DEMO.md) · [Lessons learned](docs/SKILL-SCREENING-SECOND-PASS.md) |
+| New repository or unfamiliar agent environment | Initialize, discover, then assess | [Operator workflow](docs/CLI-1.0-WORKFLOW.md) · [Unified assessment](docs/UNIFIED-ASSESSMENT.md) · [Hosted manifest (`--manifest`)](docs/ASSESS-MANIFEST.md) |
+| New skill, plugin, or copied agent instruction | Quarantine, native gate, optional SkillSpector evidence, exact-byte admission, human decision | [Skill admission](docs/SKILL-ADMISSION.md) · [Skill-screening demo](docs/SKILL-SCREENING-DEMO.md) · [Lessons learned](docs/SKILL-SCREENING-SECOND-PASS.md) |
 | Agent says work is complete | Capture or import receipts, then audit explicit claims | [Task receipts](docs/TASK-RECEIPTS.md) · [Claim audit](docs/CLAIM-AUDIT.md) |
 | Several harnesses contributed to one task | Normalize attributed exports and evaluate operational truth | [Operational truth](docs/OPERATIONAL-TRUTH.md) · [Adapter SDK](docs/ADAPTER-SDK.md) |
 | Release or deployment decision | Bind system identity, scope, changes, evidence, and residual risks | [Release readiness](docs/RELEASE-READINESS.md) · [Change attribution](../docs/CHANGE-ATTRIBUTION.md) |
@@ -95,7 +122,7 @@ CI workers, and custom runtimes.
 | Native evidence translation | Supported where an explicit adapter exists | Codex JSONL and OpenTelemetry JSON exports |
 | Provider-neutral evidence | Supported | Versioned adapter, harness, system-identity, receipt, usage, scanner, and challenge contracts |
 | Automatic account/session access | Not supported | The CLI does not log into or scrape an agent service |
-| Universal pre-install or pre-action interception | Not supported in 1.0 | Requires a harness-specific hook or an external admission layer |
+| Universal pre-install or pre-action interception | Portable admission verification is supported in source 1.1.1; universal interception is not | Each harness still requires a pre-install, pre-load, update, or invocation hook, or an external enforcement layer |
 
 Do not confuse “works when invoked by this harness” with “native integration.”
 Named products change quickly; adapters must preserve provider version, scope,
@@ -114,6 +141,9 @@ AI SAFE² decision.
   successful task completion, verified billing, or absence of vulnerabilities.
 - It does not authorize remediation, installation, release, deployment,
   exceptions, or risk acceptance.
+- It does not force every agent harness to call the skill admission verifier.
+  A receipt controls a protected action only when a hook or external enforcement
+  point denies non-`ALLOW` verification results.
 
 ## Reference library
 
@@ -152,14 +182,14 @@ Static, MCP, skill, and gateway scores retain their native meanings.
 | [`examples/aism-decision-card/`](../examples/aism-decision-card/) | Runnable reference assessment and human acceptance example |
 
 This is a repository and packaging boundary, not a new framework pillar. AI
-SAFE² remains 161 core controls with CP.1 through CP.10. UAS is a separate
+SAFE² remains 161 core controls with CP.1 through CP.15. UAS is a separate
 27-requirement regulatory profile extension.
 
 ## Install
 
-For the latest published package, use `pip install "ai-safe2[all]==1.0.1"`.
+For this release, use `pip install "ai-safe2[all]==1.1.1"` after PyPI publication succeeds.
 Use `safe2 init` and `safe2 assess` with that package. The instructions below
-install source version 1.1.0 and enable its guided-start command.
+install source version 1.1.1 and enable its guided-start and admission commands.
 
 From a repository clone:
 
@@ -222,10 +252,13 @@ pytest tests/ scanner/tests/
 | `safe2 config validate FILE` | Validate bounded `safe2.config.v1` TOML | Rejects unknown keys, unsafe paths, symlinks, and malformed values |
 | `safe2 assess PATH [--scan-content] [--inspect-config]` | Produce one sealed environment and project assessment bundle | Missing or unrequested evidence remains explicit; no deployment authorization or conformance claim |
 | `safe2 adapter validate/conformance ...` | Validate attributed external evidence adapters and specimens | Contract evidence only; never executes or endorses a provider |
-| `safe2 scan project PATH` | Informational 161-control project scan | Reports findings; does not gate |
+| `safe2 scan project PATH` | Informational 173-control project scan | Reports findings; does not gate |
 | `safe2 score project PATH` | Compact project score | Reports score only |
 | `safe2 gate project PATH` | CI/CD project decision | Enforces tier or `--fail-under` threshold |
 | `safe2 gate skill PATH --strict` | Skill trust decision | Approve, reject, or hold for review |
+| `safe2 admission inventory PATH --output FILE` | Inventory every candidate file without loading or executing the skill | Refuses links, special files, hard links, collisions, missing `SKILL.md`, and incomplete bounded coverage |
+| `safe2 admission issue SOURCE PATH ...` | Sign a reviewer-approved exact package and maximum capability envelope | Requires the current CLI scanner version, matching reviewed digest, current review window, strict gate approval, and Ed25519 key |
+| `safe2 admission verify RECEIPT PATH ...` | Verify signer trust, current revocations, exact bytes, current strict gate, and optional runtime request | Returns `ALLOW` only for the named evidence and conditions; does not itself perform or authorize the protected action |
 | `safe2 scan mcp PATH` | Static MCP source analysis | Informational |
 | `safe2 score mcp URL` | Remote MCP assessment | Reports evidence-backed score |
 | `safe2 report ...` | JSON, SARIF, Markdown, or HTML artifacts | Preserves native engine semantics |
@@ -259,6 +292,7 @@ pytest tests/ scanner/tests/
 | `safe2 feedback usage INPUT...` | Correlate per-task usage declarations and detect duplicate ownership | Estimates remain separate; no billing verification |
 | `safe2 example verify NAME` | Verify declared example outcomes | Fails on expectation drift |
 | `safe2 mcp wrap ...` | Consumer-side MCP inspection and policy proxy | Applies runtime policy and audit behavior |
+| `safe2 mcp pin-executable . --server NAME --command PATH --accept-current` | Create or refresh a project-local integrity pin for a configured stdio MCP executable | Trusts the current bytes only after an explicit owner decision; it does not prove the executable is safe |
 | `safe2 doctor PATH` | Metadata-only harness, shell, host, and WSL discovery | Inventory evidence only; does not claim assessment or conformance |
 | `safe2 decision evaluate REQUEST --output FILE [--ledger FILE]` | Apply the deterministic decision firewall and optionally collect shadow System One evidence | Advisory review routing only; all merge, release, deploy, exception, and policy authority remains false |
 | `safe2 decision replay CORPUS --output FILE` | Replay labeled routing cases after policy, rubric, threshold, or provider changes | Deterministic regression evidence; does not claim model calibration unless a provider evaluation is separately supplied |
@@ -661,4 +695,8 @@ by the CLI.
 
 ---
 
-*AI SAFE² v3.1 · Cyber Strategy Institute*
+*AI SAFE² v3.5 · Cyber Strategy Institute*
+
+## v3.5 framework contracts
+
+Use `safe2 framework query --control CP.12`, `safe2 framework query --source NIST_AI_RMF`, `safe2 framework audit`, and `safe2 framework readiness evidence.json`. The [current contracts](../docs/CONTROLS-V3.5.md) define 173 controls and their child clauses. The commands expose recorded scope and evidence limits.

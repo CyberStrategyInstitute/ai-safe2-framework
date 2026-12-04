@@ -53,7 +53,7 @@ Two structural observations drive every control in the profile:
 
 ### Established theft techniques, retargeted
 
-DPRK-linked operations have repeatedly demonstrated that custody infrastructure, third-party software, developers and signing workflows are viable paths to large-scale cryptocurrency theft. Reported 2025 losses attributed to North Korean actors exceeded $2 billion. Those techniques map onto agent-payment systems directly:
+DPRK-linked operations have repeatedly demonstrated that custody infrastructure, third-party software, developers and signing workflows are viable paths to large-scale cryptocurrency theft. Chainalysis reported that North Korean actors stole at least $2.02 billion in cryptocurrency in 2025. See [North Korea Drives Record $2 Billion Crypto Theft Year](https://www.chainalysis.com/blog/crypto-hacking-stolen-funds-2026/), 18 December 2025. Those techniques map onto agent-payment systems directly:
 
 | Established technique | Agent-payment equivalent |
 | --------------------- | ------------------------ |
@@ -90,6 +90,7 @@ Likelihood and impact are assessed for an enterprise running ACT-3 agents with r
 | R12 | **Consent decay.** Repeated approvals lead principals to accept progressively broader scope | High | High | APAY-02 rendering order, APAY-03 ambiguity surfacing | **High. Partially mitigated at best.** This is a human-factors failure. Making breadth legible is not the same as preventing habituation |
 | R13 | **Key residency failure.** Payment keys reachable from the agent process | Medium | Critical | APAY-06, NullCredentialBroker default | **Low** if a real signer is bound; **Critical** if someone replaces the refusing default with a permissive stub. This is the single most damaging change available in the codebase |
 | R14 | **Cross-currency ceiling evasion.** Spend routed through a currency the ceiling does not cover | Medium | High | Money refuses cross-currency comparison; unmatched currency denies | **Medium.** Requires operators to declare converted ceilings per currency; the profile makes the gap explicit rather than silently converting at an attacker-influenced rate |
+| R15 | **Transparency overclaim or disclosure.** A signed record is presented as proof that its contents are true, or sensitive payment evidence is sent to a transparency service | Medium | High | ETA-19 issuer/verifier separation, bounded payload profile, selective disclosure, explicit receipt state | **Medium.** RFC 9943 proves issuer provenance and a verified RFC 9942 receipt proves registration. Neither proves accuracy. Operators still control which payload is disclosed and which issuers and services they trust |
 
 ---
 
@@ -120,9 +121,16 @@ Restated together, because a threat model that only lists wins is marketing.
 3. **Consent decay is a human-factors problem.** Legibility helps; habituation is not engineered away.
 4. **Out-of-path spend is invisible.** The gateway contains what flows through it. Any rail the agent can reach directly is outside every ceiling in this profile.
 5. **Hardware attestation availability governs R2.** Where it is unavailable, runtime binding degrades to a declared measurement, which the firewall refuses rather than accepts - meaning the honest outcome is reduced functionality, not reduced assurance.
-6. **No rail binding is implemented.** Every claim in this document about AP2, x402, TAP, Agent Pay or KYA-OS behavior is about what the binding *must* verify, not about tested integration.
+6. **No production rail binding is implemented.** SafePay Exact (`X402V2ExactEVMUSDCBinding`) performs narrow x402 structural checks in shadow mode without live facilitator or chain verification. Every other claim in this document about AP2, x402, TAP, Agent Pay or KYA-OS behavior describes what the binding *must* verify, not a tested production integration.
 7. **The Rego policy is not validated against a live OPA server in this repository's CI.** Its input contract is test-enforced against the Python builder; its evaluation semantics are not.
+8. **SCITT production registration remains deployment work.** NEXUS includes an
+   in-memory RFC 9162 reference log and independently verifies RFC 9942
+   inclusion receipts. Production inclusion claims still require a durable,
+   independently operated transparency service, protected signing keys,
+   authenticated registration, monitoring, consistency verification, and
+   retained trust material. Signing and registration do not establish that a
+   statement is accurate.
 
 ---
 
-*CP.5.APAY/0.4 draft · NEXUS v0.6.0 · AI SAFE² v3.1*
+*CP.5.APAY/0.4 draft · NEXUS v0.6.0 · AI SAFE² v3.5*
