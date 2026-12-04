@@ -56,6 +56,7 @@ def test_protected_bridge_uses_enrollment_and_standard_a2a_message(channel, enve
 
     assert response["message"]["messageId"] == "reply"
     (request,) = dispatched
+    assert "collect_evidence" not in request
     assert request["profile"] == PQ_PROFILE
     assert request["endpoint"] == "https://remote.example:8443/message:send"
     assert request["peer_uri"] == "spiffe://remote.example/agent/remote"
@@ -71,6 +72,61 @@ def test_protected_bridge_uses_enrollment_and_standard_a2a_message(channel, enve
             "nexusParentMessageId": "msg-parent",
         },
     }
+
+
+@pytest.mark.parametrize("mode", ["valid", "missing", "wrong_direction", "unsupported_cipher", "extra"])
+def test_protected_observation_is_validated_and_exported(channel, envelope, monkeypatch, mode):
+    protected, dispatched = channel
+    observation = {
+        "direction": "outbound",
+        "protocol": "TLS 1.3",
+        "key_exchange_group": "X25519MLKEM768",
+        "cipher_suite": "TLS_AES_256_GCM_SHA384",
+        "alpn": "http/1.1",
+        "handshake": "full",
+        "peer_leaf_public_key": "ML-DSA-65",
+    }
+    if mode == "wrong_direction":
+        observation["direction"] = "inbound"
+    elif mode == "unsupported_cipher":
+        observation["cipher_suite"] = []
+    elif mode == "extra":
+        observation["private_key"] = "must never be collected"
+
+    async def exchange(request):
+        dispatched.append(request)
+        body = {"message": {"messageId": "reply"}, "transport_evidence": observation}
+        result = {"status": "ok", "profile": PQ_PROFILE, "body": body}
+        if mode != "missing":
+            result["transport_evidence"] = observation
+        return result
+
+    monkeypatch.setattr(protected, "_exchange", exchange)
+    task = protected.send_task_with_evidence(envelope, "remote")
+    if mode != "valid":
+        with pytest.raises(ProtectedChannelError) as error:
+            asyncio.run(task)
+        assert error.value.code == "transport_protocol_error"
+        assert len(dispatched) == 1
+        return
+
+    exchange_result = asyncio.run(task)
+    (request,) = dispatched
+    assert request["collect_evidence"] is True
+    assert "transport_evidence" not in request["body"]
+    assert exchange_result.response["message"]["messageId"] == "reply"
+    document = exchange_result.transport_evidence.to_cyclonedx()
+    assert document["bomFormat"] == "CycloneDX" and document["specVersion"] == "1.6"
+    protocol = document["components"][-1]["cryptoProperties"]["protocolProperties"]
+    expected_refs = {"crypto:X25519MLKEM768", "crypto:ML-DSA-65"}
+    assert set(protocol["cryptoRefArray"]) == expected_refs
+    (cipher,) = protocol["cipherSuites"]
+    assert cipher["name"] == observation["cipher_suite"]
+    assert set(cipher["algorithms"]) | expected_refs == {
+        component["bom-ref"] for component in document["components"][:-1]
+    }
+    for detail in ("remote.example", "did:nexus", "msg-1", "Inspect the sample.", "reply"):
+        assert detail not in str(document)
 
 
 @pytest.mark.parametrize(

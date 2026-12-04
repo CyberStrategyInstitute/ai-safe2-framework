@@ -82,6 +82,8 @@ pub(super) struct Request {
     profile: String,
     #[serde(default)]
     operation: Operation,
+    #[serde(default)]
+    collect_evidence: bool,
     peer_name: String,
     body: serde_json::Value,
 }
@@ -361,6 +363,7 @@ pub(super) fn prepare(
     let exchange = Exchange {
         profile: request.profile,
         operation: request.operation,
+        collect_evidence: request.collect_evidence,
         endpoint: route.endpoint,
         peer_uri: route.peer_uri,
         leaf_sha384,

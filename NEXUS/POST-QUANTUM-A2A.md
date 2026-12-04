@@ -128,6 +128,22 @@ The sender uses A2A's request-side `ROLE_USER`, including when the sender is an 
 
 The loopback wire suite runs from the SDK to the compiled transport and a separate OpenSSL server. Set `NEXUS_PQ_TEST_TRANSPORT` to the compiled binary and `NEXUS_PQ_TEST_OPENSSL` to the OpenSSL executable used to generate synthetic credentials. Run `python -m pytest NEXUS/sdk/python/tests/test_pq_channel_loopback.py` with Python 3.15 and OpenSSL with ML-DSA and hybrid TLS support. The receiver checks the actual HTTP request, the hybrid group, and the verified client certificate. The TLS 1.2, classical-only, wrong workload URI, and missing client authentication cases must deliver zero request bytes to the application.
 
+## Capture transport evidence
+
+**Protected Transport Evidence** (`ProtectedTransportEvidence`) records one endpoint's observation of a verified TLS session. It reports the TLS version, negotiated key exchange group and cipher suite, ALPN, full handshake, and the peer leaf certificate's public-key algorithm. The leaf algorithm field identifies the certificate key. The inventory has no field for the TLS CertificateVerify signature scheme or exact trust-chain path.
+
+```python
+exchange = await channel.send_task_with_evidence(envelope, "supplier")
+response = exchange.response
+cbom = exchange.transport_evidence.to_cyclonedx()
+```
+
+For fan-out and fan-in, call `channel.send_tasks(deliveries, collect_evidence=True)`. Each successful result has its own `transport_evidence`. At a nested handoff, collect the observation for each new outbound exchange using the receiving agent's own enrollment. For an inbound observation, set `handler.include_transport_evidence` to `true` in the [receiver configuration](#host-a-protected-receiver-from-source). Read `ReceivedProtectedMessage.transport_evidence` in the handler and use the same export method. The receiver supplies the observation through its local handler interface. A2A messages never supply it. Collection defaults to off.
+
+The export is an unsigned CycloneDX 1.6 cryptographic bill of materials (CBOM). NEXUS leaves persistence and sharing to the operator. The export contains algorithm names and connection properties and omits agent identifiers, endpoint addresses, task content, certificates, and keys. Store the CBOM alongside the deployment inventory and record its association with the route, provider build and observation time in your own access-controlled records. AgBOM integration and signed evidence remain separate work. [CycloneDX 1.6 JSON Reference](https://cyclonedx.org/docs/1.6/json/)
+
+Use a native transport build that supports evidence with the matching SDK. If evidence is missing or malformed after a request starts, the SDK reports `transport_protocol_error`. The receiver may already have admitted the request. Use the original message ID for [delivery recovery](#recover-an-uncertain-delivery). Inspect the A2A response for task status and the execution gateway for authority or settlement evidence.
+
 ## Host a protected receiver from source
 
 The **Post-Quantum Receiver** serves A2A 1.0 `POST /message:send` over the same profile as the client. Start with loopback for evaluation. Provide absolute paths suited to the host and keep enrollment, issuer bundles, receiver state, and the handler executable under operator control.
@@ -328,11 +344,15 @@ An authenticated agent can request an unauthorized payment or send instructions 
 | Downgrade and interoperability | Exercise the strict path with independent peers, downgraded or unavailable peers, and unsupported versions. Keep a protected route bound to a versioned profile. Report an actionable refusal before dispatch if an endpoint lacks that profile. |
 | Crypto agility and vendor dependency | Pin supported implementations and record their versions. Qualify each new profile and provider separately. Operators select tested profile versions through trusted configuration. Rollback holds protected work. Track changes and advisories for the TLS provider, issuer, keys and third-party dependencies. |
 | Size, network behavior and side channels | Measure certificate and handshake bytes, latency, CPU, memory and failure rates at representative concurrency and across the middleboxes in scope. Bound payloads and timeouts. Inventory traffic metadata exposure, review key custody and provider side-channel evidence, and keep payloads, keys and private prompts out of logs. |
-| Inventory and data lifetime | Record path, owners, endpoints, termination points, crypto algorithms, provider versions, key custody, data sensitivity, required confidentiality lifetime and evidence. Extend AgBOM with CycloneDX CBOM references where applicable. Include adjacent MCP/tool paths, KMS, model-weight storage and training pipelines in the deployment inventory with their own evidence status. Prioritize sensitive material that must remain confidential long after capture. |
+| Inventory and data lifetime | Use the [local transport CBOM](#capture-transport-evidence) for observed exchanges. Record path, owners, endpoints, termination points, provider versions, key custody, data sensitivity and required confidentiality lifetime in the deployment inventory. Maintain AgBOM references to the relevant CBOMs. Include adjacent MCP/tool paths, KMS, model-weight storage and training pipelines with their own evidence status. Prioritize sensitive material that must remain confidential long after capture. |
 | Signature and identity lifecycle | Keep workload authentication, software provenance and retained signatures independently verifiable. Qualify a PQ or hybrid signature profile for approvals and receipts against the retention period and interoperability requirements. Require every component signature when the selected profile uses two, and test signer rotation, expiry and old-credential revocation separately. |
 | Setup for people and agents | Use named enrolled routes and one documented setup path. Publish stable failure codes, profile and peer evidence, examples, and the checks operators can run before enabling a route. Exercise misconfiguration, partial fan-out and version mismatches without sending payloads to unapproved endpoints. |
 
 Use measured results to set limits and call out unknown coverage. [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) · [CycloneDX CBOM](https://cyclonedx.org/capabilities/cbom/)
+
+Use AI SAFE² Pillar 2 to assign inventory ownership and track provenance. Apply CP.11 to credential rotation and revocation, CP.12 to consequential actions at the destination, and CP.13 to verify deployment claims with evidence from an independent observer. The local CBOM can be one input to that review. [Pillar 2](../02-audit-inventory/README.md) · [AI SAFE² control contracts](../docs/CONTROLS-V3.5.md#cp11-trust-lifecycle-governance)
+
+Inventory tool connections and key management dependencies as their own paths. Validate the authorization chain on MCP routes under MCP-19. Record separately how each path protects traffic and how key stores, model weights, and training data are protected at rest. Use `NOT ASSESSED` when a path has no deployment evidence. [MCP-19 Authorization Chain Integrity](../00-cross-pillar/cp5_mcp_v35.md#mcp-19-authorization-chain-integrity)
 
 ## Measure the protected transport
 

@@ -162,7 +162,7 @@ def tls_fixture(wire_pki):
 
 
 @pytest.mark.parametrize(
-    "case", ["hybrid", "classical_only", "tls_1_2", "wrong_uri", "no_client_auth"]
+    "case", ["hybrid", "hybrid_aes128", "classical_only", "tls_1_2", "wrong_uri", "no_client_auth"]
 )
 def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case):
     transport, root, local, remote, *_ = tls_fixture
@@ -171,6 +171,8 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case):
         ssl.TLSVersion.TLSv1_2 if case == "tls_1_2" else ssl.TLSVersion.TLSv1_3
     )
     context.set_groups("X25519" if case in {"classical_only", "tls_1_2"} else "X25519MLKEM768")
+    if case == "hybrid_aes128":
+        context.set_ciphersuites("TLS_AES_128_GCM_SHA256")
     context.set_client_sigalgs("mldsa65")
     context.set_server_sigalgs("mldsa65")
     context.set_alpn_protocols(["http/1.1"])
@@ -204,7 +206,10 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case):
                     + f"Content-Length: {len(response)}\r\n\r\n".encode("ascii")
                     + response
                 )
-                return line, headers, json.loads(payload), tls.group(), tls.getpeercert(True)
+                return (
+                    line, headers, json.loads(payload), tls.group(), tls.cipher()[0],
+                    tls.getpeercert(True),
+                )
 
     envelope = {
         "sender": {"agent_did": "did:nexus:sender"},
@@ -231,16 +236,22 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case):
             },
             timeout=8,
         )
-        task = NEXUSAIBridge().send_protected_task(envelope, "receiver", channel)
-        if case != "hybrid":
+        task = channel.send_task_with_evidence(envelope, "receiver")
+        if not case.startswith("hybrid"):
             with pytest.raises(ProtectedChannelError) as error:
                 asyncio.run(task)
             assert error.value.code == "handshake_rejected"
             assert sink.result(timeout=6) is None and not attempted
             return
-        response = asyncio.run(task)
-        line, headers, payload, group, client = sink.result(timeout=6)
-        assert response["message"]["messageId"] == "wire-reply"
+        result = asyncio.run(task)
+        line, headers, payload, group, cipher, client = sink.result(timeout=6)
+        assert result.response["message"]["messageId"] == "wire-reply"
+        evidence = result.transport_evidence
+        assert evidence.direction == "outbound"
+        assert evidence.cipher_suite == cipher
+        assert evidence.key_exchange_group.casefold() == group.casefold()
+        if case == "hybrid_aes128":
+            assert cipher == "TLS_AES_128_GCM_SHA256"
         assert line.strip() == b"POST /message:send HTTP/1.1"
         assert headers[b"a2a-version"] == b"1.0"
         assert payload["message"]["role"] == "ROLE_USER"
@@ -304,7 +315,10 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
         "    sink = Path(sys.argv[1])\n"
         "    sink.mkdir(exist_ok=True)\n"
         "    with (sink / uuid4().hex).open('x', encoding='utf-8') as call:\n"
-        "        json.dump([envelope.sender_did, envelope.workload_uri, envelope.message_id], call)\n"
+        "        evidence = envelope.transport_evidence\n"
+        "        observed = ([evidence.direction, evidence.key_exchange_group,\n"
+        "                     evidence.cipher_suite] if evidence else None)\n"
+        "        json.dump([envelope.sender_did, envelope.workload_uri, envelope.message_id, observed], call)\n"
         "    return {'message': {'messageId': envelope.message_id + '-reply'}}\n"
         "run_protected_handler(handle)\n",
         encoding="utf-8",
@@ -330,7 +344,11 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
                 "private_key": str(receiver[1]),
                 "enrollment_file": str(enrollment),
                 "state_db": str(tmp_path / "receiver.sqlite3"),
-                "handler": {"executable": sys.executable, "args": [str(handler), str(sink)]},
+                "handler": {
+                    "executable": sys.executable,
+                    "args": [str(handler), str(sink)],
+                    "include_transport_evidence": case == "independent_peer",
+                },
             }
         ),
         encoding="utf-8",
@@ -388,8 +406,8 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
                     "partner-reply",
                 ]
                 assert sorted(json.loads(call.read_bytes()) for call in sink.iterdir()) == [
-                    ["did:nexus:partner", _PARTNER_URI, "partner"],
-                    ["did:nexus:sender", _CLIENT_URI, "local"],
+                    ["did:nexus:partner", _PARTNER_URI, "partner", None],
+                    ["did:nexus:sender", _CLIENT_URI, "local", None],
                 ]
                 return
 
@@ -417,6 +435,7 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
                             "nexusRecipientDID": "did:nexus:partner"
                             if case == "wrong_recipient"
                             else "did:nexus:receiver",
+                            "transport_evidence": {"cipher_suite": "decoy-from-the-peer"},
                         },
                     }
                 }
@@ -432,23 +451,28 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
                             + body
                         )
                         with connection.makefile("rb") as response:
-                            return response.read()
+                            return response.read(), connection.group(), connection.cipher()[0]
 
             if case == "independent_peer":
-                status_and_headers, reply = request().split(b"\r\n\r\n", 1)
+                response, group, cipher = request()
+                status_and_headers, reply = response.split(b"\r\n\r\n", 1)
                 assert status_and_headers.startswith(b"HTTP/1.1 200 ")
                 assert json.loads(reply)["message"]["messageId"] == "independent-reply"
                 assert [json.loads(call.read_bytes()) for call in sink.iterdir()] == [
-                    ["did:nexus:sender", _CLIENT_URI, "independent"]
+                    [
+                        "did:nexus:sender", _CLIENT_URI, "independent",
+                        ["inbound", "X25519MLKEM768", cipher],
+                    ]
                 ]
+                assert group.casefold() == "x25519mlkem768"
                 return
             if case in {"wrong_sender", "wrong_recipient"}:
-                status_and_headers, reply = request().split(b"\r\n\r\n", 1)
+                status_and_headers, reply = request()[0].split(b"\r\n\r\n", 1)
                 assert status_and_headers.startswith(b"HTTP/1.1 403 ")
                 assert json.loads(reply)["code"] == "enrollment_mismatch"
             else:
                 try:
-                    reply = request()
+                    reply = request()[0]
                 except (ssl.SSLError, ConnectionError):
                     reply = b""
                 assert not reply
@@ -905,7 +929,8 @@ def handle(envelope):
             "task_id": record["task"],
             "parent_message_id": envelope.message_id,
             "content": {"goal": "child-only"},
-        }}))
+        }}, collect_evidence=True))
+        assert batch["child"].transport_evidence.direction == "outbound"
         result["child"] = batch["child"].status
     if goal == "delay-reply":
         time.sleep(8)
@@ -917,7 +942,6 @@ run_protected_handler(handle)
     )
     sink = tmp_path / "topology-sink"
     sink.mkdir()
-    bridge = NEXUSAIBridge()
 
     def publish(receiver, revision, senders):
         write_enrollment(
@@ -985,7 +1009,7 @@ run_protected_handler(handle)
             routes,
             timeout=timeout,
         )
-        return await bridge.send_protected_tasks(deliveries, channel)
+        return await channel.send_tasks(deliveries, collect_evidence=True)
 
     async def fan_in():
         return await asyncio.gather(
@@ -1016,13 +1040,17 @@ run_protected_handler(handle)
         assert result["beta"].response["message"]["parts"] == [
             {"data": {"agent": "did:nexus:beta", "child": "reply_received"}}
         ]
+        for peer in ("alpha-worker", "beta"):
+            assert result[peer].transport_evidence.key_exchange_group == "X25519MLKEM768"
         assert (result["unknown"].status, result["unknown"].code) == (
             "not_sent",
             "peer_not_enrolled",
         )
+        assert result["unknown"].transport_evidence is None
 
         for output in asyncio.run(fan_in()):
             assert output["alpha"].status == "reply_received"
+            assert output["alpha"].transport_evidence.direction == "outbound"
         replay = asyncio.run(batch("beta", {"alpha": ("fanin-b", "replayed-payload")}))
         assert (replay["alpha"].status, replay["alpha"].code) == (
             "outcome_unknown",
@@ -1044,6 +1072,7 @@ run_protected_handler(handle)
             "outcome_unknown",
             "transport_timeout",
         )
+        assert partial["alpha-worker"].transport_evidence is None
 
         publish("beta", 2, ["alpha-worker"])
         eligible = asyncio.run(batch("alpha-worker", {"beta": ("new-member", "new-member-only")}))
@@ -1519,8 +1548,9 @@ def test_protected_admission_recovery_and_race(tls_fixture, tmp_path):
             asyncio.run(client.send_task(blocked, "first"))
         assert denial.value.code == "message_fenced"
         replacement = {**blocked, "message_id": "replacement"}
-        replacement_reply = asyncio.run(client.send_task(replacement, "first"))
-        assert replacement_reply["message"]["messageId"] == "reply"
+        exchange = asyncio.run(client.send_task_with_evidence(replacement, "first"))
+        assert exchange.response["message"]["messageId"] == "reply"
+        assert exchange.transport_evidence.key_exchange_group == "X25519MLKEM768"
         check_as_wrong_sender(first)
 
         other_message = envelope("blocked", partner_did)

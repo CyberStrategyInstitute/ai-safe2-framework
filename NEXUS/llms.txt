@@ -10,6 +10,7 @@
 - [Overview](README.md): Architecture, install, scope, and assurance boundaries
 - [Python SDK](sdk/python/README.md): Package installation and minimal example
 - [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md): Experimental sender and receiver, named enrollment, and acceptance criteria
+- [Protected Transport Evidence](POST-QUANTUM-A2A.md#capture-transport-evidence): Per-exchange TLS observations and unsigned CycloneDX 1.6 export
 - [Protected Multi-Agent Delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents): Explicit per-peer payloads, bounded batches, nested handoffs, and correlated outcomes
 - [Live Sender Enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment): Operator-owned outbound routes, leases, and local revocation evidence
 - [Protected Delivery Recovery](POST-QUANTUM-A2A.md#recover-an-uncertain-delivery): Check receiver admission and close an unadmitted message ID before a replacement attempt

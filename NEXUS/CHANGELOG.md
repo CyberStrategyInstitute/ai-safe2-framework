@@ -21,6 +21,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   connections and retained admission records per authenticated sender DID.
 - [Workload Certificate Rotation](POST-QUANTUM-A2A.md#rotate-an-enrolled-workload-certificate)
   supports receiver- and sender-enforced leaf certificate approval and retirement.
+- [Protected Transport Evidence](POST-QUANTUM-A2A.md#capture-transport-evidence)
+  records local TLS observations per exchange and exports an unsigned CycloneDX 1.6 CBOM.
 
 ## [0.6.0]
 

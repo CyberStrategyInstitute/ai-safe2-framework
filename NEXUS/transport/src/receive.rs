@@ -69,6 +69,8 @@ struct Handler {
     executable: PathBuf,
     #[serde(default)]
     args: Vec<String>,
+    #[serde(default)]
+    include_transport_evidence: bool,
 }
 
 struct Receiver {
@@ -105,6 +107,8 @@ struct Admission<'a> {
     recipient_did: &'a str,
     message_id: &'a str,
     enrollment_revision: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    transport_evidence: Option<tls::Observation>,
     body: &'a Value,
 }
 
@@ -206,6 +210,16 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
                 let Ok(peer) = receiver.enrollments.authenticated_peer(stream.get_ref().1) else {
                     return;
                 };
+                let Ok(evidence) = receiver
+                    .handler
+                    .include_transport_evidence
+                    .then(|| {
+                        tls::Observation::from_verified(stream.get_ref().1, tls::Direction::Inbound)
+                    })
+                    .transpose()
+                else {
+                    return;
+                };
                 let _sender_slot = receiver.sender_connections.try_acquire(&peer.agent_did);
                 let congested = _sender_slot.is_none();
                 let service = service_fn(|request| async {
@@ -215,7 +229,7 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
                             "sender_concurrency_exhausted",
                         )
                     } else {
-                        receiver.receive(&peer, request).await
+                        receiver.receive(&peer, evidence, request).await
                     };
                     Ok::<_, Infallible>(reply)
                 });
@@ -276,9 +290,10 @@ impl Receiver {
     async fn receive(
         &self,
         peer: &AuthenticatedPeer,
+        evidence: Option<tls::Observation>,
         request: Request<Incoming>,
     ) -> Response<Full<Bytes>> {
-        match self.handle(peer, request).await {
+        match self.handle(peer, evidence, request).await {
             Ok((operation, reply)) => response(StatusCode::OK, operation.media_type(), reply),
             Err((status, code)) => problem_response(status, code),
         }
@@ -287,6 +302,7 @@ impl Receiver {
     async fn handle(
         &self,
         peer: &AuthenticatedPeer,
+        evidence: Option<tls::Observation>,
         request: Request<Incoming>,
     ) -> Result<(Operation, Bytes), (StatusCode, &'static str)> {
         if request.uri().authority().is_some()
@@ -320,7 +336,7 @@ impl Receiver {
             Operation::SendMessage => {
                 let body = serde_json::from_slice(&bytes)
                     .map_err(|_| (StatusCode::BAD_REQUEST, "invalid_message"))?;
-                self.admit(peer, body).await?
+                self.admit(peer, evidence, body).await?
             }
             Operation::CheckAdmission | Operation::FenceAdmission => {
                 let query = serde_json::from_slice(&bytes)
@@ -334,6 +350,7 @@ impl Receiver {
     async fn admit(
         &self,
         peer: &AuthenticatedPeer,
+        evidence: Option<tls::Observation>,
         body: Value,
     ) -> Result<Bytes, (StatusCode, &'static str)> {
         let message = &body["message"];
@@ -375,6 +392,7 @@ impl Receiver {
             recipient_did: &self.local_did,
             message_id,
             enrollment_revision: revision.number,
+            transport_evidence: evidence,
             body: &body,
         };
         match timeout(HANDLER_TIMEOUT, self.handler.dispatch(admission)).await {

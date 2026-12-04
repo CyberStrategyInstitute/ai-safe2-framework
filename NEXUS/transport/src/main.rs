@@ -36,6 +36,8 @@ struct Exchange {
     profile: String,
     #[serde(default)]
     operation: Operation,
+    #[serde(default)]
+    collect_evidence: bool,
     endpoint: String,
     peer_uri: String,
     #[serde(default)]
@@ -110,8 +112,21 @@ impl Operation {
 #[derive(Serialize)]
 #[serde(tag = "status", rename_all = "snake_case")]
 enum Reply {
-    Ok { profile: &'static str, body: Value },
-    Rejected { code: &'static str },
+    Ok {
+        profile: &'static str,
+        #[serde(flatten)]
+        result: ExchangeResult,
+    },
+    Rejected {
+        code: &'static str,
+    },
+}
+
+#[derive(Serialize)]
+struct ExchangeResult {
+    body: Value,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    transport_evidence: Option<tls::Observation>,
 }
 
 #[tokio::main(flavor = "current_thread")]
@@ -140,7 +155,7 @@ async fn send_from_stdin() -> io::Result<()> {
     write_reply(result)
 }
 
-async fn static_exchange(request: Exchange) -> Result<Value, &'static str> {
+async fn static_exchange(request: Exchange) -> Result<ExchangeResult, &'static str> {
     let bundle = request
         .trust_bundle
         .as_deref()
@@ -165,11 +180,11 @@ async fn send_enrolled(config: &std::path::Path) -> io::Result<()> {
     }
 }
 
-fn write_reply(result: Result<Value, &'static str>) -> io::Result<()> {
+fn write_reply(result: Result<ExchangeResult, &'static str>) -> io::Result<()> {
     let reply = match result {
-        Ok(body) => Reply::Ok {
+        Ok(result) => Reply::Ok {
             profile: PROFILE,
-            body,
+            result,
         },
         Err(code) => Reply::Rejected { code },
     };
@@ -193,7 +208,7 @@ async fn timed_exchange(
     request: Exchange,
     roots: RootCertStore,
     gate: Option<Arc<sender::Gate>>,
-) -> Result<Value, &'static str> {
+) -> Result<ExchangeResult, &'static str> {
     tokio::time::timeout(Duration::from_secs(120), exchange(request, roots, gate))
         .await
         .unwrap_or(Err("transport_timeout"))
@@ -203,8 +218,11 @@ async fn exchange(
     request: Exchange,
     roots: RootCertStore,
     gate: Option<Arc<sender::Gate>>,
-) -> Result<Value, &'static str> {
-    if request.profile != PROFILE || !request.body.is_object() {
+) -> Result<ExchangeResult, &'static str> {
+    if request.profile != PROFILE
+        || !request.body.is_object()
+        || (request.collect_evidence && request.operation != Operation::SendMessage)
+    {
         return Err("invalid_configuration");
     }
     let body = serde_json::to_vec(&request.body).map_err(|_| "invalid_message")?;
@@ -238,6 +256,10 @@ async fn exchange(
     if !client_auth.selected() {
         return Err("handshake_rejected");
     }
+    let transport_evidence = request
+        .collect_evidence
+        .then(|| tls::Observation::from_verified(stream.get_ref().1, tls::Direction::Outbound))
+        .transpose()?;
     if let Some(gate) = &gate {
         gate.while_current(|| ())?;
     }
@@ -280,7 +302,10 @@ async fn exchange(
     if !body.is_object() {
         return Err("response_rejected");
     }
-    Ok(body)
+    Ok(ExchangeResult {
+        body,
+        transport_evidence,
+    })
 }
 
 fn outbound_uri(endpoint: &str) -> Result<Uri, &'static str> {

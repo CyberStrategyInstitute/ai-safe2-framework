@@ -9,9 +9,10 @@ use rustls::crypto::{
 use rustls::pki_types::{CertificateDer, PrivateKeyDer, ServerName, UnixTime, pem::PemObject};
 use rustls::sign::CertifiedKey;
 use rustls::{
-    CertificateError, ClientConfig, CommonState, DigitallySignedStruct, Error, HandshakeKind,
-    NamedGroup, ProtocolVersion, RootCertStore, ServerConfig, SignatureScheme,
+    CertificateError, CipherSuite, ClientConfig, CommonState, DigitallySignedStruct, Error,
+    HandshakeKind, NamedGroup, ProtocolVersion, RootCertStore, ServerConfig, SignatureScheme,
 };
+use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::{
     Arc,
@@ -26,6 +27,48 @@ use super::state::ReceiverState;
 
 const MLDSA65: &str = "2.16.840.1.101.3.4.3.18";
 const HTTP1: &[u8] = b"http/1.1";
+
+#[derive(Clone, Copy, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum Direction {
+    Inbound,
+    Outbound,
+}
+
+#[derive(Clone, Copy, Serialize)]
+pub(super) struct Observation {
+    direction: Direction,
+    protocol: &'static str,
+    key_exchange_group: &'static str,
+    cipher_suite: &'static str,
+    alpn: &'static str,
+    handshake: &'static str,
+    peer_leaf_public_key: &'static str,
+}
+
+impl Observation {
+    // Call only after the session and its enrolled peer have passed verification.
+    pub(super) fn from_verified(
+        state: &CommonState,
+        direction: Direction,
+    ) -> Result<Self, &'static str> {
+        let cipher_suite = match state.negotiated_cipher_suite().map(|suite| suite.suite()) {
+            Some(CipherSuite::TLS13_AES_256_GCM_SHA384) => "TLS_AES_256_GCM_SHA384",
+            Some(CipherSuite::TLS13_AES_128_GCM_SHA256) => "TLS_AES_128_GCM_SHA256",
+            Some(CipherSuite::TLS13_CHACHA20_POLY1305_SHA256) => "TLS_CHACHA20_POLY1305_SHA256",
+            _ => return Err("handshake_rejected"),
+        };
+        Ok(Self {
+            direction,
+            protocol: "TLS 1.3",
+            key_exchange_group: "X25519MLKEM768",
+            cipher_suite,
+            alpn: "http/1.1",
+            handshake: "full",
+            peer_leaf_public_key: "ML-DSA-65",
+        })
+    }
+}
 
 #[derive(Debug)]
 struct EnrolledServer {

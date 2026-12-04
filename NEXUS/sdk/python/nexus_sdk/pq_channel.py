@@ -18,6 +18,12 @@ _MAX_HANDLER_REPLY_BYTES = 1024 * 1024
 _MAX_BATCH_RECIPIENTS = 32
 _MAX_BATCH_CONCURRENCY = 16
 
+_TLS_CIPHER_ALGORITHMS = {
+    "TLS_AES_128_GCM_SHA256": ("AES-128-GCM", "SHA-256"),
+    "TLS_AES_256_GCM_SHA384": ("AES-256-GCM", "SHA-384"),
+    "TLS_CHACHA20_POLY1305_SHA256": ("ChaCha20-Poly1305", "SHA-256"),
+}
+
 _ERRORS = {
     "peer_not_enrolled": "Enroll the peer before sending a protected task.",
     "sender_mismatch": "The message sender does not match the local enrollment.",
@@ -80,6 +86,108 @@ class ProtectedChannelError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class ProtectedTransportEvidence:
+    """Local observation of the TLS session for one protected exchange."""
+
+    direction: Literal["inbound", "outbound"]
+    protocol: str
+    key_exchange_group: str
+    cipher_suite: str
+    alpn: str
+    handshake: str
+    peer_leaf_public_key: str
+
+    def to_cyclonedx(self) -> dict:
+        """Export the observed cryptography as an unsigned CycloneDX 1.6 CBOM."""
+        aead, digest = _TLS_CIPHER_ALGORITHMS[self.cipher_suite]
+        algorithms = (
+            (self.key_exchange_group, "key-agree"),
+            (self.peer_leaf_public_key, "signature"),
+            (aead, "ae"),
+            (digest, "hash"),
+        )
+        components = [
+            {
+                "type": "cryptographic-asset",
+                "name": name,
+                "bom-ref": f"crypto:{name}",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {"primitive": primitive},
+                },
+            }
+            for name, primitive in algorithms
+        ]
+        components.append(
+            {
+                "type": "cryptographic-asset",
+                "name": self.protocol,
+                "bom-ref": "crypto:tls13",
+                "cryptoProperties": {
+                    "assetType": "protocol",
+                    "protocolProperties": {
+                        "type": "tls",
+                        "version": "1.3",
+                        "cipherSuites": [
+                            {
+                                "name": self.cipher_suite,
+                                "algorithms": [f"crypto:{aead}", f"crypto:{digest}"],
+                            }
+                        ],
+                        "cryptoRefArray": [
+                            f"crypto:{self.key_exchange_group}",
+                            f"crypto:{self.peer_leaf_public_key}",
+                        ],
+                    },
+                },
+            }
+        )
+        return {
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.6",
+            "version": 1,
+            "properties": [
+                {"name": "nexus:transport:record-kind", "value": "unsigned-local-observation"},
+                {"name": "nexus:transport:profile", "value": PQ_PROFILE},
+                {"name": "nexus:transport:direction", "value": self.direction},
+                {"name": "nexus:transport:handshake", "value": self.handshake},
+                {"name": "nexus:transport:alpn", "value": self.alpn},
+            ],
+            "components": components,
+        }
+
+
+def _transport_evidence(
+    data: object, direction: Literal["inbound", "outbound"]
+) -> ProtectedTransportEvidence:
+    profile_facts = {
+        "direction": direction,
+        "protocol": "TLS 1.3",
+        "key_exchange_group": "X25519MLKEM768",
+        "alpn": "http/1.1",
+        "handshake": "full",
+        "peer_leaf_public_key": "ML-DSA-65",
+    }
+    if (
+        not isinstance(data, dict)
+        or data.keys() != profile_facts.keys() | {"cipher_suite"}
+        or any(data[key] != value for key, value in profile_facts.items())
+        or not isinstance(data["cipher_suite"], str)
+        or data["cipher_suite"] not in _TLS_CIPHER_ALGORITHMS
+    ):
+        raise ProtectedChannelError("transport_protocol_error")
+    return ProtectedTransportEvidence(**data)
+
+
+@dataclass(frozen=True)
+class ProtectedExchange:
+    """An A2A response paired with the sender's local transport observation."""
+
+    response: dict = field(repr=False)
+    transport_evidence: ProtectedTransportEvidence
+
+
+@dataclass(frozen=True)
 class ReceivedProtectedMessage:
     """Verified routing identity and the peer's application message."""
 
@@ -89,6 +197,7 @@ class ReceivedProtectedMessage:
     message_id: str
     enrollment_revision: int
     body: dict
+    transport_evidence: ProtectedTransportEvidence | None = None
 
 
 @dataclass(frozen=True)
@@ -100,6 +209,7 @@ class ProtectedDeliveryResult:
     status: Literal["reply_received", "not_sent", "peer_refused", "outcome_unknown"]
     code: str | None = None
     response: dict | None = field(default=None, repr=False)
+    transport_evidence: ProtectedTransportEvidence | None = None
 
 
 @dataclass(frozen=True)
@@ -134,7 +244,16 @@ def run_protected_handler(handler: Callable[[ReceivedProtectedMessage], dict]) -
     if not isinstance(body, dict):
         raise ProtectedChannelError("invalid_message")
 
-    reply = handler(ReceivedProtectedMessage(**identities, enrollment_revision=revision, body=body))
+    evidence = (
+        _transport_evidence(envelope["transport_evidence"], "inbound")
+        if "transport_evidence" in envelope
+        else None
+    )
+    reply = handler(
+        ReceivedProtectedMessage(
+            **identities, enrollment_revision=revision, body=body, transport_evidence=evidence
+        )
+    )
     if not isinstance(reply, dict):
         raise ProtectedChannelError("response_rejected")
     result = json.dumps(reply, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode(
@@ -238,6 +357,17 @@ class PostQuantumAgentChannel:
     async def send_task(self, envelope: dict, peer_name: str) -> dict:
         return await self._send(self._prepare(envelope, peer_name))
 
+    async def send_task_with_evidence(self, envelope: dict, peer_name: str) -> ProtectedExchange:
+        """Send a task and capture what the local transport negotiated."""
+        return await self._send_with_evidence(self._prepare(envelope, peer_name))
+
+    async def _send_with_evidence(self, request: dict) -> ProtectedExchange:
+        request["collect_evidence"] = True
+        result = await self._exchange_result(request)
+        response = self._task_response(result["body"])
+        evidence = _transport_evidence(result.get("transport_evidence"), "outbound")
+        return ProtectedExchange(response, evidence)
+
     async def check_admission(self, envelope: dict, peer_name: str) -> ProtectedAdmission:
         """Check admission using the original sender, recipient, and message ID."""
         return await self._reconcile(envelope, peer_name, "check_admission")
@@ -252,6 +382,7 @@ class PostQuantumAgentChannel:
         *,
         concurrency: int = 4,
         queue_timeout: float = 15.0,
+        collect_evidence: bool = False,
     ) -> dict[str, ProtectedDeliveryResult]:
         """Send one explicit envelope per named peer and report each outcome."""
         if not 1 <= len(deliveries) <= _MAX_BATCH_RECIPIENTS:
@@ -307,8 +438,14 @@ class PostQuantumAgentChannel:
                 if clock() >= deadline:
                     results[name] = replace(result, code="delivery_queue_expired")
                     return
-                response = await self._send(request)
-                results[name] = replace(result, status="reply_received", response=response)
+                if collect_evidence:
+                    exchange = await self._send_with_evidence(request)
+                    response, evidence = exchange.response, exchange.transport_evidence
+                else:
+                    response, evidence = await self._send(request), None
+                results[name] = replace(
+                    result, status="reply_received", response=response, transport_evidence=evidence
+                )
             except ProtectedChannelError as error:
                 if error.code in _NOT_SENT:
                     status = "not_sent"
@@ -400,7 +537,10 @@ class PostQuantumAgentChannel:
         }
 
     async def _send(self, request: dict) -> dict:
-        body = await self._exchange_body(request)
+        return self._task_response(await self._exchange_body(request))
+
+    @staticmethod
+    def _task_response(body: dict) -> dict:
         if ("task" in body) == ("message" in body):
             raise ProtectedChannelError("response_rejected")
         item, key = (body["task"], "id") if "task" in body else (body["message"], "messageId")
@@ -430,6 +570,9 @@ class PostQuantumAgentChannel:
         )
 
     async def _exchange_body(self, request: dict) -> dict:
+        return (await self._exchange_result(request))["body"]
+
+    async def _exchange_result(self, request: dict) -> dict:
         result = await self._exchange(request)
         if result.get("status") == "rejected":
             code = result.get("code")
@@ -442,7 +585,7 @@ class PostQuantumAgentChannel:
             or not isinstance(result.get("body"), dict)
         ):
             raise ProtectedChannelError("transport_protocol_error")
-        return result["body"]
+        return result
 
     async def _exchange(self, request: dict) -> dict:
         encoded = json.dumps(request, ensure_ascii=True, separators=(",", ":")).encode("utf-8")
