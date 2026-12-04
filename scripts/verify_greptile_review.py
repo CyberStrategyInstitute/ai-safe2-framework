@@ -8,16 +8,16 @@ import json
 import os
 import sys
 import time
-import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
-
+from urllib.error import URLError
 
 GREPTILE_LOGINS = {"greptile-apps", "greptile-apps[bot]"}
 DEGRADED_MARKERS = (
     "credit limit",
+    "free review credits",
     "trial limit",
     "upgrade your plan",
     "quota",
@@ -49,8 +49,34 @@ def evaluate(
     reviews: list[dict[str, Any]],
     issue_comments: list[dict[str, Any]],
     review_comments: list[dict[str, Any]],
+    check_runs: list[dict[str, Any]] | None = None,
 ) -> GateResult:
     """Evaluate API payloads without trusting a mere bot appearance as approval."""
+    greptile_checks = [
+        check
+        for check in (check_runs or [])
+        if "greptile" in str(check.get("name") or "").lower()
+    ]
+    check_evidence = "\n".join(
+        "\n".join(
+            str(value or "")
+            for value in (
+                check.get("name"),
+                (check.get("output") or {}).get("title"),
+                (check.get("output") or {}).get("summary"),
+                (check.get("output") or {}).get("text"),
+            )
+        )
+        for check in greptile_checks
+    ).lower()
+    degraded_check = next((marker for marker in DEGRADED_MARKERS if marker in check_evidence), None)
+    if degraded_check:
+        return GateResult(
+            False,
+            f"Greptile did not complete a review of {head_sha[:12]} "
+            f"(provider check reported: {degraded_check!r}).",
+        )
+
     bot_reviews = [
         review
         for review in reviews
@@ -130,10 +156,28 @@ class GitHubClient:
             with urllib.request.urlopen(request, timeout=30) as response:
                 payload = json.load(response)
                 if not isinstance(payload, list):
-                    raise RuntimeError(f"Expected a list from {endpoint}")
+                    raise TypeError(f"Expected a list from {endpoint}")
                 items.extend(payload)
                 url = _next_link(response.headers.get("Link", ""))
         return items
+
+    def get_check_runs(self, head_sha: str) -> list[dict[str, Any]]:
+        url = f"https://api.github.com/repos/{self.repository}/commits/{head_sha}/check-runs"
+        request = urllib.request.Request(
+            url,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {self.token}",
+                "User-Agent": "greptile-current-head-gate",
+                "X-GitHub-Api-Version": "2022-11-28",
+            },
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:
+            payload = json.load(response)
+        runs = payload.get("check_runs") if isinstance(payload, dict) else None
+        if not isinstance(runs, list):
+            raise TypeError("Expected check_runs from the commit checks endpoint")
+        return runs
 
 
 def _next_link(link_header: str) -> str:
@@ -183,8 +227,9 @@ def main() -> int:
                 reviews=client.get_all(f"pulls/{args.pr}/reviews?per_page=100"),
                 issue_comments=client.get_all(f"issues/{args.pr}/comments?per_page=100"),
                 review_comments=client.get_all(f"pulls/{args.pr}/comments?per_page=100"),
+                check_runs=client.get_check_runs(args.head_sha),
             )
-        except (urllib.error.URLError, RuntimeError, json.JSONDecodeError) as exc:
+        except (URLError, TypeError, json.JSONDecodeError) as exc:
             last_result = GateResult(False, f"Could not read Greptile evidence: {exc}")
 
         print(f"[{datetime.now().isoformat(timespec='seconds')}] {last_result.reason}")

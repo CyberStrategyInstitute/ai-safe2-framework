@@ -46,6 +46,27 @@ def test_rejects_quota_message_even_when_review_event_exists():
     assert "did not complete" in result.reason
 
 
+def test_rejects_provider_check_when_free_review_credits_are_exhausted():
+    result = evaluate(
+        head_sha="b" * 40,
+        reviews=[],
+        issue_comments=[],
+        review_comments=[],
+        check_runs=[
+            {
+                "name": "Greptile Security",
+                "conclusion": "neutral",
+                "output": {
+                    "title": "Security paused",
+                    "summary": "Your organization used all free review credits this billing period.",
+                },
+            }
+        ],
+    )
+    assert not result.ok
+    assert "free review credits" in result.reason
+
+
 def test_accepts_substantive_review_of_current_head():
     review = actor() | {
         "id": 7,
