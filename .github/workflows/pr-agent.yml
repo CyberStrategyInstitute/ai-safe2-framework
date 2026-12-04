@@ -175,7 +175,6 @@ jobs:
               const normalized = body.toLowerCase().replace(/\s+/g, ' ');
               return body.length >= 80 &&
                 reviewMarkers.some(marker => normalized.includes(marker)) &&
-                !normalized.includes('not included in this review') &&
                 !failureMarkers.some(marker => normalized.includes(marker));
             });
             core.setOutput('produced', String(produced));
@@ -288,6 +287,10 @@ jobs:
               if (!observedAt || Date.parse(observedAt) < startedAt) continue;
               const body = (record.body || '').trim();
               const normalized = body.toLowerCase().replace(/\s+/g, ' ');
+              const coverageLimited = normalized.includes('not included in this review');
+              const substantiveReview = body.length >= 80 &&
+                (reviewMarkers.some(marker => normalized.includes(marker)) ||
+                  record.kind === 'inline_comment');
               const modelMatch = body.match(/(?:^|\n)- Model:\s+`?([^\s`(]+)`?(?:\s+\(([^)]+)\))?/i);
               const evidence = {
                 kind: record.kind,
@@ -299,13 +302,9 @@ jobs:
                 selected_model: modelMatch?.[1] || null,
                 route_role: modelMatch?.[2] || null,
               };
-              if (normalized.includes('not included in this review')) partial.push(evidence);
-              else if (failureMarkers.some(marker => normalized.includes(marker))) failures.push(evidence);
-              else if (
-                body.length >= 80 &&
-                (reviewMarkers.some(marker => normalized.includes(marker)) ||
-                  record.kind === 'inline_comment')
-              ) substantive.push(evidence);
+              if (coverageLimited) partial.push(evidence);
+              if (failureMarkers.some(marker => normalized.includes(marker))) failures.push(evidence);
+              else if (substantiveReview) substantive.push(evidence);
             }
             const latestSubstantiveAt = Math.max(
               ...substantive.map(item => Date.parse(item.observed_at)),
