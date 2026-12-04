@@ -418,6 +418,14 @@
       "kind": "document"
     },
     {
+      "path": "NEXUS/RELEASE-NOTES-v0.6.1.md",
+      "kind": "document"
+    },
+    {
+      "path": "NEXUS/RELEASE-PLAN-v0.6.1.md",
+      "kind": "document"
+    },
+    {
       "path": "NEXUS/SECURITY.md",
       "kind": "document"
     },

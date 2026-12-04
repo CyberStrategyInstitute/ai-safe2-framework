@@ -1,4 +1,4 @@
-# NEXUS v0.6.0
+# NEXUS v0.6.1
 
 > Deterministic governance for agent-to-agent, agent-to-tool, and agent-to-payment execution. NEXUS is an optional AI SAFE² reference implementation; it is not required for framework conformance and is not production-assured by default.
 
@@ -7,6 +7,7 @@
 - [Documentation map](DOCUMENTATION.md): Audience and task-based navigation
 - [Agent instructions](AGENTS.md): Deterministic interpretation and change rules
 - [Machine manifest](nexus-docs.manifest.json): Versioned canonical document index
+- [NEXUS v0.6.1 release plan](RELEASE-PLAN-v0.6.1.md): Compatibility matrix, release gates, and open work
 - [Overview](README.md): Architecture, install, scope, and assurance boundaries
 - [Python SDK](sdk/python/README.md): Package installation and minimal example
 - [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md): Experimental sender and receiver, named enrollment, and acceptance criteria
@@ -63,4 +64,4 @@ docker/                Gateway reference container
 integrations/          Integration and legacy-reference documentation
 ```
 
-Read `../docs/V35-ECOSYSTEM-ADOPTION.md` and `../docs/data/v35-ecosystem-adoption.json` for framework v3.5 gaps. Preserve component v0.6.0 source identity and pinned schema versions. Use `../llms.txt` for the full repository map.
+Read `../docs/V35-ECOSYSTEM-ADOPTION.md` and `../docs/data/v35-ecosystem-adoption.json` for framework v3.5 gaps. Preserve the v0.6.1 source identity and pinned schema versions. Use `../llms.txt` for the full repository map.

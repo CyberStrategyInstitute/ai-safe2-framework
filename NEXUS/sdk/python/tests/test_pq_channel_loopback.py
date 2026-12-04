@@ -1173,10 +1173,32 @@ def test_native_receiver_durable_state(tls_fixture, tmp_path):
             asyncio.run(send(restarted, sender_did, _CLIENT_URI, sender, "once"))
         assert refusal.value.code == "message_already_admitted"
 
+    standby_db = tmp_path / "standby.sqlite3"
+    with closing(sqlite3.connect(state_db)) as primary, closing(sqlite3.connect(standby_db)) as standby:
+        primary.backup(standby)
+        assert standby.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+    config.write_text(
+        json.dumps({
+            **settings, "state_db": str(standby_db), "replay_capacity": 4, "sender_replay_capacity": 3,
+        }),
+        encoding="utf-8",
+    )
+    enrollment.write_bytes(original)
+    fails_to_start("serve", "enrollment_unavailable")
+    enrollment.write_bytes(current)
+    with running_receiver(transport, config) as standby_address:
+        with pytest.raises(ProtectedChannelError) as refusal:
+            asyncio.run(send(standby_address, sender_did, _CLIENT_URI, sender, "once"))
+        assert refusal.value.code == "message_already_admitted"
+        assert asyncio.run(send(standby_address, sender_did, _CLIENT_URI, sender, "after-handoff")) == {
+            "message": {"messageId": "after-handoff-reply"}
+        }
+
     assert [json.loads(line) for line in sink.read_text().splitlines()] == [
         [sender_did, "once"],
         [partner_did, "once"],
         [sender_did, "fails"],
+        [sender_did, "after-handoff"],
     ]
 
 

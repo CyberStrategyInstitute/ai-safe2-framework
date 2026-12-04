@@ -28,7 +28,7 @@ def check_published_versions(manifest: dict, agent_text: str) -> list[str]:
     if cli and claimed_cli != cli:
         errors.append(f"discovery.cli.version: manifest says {claimed_cli!r}, pyproject.toml is {cli!r}")
     claimed_nexus = manifest.get("implementations", {}).get("nexus", {}).get("version")
-    if nexus and claimed_nexus != nexus:
+    if not nexus or claimed_nexus != nexus:
         errors.append(f"implementations.nexus.version: manifest says {claimed_nexus!r}, NEXUS/pyproject.toml is {nexus!r}")
     if cli:
         line = next((ln for ln in agent_text.splitlines() if ln.startswith("- AI SAFE² CLI:")), "")
@@ -76,7 +76,6 @@ def main() -> int:
             uas_profile.get("adds_cross_pillar_control"),
             False,
         ),
-        "nexus.version": (implementations.get("nexus", {}).get("version"), "0.6.0"),
         "gateway.version": (implementations.get("gateway", {}).get("version"), "3.0"),
         "scanner.rule_count": (implementations.get("scanner", {}).get("rule_count"), 64),
         "scanner.mcp_profile_rule_count": (

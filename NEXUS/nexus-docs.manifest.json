@@ -2,7 +2,7 @@
   "format": "nexus-documentation-manifest",
   "manifest_version": "1.0.0",
   "component": "NEXUS",
-  "component_version": "0.6.0",
+  "component_version": "0.6.1",
   "distribution": "nexus-a2a-sdk",
   "python_import": "nexus_sdk",
   "canonical_root": "NEXUS/",
@@ -16,6 +16,7 @@
     {"audience": "developer", "purpose": "sdk", "path": "sdk/python/README.md"},
     {"audience": "security-reviewer", "purpose": "post-quantum-a2a-design", "path": "POST-QUANTUM-A2A.md"},
     {"audience": "maintainer", "purpose": "sdk-release-workflow", "path": "CONTRIBUTING.md"},
+    {"audience": "maintainer", "purpose": "v0.6.1-release-plan", "path": "RELEASE-PLAN-v0.6.1.md"},
     {"audience": "security-reviewer", "purpose": "threat-model", "path": "payments/THREAT-MODEL.md"},
     {"audience": "operator", "purpose": "deployment-readiness", "path": "payments/DEPLOYMENT-READINESS.md"}
   ],

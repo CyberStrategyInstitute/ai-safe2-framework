@@ -11,6 +11,10 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Experimental [Compatible Agent Route](POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer)
+  sends explicitly selected text through A2A 1.0 HTTPS to a configured endpoint.
+  The route refuses redirects and keeps transport failures distinct from reported outcomes.
+
 - Experimental [Protected Multi-Agent Delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents)
   sends separate requests to enrolled peers and returns a correlated result per route.
 - [Live Sender Enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment) applies

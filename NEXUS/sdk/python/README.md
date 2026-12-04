@@ -15,7 +15,7 @@ The Python SDK for [NEXUS](https://github.com/CyberStrategyInstitute/ai-safe2-fr
 
 ## Install
 
-This source tree contains SDK 0.6.0. Check the [PyPI release history](https://pypi.org/project/nexus-a2a-sdk/#history) for available versions. To evaluate this source revision, use `pip install ./NEXUS` from a reviewed repository checkout. See [component versions](../../../docs/COMPONENT-VERSIONS.md) for the repository’s release status.
+This source tree contains SDK 0.6.1. Check the [PyPI release history](https://pypi.org/project/nexus-a2a-sdk/#history) for available versions. To evaluate this source revision, use `pip install ./NEXUS` from a reviewed repository checkout. See [component versions](../../../docs/COMPONENT-VERSIONS.md) for the repository’s release status.
 
 For the experimental Post-Quantum Agent Channel, see [native build and installed qualification](../../POST-QUANTUM-A2A.md#qualify-an-installed-build) and [SDK runtime compatibility](../../POST-QUANTUM-A2A.md#check-sdk-runtime-compatibility).
 

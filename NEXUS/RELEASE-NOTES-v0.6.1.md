@@ -1,0 +1,78 @@
+# 🟠 NEXUS v0.6.1 | Protected agent routes and traceable delivery
+
+**Post-quantum routes · Explicit HTTPS compatibility · Delivery recovery**
+
+<p>
+  <a href="#why-this-matters">Why It Matters</a> ·
+  <a href="#before-and-after">Before and After</a> ·
+  <a href="#whats-new">What's New</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#understand-the-result">Results</a> ·
+  <a href="#security-boundaries">Security</a> ·
+  <a href="#validation">Validation</a>
+</p>
+
+**Release draft.** The reviewed build, publication status, and final evidence links will be recorded before publication.
+
+<a id="why-this-matters"></a>
+## 💡 Why should I care and use this now?
+
+When an agent hands work to another agent, you need to see where the request went and decide whether it is safe to retry. NEXUS adds named routes for protected agent traffic, an explicitly selected HTTPS route for compatible partners, and outcomes your application can inspect.
+
+<a id="before-and-after"></a>
+## 🔄 Before → After
+
+<table>
+  <thead><tr><th>v0.6.0</th><th>v0.6.1 candidate</th></tr></thead>
+  <tbody>
+    <tr><td>The published SDK relied on deployment-provided A2A transport security.</td><td>The opt-in protected profile verifies the enrolled workload and requires negotiated post-quantum TLS before sending a task.</td></tr>
+    <tr><td>The legacy A2A bridge used discovery and translated NEXUS metadata.</td><td>The compatible route uses an operator-selected HTTPS operation and sends only the selected text and its message ID.</td></tr>
+    <tr><td>Delivery uncertainty depended on the application and its peer.</td><td>The protected route can query durable admission and fence an unadmitted request. The compatible route reports when a reply leaves delivery uncertain.</td></tr>
+  </tbody>
+</table>
+
+<a id="whats-new"></a>
+## 🧰 What's new?
+
+<table>
+  <thead><tr><th>Capability</th><th>Purpose</th><th>Component</th></tr></thead>
+  <tbody>
+    <tr><td>Post-Quantum Agent Channel</td><td>Protected direct messaging, scoped peer authentication, route checks and addressed multi-agent delivery.</td><td><code>nexus-a2a-pq/1</code>, <code>PostQuantumAgentChannel</code></td></tr>
+    <tr><td>Compatible Agent Route</td><td>Send a minimal A2A 1.0 text message over authenticated HTTPS to a known peer.</td><td><code>nexus-a2a-https/1</code>, <code>CompatibleAgentRoute</code></td></tr>
+    <tr><td>Protected Delivery Recovery</td><td>Inspect or fence the original admission after a lost reply and retain transport observations separately.</td><td><code>check_admission</code>, <code>fence_admission</code>, <code>SignedTransportInventory</code></td></tr>
+  </tbody>
+</table>
+
+<a id="quick-start"></a>
+## 🚀 Quick start
+
+From the candidate checkout, install the SDK and the optional HTTPS transport.
+
+```console
+python -m pip install "./NEXUS[a2a]"
+python -c "import nexus_sdk; print(nexus_sdk.__version__)"
+```
+
+For the protected profile, build the native executable from the same reviewed source. Set up the enrolled peer, issuer chain and workload credentials. Run the read-only route check first. For a compatible peer, configure its exact HTTPS `message:send` operation and use a synthetic, low-impact task.
+
+<a id="understand-the-result"></a>
+## 🚦 Understand the result
+
+<table>
+  <thead><tr><th scope="col">Result</th><th scope="col">Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>🟢&nbsp;<strong>Reply received</strong></td><td>The peer returned a task or message. Use its application status to determine what the peer reported.</td></tr>
+    <tr><td>🟠&nbsp;<strong>Refused</strong></td><td>The local route or enrolled receiver declined the exchange. Read the specific reason code.</td></tr>
+    <tr><td>⚪&nbsp;<strong>Outcome unknown</strong></td><td>Reconcile the original message ID with the receiver or executor before retrying.</td></tr>
+  </tbody>
+</table>
+
+<a id="security-boundaries"></a>
+## 🔐 Security boundaries
+
+Protected and compatible routes are chosen explicitly. The protected route refuses a weaker profile. The compatible route verifies the HTTPS endpoint and refuses redirects. For consequential actions, use destination authorization and require observed outcome evidence from the acting system. Transport admission records that a request entered the receiver's admission path.
+
+<a id="validation"></a>
+## 🔎 Validation
+
+Earlier Windows source qualification covered installed-wheel delivery on Python 3.10 through 3.14. A Windows v0.6.1 candidate passed 88 required installed-build tests on Python 3.15, including independent TLS and standby recovery. The compatible route passed local HTTPS and refusal tests and exchanged a task with the official A2A Python SDK v1.2.0. The final note will identify the exact merged artifacts and remaining deployment limits. Separate-host failover, brokered payload privacy, and marketplace integration remain unqualified.

@@ -108,6 +108,8 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/README.md](NEXUS/README.md) | document |
 | [NEXUS/RELEASE-NOTES-v0.5.0.md](NEXUS/RELEASE-NOTES-v0.5.0.md) | document |
 | [NEXUS/RELEASE-NOTES-v0.6.0.md](NEXUS/RELEASE-NOTES-v0.6.0.md) | document |
+| [NEXUS/RELEASE-NOTES-v0.6.1.md](NEXUS/RELEASE-NOTES-v0.6.1.md) | document |
+| [NEXUS/RELEASE-PLAN-v0.6.1.md](NEXUS/RELEASE-PLAN-v0.6.1.md) | document |
 | [NEXUS/SECURITY.md](NEXUS/SECURITY.md) | document |
 | [NEXUS/adapters/mcp/README.md](NEXUS/adapters/mcp/README.md) | document |
 | [NEXUS/governance/GOVERNANCE.md](NEXUS/governance/GOVERNANCE.md) | document |

@@ -36,6 +36,37 @@ async def send(envelope: dict, directory: Path, executable: Path) -> dict:
 
 Pass absolute paths and a CAEL envelope whose sender and recipient DIDs match enrollment. `ProtectedChannelError.code` exposes a stable result. A timeout may follow delivery, so resolve task status before retrying. Keep this path independent of any classical route.
 
+### Connect to a compatible HTTPS peer
+
+**Compatible Agent Route** (`nexus-a2a-https/1`, `CompatibleAgentRoute`) is an opt-in client for Agent2Agent 1.0 HTTP+JSON peers in environments without the protected profile. Configure the exact HTTPS `message:send` operation yourself. Install the `a2a` extra. The route verifies the server certificate and hostname, sends one text message and ID, and refuses redirects. Use a dedicated, minimum-scope bearer token if the peer requires one. Keep the same message ID in local records.
+
+```python
+from uuid import uuid4
+
+from nexus_sdk.compatible_a2a import CompatibleAgentRoute
+
+
+async def check_stock(message_id):
+    route = CompatibleAgentRoute("https://partner.example/a2a/message:send")
+    return await route.send_message("Check stock for item 427.", message_id=message_id)
+
+
+message_id = uuid4()
+```
+
+Use the compatible route only for data and actions the operator has explicitly allowed on it. The SDK sends no NEXUS identity, delegation, policy, budget or trace metadata. Keep credentials and unnecessary personal data out of the text. Record the reply as peer-reported evidence. For an uncertain outcome, use the original message ID and the partner's own reconciliation procedure. This route sends no automatic retry and never receives a protected channel's failed traffic. [Agent2Agent HTTP+JSON binding](https://a2a-protocol.org/latest/specification/#11-httpjsonrest-protocol-binding)
+
+The interoperability test starts the [official A2A Python SDK v1.2.0](https://github.com/a2aproject/a2a-python/releases/tag/v1.2.0) REST server with a test certificate. It verifies the received message ID and text and reads the peer's reply. Run it from the repository root with the public SDK and ASGI server dependencies installed in an isolated environment.
+
+```sh
+uv run --no-project --with pytest --with httpx --with cryptography \
+  --with 'a2a-sdk[http-server]==1.2.0' --with uvicorn \
+  python -m pytest NEXUS/sdk/python/tests/test_compatible_a2a.py \
+  -k official_a2a_rest_binding_over_https -rs
+```
+
+Install the NEXUS source or add `NEXUS/sdk/python` to `PYTHONPATH` before running source tests. A skip means the independent peer was unavailable. A successful test covers the local HTTPS binding, selected message exchange and pinned SDK version.
+
 ### Qualify an installed build
 
 **Installed Transport Qualification** (`verify_install.py`) checks an SDK wheel and native executable together. Use a local wheel built from the reviewed source, the compiled native transport, Python 3.15 with hybrid TLS controls, and a stock OpenSSL executable that supports ML-DSA. Build the wheel and executable from the same checkout, then install the wheel in an isolated environment with pytest and the evidence-signing dependency.
@@ -359,6 +390,17 @@ The receiver commits a replay record before starting the handler. Use an opaque,
 | `replay_capacity_exhausted` | The shared store is full. Contact the receiver operator. Existing IDs still return the duplicate result. |
 
 Records remain in the store while message lifetimes are unbounded. Plan capacity for that retention. Restoring an older database restores older state and can permit previously refused work. Reconcile the current enrollment revision and in-flight requests before bringing a recovered receiver back online. Route one logical receiver through a single local state store. Independent state files on different hosts require a separate shared admission design. The store uses SQLite immediate write transactions and the `EXTRA` synchronization setting in rollback-journal mode. [SQLite transactions](https://www.sqlite.org/lang_transaction.html) · [SQLite synchronization](https://www.sqlite.org/pragma.html#pragma_synchronous)
+
+### Rehearse a protected receiver handoff
+
+**Protected Receiver Handoff** uses the existing admission store, current enrollment and an operator-controlled standby. The local qualification exercises recovery from an offline SQLite snapshot after the primary receivers stop. It checks that the standby refuses older enrollment, rejects an already admitted message, and accepts a fresh one.
+
+1. Stop routing new work to the primary. Fence its listeners and handler dispatch so only the standby can accept new work after promotion. Mark unresolved application effects as unknown and reconcile them with the executor.
+2. Take a consistent SQLite backup after draining or stopping the primary. Transfer it through an operator-approved path and record its digest and the latest acknowledged enrollment fingerprint. Verify the backup integrity and revision before opening the standby. If the current state is missing or the primary cannot be fenced, hold protected writes.
+3. Start the standby with the approved receiver identity, current enrollment, and recovered store. Update only the affected named routes through the operator-controlled sender enrollment. Run the read-only route check before releasing traffic.
+4. In a synthetic rehearsal, confirm old IDs do not dispatch again and fresh IDs reach the new destination. Retain the primary cutoff, backup digest, standby enrollment acknowledgement and sink observations. Repeat on independent hosts before claiming failover across hosts.
+
+The procedure requires the most recent trusted admission state and a single active owner. A disconnected replica with its own admission database cannot establish what the original receiver admitted. [SQLite backup API](https://www.sqlite.org/backup.html)
 
 ### Recover an uncertain delivery
 
