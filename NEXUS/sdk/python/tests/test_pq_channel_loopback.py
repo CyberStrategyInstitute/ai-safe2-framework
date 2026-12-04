@@ -19,6 +19,12 @@ from threading import Event
 from uuid import uuid4
 
 import pytest
+from nexus_sdk.agbom import (
+    AgBOMComponent,
+    AgBOMComponentType,
+    AgBOMManager,
+    CryptoInventoryReference,
+)
 from nexus_sdk.bridges import NEXUSAIBridge
 from nexus_sdk.pq_channel import (
     EnrolledAgentPeer,
@@ -289,6 +295,18 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case, request):
         assert evidence.key_exchange_group.casefold() == group.casefold()
         if case == "hybrid_aes128":
             assert cipher == "TLS_AES_128_GCM_SHA256"
+            inventory = AgBOMManager("did:nexus:sender")
+            component = AgBOMComponent("nexus-pq-transport", AgBOMComponentType.LIBRARY)
+            inventory.add_component(component)
+            artifact = evidence.to_cyclonedx_bytes()
+            reference = CryptoInventoryReference.from_artifact(
+                f"urn:uuid:{uuid4()}", artifact
+            )
+            version = inventory.link_crypto_inventory(component.bom_ref, reference)
+            (stored,) = version.components[0].crypto_inventory
+            assert stored.matches(artifact)
+            assert b"TLS_AES_128_GCM_SHA256" in artifact
+            assert inventory.verify_chain_integrity() == (True, [])
         assert line.strip() == b"POST /message:send HTTP/1.1"
         assert headers[b"a2a-version"] == b"1.0"
         assert payload["message"]["role"] == "ROLE_USER"

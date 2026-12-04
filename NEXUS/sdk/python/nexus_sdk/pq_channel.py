@@ -156,6 +156,12 @@ class ProtectedTransportEvidence:
             "components": components,
         }
 
+    def to_cyclonedx_bytes(self) -> bytes:
+        """Serialize once for storage and exact-byte digest verification."""
+        return json.dumps(
+            self.to_cyclonedx(), sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+
 
 def _transport_evidence(
     data: object, direction: Literal["inbound", "outbound"]

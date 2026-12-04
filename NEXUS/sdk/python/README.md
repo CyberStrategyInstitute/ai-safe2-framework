@@ -35,7 +35,7 @@ pip install "nexus-a2a-sdk[full]"
 | `nexus_sdk.memory` | Memory Vaccine: injection detection, drift scoring, provenance |
 | `nexus_sdk.guardian` | Guardian Integration Profile: per-call argument inspection |
 | `nexus_sdk.otel` | NOR output receipts, OpenTelemetry/OCSF audit export |
-| `nexus_sdk.agbom` | Dynamic Agent Bill of Materials: real-time, hash-chained |
+| `nexus_sdk.agbom` | Dynamic Agent Bill of Materials with versioned component inventory and [cryptographic inventory links](../../POST-QUANTUM-A2A.md#link-transport-evidence-to-an-agbom). |
 | `nexus_sdk.bridges` | Protocol bridges: MCP, ACS, A2A, LangChain, CrewAI, n8n, REST |
 | `nexus_sdk.pq_channel` | Experimental Post-Quantum Agent Channel (`nexus-a2a-pq/1`). [Send](../../POST-QUANTUM-A2A.md#try-the-protected-client-from-source), [receive](../../POST-QUANTUM-A2A.md#host-a-protected-receiver-from-source), [send to several agents](../../POST-QUANTUM-A2A.md#send-to-several-enrolled-agents), [recover an uncertain delivery](../../POST-QUANTUM-A2A.md#recover-an-uncertain-delivery), or [capture transport evidence](../../POST-QUANTUM-A2A.md#capture-transport-evidence). |
 | `nexus_sdk.payments` | Sovereign Payment Gateway contracts, deterministic controls, evidence, and readiness gates |

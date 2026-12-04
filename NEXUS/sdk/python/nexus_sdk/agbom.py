@@ -49,6 +49,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Optional
+from urllib.parse import urlsplit
 
 
 # ── AgBOM Component Types ─────────────────────────────────────────────────────
@@ -70,6 +71,47 @@ class AgBOMComponentType(str, Enum):
     MCP_SERVER     = "mcp_server"      # MCP protocol server
     TRUST_ANCHOR   = "trust_anchor"    # SPIFFE trust domain, CA certificate
     DELEGATION_PEER = "delegation_peer" # Agent in delegation chain
+
+
+@dataclass(frozen=True)
+class CryptoInventoryReference:
+    """A storage locator and SHA-384 digest for the exact retained CBOM bytes."""
+
+    uri: str
+    sha384: str
+
+    def __post_init__(self) -> None:
+        if "\\" in self.uri or any(not "!" <= char <= "~" for char in self.uri):
+            raise ValueError("Use a credential-free HTTPS URL or a private UUID URN")
+        parsed = urlsplit(self.uri)
+        if parsed.scheme == "urn" and self.uri.startswith("urn:uuid:"):
+            value = self.uri.removeprefix("urn:uuid:")
+            valid_uri = str(uuid.UUID(value)) == value
+        else:
+            valid_uri = (
+                parsed.scheme == "https"
+                and bool(parsed.hostname)
+                and parsed.username is None
+                and parsed.port != 0
+                and not parsed.query
+                and not parsed.fragment
+                and parsed.geturl() == self.uri
+            )
+        if not valid_uri:
+            raise ValueError("Use a credential-free HTTPS URL or a private UUID URN")
+        if len(self.sha384) != 96 or any(char not in "0123456789abcdef" for char in self.sha384):
+            raise ValueError("Expected a lowercase SHA-384 digest")
+
+    @classmethod
+    def from_artifact(cls, uri: str, artifact: bytes) -> CryptoInventoryReference:
+        """Create a reference to the CBOM bytes retained by the caller."""
+        if not isinstance(artifact, bytes) or not artifact:
+            raise ValueError("Provide the nonempty CBOM as bytes")
+        return cls(uri, hashlib.sha384(artifact).hexdigest())
+
+    def matches(self, artifact: bytes) -> bool:
+        """Check locally supplied bytes against the recorded digest."""
+        return hashlib.sha384(artifact).hexdigest() == self.sha384
 
 
 @dataclass
@@ -108,6 +150,7 @@ class AgBOMComponent:
     # AgBOMManager.approve_capability_change() records an explicit decision.
     quarantined: bool = False
     previous_capability_digest: Optional[str] = None
+    crypto_inventory: tuple[CryptoInventoryReference, ...] = ()
 
     def to_cyclonedx_component(self) -> dict:
         """Serialize to CycloneDX v1.6 component format."""
@@ -126,10 +169,17 @@ class AgBOMComponent:
             comp["purl"] = self.purl
         if self.capability_digest:
             comp["hashes"] = [{"alg": "SHA-256", "content": self.capability_digest}]
+        references = []
         if self.source_url:
-            comp["externalReferences"] = [
-                {"type": "distribution", "url": self.source_url}
-            ]
+            references.append({"type": "distribution", "url": self.source_url})
+        for inventory in self.crypto_inventory:
+            references.append({
+                "type": "bom",
+                "url": inventory.uri,
+                "hashes": [{"alg": "SHA-384", "content": inventory.sha384}],
+            })
+        if references:
+            comp["externalReferences"] = references
         # NEXUS extensions (CycloneDX properties)
         properties = []
         if self.signed_manifest:
@@ -159,6 +209,9 @@ class AgBOMComponent:
             # quarantined are unchanged from v0.3.
             "quarantined": True if self.quarantined else None,
             "previous_capability_digest": self.previous_capability_digest,
+            "crypto_inventory": [
+                {"uri": item.uri, "sha384": item.sha384} for item in self.crypto_inventory
+            ] if self.crypto_inventory else None,
         }.items() if v is not None}
 
 
@@ -292,6 +345,33 @@ class AgBOMManager:
             return None
         del self._components[bom_ref]
         return self._snapshot(reason)
+
+    def link_crypto_inventory(
+        self, bom_ref: str, reference: CryptoInventoryReference
+    ) -> AgBOMVersion:
+        """Record a CBOM reference on an existing component and snapshot the change."""
+        if not isinstance(reference, CryptoInventoryReference):
+            raise TypeError("Expected a CryptoInventoryReference")
+        component = self._components.get(bom_ref)
+        if component is None:
+            raise ValueError("The AgBOM component is unknown")
+        by_uri = {item.uri: item for item in component.crypto_inventory}
+        if by_uri.get(reference.uri) == reference:
+            return self._version_history[-1]
+        by_uri[reference.uri] = reference
+        component.crypto_inventory = tuple(by_uri[uri] for uri in sorted(by_uri))
+        return self._snapshot("crypto_inventory_linked")
+
+    def unlink_crypto_inventory(self, bom_ref: str, uri: str) -> AgBOMVersion:
+        """Remove a locator from active inventory while retaining past snapshots."""
+        component = self._components.get(bom_ref)
+        if component is None:
+            raise ValueError("The AgBOM component is unknown")
+        remaining = tuple(item for item in component.crypto_inventory if item.uri != uri)
+        if remaining == component.crypto_inventory:
+            return self._version_history[-1]
+        component.crypto_inventory = remaining
+        return self._snapshot("crypto_inventory_unlinked")
 
     def discover_mcp_server(self, server_name: str, server_url: str,
                              tool_manifest_digest: Optional[str] = None,

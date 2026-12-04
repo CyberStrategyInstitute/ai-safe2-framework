@@ -36,6 +36,7 @@ from nexus_sdk.agbom import (
     AgBOMComponent,
     AgBOMComponentType,
     AgBOMManager,
+    CryptoInventoryReference,
 )
 from nexus_sdk.aim import (
     AIMRecord,
@@ -108,7 +109,7 @@ __all__ = [
     "NEXUSOutputReceipt", "InMemoryNORExporter", "NEXUSNORSpan",
     "OCSFEventClass", "build_tool_call_nor", "build_memory_nor",
     # AgBOM (v0.3)
-    "AgBOMManager", "AgBOMComponent", "AgBOMComponentType",
+    "AgBOMManager", "AgBOMComponent", "AgBOMComponentType", "CryptoInventoryReference",
     # AIM registry (v0.3 identity: registry-bound ACT tier)
     "AIMRegistry", "AIMRecord", "AIMValidationError", "aim_digest",
     # Bridges

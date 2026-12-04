@@ -140,9 +140,26 @@ cbom = exchange.transport_evidence.to_cyclonedx()
 
 For fan-out and fan-in, call `channel.send_tasks(deliveries, collect_evidence=True)`. Each successful result has its own `transport_evidence`. At a nested handoff, collect the observation for each new outbound exchange using the receiving agent's own enrollment. For an inbound observation, set `handler.include_transport_evidence` to `true` in the [receiver configuration](#host-a-protected-receiver-from-source). Read `ReceivedProtectedMessage.transport_evidence` in the handler and use the same export method. The receiver supplies the observation through its local handler interface. A2A messages never supply it. Collection defaults to off.
 
-The export is an unsigned CycloneDX 1.6 cryptographic bill of materials (CBOM). NEXUS leaves persistence and sharing to the operator. The export contains algorithm names and connection properties and omits agent identifiers, endpoint addresses, task content, certificates, and keys. Store the CBOM alongside the deployment inventory and record its association with the route, provider build and observation time in your own access-controlled records. AgBOM integration and signed evidence remain separate work. [CycloneDX 1.6 JSON Reference](https://cyclonedx.org/docs/1.6/json/)
+The export is an unsigned CycloneDX 1.6 cryptographic bill of materials (CBOM). NEXUS leaves persistence and sharing to the operator. The export contains algorithm names and connection properties and omits agent identifiers, endpoint addresses, task content, certificates, and keys. Store the CBOM alongside the deployment inventory and record its association with the route, provider build and observation time in your own access-controlled records. [CycloneDX 1.6 JSON Reference](https://cyclonedx.org/docs/1.6/json/)
 
 Use a native transport build that supports evidence with the matching SDK. If evidence is missing or malformed after a request starts, the SDK reports `transport_protocol_error`. The receiver may already have admitted the request. Use the original message ID for [delivery recovery](#recover-an-uncertain-delivery). Inspect the A2A response for task status and the execution gateway for authority or settlement evidence.
+
+### Link transport evidence to an AgBOM
+
+**Cryptographic Inventory Link** (`CryptoInventoryReference`) records the retained CBOM's locator and SHA-384 digest in the selected AgBOM component. The CycloneDX export represents it as an external reference of type `bom`.
+
+```python
+from nexus_sdk.agbom import CryptoInventoryReference
+
+artifact = exchange.transport_evidence.to_cyclonedx_bytes()
+artifact_path.write_bytes(artifact)
+reference = CryptoInventoryReference.from_artifact(artifact_uri, artifact)
+inventory.link_crypto_inventory(runtime_component.bom_ref, reference)
+```
+
+Use a credential-free HTTPS artifact URL or a lowercase UUID URN. For a private UUID URN, maintain the lookup in your own inventory. The SDK records the locator locally. The operator chooses how to store and share the file. Verify retrieved bytes with `reference.matches(stored_bytes)`. Preserve the exact bytes, including JSON whitespace.
+
+Use a distinct stable locator for each route or evidence source tracked on a component. Repeating the same link returns the current version. Updating a locator replaces its active digest and keeps the earlier value in the manager's in-memory history. Save each relevant AgBOM export with its CBOM files for durable records. Use `inventory.unlink_crypto_inventory(runtime_component.bom_ref, artifact_uri)` to retire a locator from the active inventory. The hash binds the bytes to a recorded version. Source assurance and long-lived signatures require separate verification.
 
 ## Host a protected receiver from source
 
@@ -420,7 +437,7 @@ An authenticated agent can request an unauthorized payment or send instructions 
 | Downgrade and interoperability | Exercise the strict path with independent peers, downgraded or unavailable peers, and unsupported versions. Keep a protected route bound to a versioned profile. Report an actionable refusal before dispatch if an endpoint lacks that profile. |
 | Crypto agility and vendor dependency | Pin supported implementations and record their versions. Qualify each new profile and provider separately. Operators select tested profile versions through trusted configuration. Rollback holds protected work. Track changes and advisories for the TLS provider, issuer, keys and third-party dependencies. |
 | Size, network behavior and side channels | Measure certificate and handshake bytes, latency, CPU, memory and failure rates at representative concurrency and across the middleboxes in scope. Bound payloads and timeouts. Inventory traffic metadata exposure, review key custody and provider side-channel evidence, and keep payloads, keys and private prompts out of logs. |
-| Inventory and data lifetime | Use the [local transport CBOM](#capture-transport-evidence) for observed exchanges. Record path, owners, endpoints, termination points, provider versions, key custody, data sensitivity and required confidentiality lifetime in the deployment inventory. Maintain AgBOM references to the relevant CBOMs. Include adjacent MCP/tool paths, KMS, model-weight storage and training pipelines with their own evidence status. Prioritize sensitive material that must remain confidential long after capture. |
+| Inventory and data lifetime | Use the [local transport CBOM](#capture-transport-evidence) for observed exchanges and [link retained artifacts to the AgBOM](#link-transport-evidence-to-an-agbom). Record path, owners, endpoints, termination points, provider versions, key custody, data sensitivity and required confidentiality lifetime in the deployment inventory. Include adjacent MCP/tool paths, KMS, model-weight storage and training pipelines with their own evidence status. Prioritize sensitive material that must remain confidential long after capture. |
 | Signature and identity lifecycle | Keep workload authentication, software provenance and retained signatures independently verifiable. Qualify a PQ or hybrid signature profile for approvals and receipts against the retention period and interoperability requirements. Require every component signature when the selected profile uses two, and test signer rotation, expiry and old-credential revocation separately. |
 | Setup for people and agents | Use named enrolled routes and one documented setup path. Publish stable failure codes, profile and peer evidence, examples, and the checks operators can run before enabling a route. Exercise misconfiguration, partial fan-out and version mismatches without sending payloads to unapproved endpoints. |
 
