@@ -4,7 +4,7 @@
 [Framework home](../../../README.md) | [Topic map](../../../docs/README.md) | [Mapping validation](../../../docs/ROSETTA-STONE-V35.md) | [Component status](../../../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../../../llms.txt)
 <!-- REPOSITORY-ROUTES:END -->
 
-Status date: 2026-12-03.
+Status date: 2026-12-04.
 
 Status: **PARTIAL external adoption evidence**. SkillGate exercises the Skill
 Onboarding profile in a private non-game repository. It does not qualify the
@@ -163,6 +163,29 @@ passed. The route was `enhanced`; the decision remained `hold` because semantic
 review was not produced. The PR remains unmerged, so the rollup rollback result
 has not been repaired or rerun.
 
+[SkillGate PR 29](https://github.com/CyberStrategyInstitute/skillgate/pull/29)
+provided a second critical-route design canary for restricted account service
+keys. The first hosted attempt at
+`6e3840ba72a19fa655de1b806311578e3d5070a1` passed 108 product tests and
+reported zero deterministic security findings, but rollback evidence failed.
+Migration 0007 used `ALTER TABLE ... ADD COLUMN`, which the installed
+create-only additive-migration policy does not accept. The control remained
+unchanged. The design moved the lifecycle fields to a companion table and
+index, and the repaired candidate
+`a46e3ea067beab819b398b0ac5c918e18190a9e0` produced rollback evidence while
+the decision remained `hold` for missing semantic and human-specialist review.
+
+The pull request was then rebuilt on merged PR 21. Final candidate
+`38df507f5dba835a3140e9ac17175b9691f34ace` passed 108 tests with no failures
+or skips, produced a zero-finding deterministic security diff, and passed
+source rollback against its merged base. Hosted product and change-safety run
+[`47219679205`](https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47219679205)
+records that exact head. The owner merged the candidate as
+`4cd3818198b75a5cfaa9fa3f8928068dcf9ba72c`. The hosted evidence remains bound
+to the pull-request head; the merge commit has not been relabeled as the tested
+revision. Live OAuth, browser secret handling, D1 batch atomicity, concurrent
+mutation, cloud recovery, staging, and deployment remain **NOT TESTED**.
+
 GitHub refused the refreshed rollup artifact download with `503 Egress is over
 the account limit`. Job logs still exposed the exact revision, route, hold,
 test gate, failed rollback status, and provenance result. They did not expose
@@ -213,6 +236,9 @@ inspectable outside the downloadable archive without replacing that archive.
 - Source rollback is sensitive to the dependency state retained during the
   rollback. The later canary found a stale version-bound base test and kept the
   decision at `hold` until a separate repair can merge and the rollup can rerun.
+- Migration policy can reject an otherwise green product change. The service-key
+  canary changed the design to an additive companion table instead of weakening
+  the create-only migration control.
 
 ### Not tested
 
@@ -235,7 +261,9 @@ inspectable outside the downloadable archive without replacing that archive.
    preserve artifact-download failures as explicit unavailable evidence.
 5. Test rollback with the dependency state that the rollback would retain, and
    repair incompatible bases separately before claiming rollback readiness.
-6. Keep the Skill Onboarding profile in preview until these findings are fixed
+6. Treat migration-policy failures as design evidence. Change the implementation
+   or obtain an explicit policy decision; do not silently broaden the control.
+7. Keep the Skill Onboarding profile in preview until these findings are fixed
    and a second clean repository reproduces the canary without repair.
-7. Run a separate external game canary before changing the Game profile's
+8. Run a separate external game canary before changing the Game profile's
    release status.

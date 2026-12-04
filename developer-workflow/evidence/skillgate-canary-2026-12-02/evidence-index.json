@@ -1,6 +1,6 @@
 {
   "schema_version": "ai-safe2.developer-workflow-canary-evidence.v1",
-  "status_date": "2026-12-03",
+  "status_date": "2026-12-04",
   "status": "partial",
   "repository": "CyberStrategyInstitute/skillgate",
   "installed_profile": "skill-onboarding",
@@ -247,6 +247,40 @@
       ],
       "merge_state": "draft_unmerged",
       "rollup_rollback_rerun": "not_run"
+    },
+    {
+      "id": "service-key-migration-policy-canary",
+      "pull_request": "https://github.com/CyberStrategyInstitute/skillgate/pull/29",
+      "initial_head_revision": "6e3840ba72a19fa655de1b806311578e3d5070a1",
+      "repaired_head_revision": "a46e3ea067beab819b398b0ac5c918e18190a9e0",
+      "final_head_revision": "38df507f5dba835a3140e9ac17175b9691f34ace",
+      "merge_revision": "4cd3818198b75a5cfaa9fa3f8928068dcf9ba72c",
+      "contract_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47219679814",
+      "product_and_change_safety_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47219679205",
+      "provenance_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47219679155",
+      "route": "critical",
+      "outcome": "hold",
+      "test_results": {
+        "discovered": 108,
+        "executed": 108,
+        "passed": 108,
+        "failed": 0,
+        "skipped": 0
+      },
+      "security_diff_findings": 0,
+      "initial_rollback_status": "failed",
+      "initial_rollback_failure": "Migration 0007 used ALTER TABLE ADD COLUMN outside the configured create-only additive-migration policy.",
+      "final_rollback_status": "produced",
+      "design_response": "Lifecycle fields moved to an additive companion table and index; the migration control was not weakened.",
+      "missing_evidence": [
+        "human-specialist-review",
+        "semantic-review"
+      ],
+      "merge_state": "merged",
+      "hosted_evidence_subject": "final_head_revision",
+      "merge_revision_requalification": "not_run",
+      "runtime_validation": "not_tested",
+      "deployment_status": "not_deployed"
     }
   ],
   "assistant_compatibility": {

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Records the SkillGate service-key migration canary from policy rejection
+  through redesign and owner merge. The create-only additive-migration control
+  rejected `ALTER TABLE ... ADD COLUMN`; the implementation moved to a
+  companion table and index, then passed 108 tests, deterministic security
+  diff, and source rollback without weakening the control. Keeps hosted
+  evidence bound to the final pull-request head rather than the merge commit.
 - Records continued SkillGate adoption through guarded deletion and a
   main-compatibility repair. The evidence shows a successful stacked rollback,
   a failed main-base rollback caused by stale version-bound test data, and a

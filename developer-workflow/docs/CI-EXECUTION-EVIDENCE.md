@@ -49,6 +49,12 @@ Repositories select the phases required for each capability. A missing,
 Classification is an attributable observation. When logs are ambiguous, use
 `unknown`; do not guess from the final wrapper message.
 
+A green product phase does not override another failed required phase. A
+migration-policy or rollback failure can correctly hold a change even when all
+application tests pass. Treat that result as design evidence: change the
+implementation or obtain an explicit policy decision. Do not weaken the gate
+or relabel the workflow green merely to fit the candidate.
+
 ## Source observation
 
 An adopting repository creates an observation after its job phases complete:
