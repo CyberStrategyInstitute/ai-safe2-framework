@@ -115,6 +115,18 @@ jobs:
             "import os, nexus_sdk, nexus_sdk.payments; assert nexus_sdk.__version__ == os.environ['VERSION'], nexus_sdk.__version__; print(nexus_sdk.__version__)"
         env:
           VERSION: ${{ steps.package.outputs.version }}
+      - name: Verify installed wheel against the official A2A peer
+        shell: bash
+        run: |
+          set -euo pipefail
+          wheels=(dist/*.whl)
+          python=wheel-smoke/bin/python
+          report="$RUNNER_TEMP/nexus-a2a.xml"
+          "$python" -m pip install "${wheels[0]}[a2a]" pytest cryptography \
+            'a2a-sdk[http-server]==1.2.0' 'uvicorn==0.55.0'
+          "$python" -I -m pytest -q --import-mode=importlib --junitxml="$report" \
+            sdk/python/tests/test_compatible_a2a.py::test_official_a2a_rest_binding_over_https
+          "$python" -I -c 'import sys, xml.etree.ElementTree as ET; counts = ET.parse(sys.argv[1]).find("testsuite").attrib; assert (counts["tests"], counts["skipped"]) == ("1", "0"), counts' "$report"
       - name: Upload verified distribution
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

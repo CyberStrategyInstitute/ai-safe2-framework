@@ -129,6 +129,11 @@ def test_production_publish_is_bound_to_main_and_verified_before_tagging() -> No
     assert jobs["publish-pypi"]["environment"]["name"] == "nexus-pypi"
     assert "refs/heads/main" in jobs["publish-pypi"]["if"]
     assert "needs.select.outputs.version == needs.build.outputs.version" in jobs["publish-pypi"]["if"]
+    build_steps = {step.get("name"): step for step in jobs["build"]["steps"]}
+    peer_check = build_steps["Verify installed wheel against the official A2A peer"]
+    assert list(build_steps).index(peer_check["name"]) < list(build_steps).index("Upload verified distribution")
+    assert "if" not in peer_check and not peer_check.get("continue-on-error")
+    assert 'test_official_a2a_rest_binding_over_https' in peer_check["run"]
     assert "id-token" not in workflow["permissions"]
     assert {name for name, job in jobs.items() if "id-token" in job.get("permissions", {})} == {
         "publish-pypi", "publish-testpypi"
