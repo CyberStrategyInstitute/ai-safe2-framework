@@ -19,6 +19,7 @@
 - [Sender Capacity Limits](POST-QUANTUM-A2A.md#limit-capacity-per-sender): Connection quotas and durable replay budgets for authenticated senders
 - [Transport measurements](POST-QUANTUM-A2A.md#measure-the-protected-transport): Reproducible TLS size, latency, receiver resource use, and overload evidence
 - [Workload Certificate Rotation](POST-QUANTUM-A2A.md#rotate-an-enrolled-workload-certificate): Approve, overlap, and retire leaf certificates without removing a peer
+- [Issuer Root Rollover](POST-QUANTUM-A2A.md#roll-over-an-issuer-root): Coordinate trust-bundle changes and verify retirement at senders and receivers
 
 ## Sovereign Payment Gateway
 

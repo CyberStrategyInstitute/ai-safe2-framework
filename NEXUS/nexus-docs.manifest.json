@@ -34,6 +34,7 @@
     "receiver_state_guide": "POST-QUANTUM-A2A.md#keep-admission-state-across-restarts",
     "receiver_limits_guide": "POST-QUANTUM-A2A.md#limit-capacity-per-sender",
     "credential_rotation_guide": "POST-QUANTUM-A2A.md#rotate-an-enrolled-workload-certificate",
+    "issuer_rotation_guide": "POST-QUANTUM-A2A.md#roll-over-an-issuer-root",
     "measurement_guide": "POST-QUANTUM-A2A.md#measure-the-protected-transport",
     "transport_evidence_guide": "POST-QUANTUM-A2A.md#capture-transport-evidence",
     "windows_loopback_measurements": "transport/benchmarks/windows-loopback-2026-12-03.json",

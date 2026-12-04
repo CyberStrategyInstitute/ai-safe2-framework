@@ -94,7 +94,7 @@ def wire_pki_factory(tmp_path_factory):
         )
         return cert, key
 
-    def issue(name, uri, usage, serial, issuer, *, classical=False):
+    def issue(name, uri, usage, serial, issuer, *, classical=False, expired=False):
         cert, key = directory / f"{name}.pem", directory / f"{name}-key.pem"
         csr, ext = directory / f"{name}.csr", directory / f"{name}.ext"
         ext.write_text(
@@ -114,6 +114,11 @@ def wire_pki_factory(tmp_path_factory):
             "-keyout",
             key,
         )
+        validity = (
+            ("-not_before", "20200101000000Z", "-not_after", "20200102000000Z")
+            if expired
+            else ("-days", "1")
+        )
         command(
             "x509",
             "-req",
@@ -125,8 +130,7 @@ def wire_pki_factory(tmp_path_factory):
             issuer[1],
             "-set_serial",
             serial,
-            "-days",
-            "1",
+            *validity,
             "-extfile",
             ext,
             "-out",
@@ -142,8 +146,8 @@ def wire_pki(wire_pki_factory):
     transport, authority, issue_leaf = wire_pki_factory
     root, partner = authority("test-root"), authority("partner-root")
 
-    def issue(name, uri, usage, serial, issuer=root):
-        return issue_leaf(name, uri, usage, serial, issuer)
+    def issue(name, uri, usage, serial, issuer=root, *, expired=False):
+        return issue_leaf(name, uri, usage, serial, issuer, expired=expired)
 
     return transport, root, partner, issue
 
@@ -162,11 +166,26 @@ def tls_fixture(wire_pki):
     )
 
 
+@pytest.fixture(scope="module")
+def expired_tls_credentials(wire_pki):
+    _, _, _, issue = wire_pki
+    return (
+        issue("expired-client", _CLIENT_URI, "clientAuth", "81", expired=True),
+        issue("expired-server", _SERVER_URI, "serverAuth", "82", expired=True),
+    )
+
+
 @pytest.mark.parametrize(
-    "case", ["hybrid", "hybrid_aes128", "classical_only", "tls_1_2", "wrong_uri", "no_client_auth"]
+    "case",
+    [
+        "hybrid", "hybrid_aes128", "classical_only", "tls_1_2", "wrong_uri",
+        "no_client_auth", "expired_server", "redirect",
+    ],
 )
-def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case):
+def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case, request):
     transport, root, local, remote, *_ = tls_fixture
+    if case == "expired_server":
+        _, remote = request.getfixturevalue("expired_tls_credentials")
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = context.maximum_version = (
         ssl.TLSVersion.TLSv1_2 if case == "tls_1_2" else ssl.TLSVersion.TLSv1_3
@@ -183,7 +202,7 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case):
     context.verify_mode = ssl.CERT_NONE if case == "no_client_auth" else ssl.CERT_REQUIRED
     attempted = []
 
-    def accept_one(listener):
+    def accept_one(listener, redirect_target):
         connection, _ = listener.accept()
         with connection:
             connection.settimeout(5)
@@ -201,6 +220,12 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case):
                     name, value = header.split(b":", 1)
                     headers[name.lower()] = value.strip()
                 payload = reader.read(int(headers[b"content-length"]))
+                if case == "redirect":
+                    tls.sendall(
+                        b"HTTP/1.1 307 Temporary Redirect\r\nConnection: close\r\n"
+                        + f"Location: {redirect_target}\r\nContent-Length: 0\r\n\r\n".encode("ascii")
+                    )
+                    return json.loads(payload)
                 response = b'{"message":{"messageId":"wire-reply"}}'
                 tls.sendall(
                     b"HTTP/1.1 200 OK\r\nContent-Type: application/a2a+json\r\nConnection: close\r\n"
@@ -218,12 +243,15 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case):
         "message_id": "wire-test",
         "content": {"goal": "Synthetic test payload"},
     }
-    with socket.socket() as listener, ThreadPoolExecutor(max_workers=1) as pool:
+    with socket.socket() as listener, socket.socket() as redirect, ThreadPoolExecutor(max_workers=1) as pool:
         listener.bind(("127.0.0.1", 0))
         listener.listen(1)
         listener.settimeout(10)
         port = listener.getsockname()[1]
-        sink = pool.submit(accept_one, listener)
+        redirect.bind(("127.0.0.1", 0))
+        redirect.listen(1)
+        redirect_target = f"https://127.0.0.1:{redirect.getsockname()[1]}/message:send"
+        sink = pool.submit(accept_one, listener, redirect_target)
         channel = PostQuantumAgentChannel(
             transport,
             WorkloadCredentials("did:nexus:sender", _CLIENT_URI, *local),
@@ -238,6 +266,14 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case):
             timeout=8,
         )
         task = channel.send_task_with_evidence(envelope, "receiver")
+        if case == "redirect":
+            with pytest.raises(ProtectedChannelError) as error:
+                asyncio.run(task)
+            assert error.value.code == "response_rejected"
+            assert sink.result(timeout=6)["message"]["messageId"] == "wire-test"
+            assert len(attempted) == 1
+            assert not select.select([redirect], [], [], 0)[0]
+            return
         if not case.startswith("hybrid"):
             with pytest.raises(ProtectedChannelError) as error:
                 asyncio.run(task)
@@ -299,12 +335,17 @@ def test_native_sender_rejects_oversized_body_before_connect(tls_fixture):
         "wrong_sender",
         "wrong_recipient",
         "no_client_cert",
+        "expired_client",
         "classical_only",
         "tls_1_2",
     ],
 )
-def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, tmp_path, case):
+def test_native_receiver_dispatches_only_authenticated_enrollments(
+    tls_fixture, tmp_path, case, request
+):
     transport, root, sender, receiver, partner_root, partner, wrong_issuer = tls_fixture
+    if case == "expired_client":
+        sender, _ = request.getfixturevalue("expired_tls_credentials")
     sink = tmp_path / "calls"
     handler = tmp_path / "handler.py"
     handler.write_text(
@@ -442,7 +483,7 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
                 }
             ).encode()
 
-            def request():
+            def exchange_request():
                 with socket.create_connection((host, int(port)), timeout=5) as raw:
                     with context.wrap_socket(raw, server_hostname=host) as connection:
                         connection.sendall(
@@ -455,7 +496,7 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
                             return response.read(), connection.group(), connection.cipher()[0]
 
             if case == "independent_peer":
-                response, group, cipher = request()
+                response, group, cipher = exchange_request()
                 status_and_headers, reply = response.split(b"\r\n\r\n", 1)
                 assert status_and_headers.startswith(b"HTTP/1.1 200 ")
                 assert json.loads(reply)["message"]["messageId"] == "independent-reply"
@@ -468,12 +509,12 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(tls_fixture, 
                 assert group.casefold() == "x25519mlkem768"
                 return
             if case in {"wrong_sender", "wrong_recipient"}:
-                status_and_headers, reply = request()[0].split(b"\r\n\r\n", 1)
+                status_and_headers, reply = exchange_request()[0].split(b"\r\n\r\n", 1)
                 assert status_and_headers.startswith(b"HTTP/1.1 403 ")
                 assert json.loads(reply)["code"] == "enrollment_mismatch"
             else:
                 try:
-                    reply = request()[0]
+                    reply = exchange_request()[0]
                 except (ssl.SSLError, ConnectionError):
                     reply = b""
                 assert not reply
@@ -1960,12 +2001,20 @@ def test_measure_protected_transport(tls_fixture, wire_pki_factory, tmp_path):
     print("NEXUS_PQ_MEASUREMENT", json.dumps(data, sort_keys=True))
 
 
-def test_live_leaf_rotation_preserves_peer_and_retires_old_certificate(wire_pki, tmp_path):
+@pytest.mark.parametrize("rotate_issuer", [False, True], ids=["leaf", "issuer"])
+def test_live_credential_rotation_preserves_peer_and_retires_old_certificate(
+    wire_pki, tmp_path, rotate_issuer
+):
     transport, alpha, beta, issue = wire_pki
+    new_issuer = beta if rotate_issuer else alpha
     old_client = issue("rotation-client-old", _CLIENT_URI, "clientAuth", "61", alpha)
-    new_client = issue("rotation-client-new", _CLIENT_URI, "clientAuth", "62", alpha)
+    new_client = issue("rotation-client-new", _CLIENT_URI, "clientAuth", "62", new_issuer)
     old_server = issue("rotation-server-old", _SERVER_URI, "serverAuth", "63", alpha)
-    new_server = issue("rotation-server-new", _SERVER_URI, "serverAuth", "64", alpha)
+    new_server = issue("rotation-server-new", _SERVER_URI, "serverAuth", "64", new_issuer)
+    overlap = alpha[0]
+    if rotate_issuer:
+        overlap = tmp_path / "overlap-roots.pem"
+        overlap.write_bytes(alpha[0].read_bytes() + beta[0].read_bytes())
 
     def pin(credentials):
         return hashlib.sha384(
@@ -2011,13 +2060,13 @@ def test_live_leaf_rotation_preserves_peer_and_retires_old_certificate(wire_pki,
             encoding="utf-8",
         )
 
-    def receive_pins(revision, *credentials):
+    def receive_pins(revision, *credentials, issuer=alpha[0]):
         write_enrollment(
             enrollment,
             revision,
             [
                 {
-                    **enroll(sender_did, _CLIENT_URI, alpha[0]),
+                    **enroll(sender_did, _CLIENT_URI, issuer),
                     "leaf_sha384": [pin(item) for item in credentials],
                 }
             ],
@@ -2099,7 +2148,7 @@ def test_live_leaf_rotation_preserves_peer_and_retires_old_certificate(wire_pki,
         return context.wrap_socket(raw, server_hostname=host)
 
     write_receiver(old_server)
-    receive_pins(1, old_client, new_client)
+    receive_pins(1, old_client, new_client, issuer=overlap)
     initialize_receiver_state(transport, receiver_config)
     write_sender(old_client, required=False)
     command("init-sender")
@@ -2119,7 +2168,8 @@ def test_live_leaf_rotation_preserves_peer_and_retires_old_certificate(wire_pki,
         blocked("unapproved-issuer", "handshake_rejected")
         assert not list(sink.iterdir())
 
-        publish(4, address, {"leaf_sha384": [pin(old_server), pin(new_server)]})
+        server_pins = [pin(old_server), pin(new_server)]
+        publish(4, address, {"leaf_sha384": server_pins}, issuer=overlap)
         assert send("overlap-old")["message"]["messageId"] == "reply"
         write_sender(new_client)
         assert send("overlap-new")["message"]["messageId"] == "reply"
@@ -2146,7 +2196,11 @@ def test_live_leaf_rotation_preserves_peer_and_retires_old_certificate(wire_pki,
             with connection.makefile("rb") as ready:
                 assert ready.readline().startswith(b"HTTP/1.1 100 ")
                 assert ready.readline() == b"\r\n"
-            receive_pins(2, new_client)
+            if rotate_issuer:
+                # Keep the old pin to prove the issuer removal itself blocks the old chain.
+                receive_pins(2, old_client, new_client, issuer=new_issuer[0])
+            else:
+                receive_pins(2, new_client)
             connection.sendall(body)
             with HTTPResponse(connection) as denied:
                 denied.begin()
@@ -2157,12 +2211,17 @@ def test_live_leaf_rotation_preserves_peer_and_retires_old_certificate(wire_pki,
         blocked("retired-client", "handshake_rejected", "response_rejected")
         write_sender(new_client)
         assert send("new-client-only")["message"]["messageId"] == "reply"
-        publish(5, address, {"leaf_sha384": [pin(new_server)]})
+        approved_pins = server_pins if rotate_issuer else [pin(new_server)]
+        publish(5, address, {"leaf_sha384": approved_pins}, issuer=new_issuer[0])
         blocked("retired-server", "handshake_rejected")
 
     write_receiver(new_server)
     with running_receiver(transport, receiver_config) as address:
-        publish(6, address, {"leaf_sha384": [pin(new_server)]})
+        publish(6, address, {"leaf_sha384": [pin(new_server)]}, issuer=new_issuer[0])
+        if rotate_issuer:
+            write_sender(old_client)
+            blocked("retired-issuer-after-restart", "handshake_rejected", "response_rejected")
+            write_sender(new_client)
         assert send("rotated-both")["message"]["messageId"] == "reply"
 
     assert sorted(call.read_text(encoding="utf-8") for call in sink.iterdir()) == sorted(

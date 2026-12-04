@@ -126,7 +126,7 @@ For a nested handoff, use the receiving agent's own credentials and an explicitl
 
 The sender uses A2A's request-side `ROLE_USER`, including when the sender is an agent. The receiver authenticates the workload certificate and enrolled DID and also accepts the earlier experimental request role. [A2A message roles](https://a2a-protocol.org/latest/specification/#415-role) · [A2A SendMessage](https://a2a-protocol.org/latest/specification/#1041-sendmessage)
 
-The loopback wire suite runs from the SDK to the compiled transport and a separate OpenSSL server. Set `NEXUS_PQ_TEST_TRANSPORT` to the compiled binary and `NEXUS_PQ_TEST_OPENSSL` to the OpenSSL executable used to generate synthetic credentials. Run `python -m pytest NEXUS/sdk/python/tests/test_pq_channel_loopback.py` with Python 3.15 and OpenSSL with ML-DSA and hybrid TLS support. The receiver checks the actual HTTP request, the hybrid group, and the verified client certificate. The TLS 1.2, classical-only, wrong workload URI, and missing client authentication cases must deliver zero request bytes to the application.
+The loopback wire suite runs from the SDK to the compiled transport and a separate OpenSSL server. Set `NEXUS_PQ_TEST_TRANSPORT` to the compiled binary and `NEXUS_PQ_TEST_OPENSSL` to the OpenSSL executable used to generate synthetic credentials. Run `python -m pytest NEXUS/sdk/python/tests/test_pq_channel_loopback.py` with Python 3.15 and OpenSSL with ML-DSA and hybrid TLS support. The receiver checks the actual HTTP request, hybrid group, and verified client certificate. An expired server credential, TLS 1.2, classical-only negotiation, wrong workload URI, and missing client authentication deliver zero request bytes to the application. An expired client credential produces zero calls at the native receiver. A redirect from the enrolled endpoint returns `response_rejected`, and the redirect target receives no connection.
 
 ## Capture transport evidence
 
@@ -349,6 +349,17 @@ During an emergency, publish only the replacement fingerprint or withdraw the ro
 
 The sender migrates its existing route store from schema 1 to 2 on first use. Stop older sender processes before upgrading. With `require_leaf_pins` enabled, previously unpinned routes stay on hold until the operator publishes their fingerprints.
 
+### Roll over an issuer root
+
+**Issuer Root Rollover** uses the `trust_bundle` field in sender and receiver enrollments. Keep each bundle scoped to the workloads its owners explicitly authorize. Keep leaf pinning enabled through the transition.
+
+1. Issue replacement ML-DSA-65 workload certificates for the same enrolled identities. Approve the replacement root and leaf fingerprints through the operator's trusted channel.
+2. For a planned rollover, stage a bundle containing both roots at a new path. Publish a higher revision with the overlap bundle and both leaf pins for each affected route. Match acknowledgements against the publications before changing credentials.
+3. Switch to the replacement certificates and verify a fresh protected exchange. The native receiver loads its own certificate at startup, so restart it with its existing admission store and the new credential. Plan the receiver restart in the change window.
+4. Stage a bundle containing the replacement root and publish it with only the current leaf pin. Verify the cutoffs at every affected sender and receiver. Check an old-credential reconnect and a replacement-credential exchange at the destination.
+
+For suspected issuer compromise, withdraw the issuer and hold affected work until replacement routes are ready. See [fleet revocation checks](#track-a-fleet-revocation-cutoff) for incomplete rollouts and [delivery recovery](#recover-an-uncertain-delivery) for work sent before the cutoff.
+
 ## Design decision
 
 **Human name:** Post-Quantum Agent Channel. **Technical profile:** `nexus-a2a-pq/1` (experimental source). Use a maintained TLS implementation with TLS 1.3 and only the RFC 10024 `X25519MLKEM768` group. Require mutual workload authentication with ML-DSA-65 and a post-quantum trust chain. Both endpoints verify the negotiated group, the certificate path, and the expected workload identity before accepting application data. Use dedicated trust roots and bind an operator-enrolled workload identity to the permitted NEXUS agent DID and peer endpoint. Treat Agent Cards and message-supplied identifiers as untrusted discovery data until they match that binding. [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) · [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [RFC 9881](https://www.rfc-editor.org/rfc/rfc9881.html)
@@ -498,6 +509,6 @@ The admission recovery wire test races a send and a fence through two native rec
 
 The quota wire tests used two certificates from different issuer roots enrolled under one sender DID. The fifth simultaneous connection was refused while an independent sender reached its handler. Two receiver processes raced for the last record in one sender's budget. Only one could reserve it, and the independent sender used the remaining store capacity after restart.
 
-The credential rotation wire test used old and new ML-DSA-65 certificates under the same issuer and URI. Both worked during the overlap. After the update, the receiver refused an old credential on an open connection and on reconnect. The sender withheld payloads from a retired server certificate and from a certificate with a matching fingerprint under an unapproved issuer. The replacement certificates completed delivery. Coordinated root rollover across deployments remains to qualify.
+The credential rotation wire test used old and new ML-DSA-65 certificates under the same workload URIs. It ran once with one issuer and once with two independent issuers. Both credentials worked during overlap. For the issuer test, the old leaf pins stayed enrolled during the cutoff to isolate the effect of removing trust in the old root. The receiver blocked the open request and reconnect, and the sender withheld the request from the server on the retired root. The replacement credentials delivered successfully. The receiver still denied the old issuer after restart. This is local evidence with synthetic credentials. Qualify rollout timing separately across the hosts and trust domains in the deployment.
 
 The owner approved implementation of the Rustls/AWS-LC transport, bilateral workload identity binding, and multi-agent release criteria on 2026-12-03. The change remains architectural and critical under the repository development policy. Rollback disables the strict route and holds queued protected requests until the previous verified configuration is restored.
