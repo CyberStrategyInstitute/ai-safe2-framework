@@ -123,6 +123,9 @@ class MCPAdapter:
         bound to the principal, tool and expiry (AUTHZ-DIV-4).
         `policy_data` is the data.nexus subtree. A missing revocation snapshot is
         a HALT, never "not revoked".
+        `parent_capabilities` is verified deployment context, not caller input.
+        When it is absent, requested capabilities are compared with an empty
+        parent set and therefore cannot widen authority.
         """
         revocation = (policy_data or {}).get("revocation")
         if not isinstance(revocation, Mapping) or not isinstance(revocation.get("agents"), Mapping):
@@ -151,7 +154,7 @@ class MCPAdapter:
             "delegation_depth": max(len(principal.delegation_chain), ctx.delegation_depth),
             "context_compartment": context_compartment,
             "requested_new_capabilities": list(ctx.requested_capabilities),
-            "parent_vcc_capabilities": sorted(parent_capabilities if parent_capabilities is not None else grant.tools),
+            "parent_vcc_capabilities": sorted(parent_capabilities or frozenset()),
             "performative": "tool_call",
             "persistence_scope": "request",
         }, policy_data)

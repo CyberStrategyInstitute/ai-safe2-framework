@@ -400,6 +400,10 @@ def test_receipt_evidence_is_advisory_and_never_changes_the_payment_decision(iss
         with_receipt = dict(doc, agency_check_evidence=evidence)
         for query, expected in baseline.items():
             assert _opa_eval(with_receipt, query) == expected, f"{name} changed {query}"
+        if name == "stale":
+            stale = _opa_eval(with_receipt, "data.nexus.apay.agency_check_advisory")
+            assert stale["status"] == "stale"
+            assert "ACR_NOT_FRESH" in stale["findings"]
 
     advisory = _opa_eval(dict(doc, agency_check_evidence=verify_agency_check_receipt(
         issuer.receipt(tx), trusted_keys=issuer.jwks, transaction_digest=tx,

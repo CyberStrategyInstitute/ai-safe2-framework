@@ -85,13 +85,17 @@ The `_meta` NEXUS context (`nexusCaelEnvelopeHash`, delegation depth, requested
 capabilities, and similar) is caller-asserted. It can only narrow a decision: the
 delegation depth used is the larger of the verified chain and the declared depth,
 the context compartment is never taken from `_meta` (the deployment supplies `context_compartment`, default `TASK_CONTEXT`, and a differing `nexusContextCompartment` is rejected; `authz.ts` passed the `_meta` value straight through, which let a caller select `CREDENTIAL_SURFACE`), and `nexusSenderDID` is never treated as identity: a caller-asserted DID is not a verified credential.
+Requested capabilities are compared with deployment-established
+`parent_capabilities`. If that parent context is unavailable, the adapter uses
+an empty set so any requested capability is rejected rather than inferred from
+the current grant.
 
 ### What was not ported, and why
 
 | Item in the Agency Check adapter | Status here | Reason |
 | --- | --- | --- |
 | Principal identity from OAuth props (`did`) and scope-to-capability mapping (`toolsForScopes`) in `pipeline.ts` | Not ported | Tied to Agency Check's OAuth provider. `establish_trust` stays `NotImplementedError`; the adapter takes a `Principal` the caller has already verified. A bearer token alone does not satisfy MCP-19. |
-| Revocation snapshot from a per-user Durable Object (`stub.revokedAgents()`) | Not ported | Storage is deployment-specific. The adapter takes `policy_data` and returns HALT when no revocation snapshot is supplied; missing data is never "not revoked". |
+| Revocation snapshot from a per-user Durable Object (`stub.revokedAgents()`) | Not ported | Storage is deployment-specific. The adapter takes `policy_data` and returns HALT when no complete `revocation.agents` snapshot is supplied. That mapping is the complete set of revoked or hard-braked principals for the snapshot; only within that supplied contract does an omitted principal mean not revoked. Snapshot freshness and retrieval remain deployment responsibilities. |
 | Mandate and approval data | Not ported | Agency Check passes an empty mandate set and no approvals, so there is nothing to port. Here they arrive through `policy_data` and are not fetched. Unlike the Rego (any truthy `mandates.active[id]` satisfies every gated tool for every caller), a mandate here must carry `agent_id` equal to the principal, `tools` containing the tool, and a future numeric `expires_at_ns` (AUTHZ-DIV-4). Agency Check's `authz.ts` has no mandate binding to compare because its mandate set is always empty. |
 | NOR receipt creation and signing (`makeNor`) | Not ported | Signing keys and the receipt store belong to the deployment. The adapter returns the decision document as `AdapterResult.evidence`; emitting a signed receipt is enforcement step 7 and remains unimplemented. |
 | First-failing-condition `deny_reason` in `authz.ts` | Superseded | The older Rego published an empty `deny_reason`, which `authz.ts` worked around. The current `opa/nexus-authz.rego` joins and sorts its reasons, and the port matches it. `allow` is identical in all versions. |

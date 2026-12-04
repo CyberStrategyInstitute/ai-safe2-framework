@@ -294,6 +294,15 @@ class TestAdapterAuthorizeToolCall:
         r = self._run(_call(meta={"nexusRequestedCapabilities": ["credential:vault"]}))
         assert r.decision is adapter.Decision.REJECT
 
+    def test_requested_capability_requires_verified_parent_context(self):
+        body = _call(meta={"nexusRequestedCapabilities": ["agency_check"]})
+        absent = self._run(body)
+        assert absent.decision is adapter.Decision.REJECT
+        assert "requested capabilities exceed parent VCC" in absent.reason
+
+        established = self._run(body, parent_capabilities=frozenset({"agency_check"}))
+        assert established.decision is adapter.Decision.ALLOW
+
     def test_declared_depth_cannot_hide_verified_chain(self):
         principal = adapter.Principal(
             id="did:web:x:clients:a", attestation=adapter.AttestationStrength.BEARER,
