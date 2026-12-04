@@ -20,7 +20,9 @@ use std::time::{Duration, Instant};
 
 use super::credentials::LeafPins;
 use super::state::{EnrollmentRevision, ReceiverState, fingerprint_hex, hash_field};
-use super::tls::{load_roots, session_identity, valid_did, valid_workload_uri, workload_uri};
+use super::tls::{
+    load_roots, presented_workload_uri, session_identity, valid_did, valid_workload_uri,
+};
 use super::{MAX_IPC_BYTES, PROFILE};
 
 const MAX_LEASE_SECONDS: u64 = 300;
@@ -320,7 +322,7 @@ impl ClientCertVerifier for Enrollments {
         intermediates: &[CertificateDer<'_>],
         now: UnixTime,
     ) -> Result<ClientCertVerified, Error> {
-        let uri = workload_uri(leaf)
+        let uri = presented_workload_uri(leaf, intermediates)
             .map_err(|_| Error::InvalidCertificate(CertificateError::BadEncoding))?;
         // Keep the verifier for the selected snapshot alive through certificate path verification.
         let verifier = self

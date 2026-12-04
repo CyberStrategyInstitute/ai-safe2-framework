@@ -36,6 +36,10 @@ from nexus_sdk.pq_channel import (
 _SERVER_URI = "spiffe://peer.example/agents/receiver"
 _CLIENT_URI = "spiffe://local.example/agents/sender"
 _PARTNER_URI = "spiffe://partner.example/agents/worker"
+_CHAIN_CASES = (
+    "pqc_intermediate", "ambiguous_uri", "dns_only", "different_issuer",
+    "classical_leaf", "classical_intermediate", "extra_classical_cert",
+)
 
 
 def write_enrollment(path, revision, peers, *, valid_until=None):
@@ -100,14 +104,21 @@ def wire_pki_factory(tmp_path_factory):
         )
         return cert, key
 
-    def issue(name, uri, usage, serial, issuer, *, classical=False, expired=False):
+    def issue(
+        name, uri, usage, serial, issuer, *, classical=False, expired=False, ca=False, extra_uri=None
+    ):
         cert, key = directory / f"{name}.pem", directory / f"{name}-key.pem"
         csr, ext = directory / f"{name}.csr", directory / f"{name}.ext"
-        ext.write_text(
-            f"basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n"
-            f"extendedKeyUsage={usage}\nsubjectAltName=DNS:localhost,IP:127.0.0.1,URI:{uri}\n",
-            encoding="ascii",
-        )
+        if ca:
+            extensions = "basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign\n"
+        else:
+            names = ["DNS:localhost", "IP:127.0.0.1"]
+            names.extend(f"URI:{value}" for value in (uri, extra_uri) if value is not None)
+            extensions = (
+                "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n"
+                f"extendedKeyUsage={usage}\nsubjectAltName={','.join(names)}\n"
+            )
+        ext.write_text(extensions, encoding="ascii")
         command(
             "req",
             "-new",
@@ -152,8 +163,8 @@ def wire_pki(wire_pki_factory):
     transport, authority, issue_leaf = wire_pki_factory
     root, partner = authority("test-root"), authority("partner-root")
 
-    def issue(name, uri, usage, serial, issuer=root, *, expired=False):
-        return issue_leaf(name, uri, usage, serial, issuer, expired=expired)
+    def issue(name, uri, usage, serial, issuer=root, **options):
+        return issue_leaf(name, uri, usage, serial, issuer, **options)
 
     return transport, root, partner, issue
 
@@ -181,12 +192,57 @@ def expired_tls_credentials(wire_pki):
     )
 
 
+@pytest.fixture(scope="module")
+def certificate_policy_cases(wire_pki, tmp_path_factory):
+    _, root, partner, issue = wire_pki
+    directory = tmp_path_factory.mktemp("certificate-policy")
+    credentials = {}
+
+    def build(role, case):
+        key = (role, case)
+        if key in credentials:
+            return credentials[key]
+        uri = _CLIENT_URI if role == "client" else _SERVER_URI
+        name = f"{case}-{role}"
+        serial = 100 + len(credentials) * 3
+        issuer = partner if case == "different_issuer" else root
+        intermediates = []
+        if case in {"pqc_intermediate", "classical_intermediate"}:
+            issuer = issue(
+                f"{name}-issuer", None, None, str(serial + 1),
+                classical=case == "classical_intermediate", ca=True,
+            )
+            intermediates.append(issuer[0])
+        if case == "extra_classical_cert":
+            unrelated = issue(
+                f"{name}-unrelated", None, None, str(serial + 2), classical=True, ca=True
+            )
+            intermediates.append(unrelated[0])
+        cert, private_key = issue(
+            name,
+            None if case == "dns_only" else uri,
+            f"{role}Auth",
+            str(serial),
+            issuer,
+            classical=case == "classical_leaf",
+            extra_uri=uri + "/other" if case == "ambiguous_uri" else None,
+        )
+        if intermediates:
+            chain = directory / f"{name}-chain.pem"
+            chain.write_bytes(cert.read_bytes() + b"".join(item.read_bytes() for item in intermediates))
+            cert = chain
+        credentials[key] = cert, private_key
+        return credentials[key]
+
+    return build
+
+
 @pytest.mark.parametrize(
     "case",
     [
         "hybrid", "hybrid_aes128", "classical_only", "tls_1_2", "wrong_uri",
         "no_client_auth", "expired_server", "redirect", "hybrid_signed_inventory",
-    ],
+    ] + list(_CHAIN_CASES),
 )
 def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case, request):
     transport, root, local, remote, *_ = tls_fixture
@@ -197,6 +253,8 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case, request):
 
     if case == "expired_server":
         _, remote = request.getfixturevalue("expired_tls_credentials")
+    elif case in _CHAIN_CASES:
+        remote = request.getfixturevalue("certificate_policy_cases")("server", case)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = context.maximum_version = (
         ssl.TLSVersion.TLSv1_2 if case == "tls_1_2" else ssl.TLSVersion.TLSv1_3
@@ -285,7 +343,7 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case, request):
             assert len(attempted) == 1
             assert not select.select([redirect], [], [], 0)[0]
             return
-        if not case.startswith("hybrid"):
+        if not case.startswith("hybrid") and case != "pqc_intermediate":
             with pytest.raises(ProtectedChannelError) as error:
                 asyncio.run(task)
             assert error.value.code == "handshake_rejected"
@@ -360,6 +418,64 @@ def test_native_sender_rejects_oversized_body_before_connect(tls_fixture):
         assert error.value.code == "message_too_large"
 
 
+@pytest.mark.parametrize("role", ["client", "server"])
+@pytest.mark.parametrize("case", ["classical_intermediate", "extra_classical_cert"])
+def test_native_rejects_a_mixed_local_chain_before_network_use(
+    tls_fixture, certificate_policy_cases, tmp_path, role, case
+):
+    transport, root, *_ = tls_fixture
+    cert, key = certificate_policy_cases(role, case)
+    if role == "server":
+        config, enrollment = tmp_path / "receiver.json", tmp_path / "enrollment.json"
+        write_enrollment(enrollment, 1, [enroll("did:nexus:sender", _CLIENT_URI, root)])
+        config.write_text(json.dumps({
+            "profile": "nexus-a2a-pq/1",
+            "listen": "127.0.0.1:0",
+            "local_did": "did:nexus:receiver",
+            "local_uri": _SERVER_URI,
+            "certificate_chain": str(cert),
+            "private_key": str(key),
+            "enrollment_file": str(enrollment),
+            "state_db": str(tmp_path / "receiver.sqlite3"),
+            "handler": {"executable": sys.executable},
+        }), encoding="utf-8")
+        initialize_receiver_state(transport, config)
+        with subprocess.Popen(
+            [transport, "serve", config], stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        ) as process:
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                try:
+                    listening = pool.submit(process.stdout.readline).result(timeout=5)
+                finally:
+                    if process.poll() is None:
+                        process.kill()
+                _, errors = process.communicate(timeout=5)
+        assert not listening
+        assert b"invalid_configuration" in errors
+        return
+
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        peer = EnrolledAgentPeer(
+            "did:nexus:receiver", _SERVER_URI,
+            f"https://127.0.0.1:{listener.getsockname()[1]}/message:send", root,
+        )
+        channel = PostQuantumAgentChannel(
+            transport, WorkloadCredentials("did:nexus:sender", _CLIENT_URI, cert, key),
+            {"receiver": peer}, timeout=2,
+        )
+        with pytest.raises(ProtectedChannelError) as error:
+            asyncio.run(channel.send_task({
+                "sender": {"agent_did": "did:nexus:sender"},
+                "recipient": {"agent_did": "did:nexus:receiver"},
+                "message_id": "local-chain-must-stay-local",
+                "content": {"goal": "Synthetic request"},
+            }, "receiver"))
+        assert error.value.code == "invalid_configuration"
+        assert not select.select([listener], [], [], 0)[0]
+
+
 @pytest.mark.parametrize(
     "case",
     [
@@ -372,7 +488,7 @@ def test_native_sender_rejects_oversized_body_before_connect(tls_fixture):
         "expired_client",
         "classical_only",
         "tls_1_2",
-    ],
+    ] + list(_CHAIN_CASES),
 )
 def test_native_receiver_dispatches_only_authenticated_enrollments(
     tls_fixture, tmp_path, case, request
@@ -380,6 +496,8 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(
     transport, root, sender, receiver, partner_root, partner, wrong_issuer = tls_fixture
     if case == "expired_client":
         sender, _ = request.getfixturevalue("expired_tls_credentials")
+    elif case in _CHAIN_CASES:
+        sender = request.getfixturevalue("certificate_policy_cases")("client", case)
     sink = tmp_path / "calls"
     handler = tmp_path / "handler.py"
     handler.write_text(
@@ -423,7 +541,7 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(
                 "handler": {
                     "executable": sys.executable,
                     "args": [str(handler), str(sink)],
-                    "include_transport_evidence": case == "independent_peer",
+                    "include_transport_evidence": case in {"independent_peer", "pqc_intermediate"},
                 },
             }
         ),
@@ -529,7 +647,7 @@ def test_native_receiver_dispatches_only_authenticated_enrollments(
                         with connection.makefile("rb") as response:
                             return response.read(), connection.group(), connection.cipher()[0]
 
-            if case == "independent_peer":
+            if case in {"independent_peer", "pqc_intermediate"}:
                 response, group, cipher = exchange_request()
                 status_and_headers, reply = response.split(b"\r\n\r\n", 1)
                 assert status_and_headers.startswith(b"HTTP/1.1 200 ")

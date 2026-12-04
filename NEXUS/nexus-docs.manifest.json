@@ -43,6 +43,7 @@
     "windows_loopback_measurements": "transport/benchmarks/windows-loopback-2026-12-03.json",
     "guide": "POST-QUANTUM-A2A.md",
     "sdk_module": "nexus_sdk.pq_channel",
+    "certificate_chain_guide": "POST-QUANTUM-A2A.md#prepare-the-certificate-chain",
     "native_transport": "transport/Cargo.toml"
   },
   "payment_gateway": {

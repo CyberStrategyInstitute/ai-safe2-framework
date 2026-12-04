@@ -27,6 +27,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   associates exact CBOM bytes with a component in AgBOM history and exports a CycloneDX reference.
 - [Signed Transport Inventory](POST-QUANTUM-A2A.md#sign-retained-transport-inventory)
   authenticates retained transport CBOM bytes using detached ML-DSA-65 and Ed25519 signatures.
+- [Certificate Chain Check](POST-QUANTUM-A2A.md#prepare-the-certificate-chain)
+  rejects mixed local certificate files before network use and mixed peer chains during TLS.
 - [Enrollment Cutoff Evidence](POST-QUANTUM-A2A.md#track-a-fleet-revocation-cutoff)
   includes publication and committed enrollment fingerprints in sender and receiver acknowledgements.
 - [Transport Qualification Probe](POST-QUANTUM-A2A.md#qualify-revocation-on-separate-hosts)

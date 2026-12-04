@@ -10,6 +10,7 @@
 - [Overview](README.md): Architecture, install, scope, and assurance boundaries
 - [Python SDK](sdk/python/README.md): Package installation and minimal example
 - [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md): Experimental sender and receiver, named enrollment, and acceptance criteria
+- [Certificate Chain Check](POST-QUANTUM-A2A.md#prepare-the-certificate-chain): Validate local and peer ML-DSA-65 chains in both transport roles
 - [Protected Transport Evidence](POST-QUANTUM-A2A.md#capture-transport-evidence): Per-exchange TLS observations and unsigned CycloneDX 1.6 export
 - [Cryptographic Inventory Link](POST-QUANTUM-A2A.md#link-transport-evidence-to-an-agbom): Bind retained CBOM bytes to a component in AgBOM history
 - [Signed Transport Inventory](POST-QUANTUM-A2A.md#sign-retained-transport-inventory): Verify retained transport CBOMs with both ML-DSA-65 and Ed25519

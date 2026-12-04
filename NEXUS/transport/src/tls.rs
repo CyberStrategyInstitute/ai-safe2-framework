@@ -18,7 +18,7 @@ use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
-use x509_parser::{parse_x509_certificate, prelude::GeneralName};
+use x509_parser::{parse_x509_certificate, prelude::GeneralName, x509::AlgorithmIdentifier};
 
 use super::Exchange;
 use super::credentials::LeafPins;
@@ -86,7 +86,9 @@ impl ServerCertVerifier for EnrolledServer {
         ocsp_response: &[u8],
         now: UnixTime,
     ) -> Result<ServerCertVerified, Error> {
-        if workload_uri(leaf) != Ok(self.workload_uri.as_str()) || !self.pins.allows(leaf) {
+        if presented_workload_uri(leaf, intermediates) != Ok(self.workload_uri.as_str())
+            || !self.pins.allows(leaf)
+        {
             return Err(Error::InvalidCertificate(
                 CertificateError::ApplicationVerificationFailure,
             ));
@@ -241,7 +243,8 @@ fn load_local_identity(
         .map_err(|_| "invalid_configuration")?
         .collect::<Result<Vec<_>, _>>()
         .map_err(|_| "invalid_configuration")?;
-    if workload_uri(chain.first().ok_or("invalid_configuration")?) != Ok(expected_uri) {
+    let (leaf, intermediates) = chain.split_first().ok_or("invalid_configuration")?;
+    if presented_workload_uri(leaf, intermediates) != Ok(expected_uri) {
         return Err("invalid_configuration");
     }
     let key = PrivateKeyDer::from_pem_file(private_key).map_err(|_| "invalid_configuration")?;
@@ -338,14 +341,43 @@ fn parse_mldsa_certificate<'a>(
     der: &'a CertificateDer<'_>,
 ) -> Result<x509_parser::certificate::X509Certificate<'a>, &'static str> {
     let (rest, cert) = parse_x509_certificate(der.as_ref()).map_err(|_| "handshake_rejected")?;
-    if !rest.is_empty() || cert.public_key().algorithm.algorithm.to_id_string() != MLDSA65 {
+    if !rest.is_empty() || !mldsa65_algorithm(&cert.public_key().algorithm) {
         return Err("handshake_rejected");
     }
     Ok(cert)
 }
 
-pub(super) fn workload_uri<'a>(der: &'a CertificateDer<'_>) -> Result<&'a str, &'static str> {
+fn mldsa65_algorithm(identifier: &AlgorithmIdentifier<'_>) -> bool {
+    identifier.algorithm.to_id_string() == MLDSA65 && identifier.parameters.is_none()
+}
+
+fn parse_presented_certificate<'a>(
+    der: &'a CertificateDer<'_>,
+) -> Result<x509_parser::certificate::X509Certificate<'a>, &'static str> {
     let cert = parse_mldsa_certificate(der)?;
+    if !mldsa65_algorithm(&cert.signature_algorithm)
+        || !mldsa65_algorithm(&cert.tbs_certificate.signature)
+    {
+        return Err("handshake_rejected");
+    }
+    Ok(cert)
+}
+
+pub(super) fn presented_workload_uri<'a>(
+    leaf: &'a CertificateDer<'_>,
+    intermediates: &[CertificateDer<'_>],
+) -> Result<&'a str, &'static str> {
+    let uri = workload_uri(leaf)?;
+    for certificate in intermediates {
+        if !parse_presented_certificate(certificate)?.is_ca() {
+            return Err("handshake_rejected");
+        }
+    }
+    Ok(uri)
+}
+
+fn workload_uri<'a>(der: &'a CertificateDer<'_>) -> Result<&'a str, &'static str> {
+    let cert = parse_presented_certificate(der)?;
     if cert.is_ca() {
         return Err("handshake_rejected");
     }

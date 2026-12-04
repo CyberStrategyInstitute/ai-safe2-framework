@@ -36,6 +36,14 @@ async def send(envelope: dict, directory: Path, executable: Path) -> dict:
 
 Pass absolute paths and a CAEL envelope whose sender and recipient DIDs match enrollment. `ProtectedChannelError.code` exposes a stable result. A timeout may follow delivery, so resolve task status before retrying. Keep this path independent of any classical route.
 
+### Prepare the certificate chain
+
+**Certificate Chain Check** (`presented_workload_uri`) applies to the local and peer certificates in both transport roles. Configure the workload leaf first in the certificate PEM file, followed by the ML-DSA-65 intermediates it needs. Use one workload URI in the leaf. A receiver certificate also needs a DNS name or IP address that matches the enrolled endpoint. [TLS 1.3 certificates](https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.2) · [ML-DSA X.509 identifiers](https://www.rfc-editor.org/rfc/rfc9881.html#section-2)
+
+Every transmitted certificate must use ML-DSA-65 for its public key and issuer signature. Keep classical certificates out of the transmitted chain, including unused extras that a path builder could otherwise skip. Configure the approved issuer anchors separately in the route's trust bundle. The transport also verifies the certificate path to that bundle, the enrolled peer identity, and any required leaf pins before delivering traffic.
+
+A mixed or invalid local chain returns `invalid_configuration` before the sender connects or the receiver listens. A mixed peer chain fails during TLS. If a partner uses a different certificate profile, hold that route until both sides can establish the pinned profile.
+
 ### Publish Live Sender Enrollment
 
 **Live Sender Enrollment** uses `init-sender`, `publish-sender`, and `PostQuantumAgentChannel(sender_config=...)`. Create a sender configuration such as `/srv/nexus/sender.json`.
@@ -540,6 +548,8 @@ The Rustls/OpenSSL result established stock-build interoperability for a direct 
 In a separate Windows loopback comparison, two OpenSSL agents used distinct ML-DSA-65 leaf credentials under one root. Their Rustls receiver used a credential under a second root. After a local test operator removed one member, checking membership at session setup alone released a payload queued before the cutoff, admitted a new frame to the application, and returned a protected reply on that member's open TLS session. Checking at inbound dispatch and outbound release blocked all three paths, denied the removed peer on reconnect before application delivery, and preserved traffic for the other member. This probe used a local in-memory cutoff before SDK integration.
 
 A separate workload identity probe ran nine cases with Rustls as client and the same nine with Rustls as server, using stock OpenSSL at the other end. With the roots scoped to the expected workload, Rustls accepted both the original credential and a reissued certificate with a fresh private key for the same URI. It blocked a sibling URI, a certificate with two URI names, a DNS-only certificate, the correct URI from the wrong issuer, a classical leaf under a post-quantum root, and a classical intermediate under a post-quantum root. When the test pooled both roots, the wrong issuer's certificate reached the application in both roles. This probe used synthetic credentials and exercised the URI and root policy. The rotation wire test below exercises retirement of a superseded leaf.
+
+The maintained wire suite exercises the native NEXUS sender and receiver against stock OpenSSL. In each direction an all-ML-DSA-65 intermediate chain reaches the application. The tests require zero application deliveries for a mixed chain, an extra classical certificate, ambiguous or DNS-only identity, and the right workload URI from an unapproved issuer. A separate local-load test requires rejection before the sender connects or the receiver listens.
 
 The outbound SDK wire test passed on Windows with Python 3.15.2 and OpenSSL 3.5.10 at the receiving endpoint. The receiver observed an A2A 1.0 request over `X25519MLKEM768`, verified the synthetic client certificate, and returned an application reply. The four refusal cases delivered no application request. This evidence covers the outbound SDK path and an independent receiver with synthetic credentials. Distributed revocation and full multi-agent qualification remain open.
 
