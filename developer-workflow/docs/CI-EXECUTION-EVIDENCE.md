@@ -166,6 +166,29 @@ Preserve the exact revision, runner image, safe environment facts, phase
 results, test counts, artifacts, and limitations. A receipt proves only what
 those observations support.
 
+## Artifact availability and inspection
+
+Artifact upload success does not guarantee that a reviewer can download the
+artifact later. Retention expiry, permission changes, service outages, and
+account egress limits can block inspection while the workflow remains green.
+
+Write a compact, content-safe evidence summary to the job summary or another
+repository-visible record in addition to uploading the canonical artifact. At
+minimum, include:
+
+- subject and exact revision;
+- route and decision outcome;
+- produced, failed, skipped, unavailable, and missing capabilities;
+- discovered, executed, passed, failed, and skipped test counts;
+- finding count and the status of rollback evidence;
+- decision owner and merge-authorization state;
+- artifact name, run link, and any observed download failure; and
+- limitations that prevent a stronger claim.
+
+The summary is a fallback inspection surface, not a substitute for the signed
+or digest-bound artifact. If the artifact cannot be downloaded, report that
+state and do not infer fields that are absent from the summary or logs.
+
 ## Evidence-envelope mapping
 
 The receipt is an artifact for a deterministic-check evidence envelope:

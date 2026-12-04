@@ -67,8 +67,8 @@ tests, and passed the configured repository gate. Review confirmed that the
 candidate adds one non-executable authority comment. A reverse-apply check
 confirmed that the change can be removed cleanly.
 
-Historical canary evidence: PyPI supplied AI SAFE2 CLI 1.1.0 during the first
-isolated wheel install, warned that the `admission` extra does not exist, and then
+The first isolated wheel install exposed a dependency failure: PyPI supplied
+`ai-safe2==1.1.0`, warned that the `admission` extra does not exist, and then
 failed with `ModuleNotFoundError: No module named 'safe2.admission'`. Installing
 the exact framework source already pinned by SkillGate at
 `68ed05e7f1f79d85f49fb23e7e683cbfbb5edaa0` repaired the environment. The
@@ -122,6 +122,54 @@ counted as zero. The final run proves the portable invocation, explicit
 artifact selection, wrapped JUnit aggregation, stale-risk cleanup, and exact
 head decision path together.
 
+## Continued adoption observations
+
+Later SkillGate work reused the installed workflow for real product changes.
+Draft [PR 27](https://github.com/CyberStrategyInstitute/skillgate/pull/27) at
+`b286cfd0b1da4ae5cf07dfec506a2134be334af1` added guarded deletion execution.
+Contract run
+[`47194095179`](https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194095179)
+and product run
+[`47194095336`](https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194095336)
+passed. The exact-head receipt recorded 102 tests discovered, executed, and
+passed with no failures or skips. The change routed to `critical`, remained at
+`hold`, produced a zero-finding deterministic security diff, and passed source
+rollback to its exact stacked base. Semantic and human-specialist review were
+still missing.
+
+The same head was tested as the full draft
+[rollup PR 21](https://github.com/CyberStrategyInstitute/skillgate/pull/21)
+against merged `main`. Contract run
+[`47194874872`](https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194874872),
+product run
+[`47194874843`](https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194874843),
+and provenance run
+[`47194874685`](https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194874685)
+passed. The decision stayed at `hold`. The rollback envelope correctly failed
+because merged `main` hard-coded scanner version 1.1.0 in test data while the
+candidate retained the published AI SAFE2 1.1.1 dependency. This was a real
+source rollback incompatibility, not a workflow execution failure.
+
+Draft [PR 28](https://github.com/CyberStrategyInstitute/skillgate/pull/28) at
+`fa18d2d99dfb1a2f7b76fc351871eb9e44fff1d7` isolates the repair against
+`main`. It derives the test scanner version from the installed distribution.
+Contract run
+[`47196721240`](https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47196721240),
+product run
+[`47196721467`](https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47196721467),
+and provenance run
+[`47196721556`](https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47196721556)
+passed. The route was `enhanced`; the decision remained `hold` because semantic
+review was not produced. The PR remains unmerged, so the rollup rollback result
+has not been repaired or rerun.
+
+GitHub refused the refreshed rollup artifact download with `503 Egress is over
+the account limit`. Job logs still exposed the exact revision, route, hold,
+test gate, failed rollback status, and provenance result. They did not expose
+every security-envelope field, so the refreshed rollup finding count was left
+unclaimed. This demonstrates why a compact evidence summary must remain
+inspectable outside the downloadable archive without replacing that archive.
+
 ## Adoption feedback
 
 ### Clear
@@ -150,13 +198,21 @@ head decision path together.
 ### Remaining manual repair and gaps
 
 - The installed SkillGate contract workflow still pins CLI 1.0.1 while the
-  current starter and local environment use 1.1.0.
-- Historical canary gap: public AI SAFE2 CLI 1.1.0 lacked the admission module
-  that SkillGate declares. The exact framework-source fallback worked, but a clean
-  public installed-package path did not.
+  product workflow now verifies the published AI SAFE2 1.1.1 wheel. These are
+  separate recorded baselines, not one converged pin.
+- The public `ai-safe2==1.1.0` package did not supply the admission module that
+  SkillGate declares. The later 1.1.1 package repaired that path and passed
+  clean exact-head hosted installation, but the historical failure remains
+  part of the canary record.
 - Route and explanation artifacts expire after 14 days; decision artifacts
   expire after 90 days. This package preserves IDs and file hashes, not the
   hosted archives themselves.
+- A later artifact download failed because the GitHub account egress limit was
+  exhausted. Green upload and workflow states therefore did not prove that a
+  reviewer could retrieve the canonical artifact.
+- Source rollback is sensitive to the dependency state retained during the
+  rollback. The later canary found a stale version-bound base test and kept the
+  decision at `hold` until a separate repair can merge and the rollup can rerun.
 
 ### Not tested
 
@@ -171,11 +227,15 @@ head decision path together.
 1. Retain the merged exact-head checkout, product-evidence adapter, and
    artifact manifest as qualification evidence. A merge does not authorize a
    release.
-2. Fix and independently verify the public CLI 1.1.0 admission package before
-   using it as the clean install path.
-3. Use one CLI pin across the starter, installed workflow, decision replay
-   metadata, and release qualification.
-4. Keep the Skill Onboarding profile in preview until these findings are fixed
+2. Retain the published 1.1.1 admission repair by immutable wheel URL and
+   digest in product validation.
+3. Converge CLI pins where they represent the same component. Where contract
+   and product workflows intentionally use different baselines, label both.
+4. Publish compact evidence summaries outside downloadable artifacts and
+   preserve artifact-download failures as explicit unavailable evidence.
+5. Test rollback with the dependency state that the rollback would retain, and
+   repair incompatible bases separately before claiming rollback readiness.
+6. Keep the Skill Onboarding profile in preview until these findings are fixed
    and a second clean repository reproduces the canary without repair.
-5. Run a separate external game canary before changing the Game profile's
+7. Run a separate external game canary before changing the Game profile's
    release status.
