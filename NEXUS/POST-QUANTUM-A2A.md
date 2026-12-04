@@ -279,6 +279,57 @@ Collect acknowledgements through an operator-controlled channel. Label each reco
 
 The staggered cutoff test runs two receiver processes with separate stores and issuer roots on one host. The second receiver still accepts the old credential after the first has acknowledged its update. After each receiver applies its own update, it denies an open request and a reconnect with the old credential, then accepts the replacement and a healthy peer. The test checks acknowledgements against the actual publication files and durable stores, and checks which requests reached the handlers. Distributed publication, host isolation, and deployment-scale timing require their own evidence.
 
+### Qualify revocation on separate hosts
+
+**Transport Qualification Probe** (`transport_probe.py`) exercises the native sender and receiver with a fixed test message. It can also hold a request body on an independently authenticated OpenSSL connection so you can publish retirement after TLS starts and before application admission. Use isolated hosts, synthetic workload credentials, synchronized clocks, and a private test network. Record the source revision, executable hash, runtime, network path, and cutoff owner for each host.
+
+Set up [live sender enrollment](#publish-live-sender-enrollment) for the old credential, its replacement, and a healthy peer. On each [test receiver](#host-a-protected-receiver-from-source), set `require_leaf_pins` to `true`, enroll the old and healthy client leaves, and start a fresh state store with a private directory for the qualification ledger. Configure the receiver's handler like this, using the installed SDK's Python interpreter and absolute paths.
+
+```json
+{
+  "executable": "/srv/nexus/venv/bin/python",
+  "args": [
+    "/srv/nexus/source/NEXUS/transport/qualification/transport_probe.py",
+    "receive", "--ledger", "/srv/nexus/qualification/ledger"
+  ],
+  "include_transport_evidence": true
+}
+```
+
+Generate a fresh UUIDv4 for each probe and keep its ID with the expected outcome. The native send command uses only the named route from the sender's local store. This example uses POSIX shell syntax.
+
+```sh
+probe=./NEXUS/transport/qualification/transport_probe.py
+id=$(python -c 'import uuid; print(uuid.uuid4())')
+python "$probe" send \
+  --transport /srv/nexus/bin/nexus-pq-transport \
+  --sender-config /srv/nexus/qualification/old-sender.json \
+  --sender-did did:nexus:lab-client --peer receiver-a \
+  --recipient-did did:nexus:receiver-a --message-id "$id"
+```
+
+Use Python 3.15 with OpenSSL support for hybrid TLS and ML-DSA for the held request. Verify the receiver certificate fingerprint against your enrollment records before using the probe. Use an endpoint whose DNS name or IP appears in the receiver certificate.
+
+```sh
+id=$(python -c 'import uuid; print(uuid.uuid4())')
+python "$probe" hold \
+  --endpoint https://receiver-a.lab.example:7443/message:send \
+  --peer-roots /srv/nexus/qualification/receiver-a-roots.pem \
+  --peer-uri spiffe://receiver-a.lab.example/agent/receiver \
+  --peer-leaf-sha384 "$receiver_a_leaf_sha384" \
+  --certificate /srv/nexus/qualification/old-client-chain.pem \
+  --key /srv/nexus/qualification/old-client-key.pem \
+  --sender-did did:nexus:lab-client --recipient-did did:nexus:receiver-a \
+  --message-id "$id"
+```
+
+1. Send with the old credential to both receivers. Require a `sender_reply` and exactly one matching `receiver_dispatch` at each intended receiver.
+2. Hold a request at receiver A. On `request_held`, atomically publish the replacement leaf at A while leaving the healthy peer enrolled. Check A's acknowledgement against the intended publication, then type `release` and press Enter in the probe terminal. Complete publication and release within the receiver's 20-second connection deadline.
+3. Require `held_request_refused` with `enrollment_changed` and zero handler records for that UUID. Reconnect with the old credential using a new UUID. Require a sender refusal and zero handler records for that attempt. Send with the replacement and healthy credentials and require one handler record each under A's new revision.
+4. Verify the old credential still reaches receiver B while B is on its earlier revision. Repeat the held request and reconnect checks at B. Send with the replacement and healthy credentials to confirm B's update.
+
+Compare each UUID across the sender terminal output and the destination's ledger. An incomplete probe, timeout, missing publication acknowledgement, missing ledger, or a positive control that fails leaves the test inconclusive. Preserve observed acknowledgements, terminal records, and ledger records together. The records contain workload DIDs and timing. Keep them in the test operator's evidence store. The repository test exercises these commands on one host. Record the actual hosts and network boundary before claiming separate-host qualification.
+
 ### Rotate an enrolled workload certificate
 
 **Workload Certificate Rotation** uses the `leaf_sha384` list in sender and receiver enrollment entries. Each value is the 96-character SHA-384 fingerprint of the exact DER leaf certificate. The chain must still validate under the enrolled roots and match the expected workload URI. The sending transport checks the server's enrollment during TLS authentication before it presents its client certificate.

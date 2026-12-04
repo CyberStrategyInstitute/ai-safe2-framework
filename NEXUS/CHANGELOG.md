@@ -25,6 +25,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   records local TLS observations per exchange and exports an unsigned CycloneDX 1.6 CBOM.
 - [Enrollment Cutoff Evidence](POST-QUANTUM-A2A.md#track-a-fleet-revocation-cutoff)
   includes publication and committed enrollment fingerprints in sender and receiver acknowledgements.
+- [Transport Qualification Probe](POST-QUANTUM-A2A.md#qualify-revocation-on-separate-hosts)
+  records held-request and reconnect results alongside independent receiver evidence.
 
 ## [0.6.0]
 

@@ -16,6 +16,7 @@ from contextlib import ExitStack, closing, contextmanager
 from http.client import HTTPResponse
 from pathlib import Path
 from threading import Event
+from uuid import uuid4
 
 import pytest
 from nexus_sdk.bridges import NEXUSAIBridge
@@ -2175,25 +2176,17 @@ def test_staggered_cutoff_across_independent_receivers(wire_pki, tmp_path):
     new = issue("fleet-new", _CLIENT_URI, "clientAuth", "72", alpha)
     healthy = issue("fleet-healthy", _PARTNER_URI, "clientAuth", "73", beta)
     blocked_did, healthy_did = "did:nexus:rotating", "did:nexus:healthy"
-    handler = tmp_path / "fleet_handler.py"
-    handler.write_text(
-        "import sys\n"
-        "from pathlib import Path\n"
-        "from uuid import uuid4\n"
-        "from nexus_sdk.pq_channel import run_protected_handler\n"
-        "def handle(message):\n"
-        "    with (Path(sys.argv[1]) / uuid4().hex).open('x', encoding='utf-8') as call:\n"
-        "        call.write(message.message_id)\n"
-        "    return {'message': {'messageId': 'reply'}}\n"
-        "run_protected_handler(handle)\n",
-        encoding="utf-8",
-    )
+    probe = [sys.executable, Path(__file__).resolve().parents[3] /
+             "transport/qualification/transport_probe.py"]
+
+    def fingerprint(credentials):
+        certificate = ssl.PEM_cert_to_DER_cert(credentials[0].read_text(encoding="ascii"))
+        return hashlib.sha384(certificate).hexdigest()
 
     def peer(did, uri, issuer, credentials):
-        certificate = ssl.PEM_cert_to_DER_cert(credentials[0].read_text(encoding="ascii"))
         return {
             **enroll(did, uri, issuer[0]),
-            "leaf_sha384": [hashlib.sha384(certificate).hexdigest()],
+            "leaf_sha384": [fingerprint(credentials)],
         }
 
     def boot(stack, name, issuer, serial):
@@ -2216,7 +2209,11 @@ def test_staggered_cutoff_across_independent_receivers(wire_pki, tmp_path):
                 "enrollment_file": str(snapshot),
                 "state_db": str(state),
                 "require_leaf_pins": True,
-                "handler": {"executable": sys.executable, "args": [str(handler), str(sink)]},
+                "handler": {
+                    "executable": sys.executable,
+                    "args": [str(probe[1]), "receive", "--ledger", str(sink)],
+                    "include_transport_evidence": True,
+                },
             }),
             encoding="utf-8",
         )
@@ -2225,47 +2222,94 @@ def test_staggered_cutoff_across_independent_receivers(wire_pki, tmp_path):
         audit = stack.enter_context(log.open("wb"))
         address = stack.enter_context(running_receiver(transport, config, audit=audit))
         route = EnrolledAgentPeer(did, uri, f"https://{address}/message:send", issuer[0])
-        return snapshot, state, log, sink, address, route
+        return snapshot, state, log, sink, fingerprint((certificate, key)), route
 
-    def send(route, message_id, *, credentials=old, did=blocked_did, uri=_CLIENT_URI):
-        channel = PostQuantumAgentChannel(
-            transport, WorkloadCredentials(did, uri, *credentials), {"receiver": route}, timeout=6
+    def initialize_sender(name, did, uri, credentials, nodes):
+        config = tmp_path / f"{name}-sender.json"
+        config.write_text(
+            json.dumps({
+                "profile": "nexus-a2a-pq/1",
+                "local_did": did,
+                "local_uri": uri,
+                "certificate_chain": str(credentials[0]),
+                "private_key": str(credentials[1]),
+                "state_db": str(tmp_path / f"{name}-sender.db"),
+                "require_leaf_pins": True,
+            }),
+            encoding="utf-8",
         )
-        envelope = {
-            "sender": {"agent_did": did},
-            "recipient": {"agent_did": route.agent_did},
-            "message_id": message_id,
-            "content": {"goal": "Synthetic fleet revocation test"},
-        }
-        assert asyncio.run(channel.send_task(envelope, "receiver"))["message"]["messageId"] == "reply"
-
-    def begin_pending(stack, address, route):
-        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-        context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
-        context.set_groups("X25519MLKEM768")
-        context.set_alpn_protocols(["http/1.1"])
-        context.load_verify_locations(cafile=route.trust_bundle)
-        context.load_cert_chain(*old)
-        host, port = address.split(":")
-        raw = stack.enter_context(socket.create_connection((host, int(port)), timeout=6))
-        connection = stack.enter_context(context.wrap_socket(raw, server_hostname=host))
-        body = json.dumps({"message": {
-            "role": "ROLE_USER",
-            "messageId": "pending-old",
-            "parts": [{"text": "Synthetic queued request"}],
-            "metadata": {"nexusSenderDID": blocked_did, "nexusRecipientDID": route.agent_did},
-        }}).encode("utf-8")
-        connection.sendall(
-            b"POST /message:send HTTP/1.1\r\nHost: localhost\r\nA2A-Version: 1.0\r\n"
-            b"Content-Type: application/a2a+json\r\nExpect: 100-continue\r\n"
-            + f"Content-Length: {len(body)}\r\n\r\n".encode("ascii")
+        publication = tmp_path / f"{name}-sender-enrollment.json"
+        write_enrollment(publication, 1, [
+            {
+                **enroll(route.agent_did, route.workload_uri, route.trust_bundle),
+                "name": route.agent_did.rsplit(":", 1)[1],
+                "endpoint": route.endpoint,
+                "leaf_sha384": [pin],
+            }
+            for *_, pin, route in nodes
+        ])
+        subprocess.run([transport, "init-sender", config], check=True, capture_output=True, timeout=5)
+        subprocess.run(
+            [transport, "publish-sender", config, publication],
+            check=True, capture_output=True, timeout=5,
         )
-        with connection.makefile("rb") as ready:
-            assert ready.readline().startswith(b"HTTP/1.1 100 ")
-            assert ready.readline() == b"\r\n"
-        return connection, body
+        return config, did
 
-    def retire(node, pending):
+    observed = {}
+
+    def send(node, sender, revision=None):
+        _, _, _, sink, _, route = node
+        config, did = sender
+        probe_id = str(uuid4())
+        completed = subprocess.run(
+            [*probe, "send", "--transport", transport, "--sender-config", config,
+             "--peer", route.agent_did.rsplit(":", 1)[1], "--sender-did", did,
+             "--recipient-did", route.agent_did, "--message-id", probe_id],
+            capture_output=True, timeout=8,
+        )
+        assert completed.stdout, completed.stderr.decode()
+        record = json.loads(completed.stdout)
+        assert record["message_id"] == probe_id
+        if revision is None:
+            assert completed.returncode == 2
+            assert record["kind"] == "sender_error"
+            assert record["code"] in {"handshake_rejected", "response_rejected"}
+            return
+        assert completed.returncode == 0, record
+        assert record["kind"] == "sender_reply"
+        assert record["transport"]["direction"] == "outbound"
+        observed[probe_id] = sink, did, route.agent_did, revision
+
+    def hold_command(node, probe_id, *, wrong_pin=False):
+        *_, pin, route = node
+        return [
+            *probe, "hold", "--endpoint", route.endpoint, "--peer-roots", route.trust_bundle,
+            "--peer-uri", route.workload_uri, "--peer-leaf-sha384", "0" * 96 if wrong_pin else pin,
+            "--certificate", old[0], "--key", old[1], "--sender-did", blocked_did,
+            "--recipient-did", route.agent_did, "--message-id", probe_id,
+        ]
+
+    def begin_pending(stack, node):
+        probe_id = str(uuid4())
+        process = stack.enter_context(subprocess.Popen(
+            hold_command(node, probe_id),
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        ))
+        stack.callback(process.kill)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            try:
+                line = pool.submit(process.stdout.readline).result(timeout=7)
+            except TimeoutError:
+                process.kill()
+                raise
+        assert line, process.stderr.read().decode()
+        record = json.loads(line)
+        assert record["kind"] == "request_held", record
+        assert record["message_id"] == probe_id
+        assert record["key_exchange_group"].lower() == "x25519mlkem768"
+        return process, probe_id
+
+    def retire(node, pending, senders):
         snapshot, state, log, _, _, route = node
         # Different receivers have different revision histories.
         revision = 2 if route.agent_did == "did:nexus:alpha" else 5
@@ -2292,34 +2336,56 @@ def test_staggered_cutoff_across_independent_receivers(wire_pki, tmp_path):
         assert int.from_bytes(floor, "big") == revision
         assert applied["enrollment_sha384"] == fingerprint.hex()
         assert applied["applied_at_unix"] <= time.time() < applied["valid_until_unix"]
-        connection, body = pending
-        connection.sendall(body)
-        with HTTPResponse(connection) as denied:
-            denied.begin()
-            assert denied.status == 403
-            assert json.loads(denied.read())["code"] == "enrollment_changed"
-        with pytest.raises(ProtectedChannelError) as error:
-            send(route, "reconnect-old")
-        assert error.value.code in {"handshake_rejected", "response_rejected"}
-        send(route, "replacement", credentials=new)
-        send(route, "healthy", credentials=healthy, did=healthy_did, uri=_PARTNER_URI)
+        process, probe_id = pending
+        output, error = process.communicate(b"release\n", timeout=7)
+        assert process.returncode == 0, (output, error)
+        denied = json.loads(output)
+        assert denied["message_id"] == probe_id
+        assert (denied["kind"], denied["code"], denied["status"]) == (
+            "held_request_refused", "enrollment_changed", 403
+        )
+        send(node, senders[0])
+        for sender in senders[1:]:
+            send(node, sender, revision)
 
     healthy_peer = peer(healthy_did, _PARTNER_URI, beta, healthy)
     with ExitStack() as stack:
         first = boot(stack, "alpha", alpha, "74")
         second = boot(stack, "beta", beta, "75")
-        for node in (first, second):
-            send(node[-1], "before")
-        first_pending = begin_pending(stack, *first[-2:])
-        second_pending = begin_pending(stack, *second[-2:])
+        nodes = (first, second)
+        senders = (
+            initialize_sender("old", blocked_did, _CLIENT_URI, old, nodes),
+            initialize_sender("new", blocked_did, _CLIENT_URI, new, nodes),
+            initialize_sender("healthy", healthy_did, _PARTNER_URI, healthy, nodes),
+        )
+        wrong_pin = subprocess.run(
+            hold_command(first, str(uuid4()), wrong_pin=True),
+            input=b"release\n", capture_output=True, timeout=7,
+        )
+        assert wrong_pin.returncode == 2
+        mismatched = json.loads(wrong_pin.stdout)
+        assert (mismatched["kind"], mismatched["code"]) == ("probe_incomplete", "peer_tls_mismatch")
+        unreleased = subprocess.run(
+            hold_command(second, str(uuid4())), input=b"", capture_output=True, timeout=7,
+        )
+        assert unreleased.returncode == 2
+        held, incomplete = [json.loads(line) for line in unreleased.stdout.splitlines()]
+        assert held["kind"] == "request_held"
+        assert (incomplete["kind"], incomplete["code"]) == ("probe_incomplete", "release_missing")
+        for node in nodes:
+            send(node, senders[0], 1)
+        first_pending = begin_pending(stack, first)
+        second_pending = begin_pending(stack, second)
+        retire(first, first_pending, senders)
+        send(second, senders[0], 1)
+        retire(second, second_pending, senders)
 
-        retire(first, first_pending)
-        send(second[-1], "lagging-receiver")
-        retire(second, second_pending)
-
-    assert sorted(call.read_text(encoding="utf-8") for call in first[3].iterdir()) == [
-        "before", "healthy", "replacement"
-    ]
-    assert sorted(call.read_text(encoding="utf-8") for call in second[3].iterdir()) == [
-        "before", "healthy", "lagging-receiver", "replacement"
-    ]
+    for *_, sink, _, _ in nodes:
+        for record_file in sink.iterdir():
+            record = json.loads(record_file.read_bytes())
+            assert record["kind"] == "receiver_dispatch"
+            assert record["transport"]["direction"] == "inbound"
+            assert observed.pop(record["message_id"]) == (
+                sink, record["sender_did"], record["recipient_did"], record["enrollment_revision"]
+            )
+    assert not observed
