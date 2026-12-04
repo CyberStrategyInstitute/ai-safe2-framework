@@ -1884,7 +1884,7 @@ def test_protected_admission_recovery_and_race(tls_fixture, tmp_path):
     assert sorted(observed) == sorted(application_calls)
 
 
-@pytest.mark.parametrize("protection", ["connections", "records"])
+@pytest.mark.parametrize("protection", ["connections", "records", "handshakes"])
 def test_receiver_limits_follow_authenticated_sender(wire_pki, tmp_path, protection):
     transport, alpha, beta, issue = wire_pki
     first_uri = "spiffe://local.example/agents/first"
@@ -1927,6 +1927,7 @@ def test_receiver_limits_follow_authenticated_sender(wire_pki, tmp_path, protect
             enroll(other_did, good_uri, beta[0]),
         ],
     )
+    handshake_limits = {"handshake_ip_limit": 1, "handshake_timeout_ms": 5000}
     config.write_text(
         json.dumps(
             {
@@ -1939,6 +1940,7 @@ def test_receiver_limits_follow_authenticated_sender(wire_pki, tmp_path, protect
                 "enrollment_file": str(enrollment),
                 "state_db": str(state_db),
                 "replay_capacity": 8,
+                **(handshake_limits if protection == "handshakes" else {}),
                 "handler": {"executable": sys.executable, "args": [str(handler), str(sink)]},
             }
         ),
@@ -1971,7 +1973,7 @@ def test_receiver_limits_follow_authenticated_sender(wire_pki, tmp_path, protect
             asyncio.run(operation(message, "receiver"))
         assert refusal.value.code == code
 
-    def open_slow_connection(stack, address, credentials):
+    def open_tls(stack, address, credentials, *, source=None):
         host, port = address.split(":")
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
@@ -1979,8 +1981,13 @@ def test_receiver_limits_follow_authenticated_sender(wire_pki, tmp_path, protect
         context.set_alpn_protocols(["http/1.1"])
         context.load_verify_locations(cafile=alpha[0])
         context.load_cert_chain(*credentials)
-        raw = stack.enter_context(socket.create_connection((host, int(port)), timeout=5))
-        connection = stack.enter_context(context.wrap_socket(raw, server_hostname=host))
+        raw = stack.enter_context(
+            socket.create_connection((host, int(port)), timeout=5, source_address=source)
+        )
+        return stack.enter_context(context.wrap_socket(raw, server_hostname=host))
+
+    def open_slow_connection(stack, address, credentials, *, source=None):
+        connection = open_tls(stack, address, credentials, source=source)
         connection.sendall(
             b"POST /message:send HTTP/1.1\r\nHost: localhost\r\nA2A-Version: 1.0\r\n"
             b"Content-Type: application/a2a+json\r\nContent-Length: 12\r\n"
@@ -1989,6 +1996,59 @@ def test_receiver_limits_follow_authenticated_sender(wire_pki, tmp_path, protect
         with connection.makefile("rb") as response:
             assert response.readline().startswith(b"HTTP/1.1 100 ")
             assert response.readline() == b"\r\n"
+
+    if protection == "handshakes":
+        def assert_closed(connection, timeout):
+            connection.settimeout(timeout)
+            try:
+                assert connection.recv(1) == b""
+            except ConnectionResetError:
+                pass
+
+        def observe(_pid, readiness):
+            assert readiness["handshake_ip_limit"] == handshake_limits["handshake_ip_limit"]
+            assert readiness["handshake_timeout_ms"] == handshake_limits["handshake_timeout_ms"]
+
+        with running_receiver(transport, config, observe=observe) as address, ExitStack() as sockets:
+            host, port = address.split(":")
+            endpoint = (host, int(port))
+            pending = sockets.enter_context(socket.create_connection(endpoint, timeout=5))
+            with socket.create_connection(endpoint, timeout=5) as overflow:
+                assert_closed(overflow, 2)
+
+            source = ("127.0.0.2", 0)
+            open_slow_connection(sockets, address, healthy, source=source)
+            healthy_connection = open_tls(sockets, address, healthy, source=source)
+            body = json.dumps({
+                "message": {
+                    "role": "ROLE_USER",
+                    "messageId": "healthy-during-handshake",
+                    "parts": [{"text": "Synthetic request"}],
+                    "metadata": {
+                        "nexusSenderDID": other_did, "nexusRecipientDID": receiver_did,
+                    },
+                },
+            }).encode()
+            healthy_connection.sendall(
+                b"POST /message:send HTTP/1.1\r\nHost: localhost\r\nA2A-Version: 1.0\r\n"
+                b"Content-Type: application/a2a+json\r\n"
+                + f"Content-Length: {len(body)}\r\n\r\n".encode()
+                + body
+            )
+            with HTTPResponse(healthy_connection) as reply:
+                reply.begin()
+                assert reply.status == 200
+                assert json.loads(reply.read())["message"]["messageId"] == "reply"
+            assert not select.select([pending], [], [], 0)[0]
+            assert_closed(pending, 6)
+            resumed = asyncio.run(channel(address).send_task(task("after-timeout"), "receiver"))
+            assert resumed["message"]["messageId"] == "reply"
+
+        assert sorted(json.loads(call.read_bytes()) for call in sink.iterdir()) == [
+            [other_did, "healthy-during-handshake"],
+            [sender_did, "after-timeout"],
+        ]
+        return
 
     if protection == "connections":
         with running_receiver(transport, config) as address, ExitStack() as connections:
@@ -2165,6 +2225,8 @@ def test_measure_protected_transport(tls_fixture, wire_pki_factory, tmp_path):
                 for key in (
                     "connection_limit",
                     "sender_connection_limit",
+                    "handshake_ip_limit",
+                    "handshake_timeout_ms",
                     "replay_capacity",
                     "sender_replay_capacity",
                 )

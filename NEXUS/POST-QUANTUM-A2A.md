@@ -285,6 +285,21 @@ run_protected_handler(handle)
 
 Treat the A2A body as peer-supplied content. Check authority, action limits, and business-operation idempotency at the application or execution gateway. Reserve the child's stdout for its JSON result. The sender and receiver cap wire message bodies at 1 MiB. The receiver launches one child per admitted request and enforces a 10-second handler deadline and a 20-second connection deadline. `ReceivedProtectedMessage.enrollment_revision` identifies the local enrollment used to dispatch the request.
 
+### Limit pending TLS handshakes
+
+**Handshake Capacity Limits** bound the TCP connections waiting for TLS authentication. The receiver applies these settings before it has a verified sender DID.
+
+| Receiver setting | Default and range |
+| --- | --- |
+| `handshake_ip_limit` | 8 pending handshakes per source IP. Accepts 1 through 16. |
+| `handshake_timeout_ms` | 5,000 ms within the 20-second connection deadline. Accepts 250 through 10,000 ms. |
+
+The receiver counts the socket's source IP and groups IPv4-mapped addresses with their IPv4 equivalents. Connections above the limit or beyond the deadline close before application admission. Completing TLS releases the pending slot. The authenticated sender's connection limit then applies. The startup `listening` record reports both handshake settings. The receiver still caps all connections at 16 per process.
+
+Clients behind the same NAT or TCP proxy share the IP limit. Set the cap and deadline with the expected fan-in and network latency in mind. Use ingress controls for aggregate floods across multiple source addresses or receiver instances. The loopback test holds one pending connection, observes a refusal from the same source IP, and confirms an enrolled peer on another source IP still reaches its handler. After the pending connection expires, its source can complete an exchange again.
+
+One optimized Windows loopback run used two sender DIDs sharing one source IP. It delivered 32 of 32 attempts at eight concurrent requests. At 16 concurrent requests it delivered 13 of 32, with 16 handshake refusals and three per-sender concurrency refusals. Use the [measured cases](transport/benchmarks/windows-handshake-limits-2026-12-03.json) to reproduce this local check. Measure your deployment paths before selecting limits.
+
 ### Limit capacity per sender
 
 **Sender Capacity Limits** apply to the authenticated logical sender DID. Enrolled workloads that speak for the same DID share the limits, including across certificate rotation or reenrollment.
@@ -297,7 +312,7 @@ Treat the A2A body as peer-supplied content. Check authority, action limits, and
 
 The startup `listening` record prints the effective limits. With `sender_concurrency_exhausted`, wait for an exchange to close. With `sender_replay_capacity_exhausted`, an operator must check the retained-record budget before admitting new IDs. An ordinary admission check consumes a connection and leaves the stored record count unchanged. Repeat queries and duplicate IDs stay available when a sender reaches its stored-record limit.
 
-The receiver increments the sender and store counts in the same SQLite transaction that reserves the ID. Processes sharing a store share the persistent counts and should use the same replay settings. Connection limits apply per process after TLS authentication. Deployment ingress needs its own capacity controls for pre-authentication traffic and aggregate bursts from many enrolled DIDs. [SQLite UPSERT](https://www.sqlite.org/lang_upsert.html) · [Tokio semaphore](https://docs.rs/tokio/latest/tokio/sync/struct.Semaphore.html)
+The receiver increments the sender and store counts in the same SQLite transaction that reserves the ID. Processes sharing a store share the persistent counts and should use the same replay settings. The per-DID connection limit applies per process after TLS authentication. The [handshake limit](#limit-pending-tls-handshakes) covers pending connections before authentication. [SQLite UPSERT](https://www.sqlite.org/lang_upsert.html) · [Tokio semaphore](https://docs.rs/tokio/latest/tokio/sync/struct.Semaphore.html)
 
 ### Keep admission state across restarts
 

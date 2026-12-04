@@ -10,6 +10,7 @@ use serde_json::Value;
 use std::collections::HashMap;
 use std::convert::Infallible;
 use std::fs::File;
+use std::hash::Hash;
 use std::io::{self, Read, Write};
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
@@ -30,6 +31,10 @@ use super::{MAX_IPC_BYTES, MAX_MESSAGE_BYTES, Operation, PROFILE};
 
 const MAX_CONNECTIONS: usize = 16;
 const DEFAULT_SENDER_CONNECTIONS: usize = 4;
+const DEFAULT_HANDSHAKES_PER_IP: usize = 8;
+const DEFAULT_HANDSHAKE_TIMEOUT_MS: u64 = 5_000;
+const MIN_HANDSHAKE_TIMEOUT_MS: u64 = 250;
+const MAX_HANDSHAKE_TIMEOUT_MS: u64 = 10_000;
 const CONNECTION_TIMEOUT: Duration = Duration::from_secs(20);
 const REFUSAL_TIMEOUT: Duration = Duration::from_secs(1);
 const HANDLER_TIMEOUT: Duration = Duration::from_secs(10);
@@ -52,6 +57,10 @@ struct Configuration {
     sender_replay_capacity: Option<u32>,
     #[serde(default = "default_sender_connection_limit")]
     sender_connection_limit: usize,
+    #[serde(default = "default_handshake_ip_limit")]
+    handshake_ip_limit: usize,
+    #[serde(default = "default_handshake_timeout_ms")]
+    handshake_timeout_ms: u64,
     handler: Handler,
 }
 
@@ -61,6 +70,14 @@ fn default_replay_capacity() -> u32 {
 
 fn default_sender_connection_limit() -> usize {
     DEFAULT_SENDER_CONNECTIONS
+}
+
+fn default_handshake_ip_limit() -> usize {
+    DEFAULT_HANDSHAKES_PER_IP
+}
+
+fn default_handshake_timeout_ms() -> u64 {
+    DEFAULT_HANDSHAKE_TIMEOUT_MS
 }
 
 #[derive(Deserialize)]
@@ -78,23 +95,30 @@ struct Receiver {
     handler: Handler,
     enrollments: Arc<Enrollments>,
     state: Arc<ReceiverState>,
-    sender_connections: SenderConnections,
+    sender_connections: ConnectionSlots<String>,
 }
 
-struct SenderConnections {
+struct ConnectionSlots<K> {
     limit: usize,
-    active: Mutex<HashMap<String, Weak<Semaphore>>>,
+    active: Mutex<HashMap<K, Weak<Semaphore>>>,
 }
 
-impl SenderConnections {
-    fn try_acquire(&self, sender_did: &str) -> Option<OwnedSemaphorePermit> {
+impl<K: Eq + Hash> ConnectionSlots<K> {
+    fn new(limit: usize) -> Self {
+        Self {
+            limit,
+            active: Mutex::new(HashMap::new()),
+        }
+    }
+
+    fn try_acquire(&self, key: K) -> Option<OwnedSemaphorePermit> {
         let mut active = self.active.lock().ok()?;
-        if let Some(slots) = active.get(sender_did).and_then(Weak::upgrade) {
+        if let Some(slots) = active.get(&key).and_then(Weak::upgrade) {
             return slots.try_acquire_owned().ok();
         }
         active.retain(|_, slots| slots.strong_count() != 0);
         let slots = Arc::new(Semaphore::new(self.limit));
-        active.insert(sender_did.to_owned(), Arc::downgrade(&slots));
+        active.insert(key, Arc::downgrade(&slots));
         slots.try_acquire_owned().ok()
     }
 }
@@ -156,6 +180,7 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
             serde_json::json!({
                 "status": "listening", "profile": PROFILE, "address": listener.local_addr()?.to_string(),
                 "connection_limit": MAX_CONNECTIONS, "sender_connection_limit": config.sender_connection_limit,
+                "handshake_ip_limit": config.handshake_ip_limit, "handshake_timeout_ms": config.handshake_timeout_ms,
                 "replay_capacity": config.replay_capacity, "sender_replay_capacity": sender_replay_capacity,
             })
         )?;
@@ -163,15 +188,14 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
     }
 
     let acceptor = TlsAcceptor::from(tls_config);
+    let handshake_slots = ConnectionSlots::new(config.handshake_ip_limit);
+    let handshake_budget = Duration::from_millis(config.handshake_timeout_ms);
     let receiver = Arc::new(Receiver {
         local_did: config.local_did,
         handler: config.handler,
         enrollments,
         state,
-        sender_connections: SenderConnections {
-            limit: config.sender_connection_limit,
-            active: Mutex::new(HashMap::new()),
-        },
+        sender_connections: ConnectionSlots::new(config.sender_connection_limit),
     });
     let publisher = receiver.enrollments.clone();
     tokio::spawn(async move {
@@ -184,7 +208,7 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
     });
     let capacity = Arc::new(Semaphore::new(MAX_CONNECTIONS));
     loop {
-        let (socket, _) = match listener.accept().await {
+        let (socket, address) = match listener.accept().await {
             Ok(accepted) => accepted,
             Err(error)
                 if matches!(
@@ -199,12 +223,17 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
         let Ok(slot) = capacity.clone().try_acquire_owned() else {
             continue;
         };
+        let Some(handshake_slot) = handshake_slots.try_acquire(address.ip().to_canonical()) else {
+            continue;
+        };
         let acceptor = acceptor.clone();
         let receiver = receiver.clone();
         tokio::spawn(async move {
             let _slot = slot;
             let _ = timeout(CONNECTION_TIMEOUT, async move {
-                let Ok(stream) = acceptor.accept(socket).await else {
+                let completed = timeout(handshake_budget, acceptor.accept(socket)).await;
+                drop(handshake_slot);
+                let Ok(Ok(stream)) = completed else {
                     return;
                 };
                 let Ok(peer) = receiver.enrollments.authenticated_peer(stream.get_ref().1) else {
@@ -220,7 +249,9 @@ pub(super) async fn serve(path: &Path) -> io::Result<()> {
                 else {
                     return;
                 };
-                let _sender_slot = receiver.sender_connections.try_acquire(&peer.agent_did);
+                let _sender_slot = receiver
+                    .sender_connections
+                    .try_acquire(peer.agent_did.clone());
                 let congested = _sender_slot.is_none();
                 let service = service_fn(|request| async {
                     let reply = if congested {
@@ -279,6 +310,9 @@ fn load_configuration(path: &Path) -> Result<Configuration, &'static str> {
             .sender_replay_capacity
             .is_some_and(|limit| !(1..=config.replay_capacity).contains(&limit))
         || !(1..=MAX_CONNECTIONS).contains(&config.sender_connection_limit)
+        || !(1..=MAX_CONNECTIONS).contains(&config.handshake_ip_limit)
+        || !(MIN_HANDSHAKE_TIMEOUT_MS..=MAX_HANDSHAKE_TIMEOUT_MS)
+            .contains(&config.handshake_timeout_ms)
         || !config.handler.executable.is_absolute()
     {
         return Err("invalid_configuration");
