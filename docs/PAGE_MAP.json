@@ -526,6 +526,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "NEXUS/releases/0.6.1.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "NEXUS/schemas/agbom-v0.3.schema.json",
       "kind": "machine-data"
     },
