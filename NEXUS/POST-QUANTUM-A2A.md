@@ -69,6 +69,8 @@ Install the NEXUS source or add `NEXUS/sdk/python` to `PYTHONPATH` before runnin
 
 ### Qualify an installed build
 
+The NEXUS release workflow runs the full independent-wire suite on Linux against the wheel produced by that run. It builds the locked native transport from the same revision, verifies the test tool downloads by SHA-256, and retains the qualification report. Both package publishers require a passing result. This is a loopback qualification with test credentials. Separate-host deployments have their own qualification procedure.
+
 **Installed Transport Qualification** (`verify_install.py`) checks an SDK wheel and native executable together. Use a local wheel built from the reviewed source, the compiled native transport, Python 3.15 with hybrid TLS controls, and a stock OpenSSL executable that supports ML-DSA. Build the wheel and executable from the same checkout, then install the wheel in an isolated environment with pytest and the evidence-signing dependency.
 
 ```sh

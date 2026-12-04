@@ -125,10 +125,11 @@ def test_production_publish_is_bound_to_main_and_verified_before_tagging() -> No
     assert triggers["push"]["branches"] == ["main"]
     assert "release" not in triggers
     jobs = workflow["jobs"]
-    assert jobs["publish-pypi"]["needs"] == ["select", "build"]
+    assert jobs["publish-pypi"]["needs"] == ["select", "build", "qualify-native"]
     assert jobs["publish-pypi"]["environment"]["name"] == "nexus-pypi"
     assert "refs/heads/main" in jobs["publish-pypi"]["if"]
     assert "needs.select.outputs.version == needs.build.outputs.version" in jobs["publish-pypi"]["if"]
+    assert "needs.qualify-native.result == 'success'" in jobs["publish-pypi"]["if"]
     build_steps = {step.get("name"): step for step in jobs["build"]["steps"]}
     peer_check = build_steps["Verify installed wheel against the official A2A peer"]
     assert list(build_steps).index(peer_check["name"]) < list(build_steps).index("Upload verified distribution")
@@ -140,6 +141,13 @@ def test_production_publish_is_bound_to_main_and_verified_before_tagging() -> No
     }
     assert "!cancelled()" in jobs["publish-testpypi"]["if"]
     assert "needs.build.result == 'success'" in jobs["publish-testpypi"]["if"]
+    assert jobs["publish-testpypi"]["needs"] == ["build", "qualify-native"]
+    assert "needs.qualify-native.result == 'success'" in jobs["publish-testpypi"]["if"]
+    assert jobs["qualify-native"]["needs"] == "build"
+    native_steps = jobs["qualify-native"]["steps"]
+    assert any(step.get("with", {}).get("name") == "nexus-dist" for step in native_steps)
+    native_check = next(step for step in native_steps if "verify_install.py" in step.get("run", ""))
+    assert "--mode native-runtime" not in native_check["run"]
     assert "verify-index" in jobs["github-release"]["needs"]
     assert "needs.verify-index.result == 'success'" in jobs["github-release"]["if"]
     assert jobs["github-release"]["permissions"] == {"contents": "write"}
