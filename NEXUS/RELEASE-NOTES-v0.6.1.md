@@ -14,13 +14,13 @@
 </p>
 
 <p><strong>Explore NEXUS:</strong>
-  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/DOCUMENTATION.md">Start Here</a> ·
-  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/POST-QUANTUM-A2A.md">Agent Route Guide</a> ·
-  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/RELEASE-PLAN-v0.6.1.md">Interoperability and Release Plan</a> ·
-  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/transport/qualification/windows-runtime-matrix-2026-12-03.json">Windows Evidence</a>
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/fedbc5fc92a1c2820986b0f582a76ec28365d8fb/NEXUS/DOCUMENTATION.md">Start Here</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/fedbc5fc92a1c2820986b0f582a76ec28365d8fb/NEXUS/POST-QUANTUM-A2A.md">Agent Route Guide</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/fedbc5fc92a1c2820986b0f582a76ec28365d8fb/NEXUS/RELEASE-PLAN-v0.6.1.md">Interoperability and Release Plan</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/fedbc5fc92a1c2820986b0f582a76ec28365d8fb/NEXUS/transport/qualification/windows-runtime-matrix-2026-12-03.json">Windows Evidence</a>
 </p>
 
-**Release draft.** The reviewed build, publication status, and final evidence links will be recorded before publication.
+**Release draft.** The evidence below covers the reviewed candidate. Repeat qualification against the final merged revision before publishing.
 
 <a id="why-this-matters"></a>
 ## 💡 Why should I care and use this now?
@@ -45,9 +45,9 @@ When an agent hands work to another agent, you need to see where the request wen
 <table>
   <thead><tr><th>Capability</th><th>Purpose</th><th>Documentation</th></tr></thead>
   <tbody>
-    <tr><td>Post-Quantum Agent Channel</td><td>Protected direct messaging, scoped peer authentication, route checks and addressed multi-agent delivery.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/POST-QUANTUM-A2A.md#try-the-protected-client-from-source"><code>PostQuantumAgentChannel</code></a></td></tr>
-    <tr><td>Compatible Agent Route</td><td>Send a minimal A2A 1.0 text message over authenticated HTTPS to a known peer.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer"><code>CompatibleAgentRoute</code></a></td></tr>
-    <tr><td>Protected Delivery Recovery</td><td>Inspect or fence the original admission after a lost reply and retain transport observations separately.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/POST-QUANTUM-A2A.md#recover-an-uncertain-delivery"><code>check_admission</code> and <code>fence_admission</code></a></td></tr>
+    <tr><td>Post-Quantum Agent Channel</td><td>Protected direct messaging, scoped peer authentication, route checks and addressed multi-agent delivery.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/fedbc5fc92a1c2820986b0f582a76ec28365d8fb/NEXUS/POST-QUANTUM-A2A.md#try-the-protected-client-from-source"><code>PostQuantumAgentChannel</code></a></td></tr>
+    <tr><td>Compatible Agent Route</td><td>Send a minimal A2A 1.0 text message over authenticated HTTPS to a known peer.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/fedbc5fc92a1c2820986b0f582a76ec28365d8fb/NEXUS/POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer"><code>CompatibleAgentRoute</code></a></td></tr>
+    <tr><td>Protected Delivery Recovery</td><td>Inspect or fence the original admission after a lost reply and retain transport observations separately.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/fedbc5fc92a1c2820986b0f582a76ec28365d8fb/NEXUS/POST-QUANTUM-A2A.md#recover-an-uncertain-delivery"><code>check_admission</code> and <code>fence_admission</code></a></td></tr>
   </tbody>
 </table>
 
@@ -63,7 +63,7 @@ python -c "import nexus_sdk; print(nexus_sdk.__version__)"
 
 For the protected profile, build the native executable from the same reviewed source. Set up the enrolled peer, issuer chain and workload credentials. Run the read-only route check first. For a compatible peer, configure its exact HTTPS `message:send` operation and use a synthetic, low-impact task.
 
-<a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/POST-QUANTUM-A2A.md#check-a-protected-route-before-sending">Check a protected route</a> · <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer">Send to a compatible peer</a>
+<a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/fedbc5fc92a1c2820986b0f582a76ec28365d8fb/NEXUS/POST-QUANTUM-A2A.md#check-a-protected-route-before-sending">Check a protected route</a> · <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/fedbc5fc92a1c2820986b0f582a76ec28365d8fb/NEXUS/POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer">Send to a compatible peer</a>
 
 <a id="understand-the-result"></a>
 ## 🚦 Understand the result
@@ -85,4 +85,13 @@ Protected and compatible routes are chosen explicitly. The protected route refus
 <a id="validation"></a>
 ## 🔎 Validation
 
-Earlier Windows source qualification covered installed-wheel delivery on Python 3.10 through 3.14. A Windows v0.6.1 candidate passed 88 required installed-build tests on Python 3.15, including independent TLS and standby recovery. The compatible route passed local HTTPS and refusal tests and exchanged a task with the official A2A Python SDK v1.2.0. The final note will identify the exact merged artifacts and remaining deployment limits. Separate-host failover, brokered payload privacy, and marketplace integration remain unqualified.
+<table>
+  <thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead>
+  <tbody>
+    <tr><td>Post-quantum channel on Linux</td><td>All 88 tests passed with zero skips on Python 3.15.2 and OpenSSL 3.5.10. The installed wheel matched the distribution artifact by SHA-256. <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/47284150638">Linux release qualification</a></td></tr>
+    <tr><td>Post-quantum channel on Windows</td><td>Installed-wheel delivery passed on Python 3.10 through 3.14. The 88-test candidate suite on Python 3.15 included independent TLS and standby recovery on one host.</td></tr>
+    <tr><td>Compatible HTTPS route</td><td>The installed wheel exchanged a task with the official A2A Python SDK v1.2.0. Local regression tests also covered redirects and certificate and hostname verification.</td></tr>
+  </tbody>
+</table>
+
+Separate-host failover, brokered payload privacy, and marketplace integration remain unqualified.
