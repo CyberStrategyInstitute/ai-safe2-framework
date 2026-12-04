@@ -9,7 +9,6 @@ import json
 from copy import deepcopy
 from pathlib import Path
 
-
 SCHEMA_VERSION = "ai-safe2.ci-execution-receipt.v1"
 SOURCE_VERSION = "ai-safe2.ci-execution-observation.v1"
 PHASES = (
@@ -88,13 +87,16 @@ def validate_test_results(value: object) -> dict | None:
     if value is None:
         return None
     if not isinstance(value, dict):
-        raise ValueError("test_results must be an object or null")
+        raise TypeError("test_results must be an object or null")
     if value.get("status") not in {"passed", "failed", "partial", "not_run"}:
         raise ValueError("test_results contains an unsupported status")
     names = ("minimum_required", "discovered", "executed", "passed", "failed", "skipped")
-    counts = {name: value.get(name) for name in names}
-    if any(type(item) is not int or item < 0 for item in counts.values()):
-        raise ValueError("test counts must be non-negative integers")
+    counts: dict[str, int] = {}
+    for name in names:
+        item = value.get(name)
+        if not isinstance(item, int) or isinstance(item, bool) or item < 0:
+            raise ValueError("test counts must be non-negative integers")
+        counts[name] = item
     if counts["minimum_required"] < 1:
         raise ValueError("minimum_required must be at least one")
     if counts["executed"] != counts["passed"] + counts["failed"] + counts["skipped"]:
@@ -106,7 +108,7 @@ def validate_test_results(value: object) -> dict | None:
 
 def normalize_runner(value: object) -> dict:
     if not isinstance(value, dict):
-        raise ValueError("runner must be an object")
+        raise TypeError("runner must be an object")
     operating_system = value.get("operating_system")
     architecture = value.get("architecture")
     for name, item in (("operating_system", operating_system), ("architecture", architecture)):
@@ -114,7 +116,7 @@ def normalize_runner(value: object) -> dict:
             raise ValueError(f"runner.{name} must be a string or null")
     environment_facts = value.get("environment_facts", {})
     if not isinstance(environment_facts, dict):
-        raise ValueError("runner.environment_facts must be an object")
+        raise TypeError("runner.environment_facts must be an object")
     if any(not isinstance(item, (str, int, float, bool)) and item is not None for item in environment_facts.values()):
         raise ValueError("runner.environment_facts values must be scalar or null")
     return {
@@ -153,7 +155,7 @@ def evaluate(source: dict) -> dict:
     receipt_id = require_string(source.get("receipt_id"), "receipt_id")
     subject = source.get("subject")
     if not isinstance(subject, dict):
-        raise ValueError("subject must be an object")
+        raise TypeError("subject must be an object")
     normalized_subject = {
         "identifier": require_string(subject.get("identifier"), "subject.identifier"),
         "revision": require_string(subject.get("revision"), "subject.revision"),
@@ -162,37 +164,41 @@ def evaluate(source: dict) -> dict:
     normalized_runner = normalize_runner(source.get("runner"))
     phases = source.get("phases")
     if not isinstance(phases, list):
-        raise ValueError("phases must be a list")
+        raise TypeError("phases must be a list")
     by_name: dict[str, dict] = {}
     normalized_phases = []
     for raw_phase in phases:
         if not isinstance(raw_phase, dict):
-            raise ValueError("each phase must be an object")
-        phase = normalize_phase(raw_phase)
-        name = phase["name"]
+            raise TypeError("each phase must be an object")
+        normalized_phase = normalize_phase(raw_phase)
+        name = normalized_phase["name"]
         if name in by_name:
             raise ValueError(f"duplicate phase: {name}")
-        by_name[name] = phase
-        normalized_phases.append(phase)
+        by_name[name] = normalized_phase
+        normalized_phases.append(normalized_phase)
 
     outcome = "produced"
     failure = {"class": None, "phase": None, "reason": None}
     for name in required_phases:
-        phase = by_name.get(name)
-        if phase is None:
+        required_phase = by_name.get(name)
+        if required_phase is None:
             outcome, failure = fail(name, "test_harness", f"Required phase was not reported: {name}")
             break
-        status = phase["status"]
+        status = required_phase["status"]
         if status == "unavailable":
             outcome, failure = fail(
                 name,
-                phase["failure_class"],
-                phase["failure_reason"],
+                required_phase["failure_class"],
+                required_phase["failure_reason"],
                 outcome="unavailable",
             )
             break
         if status == "failed":
-            outcome, failure = fail(name, phase["failure_class"], phase["failure_reason"])
+            outcome, failure = fail(
+                name,
+                required_phase["failure_class"],
+                required_phase["failure_reason"],
+            )
             break
         if status == "not_run":
             outcome, failure = fail(name, "test_harness", f"Required phase did not run: {name}")

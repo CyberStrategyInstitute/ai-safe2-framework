@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "released": "2026-10-08",
   "status": "contract-preview",
-  "minimum_ai_safe2_cli": "1.1.0",
+  "minimum_ai_safe2_cli": "1.1.1",
   "default_profile": "game",
   "stable_contracts": [
     "ai-safe2.adapter-manifest.v1",
@@ -32,9 +32,9 @@
     "everyday_action": false
   },
   "validation": {
-    "contract_tests": 49,
+    "contract_tests": 55,
     "schema_validation": "passed",
-    "validated_on": "2026-11-23"
+    "validated_on": "2026-12-02"
   }
 }
 

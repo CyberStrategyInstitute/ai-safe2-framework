@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ai-safe2"
-version = "1.1.0"
+version = "1.1.1"
 description = "Agent-facing governance, evidence, and assessment CLI for AI SAFE2 v3.5"
 readme = "safe2/README.md"
 requires-python = ">=3.11"
@@ -40,6 +40,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+admission = ["cryptography>=43.0.0"]
 scan = ["ast-grep-py>=0.12.0", "packaging>=24.0"]
 proxy = ["starlette>=0.40.0", "uvicorn>=0.29.0"]
 challenge = ["cryptography>=43.0.0"]
@@ -56,6 +57,7 @@ all = [
     "pyyaml",
 ]
 dev = [
+    "cryptography>=43.0.0",
     "pytest>=8.0.0",
     "pytest-asyncio>=0.23.0",
     "pytest-httpx>=0.30.0",
@@ -116,4 +118,5 @@ target-version = "py311"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]

@@ -7,7 +7,6 @@ import argparse
 import json
 from pathlib import Path
 
-
 REQUIRED_INVARIANTS = {
     "policy_may_raise_not_lower_risk",
     "evidence_revision_bound",
@@ -32,8 +31,8 @@ def validate_workflow(root: Path) -> list[str]:
     workflow = load(workflow_path)
     if workflow.get("schema_version") != "ai-safe2.developer-workflow.v1":
         errors.append("unsupported workflow schema_version")
-    if workflow.get("minimum_cli_version") != "1.1.0":
-        errors.append("minimum_cli_version must be pinned to 1.1.0 for this release")
+    if workflow.get("minimum_cli_version") != "1.1.1":
+        errors.append("minimum_cli_version must be pinned to 1.1.1 for this release")
     routes = workflow.get("routes", {})
     if set(routes) != {"standard", "enhanced", "critical"}:
         errors.append("routes must contain standard, enhanced, and critical")

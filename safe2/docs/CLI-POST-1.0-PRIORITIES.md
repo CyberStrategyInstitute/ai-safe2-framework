@@ -85,8 +85,12 @@ performs no remote access or remediation.
 **Problem:** Polling and manual skill gates detect change, but cannot reliably
 block a skill, tool, or configuration before a harness activates it.
 
-**Build:** A small, versioned hook protocol and reference admission service for
-pre-install, pre-load, pre-tool, and post-task events. Keep the native gate
+**Current source:** Version 1.1.1 includes provider-neutral exact-byte inventory,
+signed admission receipts, external trust and revocation inputs, and optional
+runtime-envelope verification. These contracts do not intercept a harness.
+
+**Build next:** A small, versioned hook protocol and reference admission service
+for pre-install, pre-load, pre-tool, and post-task events. Keep the native gate
 synchronous and bounded; allow attributed third-party scanners to add evidence
 without becoming the decision authority.
 

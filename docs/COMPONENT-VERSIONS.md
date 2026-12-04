@@ -2,18 +2,20 @@
 
 Framework, implementation, schema, protocol, and publication versions are
 independent. This map describes the current source tree. PyPI publication
-versions below were verified on 2026-12-01.
+versions were verified on 2026-12-04 and are a dated observation.
 
 | Component | Source version | Published package / availability | Authority |
 | --- | --- | --- | --- |
 | AI SAFE² framework | 3.5.0 | Repository normative documents | `ai-safe2.manifest.json` |
-| AI SAFE² CLI | 1.1.0 | [Published CLI 1.1.0 on PyPI](https://pypi.org/project/ai-safe2/1.1.0/) | Root `pyproject.toml`, `safe2/__init__.py` |
+| AI SAFE² CLI | 1.1.1 | [Published CLI 1.1.1 on PyPI](https://pypi.org/project/ai-safe2/1.1.1/) | Root `pyproject.toml`, `safe2/__init__.py` |
 | NEXUS SDK and Sovereign Gateway scaffold | 0.6.0 | [Published SDK 0.6.0 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.0/) | `NEXUS/pyproject.toml`, SDK `__version__` |
 | Core Gateway, north-south provider proxy | 3.0.0 | Repository reference component; no package publication asserted | `gateway/main.py` |
 | MCP knowledge server | 3.1.0 | Repository package metadata; publication not asserted | `skills/mcp/pyproject.toml` |
-| Developer Workflow | 0.1.0 | Contract preview; minimum CLI 1.1.0 | `developer-workflow/VERSION`, manifest |
+| Developer Workflow | 0.1.0 | Contract preview; minimum CLI 1.1.1 for SkillGate admission canaries | `developer-workflow/VERSION`, manifest |
 
-Developer Workflow guided start requires CLI 1.1.0 and pins that published version.
+The Developer Workflow's CLI minimum and 1.1.1 installation pin are
+intentional. Version 1.1.0 cannot run the admission canary from a public wheel
+because its package metadata and wheel omit that surface.
 Local Docker image tags and source release notes do not establish container or
 package publication.
 

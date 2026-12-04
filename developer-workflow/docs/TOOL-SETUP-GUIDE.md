@@ -36,14 +36,16 @@ replace it.
 1. Install and verify the pinned CLI in an isolated environment:
 
    ```console
-   python -m pip install "ai-safe2[all]==1.1.0"
+   python -m pip install "ai-safe2[all]==1.1.1"
    safe2 --version
    safe2 self-check --strict
    ```
 
 2. Copy `repository-template/` into the adopting repository.
 3. Replace every `REPLACE-*` value in `.ai-safe2/` and the PR template.
-4. Adapt the profile's critical and enhanced paths to the real repository.
+4. Set `profile` in `.ai-safe2/workflow.json` to the installed profile ID.
+   Use the same ID for the JSON filename under `.ai-safe2/profiles/`.
+   Adapt the critical and enhanced paths to the real repository.
 5. Validate the installation:
 
    ```console
@@ -55,6 +57,14 @@ replace it.
 7. Confirm the CLI decision result and human decision record name the exact
    candidate revision. They must remain at `hold` while required evidence is
    absent.
+8. Download `ai-safe2-artifact-manifest` with the evidence it indexes. Compare
+   the checked-out revision with the subject revision and record the observed
+   CLI version. The manifest records requested retention. Check GitHub for the
+   actual expiration and retain the files with your decision evidence.
+9. Have the existing product-test job upload a schema-valid CI observation.
+   Call `.github/workflows/ai-safe2-product-evidence.yml` from a dependent job
+   with the exact base, exact tested head, and a bounded capability list. Confirm
+   the uploaded decision bundle retains missing review evidence as `hold`.
 
 ### Scope checks to the change
 
@@ -85,10 +95,10 @@ python scripts/setup_assistant.py \
 Supported goals are `planning`, `deterministic-security`, `semantic-review`,
 `security-review`, `strategic-review`, and `runtime`.
 
-Supported project types are `game`, `mobile`, `api-service`, `ai-agent`, and
-`infrastructure`. Only `game` has a bundled preview profile. The setup plan
-names the qualification gap for every planned profile instead of silently
-applying game paths to a different system.
+Supported project types are `game`, `skill-onboarding`, `mobile`, `api-service`,
+`ai-agent`, and `infrastructure`. Game and Skill Onboarding have bundled preview
+profiles. The setup plan names the qualification gap for every planned profile
+instead of silently applying another product's paths.
 
 The assistant does not create accounts, install third-party software, add
 credentials, enable repository apps, or change branch protection. A human
@@ -283,8 +293,10 @@ documentation changes unless the route or owner explicitly selects it.
 6. Keep source-review evidence separate from deployment/runtime evidence.
 
 See [MCP Pro](integrations/MCP-PRO.md) and
-[Agency Check](integrations/AGENCY-CHECK.md). NEXUS and other runtime adapters
-remain separate surfaces with their own readiness evidence.
+[Agency Check](integrations/AGENCY-CHECK.md). Repositories that import or
+distribute agent skills should also use the
+[Skill Onboarding profile](integrations/SKILL-ONBOARDING.md). NEXUS and other
+runtime adapters remain separate surfaces with their own readiness evidence.
 
 ## Step 4 — Control upstream updates
 

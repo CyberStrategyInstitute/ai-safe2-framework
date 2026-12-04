@@ -8,13 +8,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator, FormatChecker  # type: ignore[import-untyped]
+from jsonschema import Draft202012Validator, FormatChecker
 
 
 def load(path: Path) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
-        raise ValueError(f"expected JSON object: {path}")
+        raise TypeError(f"expected JSON object: {path}")
     return value
 
 
@@ -22,9 +22,14 @@ def evaluate(record: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     revision = record["candidate"]["revision"]
     errors: list[str] = []
     mandatory = {
-        "local-gate", "hosted-ci", "clean-game-canary", "security-review",
-        "placeholder-resolution", "package-integrity",
+        "local-gate", "hosted-ci", "security-review", "placeholder-resolution",
+        "package-integrity",
     }
+    canary_capabilities = {"external-canary", "clean-game-canary"}
+    selected_canaries = set(record["required_capabilities"]) & canary_capabilities
+    if not selected_canaries:
+        errors.append("release policy omits mandatory external-canary capability")
+    mandatory |= selected_canaries
     omitted = mandatory - set(record["required_capabilities"])
     if omitted:
         errors.append("release policy omits mandatory capabilities: " + ", ".join(sorted(omitted)))
