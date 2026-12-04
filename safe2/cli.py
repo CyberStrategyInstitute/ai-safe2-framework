@@ -23,6 +23,7 @@ import click
 from safe2 import __version__
 from safe2.commands.acceptance import acceptance
 from safe2.commands.adapter import adapter
+from safe2.commands.admission import admission
 from safe2.commands.aism import aism
 from safe2.commands.assess import assess_command
 from safe2.commands.challenge import challenge
@@ -60,6 +61,8 @@ def cli():
     safe2 scan mcp ./my-server      MCP server source scan, findings only
     safe2 gate project . --tier Tier2       exit 0/1 for CI
     safe2 gate skill ./my-skill --strict    exit 0/1/2 for CI
+    safe2 admission inventory ./my-skill -o inventory.json
+    safe2 admission verify receipt.json ./my-skill --trust-store trust.json --revocations revoked.json
     safe2 gate mcp https://host/mcp         exit 0/1 for CI
     safe2 score project .                    score + verdict only
     safe2 score mcp https://host/mcp         remote MCP server score
@@ -92,6 +95,7 @@ def cli():
 
 
 cli.add_command(framework)
+cli.add_command(admission)
 cli.add_command(scan)
 cli.add_command(adapter)
 cli.add_command(acceptance)

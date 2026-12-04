@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisafe2.dev/schemas/skill-revocations-v1.json",
+  "title": "AI SAFE2 Skill Admission Revocations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "updated_at", "expires_at", "revoked_receipt_ids", "revoked_key_ids"],
+  "properties": {
+    "schema_version": {"const": "safe2.skill-revocations.v1"},
+    "updated_at": {"$ref": "skill-admission-source-v1.json#/$defs/timestamp"},
+    "expires_at": {"$ref": "skill-admission-source-v1.json#/$defs/timestamp"},
+    "revoked_receipt_ids": {"type": "array", "maxItems": 100000, "uniqueItems": true, "items": {"type": "string", "pattern": "^urn:safe2:skill-admission:[a-f0-9]{64}$"}},
+    "revoked_key_ids": {"type": "array", "maxItems": 10000, "uniqueItems": true, "items": {"$ref": "skill-admission-source-v1.json#/$defs/short"}}
+  }
+}
+

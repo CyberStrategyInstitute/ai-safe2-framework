@@ -67,8 +67,8 @@ tests, and passed the configured repository gate. Review confirmed that the
 candidate adds one non-executable authority comment. A reverse-apply check
 confirmed that the change can be removed cleanly.
 
-The first isolated wheel install exposed a dependency failure: PyPI supplied
-`ai-safe2==1.1.0`, warned that the `admission` extra does not exist, and then
+Historical canary evidence: PyPI supplied AI SAFE2 CLI 1.1.0 during the first
+isolated wheel install, warned that the `admission` extra does not exist, and then
 failed with `ModuleNotFoundError: No module named 'safe2.admission'`. Installing
 the exact framework source already pinned by SkillGate at
 `68ed05e7f1f79d85f49fb23e7e683cbfbb5edaa0` repaired the environment. The
@@ -151,8 +151,8 @@ head decision path together.
 
 - The installed SkillGate contract workflow still pins CLI 1.0.1 while the
   current starter and local environment use 1.1.0.
-- The public `ai-safe2==1.1.0` package did not supply the admission module that
-  SkillGate declares. The exact framework-source fallback worked, but a clean
+- Historical canary gap: public AI SAFE2 CLI 1.1.0 lacked the admission module
+  that SkillGate declares. The exact framework-source fallback worked, but a clean
   public installed-package path did not.
 - Route and explanation artifacts expire after 14 days; decision artifacts
   expire after 90 days. This package preserves IDs and file hashes, not the

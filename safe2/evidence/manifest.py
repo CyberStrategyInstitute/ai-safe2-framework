@@ -61,6 +61,7 @@ SCHEMA_CONTRACTS = {
     "safe2.external-manifest-receipt.v1": "external-manifest-receipt-v1",
     "safe2.nexus-evidence.v1": "nexus-evidence-v1",
     "safe2.skillspector-evidence.v1": "skillspector-evidence-v1",
+    "safe2.skill-admission-verification.v1": "skill-admission-verification-v1",
 }
 
 

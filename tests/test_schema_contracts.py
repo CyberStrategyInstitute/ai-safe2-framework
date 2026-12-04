@@ -64,6 +64,13 @@ def test_all_packaged_schemas_are_valid_draft_2020_12():
         "run-manifest-v1.schema.json",
         "nexus-evidence-v1.schema.json",
         "skillspector-evidence-v1.schema.json",
+        "skill-inventory-v1.schema.json",
+        "skill-admission-source-v1.schema.json",
+        "skill-admission-receipt-v1.schema.json",
+        "skill-trust-store-v1.schema.json",
+        "skill-revocations-v1.schema.json",
+        "skill-runtime-request-v1.schema.json",
+        "skill-admission-verification-v1.schema.json",
     ):
         Draft202012Validator.check_schema(_schema(name))
 
@@ -115,6 +122,8 @@ def test_schema_catalog_lists_and_exports_packaged_contracts(tmp_path: Path):
     assert "development-plan-v1" in catalog["schemas"]
     assert "development-receipt-v1" in catalog["schemas"]
     assert "review-policy-v1" in catalog["schemas"]
+    assert "skill-admission-receipt-v1" in catalog["schemas"]
+    assert "skill-admission-verification-v1" in catalog["schemas"]
 
     output = tmp_path / "schema.json"
     exported = runner.invoke(

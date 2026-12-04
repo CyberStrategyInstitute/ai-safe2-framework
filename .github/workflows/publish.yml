@@ -245,12 +245,19 @@ jobs:
             sleep 15
           done
           cmp "dist/$wheel" "$RUNNER_TEMP/cli-served/$wheel"
-          "$smoke" -m pip --isolated install --no-index "$RUNNER_TEMP/cli-served/$wheel"
+          install_index=(--index-url "$INDEX_URL")
+          if [ "$INDEX" = testpypi ]; then
+            install_index+=(--extra-index-url https://pypi.org/simple/)
+          fi
+          "$smoke" -m pip --isolated install --no-cache-dir "${install_index[@]}" \
+            "$RUNNER_TEMP/cli-served/$wheel"
           cd /tmp
           "$RUNNER_TEMP/cli-index-smoke/bin/safe2" --version | grep "$VERSION"
           "$RUNNER_TEMP/cli-index-smoke/bin/python" -m safe2 --version | grep "$VERSION"
           "$RUNNER_TEMP/cli-index-smoke/bin/safe2" example verify aism-decision-card
           "$RUNNER_TEMP/cli-index-smoke/bin/safe2" example verify environment-decision-card
+          "$RUNNER_TEMP/cli-index-smoke/bin/python" -I "$GITHUB_WORKSPACE/scripts/check_release_installation.py" \
+            --expected-version "$VERSION"
 
   github-release:
     name: Create GitHub release from the published revision
