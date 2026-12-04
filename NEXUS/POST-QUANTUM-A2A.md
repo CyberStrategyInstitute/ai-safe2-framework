@@ -161,6 +161,35 @@ Use a credential-free HTTPS artifact URL or a lowercase UUID URN. For a private 
 
 Use a distinct stable locator for each route or evidence source tracked on a component. Repeating the same link returns the current version. Updating a locator replaces its active digest and keeps the earlier value in the manager's in-memory history. Save each relevant AgBOM export with its CBOM files for durable records. Use `inventory.unlink_crypto_inventory(runtime_component.bom_ref, artifact_uri)` to retire a locator from the active inventory. The hash binds the bytes to a recorded version. Source assurance and long-lived signatures require separate verification.
 
+### Sign retained transport inventory
+
+**Signed Transport Inventory** (`SignedTransportInventory`) pairs the exact CBOM bytes with a detached JWS carrying an ML-DSA-65 signature and an Ed25519 signature. Install the extra with `python -m pip install './NEXUS[pq-evidence]'` from the reviewed checkout. Supply two evidence-signing keys under the observer's control. Keep the evidence-signing keys separate from the workload TLS keys. [JWS detached content](https://www.rfc-editor.org/rfc/rfc7515.html#appendix-F) · [ML-DSA for JOSE](https://www.rfc-editor.org/rfc/rfc9964.html#section-5) · [Ed25519 for JOSE](https://www.rfc-editor.org/rfc/rfc9864.html#section-2.2)
+
+```python
+from nexus_sdk.pq_evidence import sign_transport_inventory, verify_transport_inventory
+
+retained = sign_transport_inventory(
+    exchange.transport_evidence,
+    scope=archive_record_id,
+    mldsa65=pq_signer,
+    ed25519=classical_signer,
+)
+artifact_path.write_bytes(retained.artifact)
+signature_path.write_bytes(retained.jws)
+
+verify_transport_inventory(
+    artifact_path.read_bytes(),
+    signature_path.read_bytes(),
+    expected_scope=expected_record_id,
+    mldsa65=trusted_pq_public_key,
+    ed25519=trusted_classical_public_key,
+)
+```
+
+Choose an opaque archive record ID and store its route and observer association in the operator's inventory. At verification, obtain the expected ID and both public keys through trusted configuration. The protected JWS headers bind both signatures to the same key pair and archive scope. Each signature is required. A verifier with a replacement pair rejects artifacts signed under the retired pair. Verification returns on success and raises `TransportEvidenceError` if the proof cannot establish both signatures.
+
+Keep detached proofs, original CBOM bytes, and the authorized key history together. Review historical authorization and revocation against a separately trusted record of time. Verification confirms that the pinned keys signed those exact bytes. The endpoint observation, execution authority, and payment settlement each require their own evidence.
+
 ## Host a protected receiver from source
 
 The **Post-Quantum Receiver** serves A2A 1.0 `POST /message:send` over the same profile as the client. Start with loopback for evaluation. Provide absolute paths suited to the host and keep enrollment, issuer bundles, receiver state, and the handler executable under operator control.
@@ -438,7 +467,7 @@ An authenticated agent can request an unauthorized payment or send instructions 
 | Crypto agility and vendor dependency | Pin supported implementations and record their versions. Qualify each new profile and provider separately. Operators select tested profile versions through trusted configuration. Rollback holds protected work. Track changes and advisories for the TLS provider, issuer, keys and third-party dependencies. |
 | Size, network behavior and side channels | Measure certificate and handshake bytes, latency, CPU, memory and failure rates at representative concurrency and across the middleboxes in scope. Bound payloads and timeouts. Inventory traffic metadata exposure, review key custody and provider side-channel evidence, and keep payloads, keys and private prompts out of logs. |
 | Inventory and data lifetime | Use the [local transport CBOM](#capture-transport-evidence) for observed exchanges and [link retained artifacts to the AgBOM](#link-transport-evidence-to-an-agbom). Record path, owners, endpoints, termination points, provider versions, key custody, data sensitivity and required confidentiality lifetime in the deployment inventory. Include adjacent MCP/tool paths, KMS, model-weight storage and training pipelines with their own evidence status. Prioritize sensitive material that must remain confidential long after capture. |
-| Signature and identity lifecycle | Keep workload authentication, software provenance and retained signatures independently verifiable. Qualify a PQ or hybrid signature profile for approvals and receipts against the retention period and interoperability requirements. Require every component signature when the selected profile uses two, and test signer rotation, expiry and old-credential revocation separately. |
+| Signature and identity lifecycle | Keep workload authentication, software provenance and retained signatures independently verifiable. Use [Signed Transport Inventory](#sign-retained-transport-inventory) for transport observations. Qualify approvals and receipts against their own retention period and interoperability requirements. Test the relevant signer rotation, expiry, and revocation paths. |
 | Setup for people and agents | Use named enrolled routes and one documented setup path. Publish stable failure codes, profile and peer evidence, examples, and the checks operators can run before enabling a route. Exercise misconfiguration, partial fan-out and version mismatches without sending payloads to unapproved endpoints. |
 
 Use measured results to set limits and call out unknown coverage. [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html) · [CycloneDX CBOM](https://cyclonedx.org/capabilities/cbom/)

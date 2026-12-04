@@ -12,6 +12,7 @@
 - [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md): Experimental sender and receiver, named enrollment, and acceptance criteria
 - [Protected Transport Evidence](POST-QUANTUM-A2A.md#capture-transport-evidence): Per-exchange TLS observations and unsigned CycloneDX 1.6 export
 - [Cryptographic Inventory Link](POST-QUANTUM-A2A.md#link-transport-evidence-to-an-agbom): Bind retained CBOM bytes to a component in AgBOM history
+- [Signed Transport Inventory](POST-QUANTUM-A2A.md#sign-retained-transport-inventory): Verify retained transport CBOMs with both ML-DSA-65 and Ed25519
 - [Enrollment Cutoff Evidence](POST-QUANTUM-A2A.md#track-a-fleet-revocation-cutoff): Check revocation acknowledgements against the intended publication per instance
 - [Transport Qualification Probe](POST-QUANTUM-A2A.md#qualify-revocation-on-separate-hosts): Controlled sender, receiver, and held-request probes for an isolated two-host test
 - [Protected Multi-Agent Delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents): Explicit per-peer payloads, bounded batches, nested handoffs, and correlated outcomes

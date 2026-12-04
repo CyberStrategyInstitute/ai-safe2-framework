@@ -185,11 +185,16 @@ def expired_tls_credentials(wire_pki):
     "case",
     [
         "hybrid", "hybrid_aes128", "classical_only", "tls_1_2", "wrong_uri",
-        "no_client_auth", "expired_server", "redirect",
+        "no_client_auth", "expired_server", "redirect", "hybrid_signed_inventory",
     ],
 )
 def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case, request):
     transport, root, local, remote, *_ = tls_fixture
+    if case == "hybrid_signed_inventory":
+        mldsa = pytest.importorskip("cryptography.hazmat.primitives.asymmetric.mldsa")
+        ed25519 = pytest.importorskip("cryptography.hazmat.primitives.asymmetric.ed25519")
+        from nexus_sdk.pq_evidence import sign_transport_inventory, verify_transport_inventory
+
     if case == "expired_server":
         _, remote = request.getfixturevalue("expired_tls_credentials")
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -293,6 +298,17 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case, request):
         assert evidence.direction == "outbound"
         assert evidence.cipher_suite == cipher
         assert evidence.key_exchange_group.casefold() == group.casefold()
+        if case == "hybrid_signed_inventory":
+            pq_signer = mldsa.MLDSA65PrivateKey.generate()
+            classical_signer = ed25519.Ed25519PrivateKey.generate()
+            record = sign_transport_inventory(
+                evidence, scope="wire-observation", mldsa65=pq_signer, ed25519=classical_signer
+            )
+            assert record.artifact == evidence.to_cyclonedx_bytes()
+            verify_transport_inventory(
+                record.artifact, record.jws, expected_scope="wire-observation",
+                mldsa65=pq_signer.public_key(), ed25519=classical_signer.public_key(),
+            )
         if case == "hybrid_aes128":
             assert cipher == "TLS_AES_128_GCM_SHA256"
             inventory = AgBOMManager("did:nexus:sender")

@@ -38,6 +38,8 @@
     "measurement_guide": "POST-QUANTUM-A2A.md#measure-the-protected-transport",
     "transport_evidence_guide": "POST-QUANTUM-A2A.md#capture-transport-evidence",
     "cryptographic_inventory_guide": "POST-QUANTUM-A2A.md#link-transport-evidence-to-an-agbom",
+    "signed_transport_inventory_guide": "POST-QUANTUM-A2A.md#sign-retained-transport-inventory",
+    "inventory_signature_module": "nexus_sdk.pq_evidence",
     "windows_loopback_measurements": "transport/benchmarks/windows-loopback-2026-12-03.json",
     "guide": "POST-QUANTUM-A2A.md",
     "sdk_module": "nexus_sdk.pq_channel",
