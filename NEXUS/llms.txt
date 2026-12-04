@@ -17,6 +17,7 @@
 - [Enrollment Cutoff Evidence](POST-QUANTUM-A2A.md#track-a-fleet-revocation-cutoff): Check revocation acknowledgements against the intended publication per instance
 - [Transport Qualification Probe](POST-QUANTUM-A2A.md#qualify-revocation-on-separate-hosts): Controlled sender, receiver, and held-request probes for an isolated two-host test
 - [Installed Transport Qualification](POST-QUANTUM-A2A.md#qualify-an-installed-build): Check a local SDK wheel and native transport together and record exact artifacts and test counts
+- [Native Runtime Compatibility](POST-QUANTUM-A2A.md#check-sdk-runtime-compatibility): Exercise the native protected route with the installed SDK on older Python versions
 - [Protected Multi-Agent Delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents): Explicit per-peer payloads, bounded batches, nested handoffs, and correlated outcomes
 - [Live Sender Enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment): Operator-owned outbound routes, leases, and local revocation evidence
 - [Protected Route Check](POST-QUANTUM-A2A.md#check-a-protected-route-before-sending): Verify current TLS and receiver enrollment without sending task content

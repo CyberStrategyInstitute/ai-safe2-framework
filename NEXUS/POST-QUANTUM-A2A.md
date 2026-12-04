@@ -53,6 +53,21 @@ This gate covers the artifacts, platform, and loopback path exercised in that ru
 
 The [Windows installed-build record](transport/qualification/windows-install-2026-12-03.json) identifies the tested source revision, wheel, executable, and OpenSSL build. The isolated install passed all 87 required cases.
 
+### Check SDK runtime compatibility
+
+**Native Runtime Compatibility** (`verify_install.py --mode native-runtime`) exercises a named route with the installed SDK and native transport on the selected Python version. Use it for agent applications on older Python runtimes. On each runtime, the SDK starts the sender and runs the receiver handler. The native executable handles TLS. The check verifies route readiness, actual delivery, duplicate refusal, and revocation against a destination ledger.
+
+```sh
+uv run --python 3.10 --isolated --no-project \
+  --with "$wheel" --with pytest \
+  python -I NEXUS/transport/qualification/verify_install.py --mode native-runtime \
+  --wheel "$wheel" --transport "$transport" --openssl "$openssl"
+```
+
+The qualification record identifies this scope as `native-runtime`. Keep the default `independent-wire` gate on Python 3.15 for independent TLS peer and signature evidence. Both modes use local test credentials and an exact SDK wheel.
+
+The [Windows runtime matrix](transport/qualification/windows-runtime-matrix-2026-12-03.json) records a passing protected-route check for each Python release from 3.10 through 3.14 and 88 passing independent-wire checks on Python 3.15. The matrix covers isolated installations on one Windows host.
+
 ### Prepare the certificate chain
 
 **Certificate Chain Check** (`presented_workload_uri`) applies to the local and peer certificates in both transport roles. Configure the workload leaf first in the certificate PEM file, followed by the ML-DSA-65 intermediates it needs. Use one workload URI in the leaf. A receiver certificate also needs a DNS name or IP address that matches the enrolled endpoint. [TLS 1.3 certificates](https://www.rfc-editor.org/rfc/rfc8446.html#section-4.4.2) · [ML-DSA X.509 identifiers](https://www.rfc-editor.org/rfc/rfc9881.html#section-2)

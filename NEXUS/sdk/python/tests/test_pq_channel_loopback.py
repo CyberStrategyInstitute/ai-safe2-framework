@@ -62,13 +62,11 @@ def initialize_receiver_state(transport, config):
 
 
 @pytest.fixture(scope="module")
-def wire_pki_factory(tmp_path_factory):
+def native_wire_pki_factory(tmp_path_factory):
     transport_path = os.environ.get("NEXUS_PQ_TEST_TRANSPORT")
     openssl_path = os.environ.get("NEXUS_PQ_TEST_OPENSSL")
     if not transport_path or not openssl_path:
         pytest.skip("set NEXUS_PQ_TEST_TRANSPORT and NEXUS_PQ_TEST_OPENSSL to run wire tests")
-    if not hasattr(ssl.SSLContext, "set_groups"):
-        pytest.skip("the OpenSSL peer fixture requires Python 3.15 TLS group controls")
     transport = Path(transport_path).resolve(strict=True)
     openssl = Path(openssl_path).resolve(strict=True)
     directory = tmp_path_factory.mktemp("pq-wire")
@@ -156,6 +154,13 @@ def wire_pki_factory(tmp_path_factory):
         return cert, key
 
     return transport, authority, issue
+
+
+@pytest.fixture(scope="module")
+def wire_pki_factory(native_wire_pki_factory):
+    if not hasattr(ssl.SSLContext, "set_groups"):
+        pytest.skip("the OpenSSL peer fixture requires Python 3.15 TLS group controls")
+    return native_wire_pki_factory
 
 
 @pytest.fixture(scope="module")
@@ -947,6 +952,108 @@ def running_receiver(transport, config, *, observe=None, audit=None):
         finally:
             server.kill()
             server.communicate(timeout=5)
+
+
+def test_native_transport_with_installed_runtime(native_wire_pki_factory, tmp_path):
+    """Exercise both SDK endpoints without using Python's own TLS group controls."""
+    transport, authority, issue = native_wire_pki_factory
+    alpha, beta = authority("compatibility-sender-root"), authority("compatibility-receiver-root")
+    sender = issue("compatibility-sender", _CLIENT_URI, "clientAuth", "301", alpha)
+    receiver = issue("compatibility-receiver", _SERVER_URI, "serverAuth", "302", beta)
+    sender_did, receiver_did = "did:nexus:compatibility-sender", "did:nexus:compatibility-receiver"
+    handler = Path(__file__).resolve().parents[3] / "transport/qualification/transport_probe.py"
+    ledger = tmp_path / "ledger"
+    ledger.mkdir()
+
+    def pin(certificate):
+        raw = ssl.PEM_cert_to_DER_cert(certificate.read_text(encoding="ascii"))
+        return hashlib.sha384(raw).hexdigest()
+
+    def configure(did, uri, credentials, name, **options):
+        path = tmp_path / f"{name}.json"
+        path.write_text(
+            json.dumps({
+                "profile": "nexus-a2a-pq/1",
+                "local_did": did,
+                "local_uri": uri,
+                "certificate_chain": str(credentials[0]),
+                "private_key": str(credentials[1]),
+                "state_db": str(tmp_path / f"{name}.sqlite3"),
+                "require_leaf_pins": True,
+                **options,
+            }),
+            encoding="utf-8",
+        )
+        return path
+
+    enrollment = tmp_path / "receiver-enrollment.json"
+    write_enrollment(enrollment, 1, [
+        {**enroll(sender_did, _CLIENT_URI, alpha[0]), "leaf_sha384": [pin(sender[0])]},
+    ])
+    receiver_config = configure(
+        receiver_did, _SERVER_URI, receiver, "receiver",
+        listen="127.0.0.1:0",
+        enrollment_file=str(enrollment),
+        handler={
+            "executable": sys.executable,
+            "args": [str(handler), "receive", "--ledger", str(ledger)],
+            "include_transport_evidence": True,
+        },
+    )
+    initialize_receiver_state(transport, receiver_config)
+    sender_config = configure(sender_did, _CLIENT_URI, sender, "sender")
+    subprocess.run(
+        [transport, "init-sender", sender_config], check=True, capture_output=True, timeout=6
+    )
+
+    with running_receiver(transport, receiver_config) as address:
+        publication = tmp_path / "sender-enrollment.json"
+        write_enrollment(publication, 1, [{
+            "name": "receiver",
+            **enroll(receiver_did, _SERVER_URI, beta[0]),
+            "endpoint": f"https://{address}/message:send",
+            "leaf_sha384": [pin(receiver[0])],
+        }])
+        subprocess.run(
+            [transport, "publish-sender", sender_config, publication],
+            check=True, capture_output=True, timeout=6,
+        )
+        channel = PostQuantumAgentChannel(transport, sender_config=sender_config, timeout=8)
+
+        async def check():
+            return await channel.check_route(
+                "receiver", sender_did=sender_did, recipient_did=receiver_did
+            )
+
+        route = asyncio.run(check())
+        assert route.enrollment_revision == 1
+        assert route.transport_evidence.key_exchange_group == "X25519MLKEM768"
+        assert not list(ledger.iterdir())
+        probe = {
+            "sender": {"agent_did": sender_did},
+            "recipient": {"agent_did": receiver_did},
+            "message_id": str(uuid4()),
+            "content": {"goal": "NEXUS transport qualification"},
+        }
+        delivery = asyncio.run(channel.send_task_with_evidence(probe, "receiver"))
+        assert delivery.response["message"]["metadata"]["nexusQualificationMessageId"] == (
+            probe["message_id"]
+        )
+        with pytest.raises(ProtectedChannelError) as duplicate:
+            asyncio.run(channel.send_task(probe, "receiver"))
+        assert duplicate.value.code == "message_already_admitted"
+        write_enrollment(enrollment, 2, [])
+        with pytest.raises(ProtectedChannelError) as revoked:
+            asyncio.run(check())
+        assert revoked.value.code in {"handshake_rejected", "response_rejected"}
+
+    (record_file,) = ledger.iterdir()
+    record = json.loads(record_file.read_bytes())
+    assert (record["message_id"], record["sender_did"], record["recipient_did"]) == (
+        probe["message_id"], sender_did, receiver_did,
+    )
+    assert record["transport"]["direction"] == "inbound"
+    assert record["transport"]["cipher_suite"] == delivery.transport_evidence.cipher_suite
 
 
 def test_native_receiver_durable_state(tls_fixture, tmp_path):

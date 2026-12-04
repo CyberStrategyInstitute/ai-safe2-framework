@@ -39,6 +39,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   records held-request and reconnect results alongside independent receiver evidence.
 - [Installed Transport Qualification](POST-QUANTUM-A2A.md#qualify-an-installed-build)
   verifies a local wheel and native transport through the installed SDK's protected paths.
+- [Native Runtime Compatibility](POST-QUANTUM-A2A.md#check-sdk-runtime-compatibility)
+  checks native TLS delivery with the installed SDK on older Python interpreters.
 
 ## [0.6.0]
 

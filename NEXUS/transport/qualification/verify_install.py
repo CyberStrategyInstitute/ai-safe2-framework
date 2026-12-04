@@ -19,6 +19,7 @@ PROFILE = "nexus-a2a-pq/1"
 RECORD_FORMAT = "nexus-pq-install-qualification/1"
 NEXUS_ROOT = Path(__file__).resolve().parents[2]
 PQ_TESTS = ("test_pq_channel.py", "test_pq_channel_loopback.py", "test_pq_evidence.py")
+NATIVE_RUNTIME_TEST = "test_pq_channel_loopback.py::test_native_transport_with_installed_runtime"
 
 
 class QualificationError(ValueError):
@@ -45,8 +46,11 @@ class Results:
 
 
 def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
     with path.open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def verify_wheel_install(wheel: Path) -> str:
@@ -87,8 +91,13 @@ def verify_wheel_install(wheel: Path) -> str:
 def qualify(args: argparse.Namespace, record: dict) -> None:
     if not sys.flags.isolated:
         raise QualificationError("run the installed Python interpreter with -I")
-    if sys.version_info < (3, 15) or not hasattr(ssl.SSLContext, "set_groups"):
-        raise QualificationError("use Python 3.15 or later with hybrid TLS group controls")
+    # This standalone command can run outside an SDK install.
+    if sys.version_info < (3, 10):  # noqa: UP036
+        raise QualificationError("use a Python version supported by the SDK")
+    if args.mode == "independent-wire" and (
+        sys.version_info < (3, 15) or not hasattr(ssl.SSLContext, "set_groups")
+    ):
+        raise QualificationError("independent wire testing requires Python 3.15 TLS group controls")
 
     wheel, transport, openssl = (
         value.resolve(strict=True) for value in (args.wheel, args.transport, args.openssl)
@@ -116,7 +125,8 @@ def qualify(args: argparse.Namespace, record: dict) -> None:
     os.environ["NEXUS_PQ_TEST_OPENSSL"] = str(openssl)
     results = Results()
     with tempfile.TemporaryDirectory(prefix="nexus-pq-install-") as directory:
-        paths = [str(NEXUS_ROOT / "sdk/python/tests" / name) for name in PQ_TESTS]
+        names = PQ_TESTS if args.mode == "independent-wire" else (NATIVE_RUNTIME_TEST,)
+        paths = [str(NEXUS_ROOT / "sdk/python/tests" / name) for name in names]
         code = pytest.main(
             [
                 *paths, "--import-mode=importlib", "-p", "no:cacheprovider",
@@ -138,8 +148,16 @@ def main() -> int:
     parser.add_argument("--wheel", type=Path, required=True)
     parser.add_argument("--transport", type=Path, required=True)
     parser.add_argument("--openssl", type=Path, required=True)
+    parser.add_argument(
+        "--mode",
+        choices=("independent-wire", "native-runtime"),
+        default="independent-wire",
+        help="run the independent peer suite or the native SDK runtime compatibility check",
+    )
     args = parser.parse_args()
-    record = {"format": RECORD_FORMAT, "profile": PROFILE, "status": "hold"}
+    record = {
+        "format": RECORD_FORMAT, "profile": PROFILE, "scope": args.mode, "status": "hold",
+    }
     try:
         qualify(args, record)
     except QualificationError as error:

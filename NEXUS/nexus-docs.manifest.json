@@ -35,6 +35,8 @@
     "installed_qualification_guide": "POST-QUANTUM-A2A.md#qualify-an-installed-build",
     "installed_qualification_runner": "transport/qualification/verify_install.py",
     "windows_installed_qualification_evidence": "transport/qualification/windows-install-2026-12-03.json",
+    "native_runtime_compatibility_guide": "POST-QUANTUM-A2A.md#check-sdk-runtime-compatibility",
+    "windows_runtime_compatibility_evidence": "transport/qualification/windows-runtime-matrix-2026-12-03.json",
     "receiver_state_guide": "POST-QUANTUM-A2A.md#keep-admission-state-across-restarts",
     "receiver_limits_guide": "POST-QUANTUM-A2A.md#limit-capacity-per-sender",
     "handshake_limits_guide": "POST-QUANTUM-A2A.md#limit-pending-tls-handshakes",
