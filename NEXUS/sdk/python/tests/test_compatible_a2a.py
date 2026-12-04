@@ -39,14 +39,14 @@ def tls_material(tmp_path):
     key_path.write_bytes(key.private_bytes(
         serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption(),
     ))
-    client_tls = ssl.create_default_context(cafile=str(cert_path))
-    return cert_path, key_path, client_tls
+    return cert_path, key_path
 
 
 @pytest.fixture
 def agent_endpoint(tls_material):
-    cert_path, key_path, client_tls = tls_material
+    cert_path, key_path = tls_material
     server_tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    server_tls.minimum_version = ssl.TLSVersion.TLSv1_2
     server_tls.load_cert_chain(cert_path, key_path)
     requests = []
 
@@ -81,19 +81,19 @@ def agent_endpoint(tls_material):
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            yield f"https://localhost:{server.server_port}", client_tls, requests
+            yield f"https://localhost:{server.server_port}", cert_path, requests
         finally:
             server.shutdown()
             thread.join()
 
 
 def test_sends_only_the_selected_text_and_message_id(agent_endpoint, monkeypatch):
-    base, tls, requests = agent_endpoint
+    base, ca_bundle, requests = agent_endpoint
     monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:1")
     monkeypatch.setenv("NO_PROXY", "")
     message_id = uuid4()
     result = asyncio.run(CompatibleAgentRoute(f"{base}/message:send").send_message(
-        "Check stock", message_id=message_id, bearer_token="example-token", tls_context=tls,
+        "Check stock", message_id=message_id, bearer_token="example-token", ca_bundle=ca_bundle,
     ))
     assert requests == [
         ("/message:send", "1.0", "Bearer example-token",
@@ -110,11 +110,11 @@ def test_sends_only_the_selected_text_and_message_id(agent_endpoint, monkeypatch
     ("oversize", "response_too_large"),
 ])
 def test_ambiguous_or_invalid_responses_never_trigger_a_second_send(agent_endpoint, path, code):
-    base, tls, requests = agent_endpoint
+    base, ca_bundle, requests = agent_endpoint
     route = CompatibleAgentRoute(f"{base}/{path}/message:send")
     message_id = uuid4()
     with pytest.raises(CompatibleRouteError) as error:
-        asyncio.run(route.send_message("One request", message_id=message_id, tls_context=tls))
+        asyncio.run(route.send_message("One request", message_id=message_id, ca_bundle=ca_bundle))
     assert error.value.code == code
     assert error.value.message_id == message_id
     assert error.value.outcome_unknown
@@ -127,6 +127,16 @@ def test_rejects_untrusted_tls_before_sending_a_body(agent_endpoint):
     route = CompatibleAgentRoute(f"{base}/message:send")
     with pytest.raises(CompatibleRouteError):
         asyncio.run(route.send_message("One request", message_id=uuid4()))
+    assert requests == []
+
+
+def test_trusted_certificate_still_requires_the_expected_hostname(agent_endpoint):
+    base, ca_bundle, requests = agent_endpoint
+    endpoint = base.replace("localhost", "127.0.0.1") + "/message:send"
+    with pytest.raises(CompatibleRouteError):
+        asyncio.run(CompatibleAgentRoute(endpoint).send_message(
+            "One request", message_id=uuid4(), ca_bundle=ca_bundle,
+        ))
     assert requests == []
 
 
@@ -152,7 +162,7 @@ def test_official_a2a_rest_binding_over_https(tls_material):
         async def cancel(self, context, event_queue):
             raise NotImplementedError
 
-    cert_path, key_path, client_tls = tls_material
+    cert_path, key_path = tls_material
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         base_url = f"https://localhost:{listener.getsockname()[1]}"
@@ -177,7 +187,7 @@ def test_official_a2a_rest_binding_over_https(tls_material):
             assert server.started
             message_id = uuid4()
             result = asyncio.run(CompatibleAgentRoute(f"{base_url}/rest/message:send").send_message(
-                "Synthetic task", message_id=message_id, tls_context=client_tls,
+                "Synthetic task", message_id=message_id, ca_bundle=cert_path,
             ))
         finally:
             server.should_exit = True

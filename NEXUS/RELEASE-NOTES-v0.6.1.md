@@ -9,7 +9,15 @@
   <a href="#quick-start">Quick Start</a> ·
   <a href="#understand-the-result">Results</a> ·
   <a href="#security-boundaries">Security</a> ·
-  <a href="#validation">Validation</a>
+  <a href="#validation">Validation</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/pull/481">Release PR</a>
+</p>
+
+<p><strong>Explore NEXUS:</strong>
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/DOCUMENTATION.md">Start Here</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/POST-QUANTUM-A2A.md">Agent Route Guide</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/RELEASE-PLAN-v0.6.1.md">Interoperability and Release Plan</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/transport/qualification/windows-runtime-matrix-2026-12-03.json">Windows Evidence</a>
 </p>
 
 **Release draft.** The reviewed build, publication status, and final evidence links will be recorded before publication.
@@ -35,11 +43,11 @@ When an agent hands work to another agent, you need to see where the request wen
 ## 🧰 What's new?
 
 <table>
-  <thead><tr><th>Capability</th><th>Purpose</th><th>Component</th></tr></thead>
+  <thead><tr><th>Capability</th><th>Purpose</th><th>Documentation</th></tr></thead>
   <tbody>
-    <tr><td>Post-Quantum Agent Channel</td><td>Protected direct messaging, scoped peer authentication, route checks and addressed multi-agent delivery.</td><td><code>nexus-a2a-pq/1</code>, <code>PostQuantumAgentChannel</code></td></tr>
-    <tr><td>Compatible Agent Route</td><td>Send a minimal A2A 1.0 text message over authenticated HTTPS to a known peer.</td><td><code>nexus-a2a-https/1</code>, <code>CompatibleAgentRoute</code></td></tr>
-    <tr><td>Protected Delivery Recovery</td><td>Inspect or fence the original admission after a lost reply and retain transport observations separately.</td><td><code>check_admission</code>, <code>fence_admission</code>, <code>SignedTransportInventory</code></td></tr>
+    <tr><td>Post-Quantum Agent Channel</td><td>Protected direct messaging, scoped peer authentication, route checks and addressed multi-agent delivery.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/POST-QUANTUM-A2A.md#try-the-protected-client-from-source"><code>PostQuantumAgentChannel</code></a></td></tr>
+    <tr><td>Compatible Agent Route</td><td>Send a minimal A2A 1.0 text message over authenticated HTTPS to a known peer.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer"><code>CompatibleAgentRoute</code></a></td></tr>
+    <tr><td>Protected Delivery Recovery</td><td>Inspect or fence the original admission after a lost reply and retain transport observations separately.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/POST-QUANTUM-A2A.md#recover-an-uncertain-delivery"><code>check_admission</code> and <code>fence_admission</code></a></td></tr>
   </tbody>
 </table>
 
@@ -54,6 +62,8 @@ python -c "import nexus_sdk; print(nexus_sdk.__version__)"
 ```
 
 For the protected profile, build the native executable from the same reviewed source. Set up the enrolled peer, issuer chain and workload credentials. Run the read-only route check first. For a compatible peer, configure its exact HTTPS `message:send` operation and use a synthetic, low-impact task.
+
+<a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/POST-QUANTUM-A2A.md#check-a-protected-route-before-sending">Check a protected route</a> · <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/975ac35a28e5f065b6188ec817d9ba8d509f9537/NEXUS/POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer">Send to a compatible peer</a>
 
 <a id="understand-the-result"></a>
 ## 🚦 Understand the result

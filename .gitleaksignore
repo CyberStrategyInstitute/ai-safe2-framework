@@ -10,3 +10,13 @@ be682fd8e9e6128947647780d6e5b7924555fdff:NEXUS/sdk/python/tests/test_nexus_compl
 
 # Fictional test fixture reviewed on 2026-11-29.
 4ef35d6c1920fa1eeabd52da250369aa952615ad:tests/test_assess_manifest_collect.py:generic-api-key:55
+
+# RFC 10024 public TLS group identifier misclassified as a key in historical NEXUS commits.
+e99d93870179497a09604f0e579d6042d7b56bac:NEXUS/sdk/python/nexus_sdk/pq_channel.py:generic-api-key:166
+e99d93870179497a09604f0e579d6042d7b56bac:NEXUS/sdk/python/tests/test_pq_channel.py:generic-api-key:83
+e99d93870179497a09604f0e579d6042d7b56bac:NEXUS/sdk/python/tests/test_pq_channel_loopback.py:generic-api-key:1044
+e99d93870179497a09604f0e579d6042d7b56bac:NEXUS/sdk/python/tests/test_pq_channel_loopback.py:generic-api-key:1553
+e99d93870179497a09604f0e579d6042d7b56bac:NEXUS/transport/src/tls.rs:generic-api-key:64
+3f638c4cce0589dc90117f808cd78f15cae0c3d2:NEXUS/sdk/python/tests/test_pq_channel.py:generic-api-key:380
+3f638c4cce0589dc90117f808cd78f15cae0c3d2:NEXUS/sdk/python/tests/test_pq_channel_loopback.py:generic-api-key:1795
+faa7da2add1fb90b2107f8375fac6ee93d50bcb8:NEXUS/sdk/python/tests/test_pq_channel_loopback.py:generic-api-key:1030

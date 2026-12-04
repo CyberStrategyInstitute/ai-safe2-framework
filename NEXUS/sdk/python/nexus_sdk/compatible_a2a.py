@@ -8,6 +8,7 @@ import math
 import re
 import ssl
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -74,7 +75,7 @@ class CompatibleAgentRoute:
         *,
         message_id: UUID,
         bearer_token: str | None = None,
-        tls_context: ssl.SSLContext | None = None,
+        ca_bundle: Path | None = None,
     ) -> CompatibleDelivery:
         """Send one explicit text message and report a peer reply or unknown outcome."""
         if not isinstance(message_id, UUID):
@@ -89,12 +90,13 @@ class CompatibleAgentRoute:
             raise CompatibleRouteError("invalid_text", message_id, outcome_unknown=False) from None
         if len(body) > _MAX_REQUEST_BYTES:
             raise CompatibleRouteError("request_too_large", message_id, outcome_unknown=False)
-        if tls_context is not None and (
-            not tls_context.check_hostname
-            or tls_context.verify_mode != ssl.CERT_REQUIRED
-            or tls_context.minimum_version < ssl.TLSVersion.TLSv1_2
-        ):
-            raise CompatibleRouteError("unverified_tls_configuration", message_id, outcome_unknown=False)
+        try:
+            tls_context = ssl.create_default_context(cafile=ca_bundle)
+        except (OSError, TypeError, ValueError):
+            raise CompatibleRouteError("invalid_ca_bundle", message_id, outcome_unknown=False) from None
+        tls_context.minimum_version = max(tls_context.minimum_version, ssl.TLSVersion.TLSv1_2)
+        tls_context.verify_mode = ssl.CERT_REQUIRED
+        tls_context.check_hostname = True
         headers = {
             "A2A-Version": "1.0",
             "Accept": "application/a2a+json, application/json",
@@ -111,7 +113,7 @@ class CompatibleAgentRoute:
             raise CompatibleRouteError("compatible_transport_unavailable", message_id, outcome_unknown=False) from None
 
         async with httpx.AsyncClient(
-            verify=tls_context if tls_context is not None else True,
+            verify=tls_context,
             follow_redirects=False,
             trust_env=False,
             timeout=self.timeout,

@@ -38,7 +38,7 @@ Pass absolute paths and a CAEL envelope whose sender and recipient DIDs match en
 
 ### Connect to a compatible HTTPS peer
 
-**Compatible Agent Route** (`nexus-a2a-https/1`, `CompatibleAgentRoute`) is an opt-in client for Agent2Agent 1.0 HTTP+JSON peers in environments without the protected profile. Configure the exact HTTPS `message:send` operation yourself. Install the `a2a` extra. The route verifies the server certificate and hostname, sends one text message and ID, and refuses redirects. Use a dedicated, minimum-scope bearer token if the peer requires one. Keep the same message ID in local records.
+**Compatible Agent Route** (`nexus-a2a-https/1`, `CompatibleAgentRoute`) is an opt-in client for Agent2Agent 1.0 HTTP+JSON peers in environments without the protected profile. Configure the exact HTTPS `message:send` operation yourself. Install the `a2a` extra. The route requires TLS 1.2 or later, verifies the server certificate and hostname, sends one text message and ID, and refuses redirects. Supply an operator-approved `ca_bundle` for private trust roots. Use a dedicated, minimum-scope bearer token if the peer requires one. Keep the same message ID in local records.
 
 ```python
 from uuid import uuid4
