@@ -1,5 +1,11 @@
 # Agency Check receipt test vectors
 
+<!-- REPOSITORY-ROUTES:START -->
+[Framework home](../../../../../../README.md) | [Topic map](../../../../../../docs/README.md) | [Mapping validation](../../../../../../docs/ROSETTA-STONE-V35.md) | [Component status](../../../../../../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../../../../../../llms.txt)
+<!-- REPOSITORY-ROUTES:END -->
+
+[Agency Check Receipt Evidence](../../../../../payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md)
+
 Signed by Agency Check's own `makeNor` (`src/nexus/nor.ts`, wt-acm44 @ 11a4b0a)
 with a throwaway Ed25519 key generated for this fixture. The private key was
 never written to disk. Only the public JWKS is kept here. These receipts carry
