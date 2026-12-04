@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   current-head-review:
-    name: Greptile / Advisory status
+    name: Greptile / Current-head review
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -50,4 +50,3 @@ jobs:
           --head-sha "${{ github.event.pull_request.head.sha }}"
           --timeout-seconds 0
           --poll-seconds 1
-          --advisory

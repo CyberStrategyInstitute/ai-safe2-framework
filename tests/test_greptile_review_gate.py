@@ -2,6 +2,8 @@ import sys
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
+import yaml
+
 SCRIPT = Path(__file__).parents[1] / "scripts" / "verify_greptile_review.py"
 SPEC = spec_from_file_location("verify_greptile_review", SCRIPT)
 assert SPEC and SPEC.loader
@@ -9,6 +11,7 @@ MODULE = module_from_spec(SPEC)
 sys.modules[SPEC.name] = MODULE
 SPEC.loader.exec_module(MODULE)
 evaluate = MODULE.evaluate
+ROOT = Path(__file__).parents[1]
 
 
 def actor(login="greptile-apps[bot]"):
@@ -59,3 +62,27 @@ def test_accepts_substantive_review_of_current_head():
     )
     assert result.ok
     assert "1 inline" in result.reason
+
+
+def test_workflow_does_not_turn_missing_review_into_success():
+    workflow_path = ROOT / ".github" / "workflows" / "greptile-required.yml"
+    workflow_text = workflow_path.read_text(encoding="utf-8")
+    workflow = yaml.safe_load(workflow_text)
+    job = workflow["jobs"]["current-head-review"]
+
+    assert job["name"] == "Greptile / Current-head review"
+    assert "--advisory" not in workflow_text
+
+
+def test_greptile_review_remains_non_required_advisory_context():
+    import json
+
+    policy = json.loads(
+        (ROOT / ".github" / "required-checks.json").read_text(encoding="utf-8")
+    )
+    context = "Greptile / Current-head review"
+
+    assert context in policy["advisory_contexts"]
+    assert context not in {
+        check["context"] for check in policy["required_status_checks"]
+    }
