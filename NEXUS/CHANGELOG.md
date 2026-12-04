@@ -23,6 +23,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   supports receiver- and sender-enforced leaf certificate approval and retirement.
 - [Protected Transport Evidence](POST-QUANTUM-A2A.md#capture-transport-evidence)
   records local TLS observations per exchange and exports an unsigned CycloneDX 1.6 CBOM.
+- [Enrollment Cutoff Evidence](POST-QUANTUM-A2A.md#track-a-fleet-revocation-cutoff)
+  includes publication and committed enrollment fingerprints in sender and receiver acknowledgements.
 
 ## [0.6.0]
 

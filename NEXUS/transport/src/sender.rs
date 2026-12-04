@@ -15,7 +15,7 @@ use std::task::{Context as TaskContext, Poll};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 
 use super::credentials::LeafPins;
-use super::state::{create_connection, hash_field, open_connection};
+use super::state::{create_connection, fingerprint_hex, hash_field, open_connection};
 use super::{Exchange, MAX_IPC_BYTES, Operation, PROFILE, outbound_uri, tls};
 
 const APPLICATION_ID: i32 = 0x4e585053; // NXPS
@@ -210,6 +210,9 @@ pub(super) fn publish(settings_path: &Path, publication_path: &Path) -> io::Resu
     tx.commit().map_err(state_error)?;
     let acknowledgement = serde_json::json!({
         "status": "sender_enrollment_applied",
+        "profile": PROFILE,
+        "publication_sha384": fingerprint_hex(aws_lc_rs::digest::digest(&SHA384, &encoded).as_ref()),
+        "enrollment_sha384": fingerprint_hex(fingerprint),
         "sender_did": settings.local_did,
         "sender_workload_uri": settings.local_uri,
         "revision": input.revision,

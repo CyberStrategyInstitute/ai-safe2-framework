@@ -1,4 +1,4 @@
-use aws_lc_rs::digest::{Context, SHA384};
+use aws_lc_rs::digest::{Context, SHA384, digest};
 use rustls::client::danger::HandshakeSignatureValid;
 use rustls::crypto::{CryptoProvider, verify_tls13_signature};
 use rustls::pki_types::{CertificateDer, UnixTime};
@@ -18,10 +18,10 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use super::MAX_IPC_BYTES;
 use super::credentials::LeafPins;
-use super::state::{EnrollmentRevision, ReceiverState, hash_field};
+use super::state::{EnrollmentRevision, ReceiverState, fingerprint_hex, hash_field};
 use super::tls::{load_roots, session_identity, valid_did, valid_workload_uri, workload_uri};
+use super::{MAX_IPC_BYTES, PROFILE};
 
 const MAX_LEASE_SECONDS: u64 = 300;
 
@@ -217,6 +217,9 @@ impl Enrollments {
             "{}",
             serde_json::json!({
                 "status": "enrollment_applied", "revision": input.revision,
+                "profile": PROFILE,
+                "publication_sha384": fingerprint_hex(digest(&SHA384, &encoded).as_ref()),
+                "enrollment_sha384": fingerprint_hex(&revision.fingerprint),
                 "applied_at_unix": applied_at, "valid_until_unix": input.valid_until_unix,
             })
         );

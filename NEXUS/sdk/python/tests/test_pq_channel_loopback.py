@@ -712,20 +712,23 @@ def test_native_receiver_applies_enrollment_cutoff_at_dispatch_and_release(
 
 
 @contextmanager
-def running_receiver(transport, config, *, observe=None):
+def running_receiver(transport, config, *, observe=None, audit=None):
     with (
         subprocess.Popen(
             [transport, "serve", config],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            stderr=audit if audit is not None else subprocess.PIPE,
         ) as server,
         ThreadPoolExecutor(max_workers=1) as pool,
     ):
         try:
             line = pool.submit(server.stdout.readline).result(timeout=8)
             if not line:
-                pytest.fail(f"receiver did not start: {server.stderr.read().decode()}")
+                error = (
+                    Path(audit.name).read_bytes() if audit is not None else server.stderr.read()
+                )
+                pytest.fail(f"receiver did not start: {error.decode()}")
             readiness = json.loads(line)
             assert readiness["status"] == "listening"
             if observe is not None:
@@ -1017,6 +1020,24 @@ run_protected_handler(handle)
             batch("beta-worker", {"alpha": ("fanin-worker", "reply-from-worker")}),
         )
 
+    alpha_swarm, beta_swarm = ("alpha", "alpha-worker"), ("beta", "beta-worker")
+    opposite = dict.fromkeys(alpha_swarm, beta_swarm) | dict.fromkeys(beta_swarm, alpha_swarm)
+    fleet_revision = {name: 3 if name == "beta" else 2 for name in names}
+
+    async def exchange_swarms():
+        return await asyncio.gather(
+            *(
+                batch(
+                    source,
+                    {
+                        target: (f"{source}-to-{target}", f"payload-{source}-to-{target}")
+                        for target in targets
+                    },
+                )
+                for source, targets in opposite.items()
+            )
+        )
+
     with ExitStack() as stack:
         boot(stack, "beta-worker", ["beta"])
         boot(stack, "alpha-worker", ["alpha"])
@@ -1080,8 +1101,29 @@ run_protected_handler(handle)
         removed = asyncio.run(batch("alpha", {"beta": ("removed", "removed-member-payload")}))
         assert removed["beta"].status != "reply_received"
 
+        for name, approved in opposite.items():
+            publish(name, fleet_revision[name], approved)
+        swarm_replies = asyncio.run(exchange_swarms())
+        for (source, targets), replies in zip(opposite.items(), swarm_replies, strict=True):
+            assert set(replies) == set(targets)
+            for target, result in replies.items():
+                assert result.status == "reply_received"
+                assert result.message_id == f"{source}-to-{target}"
+                assert result.transport_evidence.direction == "outbound"
+                assert result.response["message"]["parts"] == [
+                    {"data": {"agent": f"did:nexus:{target}"}}
+                ]
+
     calls = [json.loads(record.read_bytes()) for record in sink.iterdir()]
-    assert len(calls) == 8
+    fleet_calls = {
+        (
+            f"did:nexus:{source}", f"did:nexus:{target}", f"{source}-to-{target}",
+            f"payload-{source}-to-{target}", fleet_revision[target],
+        )
+        for source, targets in opposite.items()
+        for target in targets
+    }
+    assert len(calls) == 8 + len(fleet_calls)
     assert {
         (call["sender"], call["recipient"], call["message_id"], call["goal"], call["revision"])
         for call in calls
@@ -1094,7 +1136,7 @@ run_protected_handler(handle)
         ("did:nexus:alpha", "did:nexus:alpha-worker", "delay", "delay-reply", 1),
         ("did:nexus:alpha", "did:nexus:beta", "parallel", "beta-only", 1),
         ("did:nexus:alpha-worker", "did:nexus:beta", "new-member", "new-member-only", 2),
-    }
+    } | fleet_calls
     (delegated,) = [call for call in calls if call["message_id"] == "child-1"]
     assert (delegated["parent"], delegated["thread"], delegated["task"]) == (
         "parent-1",
@@ -1140,6 +1182,11 @@ def test_live_sender_cutoff_at_an_independent_peer(wire_pki, tmp_path):
         write_enrollment(publication, revision, routes, valid_until=expires)
         applied = cli("publish-sender", publication)
         assert applied["status"] == "sender_enrollment_applied"
+        assert applied["profile"] == "nexus-a2a-pq/1"
+        assert applied["publication_sha384"] == hashlib.sha384(publication.read_bytes()).hexdigest()
+        with closing(sqlite3.connect(tmp_path / "sender.sqlite3")) as db:
+            (fingerprint,) = db.execute("SELECT fingerprint FROM sender WHERE id = 1").fetchone()
+        assert applied["enrollment_sha384"] == fingerprint.hex()
         assert applied["sender_did"] == "did:nexus:sender"
         assert applied["sender_workload_uri"] == _CLIENT_URI
         assert applied["revision"] == revision
@@ -2120,3 +2167,159 @@ def test_live_leaf_rotation_preserves_peer_and_retires_old_certificate(wire_pki,
     assert sorted(call.read_text(encoding="utf-8") for call in sink.iterdir()) == sorted(
         {"overlap-old", "overlap-new", "new-client-only", "rotated-both"}
     )
+
+
+def test_staggered_cutoff_across_independent_receivers(wire_pki, tmp_path):
+    transport, alpha, beta, issue = wire_pki
+    old = issue("fleet-old", _CLIENT_URI, "clientAuth", "71", alpha)
+    new = issue("fleet-new", _CLIENT_URI, "clientAuth", "72", alpha)
+    healthy = issue("fleet-healthy", _PARTNER_URI, "clientAuth", "73", beta)
+    blocked_did, healthy_did = "did:nexus:rotating", "did:nexus:healthy"
+    handler = tmp_path / "fleet_handler.py"
+    handler.write_text(
+        "import sys\n"
+        "from pathlib import Path\n"
+        "from uuid import uuid4\n"
+        "from nexus_sdk.pq_channel import run_protected_handler\n"
+        "def handle(message):\n"
+        "    with (Path(sys.argv[1]) / uuid4().hex).open('x', encoding='utf-8') as call:\n"
+        "        call.write(message.message_id)\n"
+        "    return {'message': {'messageId': 'reply'}}\n"
+        "run_protected_handler(handle)\n",
+        encoding="utf-8",
+    )
+
+    def peer(did, uri, issuer, credentials):
+        certificate = ssl.PEM_cert_to_DER_cert(credentials[0].read_text(encoding="ascii"))
+        return {
+            **enroll(did, uri, issuer[0]),
+            "leaf_sha384": [hashlib.sha384(certificate).hexdigest()],
+        }
+
+    def boot(stack, name, issuer, serial):
+        folder = tmp_path / name
+        folder.mkdir()
+        uri = f"spiffe://{name}.example/agent/receiver"
+        did = f"did:nexus:{name}"
+        certificate, key = issue(f"fleet-{name}", uri, "serverAuth", serial, issuer)
+        snapshot, config, state = (folder / name for name in ("enrollment.json", "config.json", "db"))
+        sink, log = folder / "calls", folder / "audit.jsonl"
+        sink.mkdir()
+        config.write_text(
+            json.dumps({
+                "profile": "nexus-a2a-pq/1",
+                "listen": "127.0.0.1:0",
+                "local_did": did,
+                "local_uri": uri,
+                "certificate_chain": str(certificate),
+                "private_key": str(key),
+                "enrollment_file": str(snapshot),
+                "state_db": str(state),
+                "require_leaf_pins": True,
+                "handler": {"executable": sys.executable, "args": [str(handler), str(sink)]},
+            }),
+            encoding="utf-8",
+        )
+        write_enrollment(snapshot, 1, [peer(blocked_did, _CLIENT_URI, alpha, old), healthy_peer])
+        initialize_receiver_state(transport, config)
+        audit = stack.enter_context(log.open("wb"))
+        address = stack.enter_context(running_receiver(transport, config, audit=audit))
+        route = EnrolledAgentPeer(did, uri, f"https://{address}/message:send", issuer[0])
+        return snapshot, state, log, sink, address, route
+
+    def send(route, message_id, *, credentials=old, did=blocked_did, uri=_CLIENT_URI):
+        channel = PostQuantumAgentChannel(
+            transport, WorkloadCredentials(did, uri, *credentials), {"receiver": route}, timeout=6
+        )
+        envelope = {
+            "sender": {"agent_did": did},
+            "recipient": {"agent_did": route.agent_did},
+            "message_id": message_id,
+            "content": {"goal": "Synthetic fleet revocation test"},
+        }
+        assert asyncio.run(channel.send_task(envelope, "receiver"))["message"]["messageId"] == "reply"
+
+    def begin_pending(stack, address, route):
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.minimum_version = context.maximum_version = ssl.TLSVersion.TLSv1_3
+        context.set_groups("X25519MLKEM768")
+        context.set_alpn_protocols(["http/1.1"])
+        context.load_verify_locations(cafile=route.trust_bundle)
+        context.load_cert_chain(*old)
+        host, port = address.split(":")
+        raw = stack.enter_context(socket.create_connection((host, int(port)), timeout=6))
+        connection = stack.enter_context(context.wrap_socket(raw, server_hostname=host))
+        body = json.dumps({"message": {
+            "role": "ROLE_USER",
+            "messageId": "pending-old",
+            "parts": [{"text": "Synthetic queued request"}],
+            "metadata": {"nexusSenderDID": blocked_did, "nexusRecipientDID": route.agent_did},
+        }}).encode("utf-8")
+        connection.sendall(
+            b"POST /message:send HTTP/1.1\r\nHost: localhost\r\nA2A-Version: 1.0\r\n"
+            b"Content-Type: application/a2a+json\r\nExpect: 100-continue\r\n"
+            + f"Content-Length: {len(body)}\r\n\r\n".encode("ascii")
+        )
+        with connection.makefile("rb") as ready:
+            assert ready.readline().startswith(b"HTTP/1.1 100 ")
+            assert ready.readline() == b"\r\n"
+        return connection, body
+
+    def retire(node, pending):
+        snapshot, state, log, _, _, route = node
+        # Different receivers have different revision histories.
+        revision = 2 if route.agent_did == "did:nexus:alpha" else 5
+        write_enrollment(
+            snapshot, revision, [peer(blocked_did, _CLIENT_URI, alpha, new), healthy_peer]
+        )
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            lines = log.read_bytes().splitlines(keepends=True)
+            acknowledgements = [json.loads(line) for line in lines if line.endswith(b"\n")]
+            if any(item.get("revision") == revision for item in acknowledgements):
+                break
+            time.sleep(0.05)
+        else:
+            pytest.fail(f"receiver did not acknowledge revision {revision}")
+        (applied,) = [item for item in acknowledgements if item.get("revision") == revision]
+        assert applied["status"] == "enrollment_applied"
+        assert applied["profile"] == "nexus-a2a-pq/1"
+        assert applied["publication_sha384"] == hashlib.sha384(snapshot.read_bytes()).hexdigest()
+        with closing(sqlite3.connect(state)) as db:
+            floor, fingerprint = db.execute(
+                "SELECT revision, fingerprint FROM receiver WHERE id = 1"
+            ).fetchone()
+        assert int.from_bytes(floor, "big") == revision
+        assert applied["enrollment_sha384"] == fingerprint.hex()
+        assert applied["applied_at_unix"] <= time.time() < applied["valid_until_unix"]
+        connection, body = pending
+        connection.sendall(body)
+        with HTTPResponse(connection) as denied:
+            denied.begin()
+            assert denied.status == 403
+            assert json.loads(denied.read())["code"] == "enrollment_changed"
+        with pytest.raises(ProtectedChannelError) as error:
+            send(route, "reconnect-old")
+        assert error.value.code in {"handshake_rejected", "response_rejected"}
+        send(route, "replacement", credentials=new)
+        send(route, "healthy", credentials=healthy, did=healthy_did, uri=_PARTNER_URI)
+
+    healthy_peer = peer(healthy_did, _PARTNER_URI, beta, healthy)
+    with ExitStack() as stack:
+        first = boot(stack, "alpha", alpha, "74")
+        second = boot(stack, "beta", beta, "75")
+        for node in (first, second):
+            send(node[-1], "before")
+        first_pending = begin_pending(stack, *first[-2:])
+        second_pending = begin_pending(stack, *second[-2:])
+
+        retire(first, first_pending)
+        send(second[-1], "lagging-receiver")
+        retire(second, second_pending)
+
+    assert sorted(call.read_text(encoding="utf-8") for call in first[3].iterdir()) == [
+        "before", "healthy", "replacement"
+    ]
+    assert sorted(call.read_text(encoding="utf-8") for call in second[3].iterdir()) == [
+        "before", "healthy", "lagging-receiver", "replacement"
+    ]

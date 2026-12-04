@@ -263,7 +263,21 @@ Remove the peer in a higher revision and publish it with a lease of at most five
 
 Capture the receiver's stderr in its process log. Look for `enrollment_applied` with the target `revision`, `applied_at_unix`, and `valid_until_unix`. A removed peer's open connection loses dispatch and reply access. Re-enrolling it requires a fresh handshake. The SDK surfaces `enrollment_changed` or `enrollment_unavailable` when the authenticated receiver reports either condition. A denial during handshake surfaces as `handshake_rejected`.
 
-The acknowledgement follows persistence of the revision and its snapshot fingerprint, which includes the effective issuer roots. On restart, an older revision or different content under the same revision prevents startup. Publish a higher revision for lease renewals or issuer changes. Confirm the applied revision at each instance. Requests already passed to a handler may still have effects, so the execution gateway must check current authority separately. Distributed publishing and deployment-scale capacity measurements remain open.
+The acknowledgement follows persistence of the revision and its snapshot fingerprint, which includes the effective issuer roots. On restart, an older revision or different content under the same revision prevents startup. Publish a higher revision for lease renewals or issuer changes. Requests already passed to a handler may still have effects, so the execution gateway must check current authority separately.
+
+### Track a fleet revocation cutoff
+
+**Enrollment Cutoff Evidence** binds each sender or receiver acknowledgement to the applied publication. Use the existing `sender_enrollment_applied` or `enrollment_applied` status, the profile, the revision, and both SHA-384 fields.
+
+| Field | Check |
+| --- | --- |
+| `publication_sha384` | Match the digest of the exact file approved for this instance. For example, use `Get-FileHash -Algorithm SHA384` on Windows, or `openssl dgst -sha384`. Compare hex values without regard to case. |
+| `enrollment_sha384` | Preserve the committed fingerprint with the audit record. It binds the publication to the effective issuer trust material used by that local store. |
+| `applied_at_unix`, `valid_until_unix` | Check when the revision applied and when the lease expires. Use synchronized clocks and obtain current evidence before relying on an earlier acknowledgement. |
+
+Collect acknowledgements through an operator-controlled channel. Label each record with its sender or receiver instance. Different instances can have different revision numbers. Check your inventory against the collected records and treat missing, stale, or mismatched records as an incomplete cutoff. If an affected instance has yet to apply the update, isolate its affected route or keep the affected operation on hold. Confirm at the destination that a retired credential cannot reach the handler and current peers can still deliver.
+
+The staggered cutoff test runs two receiver processes with separate stores and issuer roots on one host. The second receiver still accepts the old credential after the first has acknowledged its update. After each receiver applies its own update, it denies an open request and a reconnect with the old credential, then accepts the replacement and a healthy peer. The test checks acknowledgements against the actual publication files and durable stores, and checks which requests reached the handlers. Distributed publication, host isolation, and deployment-scale timing require their own evidence.
 
 ### Rotate an enrolled workload certificate
 
@@ -425,7 +439,7 @@ The native receiver wire test ran two NEXUS senders concurrently under separate 
 
 The live receiver tests acknowledged a higher revision, refused a removed member on reconnect, blocked an open connection waiting to send its request body, and withheld an in-progress handler's reply. An unaffected peer continued to receive replies. Re-enrollment restored access on a fresh connection while the earlier connection stayed blocked. A missing snapshot, a rolled-back revision, changed bytes under the same revision, and an expired lease prevented delivery. The durable-state wire test races two processes using one local store, restarts the receiver, and checks handler calls for repeated IDs. It also checks rejection of an older revision and a replaced issuer root on restart.
 
-The four-agent wire test uses two separate issuer roots and checks each handler's observed sender, recipient, message ID, and payload. It covers direct fan-out with a nested handoff, fan-in, exchanges in both directions between the domains, partial results after a timeout, duplicate refusal, and live replacement of an enrolled member. This is Windows loopback evidence. Distributed cutoffs, application task reconciliation, and deployment-scale measurements remain open.
+The four-agent wire test uses two separate issuer roots and checks each handler's observed sender, recipient, message ID, payload, and enrollment revision. It covers a nested handoff, fan-in, partial results after a timeout, duplicate refusal, and live replacement of an enrolled member. It also verifies eight concurrent addressed exchanges between two two-agent swarms. Every agent sends to both agents in the other domain, with a separate reply and transport observation for each route. This is Windows loopback evidence. Distributed cutoffs, application task reconciliation, and deployment-scale measurements remain open.
 
 The separate OpenSSL sender-cutoff test holds connections at handshake and reply boundaries. A withdrawn and re-enrolled route receives no HTTP bytes on its earlier connection. A queued batch send skips the withdrawn route before opening a socket. A reply from a request that reached the peer before the cutoff is withheld from the SDK, and the healthy route continues. This test also checks lease expiry and rejected publication rollback.
 
