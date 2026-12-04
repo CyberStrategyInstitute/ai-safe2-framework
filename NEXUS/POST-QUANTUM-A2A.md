@@ -94,6 +94,29 @@ The store holds approved peer identities, endpoints, issuer bundles, revisions, 
 
 The static `WorkloadCredentials` and `EnrolledAgentPeer` setup remains available for compatibility tests. Its routes are fixed by its local caller. Use `sender_config` for live revocation.
 
+### Check a protected route before sending
+
+**Protected Route Check** (`PostQuantumAgentChannel.check_route()`) verifies the protected path to an enrolled receiver without sending a task. It uses the existing read-only admission query with a fresh random ID and the expected sender and recipient DIDs. Success includes that ID, the receiver's enrollment revision, and locally observed TLS parameters. The receiver checks current membership and reads its admission store. The check reserves no admission record and starts no handler.
+
+```python
+result = await channel.check_route(
+    "receiver",
+    sender_did="did:nexus:sender",
+    recipient_did="did:nexus:receiver",
+)
+```
+
+From the reviewed checkout, operators can run the same check through the transport probe. This example uses POSIX shell syntax and live sender enrollment.
+
+```sh
+python NEXUS/transport/qualification/transport_probe.py check \
+  --transport /srv/nexus/bin/nexus-pq-transport \
+  --sender-config /srv/nexus/sender.json --peer receiver \
+  --sender-did did:nexus:sender --recipient-did did:nexus:receiver
+```
+
+The command reports `route_check_passed` or `route_check_refused` with a reason code. A peer that lacks the admission-query extension returns `admission_recovery_unsupported`. This path sends only the query and performs no fallback. A successful check covers the route at the time of the observation. Each subsequent send applies the same transport and enrollment checks, and the destination still decides whether to admit the task.
+
 ### Send to several enrolled agents
 
 **Protected Multi-Agent Delivery** is exposed as `PostQuantumAgentChannel.send_tasks()` and `NEXUSAIBridge.send_protected_tasks()`. Pass one CAEL envelope per route. Each envelope needs its own message ID and a recipient DID that matches the named enrollment. Each peer receives only its addressed payload.

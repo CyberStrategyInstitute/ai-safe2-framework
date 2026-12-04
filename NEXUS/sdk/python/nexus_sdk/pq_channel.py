@@ -11,6 +11,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 PQ_PROFILE = "nexus-a2a-pq/1"
 _MAX_IPC_BYTES = 2 * 1024 * 1024
@@ -228,6 +229,16 @@ class ProtectedAdmission:
     enrollment_revision: int
 
 
+@dataclass(frozen=True)
+class ProtectedRouteCheck:
+    """An authenticated readiness observation for an enrolled route."""
+
+    probe_id: str
+    recipient_did: str
+    enrollment_revision: int
+    transport_evidence: ProtectedTransportEvidence
+
+
 def run_protected_handler(handler: Callable[[ReceivedProtectedMessage], dict]) -> None:
     """Run one message using the private stdin/stdout of the native receiver's child."""
     payload = sys.stdin.buffer.read(_MAX_IPC_BYTES + 1)
@@ -377,6 +388,26 @@ class PostQuantumAgentChannel:
     async def check_admission(self, envelope: dict, peer_name: str) -> ProtectedAdmission:
         """Check admission using the original sender, recipient, and message ID."""
         return await self._reconcile(envelope, peer_name, "check_admission")
+
+    async def check_route(
+        self, peer_name: str, *, sender_did: str, recipient_did: str
+    ) -> ProtectedRouteCheck:
+        """Check the protected path with a fresh admission query and no task content."""
+        envelope = {
+            "sender": {"agent_did": sender_did},
+            "recipient": {"agent_did": recipient_did},
+            "message_id": str(uuid4()),
+        }
+        request = self._prepare(envelope, peer_name, operation="check_admission")
+        request["collect_evidence"] = True
+        result = await self._exchange_result(request)
+        admission = self._admission_response(request, result["body"])
+        if admission.admission != "not_recorded":
+            raise ProtectedChannelError("response_rejected")
+        evidence = _transport_evidence(result.get("transport_evidence"), "outbound")
+        return ProtectedRouteCheck(
+            admission.message_id, admission.recipient_did, admission.enrollment_revision, evidence
+        )
 
     async def fence_admission(self, envelope: dict, peer_name: str) -> ProtectedAdmission:
         """Block future admission of the original ID if no admission was recorded."""
@@ -558,7 +589,10 @@ class PostQuantumAgentChannel:
         self, envelope: dict, peer_name: str, operation: str
     ) -> ProtectedAdmission:
         request = self._prepare(envelope, peer_name, operation=operation)
-        body = await self._exchange_body(request)
+        return self._admission_response(request, await self._exchange_body(request))
+
+    @staticmethod
+    def _admission_response(request: dict, body: dict) -> ProtectedAdmission:
         expected = request["body"]
         if any(body.get(key) != value for key, value in expected.items()):
             raise ProtectedChannelError("response_rejected")
@@ -566,7 +600,7 @@ class PostQuantumAgentChannel:
         revision = body.get("enrollmentRevision")
         if (
             admission not in ("not_recorded", "admitted", "fenced")
-            or (operation == "fence_admission" and admission == "not_recorded")
+            or (request["operation"] == "fence_admission" and admission == "not_recorded")
             or type(revision) is not int
             or not 0 < revision < 2**64
         ):

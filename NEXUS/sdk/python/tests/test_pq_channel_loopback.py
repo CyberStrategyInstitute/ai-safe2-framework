@@ -242,6 +242,7 @@ def certificate_policy_cases(wire_pki, tmp_path_factory):
     [
         "hybrid", "hybrid_aes128", "classical_only", "tls_1_2", "wrong_uri",
         "no_client_auth", "expired_server", "redirect", "hybrid_signed_inventory",
+        "route_check_unsupported",
     ] + list(_CHAIN_CASES),
 )
 def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case, request):
@@ -289,6 +290,9 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case, request):
                     name, value = header.split(b":", 1)
                     headers[name.lower()] = value.strip()
                 payload = reader.read(int(headers[b"content-length"]))
+                if case == "route_check_unsupported":
+                    tls.sendall(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                    return json.loads(payload)
                 if case == "redirect":
                     tls.sendall(
                         b"HTTP/1.1 307 Temporary Redirect\r\nConnection: close\r\n"
@@ -334,6 +338,18 @@ def test_sdk_and_native_transport_at_receiving_sink(tls_fixture, case, request):
             },
             timeout=8,
         )
+        if case == "route_check_unsupported":
+            with pytest.raises(ProtectedChannelError) as error:
+                asyncio.run(channel.check_route(
+                    "receiver",
+                    sender_did="did:nexus:sender", recipient_did="did:nexus:receiver",
+                ))
+            assert error.value.code == "admission_recovery_unsupported"
+            assert set(sink.result(timeout=6)) == {
+                "profile", "messageId", "nexusSenderDID", "nexusRecipientDID"
+            }
+            assert attempted == [b"POST /nexus/message-admission:check HTTP/1.1\r\n"]
+            return
         task = channel.send_task_with_evidence(envelope, "receiver")
         if case == "redirect":
             with pytest.raises(ProtectedChannelError) as error:
@@ -1769,6 +1785,29 @@ def test_protected_admission_recovery_and_race(tls_fixture, tmp_path):
         publish_sender(first, second)
         client = PostQuantumAgentChannel(transport, sender_config=sender_config, timeout=8)
         other = static_channel(first, partner_did, _PARTNER_URI, partner)
+        with closing(sqlite3.connect(receiver_db)) as db:
+            before = db.execute("SELECT COUNT(*) FROM admitted_message").fetchone()
+        ready = asyncio.run(client.check_route(
+            "first", sender_did=sender_did, recipient_did=recipient_did
+        ))
+        assert ready.enrollment_revision == 1
+        assert ready.recipient_did == recipient_did
+        assert ready.transport_evidence.key_exchange_group == "X25519MLKEM768"
+        cli = Path(__file__).resolve().parents[3] / "transport/qualification/transport_probe.py"
+        result = subprocess.run(
+            [
+                sys.executable, cli, "check", "--transport", transport,
+                "--sender-config", sender_config, "--peer", "second",
+                "--sender-did", sender_did, "--recipient-did", recipient_did,
+            ],
+            check=True, capture_output=True, timeout=8,
+        )
+        observation = json.loads(result.stdout)
+        assert observation["kind"] == "route_check_passed"
+        assert observation["enrollment_revision"] == 1
+        assert observation["message_id"] != ready.probe_id
+        with closing(sqlite3.connect(receiver_db)) as db:
+            assert db.execute("SELECT COUNT(*) FROM admitted_message").fetchone() == before
         blocked = envelope("blocked")
         migrated = asyncio.run(client.check_admission(envelope("older"), "second"))
         assert (migrated.admission, migrated.enrollment_revision) == ("admitted", 1)
@@ -1828,7 +1867,9 @@ def test_protected_admission_recovery_and_race(tls_fixture, tmp_path):
 
         write_enrollment(enrollment, 2, [sender_record])
         with pytest.raises(ProtectedChannelError) as withdrawn:
-            asyncio.run(other.check_admission(other_message, "first"))
+            asyncio.run(other.check_route(
+                "first", sender_did=partner_did, recipient_did=recipient_did
+            ))
         assert withdrawn.value.code in {"handshake_rejected", "response_rejected"}
         assert asyncio.run(client.check_admission(blocked, "second")).enrollment_revision == 2
 

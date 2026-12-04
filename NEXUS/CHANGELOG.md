@@ -29,6 +29,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   authenticates retained transport CBOM bytes using detached ML-DSA-65 and Ed25519 signatures.
 - [Certificate Chain Check](POST-QUANTUM-A2A.md#prepare-the-certificate-chain)
   rejects mixed local certificate files before network use and mixed peer chains during TLS.
+- [Protected Route Check](POST-QUANTUM-A2A.md#check-a-protected-route-before-sending)
+  observes TLS and receiver enrollment without sending task content or reserving an admission.
 - [Enrollment Cutoff Evidence](POST-QUANTUM-A2A.md#track-a-fleet-revocation-cutoff)
   includes publication and committed enrollment fingerprints in sender and receiver acknowledgements.
 - [Transport Qualification Probe](POST-QUANTUM-A2A.md#qualify-revocation-on-separate-hosts)

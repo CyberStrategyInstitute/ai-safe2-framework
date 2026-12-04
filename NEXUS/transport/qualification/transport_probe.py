@@ -47,7 +47,7 @@ def leaf_pin(value: str) -> str:
     return normalized
 
 
-def report(kind: str, probe_id: str, **fields) -> dict:
+def report(kind: str, probe_id: str | None, **fields) -> dict:
     return {
         "format": RECORD_FORMAT,
         "profile": PQ_PROFILE,
@@ -58,7 +58,7 @@ def report(kind: str, probe_id: str, **fields) -> dict:
     }
 
 
-def emit(kind: str, probe_id: str, **fields) -> None:
+def emit(kind: str, probe_id: str | None, **fields) -> None:
     print(json.dumps(report(kind, probe_id, **fields), sort_keys=True), flush=True)
 
 
@@ -119,6 +119,24 @@ async def send(args: argparse.Namespace) -> int:
         "sender_reply",
         args.message_id,
         reply_message_id=reply["messageId"],
+        transport=asdict(result.transport_evidence),
+    )
+    return 0
+
+
+async def check(args: argparse.Namespace) -> int:
+    channel = PostQuantumAgentChannel(args.transport, sender_config=args.sender_config)
+    try:
+        result = await channel.check_route(
+            args.peer, sender_did=args.sender_did, recipient_did=args.recipient_did
+        )
+    except ProtectedChannelError as error:
+        emit("route_check_refused", None, code=error.code)
+        return 2
+    emit(
+        "route_check_passed",
+        result.probe_id,
+        enrollment_revision=result.enrollment_revision,
         transport=asdict(result.transport_evidence),
     )
     return 0
@@ -220,9 +238,11 @@ def main() -> int:
     receiver = commands.add_parser("receive", help="run as the isolated native receiver's handler")
     receiver.add_argument("--ledger", type=Path, required=True)
     sender = commands.add_parser("send", help="send an inert message through live enrollment")
-    sender.add_argument("--transport", type=Path, required=True)
-    sender.add_argument("--sender-config", type=Path, required=True)
-    sender.add_argument("--peer", required=True)
+    route = commands.add_parser("check", help="check a protected route without sending a task")
+    for client in (sender, route):
+        client.add_argument("--transport", type=Path, required=True)
+        client.add_argument("--sender-config", type=Path, required=True)
+        client.add_argument("--peer", required=True)
     held = commands.add_parser("hold", help="wait for release before sending a TLS request body")
     held.add_argument("--endpoint", required=True)
     held.add_argument("--peer-roots", type=Path, required=True)
@@ -232,6 +252,7 @@ def main() -> int:
     held.add_argument("--key", type=Path, required=True)
     for client in (sender, held):
         client.add_argument("--message-id", type=message_id, required=True)
+    for client in (sender, held, route):
         client.add_argument("--sender-did", required=True)
         client.add_argument("--recipient-did", required=True)
     args = parser.parse_args()
@@ -241,13 +262,15 @@ def main() -> int:
             return 0
         if args.command == "send":
             return asyncio.run(send(args))
+        if args.command == "check":
+            return asyncio.run(check(args))
         return hold(args)
     except (OSError, ValueError, HTTPException, argparse.ArgumentTypeError) as error:
         if args.command == "receive":
             print("Qualification handler rejected the request or could not record it", file=sys.stderr)
         else:
             code = str(error) if isinstance(error, ProbeError) else type(error).__name__
-            emit("probe_incomplete", args.message_id, code=code)
+            emit("probe_incomplete", getattr(args, "message_id", None), code=code)
         return 2
 
 

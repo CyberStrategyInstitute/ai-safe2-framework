@@ -346,3 +346,62 @@ def test_admission_fence_needs_a_matching_committed_decision(
         "nexusSenderDID": "did:nexus:local",
         "nexusRecipientDID": "did:nexus:remote",
     }
+
+
+@pytest.mark.parametrize(
+    "result_kind,expected_error",
+    [
+        ("valid", None),
+        ("wrong_id", "response_rejected"),
+        ("recorded", "response_rejected"),
+        ("no_observation", "transport_protocol_error"),
+        ("unsupported", "admission_recovery_unsupported"),
+    ],
+)
+def test_route_check_requires_a_correlated_no_admission_reply(
+    channel, monkeypatch, result_kind, expected_error
+):
+    protected, dispatched = channel
+
+    async def exchange(request):
+        dispatched.append(request)
+        if result_kind == "unsupported":
+            return {"status": "rejected", "code": "admission_recovery_unsupported"}
+        body = {**request["body"], "admission": "not_recorded", "enrollmentRevision": 3}
+        if result_kind == "wrong_id":
+            body["messageId"] = "wrong"
+        if result_kind == "recorded":
+            body["admission"] = "admitted"
+        result = {"status": "ok", "profile": PQ_PROFILE, "body": body}
+        if result_kind != "no_observation":
+            result["transport_evidence"] = {
+                "direction": "outbound",
+                "protocol": "TLS 1.3",
+                "key_exchange_group": "X25519MLKEM768",
+                "cipher_suite": "TLS_AES_256_GCM_SHA384",
+                "alpn": "http/1.1",
+                "handshake": "full",
+                "peer_leaf_public_key": "ML-DSA-65",
+            }
+        return result
+
+    monkeypatch.setattr(protected, "_exchange", exchange)
+    call = protected.check_route(
+        "remote", sender_did="did:nexus:local", recipient_did="did:nexus:remote"
+    )
+    if expected_error:
+        with pytest.raises(ProtectedChannelError) as error:
+            asyncio.run(call)
+        assert error.value.code == expected_error
+    else:
+        observed = asyncio.run(call)
+        assert observed.enrollment_revision == 3
+        assert observed.probe_id == dispatched[0]["body"]["messageId"]
+        assert observed.recipient_did == "did:nexus:remote"
+        assert observed.transport_evidence.direction == "outbound"
+    (request,) = dispatched
+    assert request["operation"] == "check_admission"
+    assert request["collect_evidence"] is True
+    assert set(request["body"]) == {
+        "profile", "messageId", "nexusSenderDID", "nexusRecipientDID"
+    }

@@ -221,7 +221,7 @@ async fn exchange(
 ) -> Result<ExchangeResult, &'static str> {
     if request.profile != PROFILE
         || !request.body.is_object()
-        || (request.collect_evidence && request.operation != Operation::SendMessage)
+        || (request.collect_evidence && request.operation == Operation::FenceAdmission)
     {
         return Err("invalid_configuration");
     }
