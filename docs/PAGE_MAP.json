@@ -582,6 +582,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "NEXUS/transport/qualification/windows-install-2026-12-03.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "QUICKSTART_5_MIN.md",
       "kind": "document"
     },

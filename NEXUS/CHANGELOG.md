@@ -37,6 +37,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   includes publication and committed enrollment fingerprints in sender and receiver acknowledgements.
 - [Transport Qualification Probe](POST-QUANTUM-A2A.md#qualify-revocation-on-separate-hosts)
   records held-request and reconnect results alongside independent receiver evidence.
+- [Installed Transport Qualification](POST-QUANTUM-A2A.md#qualify-an-installed-build)
+  verifies a local wheel and native transport through the installed SDK's protected paths.
 
 ## [0.6.0]
 

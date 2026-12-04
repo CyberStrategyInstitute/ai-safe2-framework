@@ -2,7 +2,7 @@
 
 [NEXUS documentation](DOCUMENTATION.md) · [NEXUS security policy](SECURITY.md) · [Framework home](../README.md)
 
-**Status:** design approved on 2026-12-03, implementation underway. **Reviewed release source:** `7d087c6d700c16ea42e8ce6b5250828ccadb6238`. The SDK publication is 0.6.0.
+The Post-Quantum Agent Channel is available in this experimental source implementation. The release comparison below uses NEXUS SDK 0.6.0 at `7d087c6d700c16ea42e8ce6b5250828ccadb6238`.
 
 ## What NEXUS protects today
 
@@ -35,6 +35,23 @@ async def send(envelope: dict, directory: Path, executable: Path) -> dict:
 ```
 
 Pass absolute paths and a CAEL envelope whose sender and recipient DIDs match enrollment. `ProtectedChannelError.code` exposes a stable result. A timeout may follow delivery, so resolve task status before retrying. Keep this path independent of any classical route.
+
+### Qualify an installed build
+
+**Installed Transport Qualification** (`verify_install.py`) checks an SDK wheel and native executable together. Use a local wheel built from the reviewed source, the compiled native transport, Python 3.15 with hybrid TLS controls, and a stock OpenSSL executable that supports ML-DSA. Build the wheel and executable from the same checkout, then install the wheel in an isolated environment with pytest and the evidence-signing dependency.
+
+```sh
+uv run --python 3.15 --isolated --no-project \
+  --with "$wheel" --with pytest --with 'cryptography>=51.0' \
+  python -I NEXUS/transport/qualification/verify_install.py \
+  --wheel "$wheel" --transport "$transport" --openssl "$openssl"
+```
+
+Set the three variables to the local artifact paths. The runner checks installed SDK bytes against the wheel and runs the protected-route, wire, and signature suites with test credentials. Its final `NEXUS_PQ_INSTALL_QUALIFICATION` record reports the artifact hashes, runtime, and test counts. A missing prerequisite, skipped required case, or failed test leaves the gate on hold. Run the [performance benchmark](#reproduce-the-measurement) separately when measuring throughput.
+
+This gate covers the artifacts, platform, and loopback path exercised in that run. Use the [separate-host procedure](#qualify-revocation-on-separate-hosts) for evidence across independent network boundaries.
+
+The [Windows installed-build record](transport/qualification/windows-install-2026-12-03.json) identifies the tested source revision, wheel, executable, and OpenSSL build. The isolated install passed all 87 required cases.
 
 ### Prepare the certificate chain
 
@@ -589,7 +606,7 @@ A separate workload identity probe ran nine cases with Rustls as client and the 
 
 The maintained wire suite exercises the native NEXUS sender and receiver against stock OpenSSL. In each direction an all-ML-DSA-65 intermediate chain reaches the application. The tests require zero application deliveries for a mixed chain, an extra classical certificate, ambiguous or DNS-only identity, and the right workload URI from an unapproved issuer. A separate local-load test requires rejection before the sender connects or the receiver listens.
 
-The outbound SDK wire test passed on Windows with Python 3.15.2 and OpenSSL 3.5.10 at the receiving endpoint. The receiver observed an A2A 1.0 request over `X25519MLKEM768`, verified the synthetic client certificate, and returned an application reply. The four refusal cases delivered no application request. This evidence covers the outbound SDK path and an independent receiver with synthetic credentials. Distributed revocation and full multi-agent qualification remain open.
+The outbound SDK wire test passed on Windows with Python 3.15.2 and OpenSSL 3.5.10 at the receiving endpoint. The receiver observed an A2A 1.0 request over `X25519MLKEM768`, verified the synthetic client certificate, and returned an application reply. The four original refusal cases delivered no application request. The multi-agent and revocation tests below cover additional local paths.
 
 The native receiver wire test ran two NEXUS senders concurrently under separate synthetic trust roots and recorded their authenticated identities and distinct message IDs at the Python handler. An independent OpenSSL client also received a reply from the native receiver. Wrong issuer, wrong sender DID, wrong recipient DID, missing client certificate, classical-only key exchange, and TLS 1.2 attempts left the application sink untouched. An oversized outbound message was refused before dialing.
 

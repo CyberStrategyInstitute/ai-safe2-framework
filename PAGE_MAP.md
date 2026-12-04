@@ -149,6 +149,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/standards/execution-authority-crosswalk.json](NEXUS/standards/execution-authority-crosswalk.json) | machine-data |
 | [NEXUS/transport/benchmarks/windows-handshake-limits-2026-12-03.json](NEXUS/transport/benchmarks/windows-handshake-limits-2026-12-03.json) | machine-data |
 | [NEXUS/transport/benchmarks/windows-loopback-2026-12-03.json](NEXUS/transport/benchmarks/windows-loopback-2026-12-03.json) | machine-data |
+| [NEXUS/transport/qualification/windows-install-2026-12-03.json](NEXUS/transport/qualification/windows-install-2026-12-03.json) | machine-data |
 | [QUICKSTART_5_MIN.md](QUICKSTART_5_MIN.md) | document |
 | [README.md](README.md) | document |
 | [SECURITY.md](SECURITY.md) | document |
