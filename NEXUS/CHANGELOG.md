@@ -9,6 +9,10 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.6.1]
+
+See the [0.6.1 release notes](RELEASE-NOTES-v0.6.1.md) for the deployment and qualification scope.
+
 ### Added
 
 - [Agency Check Receipt Evidence](payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md)
@@ -18,6 +22,40 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - [MCP Tool Authorization](adapters/mcp/README.md) adds
   `MCPAdapter.authorize_tool_call` and tests against OPA. Tool dispatch and
   production enforcement still require a configured adapter.
+- Experimental [Compatible Agent Route](POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer)
+  sends explicitly selected text through A2A 1.0 HTTPS to a configured endpoint.
+  The route refuses redirects and keeps transport failures distinct from reported outcomes.
+
+- Experimental [Protected Multi-Agent Delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents)
+  sends separate requests to enrolled peers and returns a correlated result per route.
+- [Live Sender Enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment) applies
+  operator-approved outbound route changes to queued and open protected exchanges.
+- [Protected Delivery Recovery](POST-QUANTUM-A2A.md#recover-an-uncertain-delivery) lets the
+  original sender check admission and close an unadmitted message ID to late delivery.
+- [Sender Capacity Limits](POST-QUANTUM-A2A.md#limit-capacity-per-sender) bound concurrent
+  connections and retained admission records per authenticated sender DID.
+- [Handshake Capacity Limits](POST-QUANTUM-A2A.md#limit-pending-tls-handshakes) limit pending TLS
+  handshakes per source IP and close stalled handshakes before they can retain the full connection budget.
+- [Workload Certificate Rotation](POST-QUANTUM-A2A.md#rotate-an-enrolled-workload-certificate)
+  supports receiver- and sender-enforced leaf certificate approval and retirement.
+- [Protected Transport Evidence](POST-QUANTUM-A2A.md#capture-transport-evidence)
+  records local TLS observations per exchange and exports an unsigned CycloneDX 1.6 CBOM.
+- [Cryptographic Inventory Link](POST-QUANTUM-A2A.md#link-transport-evidence-to-an-agbom)
+  associates exact CBOM bytes with a component in AgBOM history and exports a CycloneDX reference.
+- [Signed Transport Inventory](POST-QUANTUM-A2A.md#sign-retained-transport-inventory)
+  authenticates retained transport CBOM bytes using detached ML-DSA-65 and Ed25519 signatures.
+- [Certificate Chain Check](POST-QUANTUM-A2A.md#prepare-the-certificate-chain)
+  rejects mixed local certificate files before network use and mixed peer chains during TLS.
+- [Protected Route Check](POST-QUANTUM-A2A.md#check-a-protected-route-before-sending)
+  observes TLS and receiver enrollment without sending task content or reserving an admission.
+- [Enrollment Cutoff Evidence](POST-QUANTUM-A2A.md#track-a-fleet-revocation-cutoff)
+  includes publication and committed enrollment fingerprints in sender and receiver acknowledgements.
+- [Transport Qualification Probe](POST-QUANTUM-A2A.md#qualify-revocation-on-separate-hosts)
+  records held-request and reconnect results alongside independent receiver evidence.
+- [Installed Transport Qualification](POST-QUANTUM-A2A.md#qualify-an-installed-build)
+  verifies a local wheel and native transport through the installed SDK's protected paths.
+- [Native Runtime Compatibility](POST-QUANTUM-A2A.md#check-sdk-runtime-compatibility)
+  checks native TLS delivery with the installed SDK on older Python interpreters.
 
 ### Security
 

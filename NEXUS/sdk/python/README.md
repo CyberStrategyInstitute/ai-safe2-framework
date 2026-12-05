@@ -15,7 +15,9 @@ The Python SDK for [NEXUS](https://github.com/CyberStrategyInstitute/ai-safe2-fr
 
 ## Install
 
-This source tree contains SDK 0.6.0. Check the [PyPI release history](https://pypi.org/project/nexus-a2a-sdk/#history) for available versions. To evaluate this source revision, use `pip install ./NEXUS` from a reviewed repository checkout. See [component versions](../../../docs/COMPONENT-VERSIONS.md) for the repository’s release status.
+This source tree contains SDK 0.6.1. Check the [PyPI release history](https://pypi.org/project/nexus-a2a-sdk/#history) for available versions. To evaluate this source revision, use `pip install ./NEXUS` from a reviewed repository checkout. See [component versions](../../../docs/COMPONENT-VERSIONS.md) for the repository’s release status.
+
+For the experimental Post-Quantum Agent Channel, see [native build and installed qualification](../../POST-QUANTUM-A2A.md#qualify-an-installed-build) and [SDK runtime compatibility](../../POST-QUANTUM-A2A.md#check-sdk-runtime-compatibility).
 
 ```bash
 pip install nexus-a2a-sdk
@@ -35,8 +37,10 @@ pip install "nexus-a2a-sdk[full]"
 | `nexus_sdk.memory` | Memory Vaccine: injection detection, drift scoring, provenance |
 | `nexus_sdk.guardian` | Guardian Integration Profile: per-call argument inspection |
 | `nexus_sdk.otel` | NOR output receipts, OpenTelemetry/OCSF audit export |
-| `nexus_sdk.agbom` | Dynamic Agent Bill of Materials: real-time, hash-chained |
+| `nexus_sdk.agbom` | Dynamic Agent Bill of Materials with versioned component inventory and [cryptographic inventory links](../../POST-QUANTUM-A2A.md#link-transport-evidence-to-an-agbom). |
 | `nexus_sdk.bridges` | Protocol bridges: MCP, ACS, A2A, LangChain, CrewAI, n8n, REST |
+| `nexus_sdk.pq_channel` | Experimental Post-Quantum Agent Channel (`nexus-a2a-pq/1`). [Check a route](../../POST-QUANTUM-A2A.md#check-a-protected-route-before-sending), [send](../../POST-QUANTUM-A2A.md#try-the-protected-client-from-source), [receive](../../POST-QUANTUM-A2A.md#host-a-protected-receiver-from-source), [send to several agents](../../POST-QUANTUM-A2A.md#send-to-several-enrolled-agents), [recover an uncertain delivery](../../POST-QUANTUM-A2A.md#recover-an-uncertain-delivery), or [capture transport evidence](../../POST-QUANTUM-A2A.md#capture-transport-evidence). |
+| `nexus_sdk.pq_evidence` | Experimental [Signed Transport Inventory](../../POST-QUANTUM-A2A.md#sign-retained-transport-inventory) with detached ML-DSA-65 and Ed25519 signatures. Available with the `pq-evidence` extra. |
 | `nexus_sdk.payments` | Sovereign Payment Gateway contracts, deterministic controls, evidence, and readiness gates |
 | `nexus_sdk.payments.scitt` | RFC 9943 payment-evidence Signed Statements and independent issuer verification |
 | `nexus_sdk.payments.scitt_receipts` | RFC 9162 transparency registration and RFC 9942 inclusion-receipt verification |

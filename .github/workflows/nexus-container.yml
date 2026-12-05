@@ -24,8 +24,12 @@ jobs:
       - name: Build documented Compose image
         run: docker compose -f NEXUS/docker/docker-compose.yml build nexus-gateway
       - name: Verify image startup and health
+        shell: bash
         run: |
-          docker run -d --name nexus-health -e GUARDIAN_FAIL_MODE=FAIL_CLOSED csi/nexus-gateway:0.6.0
+          set -euo pipefail
+          image=$(docker compose -f NEXUS/docker/docker-compose.yml config --format json |
+            python3 -c 'import json, sys; print(json.load(sys.stdin)["services"]["nexus-gateway"]["image"])')
+          docker run --pull=never -d --name nexus-health -e GUARDIAN_FAIL_MODE=FAIL_CLOSED "$image"
           for attempt in $(seq 1 30); do
             if docker exec nexus-health curl --fail --silent http://localhost:8080/health; then
               exit 0

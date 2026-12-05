@@ -104,9 +104,12 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/CODE_OF_CONDUCT.md](NEXUS/CODE_OF_CONDUCT.md) | document |
 | [NEXUS/CONTRIBUTING.md](NEXUS/CONTRIBUTING.md) | document |
 | [NEXUS/DOCUMENTATION.md](NEXUS/DOCUMENTATION.md) | document |
+| [NEXUS/POST-QUANTUM-A2A.md](NEXUS/POST-QUANTUM-A2A.md) | document |
 | [NEXUS/README.md](NEXUS/README.md) | document |
 | [NEXUS/RELEASE-NOTES-v0.5.0.md](NEXUS/RELEASE-NOTES-v0.5.0.md) | document |
 | [NEXUS/RELEASE-NOTES-v0.6.0.md](NEXUS/RELEASE-NOTES-v0.6.0.md) | document |
+| [NEXUS/RELEASE-NOTES-v0.6.1.md](NEXUS/RELEASE-NOTES-v0.6.1.md) | document |
+| [NEXUS/RELEASE-PLAN-v0.6.1.md](NEXUS/RELEASE-PLAN-v0.6.1.md) | document |
 | [NEXUS/SECURITY.md](NEXUS/SECURITY.md) | document |
 | [NEXUS/adapters/mcp/README.md](NEXUS/adapters/mcp/README.md) | document |
 | [NEXUS/governance/GOVERNANCE.md](NEXUS/governance/GOVERNANCE.md) | document |
@@ -133,6 +136,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/payments/SOVEREIGN-GATEWAY.md](NEXUS/payments/SOVEREIGN-GATEWAY.md) | document |
 | [NEXUS/payments/THREAT-MODEL.md](NEXUS/payments/THREAT-MODEL.md) | document |
 | [NEXUS/releases/0.6.0.json](NEXUS/releases/0.6.0.json) | machine-data |
+| [NEXUS/releases/0.6.1.json](NEXUS/releases/0.6.1.json) | machine-data |
 | [NEXUS/schemas/agbom-v0.3.schema.json](NEXUS/schemas/agbom-v0.3.schema.json) | machine-data |
 | [NEXUS/schemas/aim-v0.2.schema.json](NEXUS/schemas/aim-v0.2.schema.json) | machine-data |
 | [NEXUS/schemas/aim-v0.3.schema.json](NEXUS/schemas/aim-v0.3.schema.json) | machine-data |
@@ -151,6 +155,10 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/standards/STANDARDS-BODY-BRIEFS.md](NEXUS/standards/STANDARDS-BODY-BRIEFS.md) | document |
 | [NEXUS/standards/SUBMISSION-PLAN.md](NEXUS/standards/SUBMISSION-PLAN.md) | document |
 | [NEXUS/standards/execution-authority-crosswalk.json](NEXUS/standards/execution-authority-crosswalk.json) | machine-data |
+| [NEXUS/transport/benchmarks/windows-handshake-limits-2026-12-03.json](NEXUS/transport/benchmarks/windows-handshake-limits-2026-12-03.json) | machine-data |
+| [NEXUS/transport/benchmarks/windows-loopback-2026-12-03.json](NEXUS/transport/benchmarks/windows-loopback-2026-12-03.json) | machine-data |
+| [NEXUS/transport/qualification/windows-install-2026-12-03.json](NEXUS/transport/qualification/windows-install-2026-12-03.json) | machine-data |
+| [NEXUS/transport/qualification/windows-runtime-matrix-2026-12-03.json](NEXUS/transport/qualification/windows-runtime-matrix-2026-12-03.json) | machine-data |
 | [QUICKSTART_5_MIN.md](QUICKSTART_5_MIN.md) | document |
 | [README.md](README.md) | document |
 | [SECURITY.md](SECURITY.md) | document |

@@ -402,6 +402,10 @@
       "kind": "document"
     },
     {
+      "path": "NEXUS/POST-QUANTUM-A2A.md",
+      "kind": "document"
+    },
+    {
       "path": "NEXUS/README.md",
       "kind": "document"
     },
@@ -411,6 +415,14 @@
     },
     {
       "path": "NEXUS/RELEASE-NOTES-v0.6.0.md",
+      "kind": "document"
+    },
+    {
+      "path": "NEXUS/RELEASE-NOTES-v0.6.1.md",
+      "kind": "document"
+    },
+    {
+      "path": "NEXUS/RELEASE-PLAN-v0.6.1.md",
       "kind": "document"
     },
     {
@@ -518,6 +530,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "NEXUS/releases/0.6.1.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "NEXUS/schemas/agbom-v0.3.schema.json",
       "kind": "machine-data"
     },
@@ -587,6 +603,22 @@
     },
     {
       "path": "NEXUS/standards/execution-authority-crosswalk.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/transport/benchmarks/windows-handshake-limits-2026-12-03.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/transport/benchmarks/windows-loopback-2026-12-03.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/transport/qualification/windows-install-2026-12-03.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/transport/qualification/windows-runtime-matrix-2026-12-03.json",
       "kind": "machine-data"
     },
     {
