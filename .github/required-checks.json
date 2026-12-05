@@ -154,7 +154,7 @@
   "dismiss_stale_reviews_on_push": true,
   "bypass_actors": [],
   "advisory_contexts": [
-    "Greptile / Advisory status",
+    "Greptile / Current-head review",
     "PR-Agent / Advisory availability"
   ],
   "interpretation": "Required checks must be emitted on every main-targeting PR. Skipped or unavailable advisory review is not independent approval. Do not replace test execution with an unexplained green wrapper."
