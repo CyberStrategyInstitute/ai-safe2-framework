@@ -116,6 +116,12 @@ def qualify(args: argparse.Namespace, record: dict) -> None:
 
     import pytest
 
+    if args.mode == "independent-wire":
+        from cryptography.hazmat.backends.openssl.backend import backend
+
+        record["cryptography_version"] = importlib.metadata.version("cryptography")
+        record["cryptography_backend"] = backend.openssl_version_text()
+
     # The native receiver launches handler children with this interpreter.
     os.environ.pop("PYTHONPATH", None)
     os.environ.pop("PYTEST_ADDOPTS", None)

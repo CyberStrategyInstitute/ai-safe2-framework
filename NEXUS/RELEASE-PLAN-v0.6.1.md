@@ -68,6 +68,22 @@ configured HTTPS trust policy. Review the security of that peer separately,
 including any classical certificates. Payment receipt signatures have their
 own verification policy and retain their original algorithms.
 
+### RSA and elliptic-curve audit disposition
+
+| Surface | v0.6.1 decision |
+| --- | --- |
+| NEXUS Python dependency | Cryptography-enabled extras require `cryptography>=51.0.1`. The [qualification lock](sdk/python/requirements-lock.txt) records the resolved versions and distribution hashes. The installed-wire report identifies the Python TLS runtime and the cryptography library backend separately. |
+| Protected agent transport | Require hybrid `X25519MLKEM768` key agreement and ML-DSA-65 workload authentication. RSA and other classical-only credentials fail the protected policy. |
+| Compatible HTTPS and example gateways | Document the actual deployed TLS terminator, backend, trust roots, and observed negotiated algorithms before making a post-quantum claim. The compatibility route follows its HTTPS trust policy. |
+| Long-lived signed artifacts | NEXUS SCITT and Agency Check verification use Ed25519 today. Prioritize a separate migration for skill-admission receipts, then report attestations, challenge records, and payment evidence. Coordinate issuer and verifier changes with their trust-store owners. |
+
+Introduce a versioned signing profile that authenticates the algorithm and key
+identifier and binds each trusted key to its issuer and permitted algorithm.
+Test legacy verification, key rotation, and a dual-signing policy that
+requires both signatures before retiring Ed25519-only issuance. Keep the
+accepted legacy profiles explicit during the transition. Signed transport
+inventory dual signatures provide a separate, already tested example.
+
 ### How to read skipped checks
 
 The release workflow stops on skipped APAY, MCP, installed HTTPS, or

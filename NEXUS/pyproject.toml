@@ -67,12 +67,12 @@ otel = [
 
 # RFC 9943 Signed Statements: Ed25519 COSE_Sign1 issuance and verification
 scitt = [
-    "cryptography>=42.0",
+    "cryptography>=51.0.1",
 ]
 
 # Dual-signature verification for retained post-quantum transport evidence
 pq-evidence = [
-    "cryptography>=51.0",
+    "cryptography>=51.0.1",
 ]
 
 # Full production stack: embeddings + OPA + OTel + SCITT signing
@@ -82,7 +82,7 @@ full = [
     "opentelemetry-api>=1.24.0",
     "opentelemetry-sdk>=1.24.0",
     "opentelemetry-exporter-otlp>=1.24.0",
-    "cryptography>=42.0",
+    "cryptography>=51.0.1",
 ]
 
 # Development: testing and linting
@@ -91,7 +91,7 @@ dev = [
     "pytest-cov>=5.0.0",
     "ruff>=0.4.0",
     "mypy>=1.10.0",
-    "cryptography>=51.0",
+    "cryptography>=51.0.1",
 ]
 
 [project.urls]

@@ -131,6 +131,9 @@ def test_production_publish_is_bound_to_main_and_verified_before_tagging() -> No
     assert "needs.select.outputs.version == needs.build.outputs.version" in jobs["publish-pypi"]["if"]
     assert "needs.qualify-native.result == 'success'" in jobs["publish-pypi"]["if"]
     build_steps = {step.get("name"): step for step in jobs["build"]["steps"]}
+    dependency_check = build_steps["Install locked qualification dependencies"]
+    assert "--require-hashes" in dependency_check["run"]
+    assert "sdk/python/requirements-lock.txt" in dependency_check["run"]
     peer_check = build_steps["Verify installed wheel against the official A2A peer"]
     assert list(build_steps).index(peer_check["name"]) < list(build_steps).index("Upload verified distribution")
     assert "if" not in peer_check and not peer_check.get("continue-on-error")
@@ -153,6 +156,8 @@ def test_production_publish_is_bound_to_main_and_verified_before_tagging() -> No
     assert any(step.get("with", {}).get("name") == "nexus-dist" for step in native_steps)
     native_check = next(step for step in native_steps if "verify_install.py" in step.get("run", ""))
     assert "--mode native-runtime" not in native_check["run"]
+    assert "--require-hashes" in native_check["run"]
+    assert "NEXUS/sdk/python/requirements-lock.txt" in native_check["run"]
     assert "verify-index" in jobs["github-release"]["needs"]
     assert "needs.verify-index.result == 'success'" in jobs["github-release"]["if"]
     assert jobs["github-release"]["permissions"] == {"contents": "write"}

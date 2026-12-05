@@ -86,6 +86,8 @@ Protected and compatible routes are chosen explicitly. The protected route refus
 
 The Agency Check receipt signature does not cover the declared card state. Malformed receipts return fixed diagnostic codes without copying receipt fields into policy evidence. MCP tool dispatch and revocation snapshot freshness depend on the deployment. The deployment's established compartment governs calls even when the caller omits optional metadata.
 
+Cryptography-enabled SDK extras now require `cryptography>=51.0.1`. Release qualification installs the hash-locked dependencies and records the installed backend. SCITT and Agency Check keep their Ed25519 formats, and compatible HTTPS and external gateways depend on the deployment's TLS configuration.
+
 <a id="validation"></a>
 ## 🔎 Validation
 
