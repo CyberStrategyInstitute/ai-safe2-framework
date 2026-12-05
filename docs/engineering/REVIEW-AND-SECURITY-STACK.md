@@ -124,7 +124,10 @@ completion: it verifies that a current-attempt bot publication contains substant
 output, writes a privacy-minimized JSON execution receipt, and reports
 `review_unavailable` when the provider emits a failure message or no review. This
 advisory availability check is intentionally excluded from the required-status
-ruleset.
+ruleset. A substantive review may disclose files outside its token budget. The
+receipt records that coverage limit separately without erasing the review. An
+explicit failure published after the latest substantive review still leaves the
+advisory result unavailable.
 
 Greptile is reserved for major integration points: authentication or authorization, policy and enforcement, payment or settlement, cryptography, evidence integrity, migrations, release notess, and large cross-boundary changes. `Greptile / Advisory status` distinguishes a substantive current-head review from a quota or error response, but never blocks ordinary development.
 
