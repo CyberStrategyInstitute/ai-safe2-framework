@@ -38,7 +38,7 @@
         "F3.6",
         "A2.8"
       ],
-      "version_boundary": "NEXUS 0.6.0 source candidate",
+      "version_boundary": "NEXUS SDK 0.6.0 published on PyPI",
       "verification_path": "NEXUS/sdk/python/tests"
     },
     {
@@ -55,7 +55,7 @@
         "CP.13",
         "F3.6"
       ],
-      "version_boundary": "NEXUS 0.6.0 source candidate",
+      "version_boundary": "NEXUS 0.6.0 source scaffold and fail-closed adapter",
       "verification_path": "NEXUS/sdk/python/tests"
     },
     {
@@ -72,7 +72,7 @@
         "A2.8",
         "A2.9"
       ],
-      "version_boundary": "CLI 1.1.1 source",
+      "version_boundary": "CLI 1.1.1 published on PyPI",
       "verification_path": "tests/test_framework_v35.py"
     },
     {

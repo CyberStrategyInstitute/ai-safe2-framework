@@ -136,7 +136,7 @@ v3.5 changes what an implementation must demonstrate. Updating a badge or import
 | Surface | Use it for | Current boundary | Next step |
 | --- | --- | --- | --- |
 | [Core Gateway](gateway/README.md) | Agent-to-model provider traffic | Gateway v3.0 reference component | Qualify current-state binding, aggregate limits and bypass resistance |
-| [NEXUS](NEXUS/README.md) | Agent identity, delegated authority, evidence and memory | 0.6.0 source version; capabilities have individual limits | Qualify delegation-tree containment and independent effects |
+| [NEXUS](NEXUS/README.md) | Agent identity, delegated authority, evidence and memory | [SDK 0.6.0 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.0/) | Qualify delegation-tree containment and independent effects |
 | [NEXUS MCP adapter](NEXUS/adapters/mcp/README.md) | Agent-to-tool enforcement design | Fail-closed scaffolding | Implement and test before protected dispatch |
 | [Sovereign runtime examples](examples/README.md) | Stack-specific integration patterns | Example-specific reference evidence | Test each actual tool and side-effect path |
 | [SAFE2 CLI](safe2/README.md) | Inventory, assessment, evidence, framework lookup and readiness | Bounded source behavior | Attach deployment evidence and retain human decisions |

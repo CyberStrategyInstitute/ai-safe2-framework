@@ -11,9 +11,7 @@
 
 [![Area: NEXUS](https://img.shields.io/badge/Area-NEXUS-820F1A?style=flat-square)](README.md)
 
-This is the **0.6.0 source version**. The latest published PyPI SDK is
-**0.5.0**, verified 2026-10-16. Source metadata and release notes do not prove
-publication. See [component versions](../docs/COMPONENT-VERSIONS.md).
+**NEXUS SDK 0.6.0** is available on PyPI as `nexus-a2a-sdk`. The SDK and its reference components have separate deployment qualification requirements. [PyPI package](https://pypi.org/project/nexus-a2a-sdk/0.6.0/) · [GitHub release](https://github.com/CyberStrategyInstitute/ai-safe2-framework/releases/tag/nexus-v0.6.0) · [Component versions](../docs/COMPONENT-VERSIONS.md)
 
 **Non-repudiable, Extensible, eXecutive-Unified, Sovereign Agent-to-Agent Governance**
 

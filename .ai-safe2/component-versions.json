@@ -1,9 +1,9 @@
 {
   "schema_version": "ai-safe2.component-versions.v1",
-  "published_versions_verified_on": "2026-12-02",
+  "published_versions_verified_on": "2026-12-04",
   "published": {
     "cli": {"package": "ai-safe2", "version": "1.1.1"},
-    "nexus": {"package": "nexus-a2a-sdk", "version": "0.5.0"}
+    "nexus": {"package": "nexus-a2a-sdk", "version": "0.6.0"}
   },
   "historical_paths": [
     "releases/**", "research/**", "docs/assessments/**", "docs/advisories/**",
