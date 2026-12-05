@@ -1,6 +1,6 @@
 {
   "schema_version": "ai-safe2.developer-workflow-canary-evidence.v1",
-  "status_date": "2026-12-02",
+  "status_date": "2026-12-04",
   "status": "partial",
   "repository": "CyberStrategyInstitute/skillgate",
   "installed_profile": "skill-onboarding",
@@ -11,6 +11,8 @@
     "baseline_revision": "91c851533aca057198fe36d9031e03bbce0a48a0",
     "upstream_revision": "347ec884e41f4db615a58925c269d1866ea205fe",
     "profile_extension_revision": "392e70dbe2108b780cde9144c1495c59c9c2013a",
+    "profile_extension_pr": "https://github.com/CyberStrategyInstitute/ai-safe2-framework/pull/475",
+    "profile_extension_merge_revision": "3bc9bf56a7e2dae19e470ff08b92f0be5bec479b",
     "local_cli_version": "1.1.0",
     "hosted_contract_cli_version": "1.0.1"
   },
@@ -131,6 +133,9 @@
     "base_revision": "e45c660967a5b26728ada5e37f96ccb9747850a6",
     "head_revision": "fe6eea87fa1c746d65772b3b652cd946e63471ab",
     "framework_revision": "392e70dbe2108b780cde9144c1495c59c9c2013a",
+    "framework_merge_revision": "3bc9bf56a7e2dae19e470ff08b92f0be5bec479b",
+    "skillgate_merge_revision": "efc225b35d8f8043a3a6061e5bb6970ab5b1a8a6",
+    "post_merge_provenance_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47042521707",
     "product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47020071296",
     "observed_route": "critical",
     "receipt_outcome": "produced",
@@ -192,6 +197,92 @@
       }
     ]
   },
+  "continued_adoption_observations": [
+    {
+      "id": "controlled-deletion-stacked",
+      "pull_request": "https://github.com/CyberStrategyInstitute/skillgate/pull/27",
+      "head_revision": "b286cfd0b1da4ae5cf07dfec506a2134be334af1",
+      "contract_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194095179",
+      "product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194095336",
+      "route": "critical",
+      "outcome": "hold",
+      "test_results": {
+        "discovered": 102,
+        "executed": 102,
+        "passed": 102,
+        "failed": 0,
+        "skipped": 0
+      },
+      "security_diff_findings": 0,
+      "rollback_status": "produced",
+      "merge_state": "draft_unmerged"
+    },
+    {
+      "id": "controlled-deletion-main-rollup",
+      "pull_request": "https://github.com/CyberStrategyInstitute/skillgate/pull/21",
+      "head_revision": "b286cfd0b1da4ae5cf07dfec506a2134be334af1",
+      "contract_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194874872",
+      "product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194874843",
+      "provenance_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47194874685",
+      "route": "critical",
+      "outcome": "hold",
+      "rollback_status": "failed",
+      "rollback_failure": "Merged base test hard-coded scanner version 1.1.0 while rollback retained AI SAFE2 1.1.1.",
+      "artifact_inspection": "unavailable",
+      "artifact_download_failure": "GitHub returned 503 Egress is over the account limit.",
+      "security_diff_findings": null,
+      "merge_state": "draft_unmerged"
+    },
+    {
+      "id": "main-version-compatibility-repair",
+      "pull_request": "https://github.com/CyberStrategyInstitute/skillgate/pull/28",
+      "head_revision": "fa18d2d99dfb1a2f7b76fc351871eb9e44fff1d7",
+      "contract_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47196721240",
+      "product_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47196721467",
+      "provenance_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47196721556",
+      "route": "enhanced",
+      "outcome": "hold",
+      "missing_evidence": [
+        "semantic-review"
+      ],
+      "merge_state": "draft_unmerged",
+      "rollup_rollback_rerun": "not_run"
+    },
+    {
+      "id": "service-key-migration-policy-canary",
+      "pull_request": "https://github.com/CyberStrategyInstitute/skillgate/pull/29",
+      "initial_head_revision": "6e3840ba72a19fa655de1b806311578e3d5070a1",
+      "repaired_head_revision": "a46e3ea067beab819b398b0ac5c918e18190a9e0",
+      "final_head_revision": "38df507f5dba835a3140e9ac17175b9691f34ace",
+      "merge_revision": "4cd3818198b75a5cfaa9fa3f8928068dcf9ba72c",
+      "contract_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47219679814",
+      "product_and_change_safety_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47219679205",
+      "provenance_run": "https://github.com/CyberStrategyInstitute/skillgate/actions/runs/47219679155",
+      "route": "critical",
+      "outcome": "hold",
+      "test_results": {
+        "discovered": 108,
+        "executed": 108,
+        "passed": 108,
+        "failed": 0,
+        "skipped": 0
+      },
+      "security_diff_findings": 0,
+      "initial_rollback_status": "failed",
+      "initial_rollback_failure": "Migration 0007 used ALTER TABLE ADD COLUMN outside the configured create-only additive-migration policy.",
+      "final_rollback_status": "produced",
+      "design_response": "Lifecycle fields moved to an additive companion table and index; the migration control was not weakened.",
+      "missing_evidence": [
+        "human-specialist-review",
+        "semantic-review"
+      ],
+      "merge_state": "merged",
+      "hosted_evidence_subject": "final_head_revision",
+      "merge_revision_requalification": "not_run",
+      "runtime_validation": "not_tested",
+      "deployment_status": "not_deployed"
+    }
+  ],
   "assistant_compatibility": {
     "codex": "observed",
     "claude": "not_tested"
@@ -199,6 +290,11 @@
   "authority": {
     "merge_authorized": false,
     "release_authorized": false,
-    "deployment_authorized": false
+    "deployment_authorized": false,
+    "owner_merge_observed": true,
+    "owner_merge_revisions": {
+      "framework": "3bc9bf56a7e2dae19e470ff08b92f0be5bec479b",
+      "skillgate": "efc225b35d8f8043a3a6061e5bb6970ab5b1a8a6"
+    }
   }
 }
