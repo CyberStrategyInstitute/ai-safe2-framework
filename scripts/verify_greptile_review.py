@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -17,6 +18,7 @@ from urllib.parse import urlsplit
 
 GREPTILE_LOGINS = {"greptile-apps", "greptile-apps[bot]"}
 GREPTILE_CHECKS = {"Greptile Review", "Greptile Security"}
+REVIEW_FILE_COUNT = re.compile(r"^([1-9][0-9]*) files? reviewed, [0-9]+ comments? added\.$", re.M)
 DEGRADED_MARKERS = (
     "credit limit",
     "free review credits",
@@ -60,6 +62,7 @@ def evaluate(
         for check in (check_runs or [])
         if (check.get("app") or {}).get("slug") == "greptile-apps"
         and check.get("name") in GREPTILE_CHECKS
+        and check.get("head_sha", head_sha) == head_sha
     ]
     unsuccessful = next(
         (check for check in provider_checks if check.get("conclusion") != "success"), None
@@ -76,9 +79,16 @@ def evaluate(
             f"Greptile did not complete a review of {head_sha[:12]} "
             f"({unsuccessful['name']}: {detail}).",
         )
-    provider_review_completed = any(check["name"] == "Greptile Review" for check in provider_checks)
-    if provider_checks and not provider_review_completed:
+    code_review = next((check for check in provider_checks if check["name"] == "Greptile Review"), None)
+    if provider_checks and code_review is None:
         return GateResult(False, f"Greptile code review is missing for {head_sha[:12]}.")
+    if code_review and code_review.get("head_sha") == head_sha:
+        summary = str((code_review.get("output") or {}).get("summary") or "")
+        files = REVIEW_FILE_COUNT.search(summary)
+        if summary.startswith("Greptile has reviewed the Pull Request.") and files:
+            return GateResult(
+                True, f"Greptile completed a review of {head_sha[:12]}: {files[1]} files reviewed."
+            )
 
     bot_reviews = [
         review
@@ -109,7 +119,7 @@ def evaluate(
     ]
     bot_summary = _body(latest).lower()
     degraded = next((marker for marker in DEGRADED_MARKERS if marker in bot_summary), None)
-    if degraded and not provider_review_completed:
+    if degraded and code_review is None:
         return GateResult(
             False,
             f"Greptile responded for {head_sha[:12]} but did not complete a review "

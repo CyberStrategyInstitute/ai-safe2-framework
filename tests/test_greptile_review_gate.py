@@ -146,6 +146,41 @@ def test_security_review_alone_does_not_complete_code_review():
     assert "code review is missing" in result.reason
 
 
+def test_provider_file_count_is_evidence_when_clean_review_has_no_comments():
+    result = evaluate(
+        head_sha="b" * 40,
+        reviews=[],
+        issue_comments=[],
+        review_comments=[],
+        check_runs=[{
+            "app": {"slug": "greptile-apps"},
+            "name": "Greptile Review",
+            "head_sha": "b" * 40,
+            "conclusion": "success",
+            "output": {"summary": "Greptile has reviewed the Pull Request.\n\n94 files reviewed, 0 comments added."},
+        }],
+    )
+    assert result.ok
+    assert "94 files reviewed" in result.reason
+
+
+def test_stale_provider_summary_cannot_complete_current_head():
+    result = evaluate(
+        head_sha="b" * 40,
+        reviews=[],
+        issue_comments=[],
+        review_comments=[],
+        check_runs=[{
+            "app": {"slug": "greptile-apps"},
+            "name": "Greptile Review",
+            "head_sha": "a" * 40,
+            "conclusion": "success",
+            "output": {"summary": "Greptile has reviewed the Pull Request.\n\n94 files reviewed, 0 comments added."},
+        }],
+    )
+    assert not result.ok
+
+
 def test_workflow_does_not_turn_missing_review_into_success():
     workflow_path = ROOT / ".github" / "workflows" / "greptile-required.yml"
     workflow_text = workflow_path.read_text(encoding="utf-8")
