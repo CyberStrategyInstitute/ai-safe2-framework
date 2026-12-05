@@ -191,6 +191,26 @@ def test_workflow_does_not_turn_missing_review_into_success():
     assert "--advisory" not in workflow_text
 
 
+def test_workflow_uses_trusted_base_and_reads_head_as_data():
+    path = ROOT / ".github" / "workflows" / "greptile-required.yml"
+    workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+    trigger = workflow.get("on") or workflow[True]
+    assert set(trigger) == {"pull_request_target"}
+    assert trigger["pull_request_target"]["branches"] == ["main"]
+    assert all(value == "read" for value in workflow["permissions"].values())
+    steps = workflow["jobs"]["current-head-review"]["steps"]
+    checkout, = [step for step in steps if step.get("uses", "").startswith("actions/checkout@")]
+    assert checkout["with"]["ref"] == "${{ github.event.pull_request.base.sha }}"
+    assert checkout["with"]["persist-credentials"] is False
+    assert checkout["with"]["fetch-depth"] == 0
+    fetch = next(step for step in steps if step["name"] == "Fetch the candidate as Git data")
+    assert 'git rev-parse FETCH_HEAD' in fetch["run"]
+    assert 'git checkout' not in fetch["run"]
+    route = next(step for step in steps if step.get("id") == "route")
+    assert '--base HEAD --head "$HEAD_SHA"' in route["run"]
+    assert '--classification-only' in route["run"]
+
+
 def test_greptile_review_remains_non_required_advisory_context():
     policy = json.loads(
         (ROOT / ".github" / "required-checks.json").read_text(encoding="utf-8")

@@ -103,7 +103,7 @@ def native_wire_pki_factory(tmp_path_factory):
         return cert, key
 
     def issue(
-        name, uri, usage, serial, issuer, *, classical=False, expired=False, ca=False, extra_uri=None
+        name, uri, usage, serial, issuer, *, classical=False, rsa=False, expired=False, ca=False, extra_uri=None
     ):
         cert, key = directory / f"{name}.pem", directory / f"{name}-key.pem"
         csr, ext = directory / f"{name}.csr", directory / f"{name}.ext"
@@ -120,7 +120,7 @@ def native_wire_pki_factory(tmp_path_factory):
         command(
             "req",
             "-new",
-            *key_options(classical),
+            *(("-newkey", "rsa:2048") if rsa else key_options(classical)),
             "-noenc",
             "-subj",
             f"/CN={name}",
@@ -230,6 +230,7 @@ def certificate_policy_cases(wire_pki, tmp_path_factory):
             str(serial),
             issuer,
             classical=case == "classical_leaf",
+            rsa=case == "rsa_leaf",
             extra_uri=uri + "/other" if case == "ambiguous_uri" else None,
         )
         if intermediates:
@@ -440,8 +441,8 @@ def test_native_sender_rejects_oversized_body_before_connect(tls_fixture):
 
 
 @pytest.mark.parametrize("role", ["client", "server"])
-@pytest.mark.parametrize("case", ["classical_intermediate", "extra_classical_cert"])
-def test_native_rejects_a_mixed_local_chain_before_network_use(
+@pytest.mark.parametrize("case", ["classical_intermediate", "extra_classical_cert", "rsa_leaf"])
+def test_native_rejects_out_of_profile_local_credentials_before_network_use(
     tls_fixture, certificate_policy_cases, tmp_path, role, case
 ):
     transport, root, *_ = tls_fixture

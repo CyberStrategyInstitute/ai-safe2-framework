@@ -61,6 +61,13 @@ permissions. The native process handles credentials and message bodies.
 | [A2A 1.0](https://a2a-protocol.org/latest/specification/) | The installed wheel exchanges one text message with the official SDK over HTTPS. Local fixtures cover the explicit route, refusal and uncertain outcomes. | Qualification covers HTTP+JSON `message:send`. Other bindings and third-party deployments need their own interoperability results. |
 | [MCP authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) | Tests compare the repository tool-call decision adapter and OPA and check its use of verified deployment context. | The deployment supplies transport authorization, verified principals, fresh revocation data, and tool dispatch. |
 
+The protected channel rejects an RSA workload credential in either local
+transport role before network use. Its enrolled peers use ML-DSA-65
+authentication and hybrid key agreement. The compatible HTTPS route uses the
+configured HTTPS trust policy. Review the security of that peer separately,
+including any classical certificates. Payment receipt signatures have their
+own verification policy and retain their original algorithms.
+
 ### How to read skipped checks
 
 The release workflow stops on skipped APAY, MCP, installed HTTPS, or
@@ -75,6 +82,11 @@ A PR-Agent coverage notice identifies a partial review. Read its omitted-file
 list and compare it with the final diff. Greptile records the reviewed commit
 and file count. Both services report review evidence. Use isolated test results
 and human review for release decisions.
+
+Use the Greptile App's check links as the external review record. The repository
+status workflow runs from the protected base and reads the candidate Git
+objects for routing. Workflow changes take effect after the owner merges
+them into the base.
 
 ### Next work after v0.6.1
 
