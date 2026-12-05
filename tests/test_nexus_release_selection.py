@@ -125,16 +125,43 @@ def test_production_publish_is_bound_to_main_and_verified_before_tagging() -> No
     assert triggers["push"]["branches"] == ["main"]
     assert "release" not in triggers
     jobs = workflow["jobs"]
-    assert jobs["publish-pypi"]["needs"] == ["select", "build"]
+    assert jobs["publish-pypi"]["needs"] == ["select", "build", "qualify-native"]
     assert jobs["publish-pypi"]["environment"]["name"] == "nexus-pypi"
     assert "refs/heads/main" in jobs["publish-pypi"]["if"]
     assert "needs.select.outputs.version == needs.build.outputs.version" in jobs["publish-pypi"]["if"]
+    assert "needs.qualify-native.result == 'success'" in jobs["publish-pypi"]["if"]
+    build_steps = {step.get("name"): step for step in jobs["build"]["steps"]}
+    dependency_check = build_steps["Install locked qualification dependencies"]
+    assert "--require-hashes" in dependency_check["run"]
+    assert "sdk/python/requirements-lock.txt" in dependency_check["run"]
+    peer_check = build_steps["Verify installed wheel against the official A2A peer"]
+    assert list(build_steps).index(peer_check["name"]) < list(build_steps).index("Upload verified distribution")
+    assert "if" not in peer_check and not peer_check.get("continue-on-error")
+    peer_installs = [line for line in peer_check["run"].splitlines() if "-m pip install" in line]
+    assert len(peer_installs) == 1
+    assert "--require-hashes --only-binary=:all:" in peer_installs[0]
+    assert "sdk/python/requirements-a2a-lock.txt" in peer_installs[0]
+    assert 'test_official_a2a_rest_binding_over_https' in peer_check["run"]
+    policy_check = build_steps["Run NEXUS tests and verify APAY and MCP coverage"]
+    assert "if" not in policy_check and not policy_check.get("continue-on-error")
+    assert "test_apay_agency_check" in policy_check["run"]
+    assert "test_mcp_adapter_authz" in policy_check["run"]
+    assert 'case.find("skipped")' in policy_check["run"]
     assert "id-token" not in workflow["permissions"]
     assert {name for name, job in jobs.items() if "id-token" in job.get("permissions", {})} == {
         "publish-pypi", "publish-testpypi"
     }
     assert "!cancelled()" in jobs["publish-testpypi"]["if"]
     assert "needs.build.result == 'success'" in jobs["publish-testpypi"]["if"]
+    assert jobs["publish-testpypi"]["needs"] == ["build", "qualify-native"]
+    assert "needs.qualify-native.result == 'success'" in jobs["publish-testpypi"]["if"]
+    assert jobs["qualify-native"]["needs"] == "build"
+    native_steps = jobs["qualify-native"]["steps"]
+    assert any(step.get("with", {}).get("name") == "nexus-dist" for step in native_steps)
+    native_check = next(step for step in native_steps if "verify_install.py" in step.get("run", ""))
+    assert "--mode native-runtime" not in native_check["run"]
+    assert "--require-hashes" in native_check["run"]
+    assert "NEXUS/sdk/python/requirements-lock.txt" in native_check["run"]
     assert "verify-index" in jobs["github-release"]["needs"]
     assert "needs.verify-index.result == 'success'" in jobs["github-release"]["if"]
     assert jobs["github-release"]["permissions"] == {"contents": "write"}

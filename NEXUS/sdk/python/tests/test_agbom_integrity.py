@@ -4,7 +4,18 @@ v0.3 verified the chain by comparing stored hashes only, shared live component
 objects across snapshots, and registered a changed tool manifest as a second,
 trusted server. A tampered history verified as intact and a rug pull went unseen.
 """
-from nexus_sdk.agbom import AgBOMManager
+import hashlib
+import json
+from dataclasses import replace
+
+import pytest
+from nexus_sdk.agbom import (
+    AgBOMComponent,
+    AgBOMComponentType,
+    AgBOMManager,
+    CryptoInventoryReference,
+)
+from nexus_sdk.pq_channel import ProtectedTransportEvidence
 
 A, B, C = "a" * 64, "b" * 64, "c" * 64
 
@@ -85,3 +96,90 @@ def test_unpinned_server_is_reported():
     m = AgBOMManager("did:nexus:agent:t")
     m.discover_mcp_server("anon", "https://anon.example/mcp")
     assert len(m.get_unsigned_components()) == 1
+
+
+def test_crypto_inventory_reference_binds_exact_bytes_in_agbom_history():
+    runtime = AgBOMComponent("Post-Quantum Agent Channel", AgBOMComponentType.LIBRARY)
+    manager = AgBOMManager("did:nexus:agent:t")
+    prior = manager.add_component(runtime)
+    original_hash = prior.version_hash
+    observation = ProtectedTransportEvidence(
+        "outbound", "TLS 1.3", "X25519MLKEM768", "TLS_AES_256_GCM_SHA384",
+        "http/1.1", "full", "ML-DSA-65",
+    )
+    artifact = observation.to_cyclonedx_bytes()
+    assert json.loads(artifact) == observation.to_cyclonedx()
+    reference = CryptoInventoryReference.from_artifact(
+        "https://inventory.example/boms/transport.json", artifact
+    )
+    assert reference.sha384 == hashlib.sha384(artifact).hexdigest()
+    assert reference.matches(artifact)
+    assert not reference.matches(artifact + b"\n")
+
+    linked = manager.link_crypto_inventory(runtime.bom_ref, reference)
+    assert linked.parent_hash == original_hash
+    assert prior.content_hash() == original_hash
+    assert "crypto_inventory" not in prior.components[0].to_dict()
+    assert manager.link_crypto_inventory(runtime.bom_ref, reference) is linked
+    assert manager.current_version == 2
+    (external,) = manager.to_cyclonedx()["components"][0]["externalReferences"]
+    assert external == {
+        "type": "bom",
+        "url": reference.uri,
+        "hashes": [{"alg": "SHA-384", "content": reference.sha384}],
+    }
+    assert manager.verify_chain_integrity() == (True, [])
+
+    changed = replace(observation, cipher_suite="TLS_AES_128_GCM_SHA256").to_cyclonedx_bytes()
+    other_route = CryptoInventoryReference.from_artifact(
+        "urn:uuid:ac3332df-2d4b-4a2f-965f-a97dcfb99fdb", changed
+    )
+    both = manager.link_crypto_inventory(runtime.bom_ref, other_route)
+    assert both.components[0].crypto_inventory == (reference, other_route)
+    replacement = CryptoInventoryReference.from_artifact(reference.uri, changed)
+    next_version = manager.link_crypto_inventory(runtime.bom_ref, replacement)
+    assert next_version.parent_hash == both.version_hash
+    assert next_version.components[0].crypto_inventory == (replacement, other_route)
+    assert linked.components[0].crypto_inventory == (reference,)
+    unlinked = manager.unlink_crypto_inventory(runtime.bom_ref, reference.uri)
+    assert unlinked.components[0].crypto_inventory == (other_route,)
+    assert next_version.components[0].crypto_inventory == (replacement, other_route)
+    assert manager.unlink_crypto_inventory(runtime.bom_ref, reference.uri) is unlinked
+    assert manager.verify_chain_integrity() == (True, [])
+    linked.components[0].crypto_inventory = (replacement,)
+    assert not manager.verify_chain_integrity()[0]
+
+
+@pytest.mark.parametrize(
+    "uri",
+    [
+        "http://inventory.example/transport.json",
+        "https://user@inventory.example/transport.json",
+        "https://inventory.example/transport.json?credential=secret",
+        "https://inventory.example/transport.json#asserted",
+        "file:///private/transport.json",
+        "not-an-artifact-reference",
+    ],
+)
+def test_crypto_inventory_reference_rejects_unsafe_locators(uri):
+    with pytest.raises(ValueError):
+        CryptoInventoryReference.from_artifact(uri, b"{}")
+
+
+def test_crypto_inventory_supports_private_locator_without_changing_unrelated_inventory():
+    manager = fresh()
+    server = manager.get_mcp_servers()[0]
+    uri = "urn:uuid:ac3332df-2d4b-4a2f-965f-a97dcfb99fdb"
+    reference = CryptoInventoryReference.from_artifact(uri, b"{}")
+    with pytest.raises(ValueError):
+        manager.link_crypto_inventory("unknown", reference)
+    assert manager.current_version == 2
+    manager.discover_mcp_server("fs-mcp", "https://fs.example/mcp", tool_manifest_digest=C)
+    manager.link_crypto_inventory(server.bom_ref, reference)
+    assert server.quarantined
+    assert not server.signed_manifest
+    assert server.capability_digest == C
+    assert server.previous_capability_digest == A
+    assert [entry["type"] for entry in server.to_cyclonedx_component()["externalReferences"]] == [
+        "distribution", "bom"
+    ]

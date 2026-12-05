@@ -1,12 +1,13 @@
 name: Greptile Review Status
 
 on:
-  pull_request:
+  pull_request_target:
     branches: [main]
     types: [opened, reopened, ready_for_review, synchronize]
 
 permissions:
   contents: read
+  checks: read
   pull-requests: read
   issues: read
 
@@ -19,34 +20,45 @@ jobs:
     name: Greptile / Current-head review
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 9
     steps:
-      - name: Checkout gate implementation
+      - name: Checkout trusted base implementation
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
+      - name: Fetch the candidate as Git data
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          if [ "$(git rev-parse FETCH_HEAD)" != "$HEAD_SHA" ]; then
+            echo "The PR head changed. The workflow for the new revision will verify it."
+            exit 1
+          fi
       - name: Select proportionate review route
         id: route
         env:
           LABELS_JSON: ${{ toJSON(github.event.pull_request.labels.*.name) }}
-        run: >-
-          python scripts/classify_pr_change.py
-          --base "${{ github.event.pull_request.base.sha }}"
-          --head HEAD --labels-json "$LABELS_JSON"
-          --json-output change-route.json
-          --markdown-output change-route.md
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          route=$(python -I scripts/classify_pr_change.py \
+            --base HEAD --head "$HEAD_SHA" --labels-json "$LABELS_JSON" --classification-only)
+          printf 'route=%s\n' "$route" >> "$GITHUB_OUTPUT"
       - name: Explain skipped strategic review
         if: steps.route.outputs.route != 'solution'
-        run: cat change-route.md >> "$GITHUB_STEP_SUMMARY"
+        env:
+          ROUTE: ${{ steps.route.outputs.route }}
+        run: printf 'Strategic review status is outside the %s route.\n' "$ROUTE" >> "$GITHUB_STEP_SUMMARY"
       - name: Report whether Greptile reviewed this revision
         if: steps.route.outputs.route == 'solution'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: >-
-          python scripts/verify_greptile_review.py
+          python -I scripts/verify_greptile_review.py
           --pr "${{ github.event.pull_request.number }}"
           --head-sha "${{ github.event.pull_request.head.sha }}"
-          --timeout-seconds 0
-          --poll-seconds 1
+          --timeout-seconds 420
+          --poll-seconds 20

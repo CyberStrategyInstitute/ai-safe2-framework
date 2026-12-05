@@ -3,23 +3,18 @@
 ## Supported Versions
 
 Framework, CLI and component versions are independent. The current framework is
-AI SAFE² v3.5. The `ai-safe2` CLI source version is **1.1.1**; the latest
-CLI release target is **1.1.1**. NEXUS source is **0.6.0**;
-the published SDK is **0.5.0**. Source versions are not publication receipts.
-The release workflow verifies uploads by installing them. 1.0.0 was a
-GitHub-only release. Verify the version you run with `safe2 --version` and check
-release status against the published release, not a branch. CLI 0.2.0 and later include the skill-gate hardening described in
+AI SAFE² v3.5. The [component version map](docs/COMPONENT-VERSIONS.md) records
+the current source versions and the latest verified PyPI packages. The release
+workflows verify uploads by installing them. CLI 0.2.0 and later include the skill-gate hardening described in
 [CSI-2026-001](docs/advisories/2026-09-09-skill-gate-executable-scope.md). See the
 [advisory index](docs/advisories/README.md) for risks and remediation.
 
 | Surface | Version | Security support |
 | ------- | ------- | ---------------- |
 | AI SAFE² Framework | 3.5.x | Current |
-| `ai-safe2` CLI package | 1.1.x | Source version; guided onboarding requires a source install until published |
-| `ai-safe2` CLI package | 1.0.x | Current published package |
-| `ai-safe2` CLI package | 1.1.x | Upgrade to 1.1.1 after verified publication: 1.1.0 omitted `safe2.admission` and the `admission` extra from its public wheel |
+| `ai-safe2` CLI package | 1.1.x | Upgrade to [1.1.1](https://pypi.org/project/ai-safe2/1.1.1/) for `safe2.admission` and the `admission` extra |
 | NEXUS reference implementation | 0.6.x | Current source version |
-| NEXUS published SDK | 0.5.x | Current published package |
+| NEXUS published SDK | 0.6.x | Consult the [PyPI release history](https://pypi.org/project/nexus-a2a-sdk/#history) for available builds |
 | Gateway | 3.0.x | Current component (north-south plane) |
 | Older framework, CLI and component releases | Earlier | No routine fixes |
 
