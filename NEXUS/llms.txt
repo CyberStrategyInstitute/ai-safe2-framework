@@ -1,4 +1,4 @@
-# NEXUS v0.6.0
+# NEXUS v0.6.1
 
 > Deterministic governance for agent-to-agent, agent-to-tool, and agent-to-payment execution. NEXUS is an optional AI SAFE² reference implementation; it is not required for framework conformance and is not production-assured by default.
 
@@ -7,9 +7,28 @@
 - [Documentation map](DOCUMENTATION.md): Audience and task-based navigation
 - [Agent instructions](AGENTS.md): Deterministic interpretation and change rules
 - [Machine manifest](nexus-docs.manifest.json): Versioned canonical document index
+- [NEXUS v0.6.1 release plan](RELEASE-PLAN-v0.6.1.md): Compatibility matrix, release gates, and open work
 - [Overview](README.md): Architecture, install, scope, and assurance boundaries
 - [Python SDK](sdk/python/README.md): Package installation and minimal example
 - [NEXUS SDK 0.6.0 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.0/): Published wheel, source archive, and provenance
+- [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md): Experimental sender and receiver, named enrollment, and acceptance criteria
+- [Certificate Chain Check](POST-QUANTUM-A2A.md#prepare-the-certificate-chain): Validate local and peer ML-DSA-65 chains in both transport roles
+- [Protected Transport Evidence](POST-QUANTUM-A2A.md#capture-transport-evidence): Per-exchange TLS observations and unsigned CycloneDX 1.6 export
+- [Cryptographic Inventory Link](POST-QUANTUM-A2A.md#link-transport-evidence-to-an-agbom): Bind retained CBOM bytes to a component in AgBOM history
+- [Signed Transport Inventory](POST-QUANTUM-A2A.md#sign-retained-transport-inventory): Verify retained transport CBOMs with both ML-DSA-65 and Ed25519
+- [Enrollment Cutoff Evidence](POST-QUANTUM-A2A.md#track-a-fleet-revocation-cutoff): Check revocation acknowledgements against the intended publication per instance
+- [Transport Qualification Probe](POST-QUANTUM-A2A.md#qualify-revocation-on-separate-hosts): Controlled sender, receiver, and held-request probes for an isolated two-host test
+- [Installed Transport Qualification](POST-QUANTUM-A2A.md#qualify-an-installed-build): Check a local SDK wheel and native transport together and record exact artifacts and test counts
+- [Native Runtime Compatibility](POST-QUANTUM-A2A.md#check-sdk-runtime-compatibility): Exercise the native protected route with the installed SDK on older Python versions
+- [Protected Multi-Agent Delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents): Explicit per-peer payloads, bounded batches, nested handoffs, and correlated outcomes
+- [Live Sender Enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment): Operator-owned outbound routes, leases, and local revocation evidence
+- [Protected Route Check](POST-QUANTUM-A2A.md#check-a-protected-route-before-sending): Verify current TLS and receiver enrollment without sending task content
+- [Protected Delivery Recovery](POST-QUANTUM-A2A.md#recover-an-uncertain-delivery): Check receiver admission and close an unadmitted message ID before a replacement attempt
+- [Sender Capacity Limits](POST-QUANTUM-A2A.md#limit-capacity-per-sender): Connection quotas and durable replay budgets for authenticated senders
+- [Handshake Capacity Limits](POST-QUANTUM-A2A.md#limit-pending-tls-handshakes): Per-source capacity and a deadline before TLS authentication
+- [Transport measurements](POST-QUANTUM-A2A.md#measure-the-protected-transport): Reproducible TLS size, latency, receiver resource use, and overload evidence
+- [Workload Certificate Rotation](POST-QUANTUM-A2A.md#rotate-an-enrolled-workload-certificate): Approve, overlap, and retire leaf certificates without removing a peer
+- [Issuer Root Rollover](POST-QUANTUM-A2A.md#roll-over-an-issuer-root): Coordinate trust-bundle changes and verify retirement at senders and receivers
 
 ## Sovereign Payment Gateway
 
@@ -19,6 +38,7 @@
 - [Controls](payments/CONTROLS.md): APAY-01 through APAY-20
 - [Deployment readiness](payments/DEPLOYMENT-READINESS.md): Evidence-based activation decision
 - [Adapter guide](payments/ADAPTER-GUIDE.md): Integration and fail-closed boundaries
+- [Agency Check receipt evidence](payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md): Shadow-mode receipt evidence profile
 
 ## Standards contributions
 
@@ -46,4 +66,4 @@ docker/                Gateway reference container
 integrations/          Integration and legacy-reference documentation
 ```
 
-Read `../docs/V35-ECOSYSTEM-ADOPTION.md` and `../docs/data/v35-ecosystem-adoption.json` for framework v3.5 gaps. Preserve component v0.6.0 source identity and pinned schema versions. Use `../llms.txt` for the full repository map.
+Read `../docs/V35-ECOSYSTEM-ADOPTION.md` and `../docs/data/v35-ecosystem-adoption.json` for framework v3.5 gaps. Preserve the v0.6.1 source identity and pinned schema versions. Use `../llms.txt` for the full repository map.

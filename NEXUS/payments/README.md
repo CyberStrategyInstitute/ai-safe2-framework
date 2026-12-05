@@ -7,7 +7,7 @@
 
 **Continuous Transaction Integrity and Authority Assurance for autonomous systems**
 
-[Framework Home](../../README.md) | [Cross-Pillar Governance](../../00-cross-pillar/README.md) | [AISM](../../AISM) | [NEXUS](../README.md) | [Adapter Guide](ADAPTER-GUIDE.md) | [Sovereign Payment Gateway](SOVEREIGN-GATEWAY.md) | [Threat Model](THREAT-MODEL.md) | [Controls](CONTROLS.md) | [Challenge Lab](CHALLENGE-LAB.md)
+[Framework Home](../../README.md) | [Cross-Pillar Governance](../../00-cross-pillar/README.md) | [AISM](../../AISM) | [NEXUS](../README.md) | [Adapter Guide](ADAPTER-GUIDE.md) | [Sovereign Payment Gateway](SOVEREIGN-GATEWAY.md) | [Threat Model](THREAT-MODEL.md) | [Controls](CONTROLS.md) | [Challenge Lab](CHALLENGE-LAB.md) | [Agency Check receipt evidence](AGENCY-CHECK-RECEIPT-EVIDENCE.md)
 
 **Previous:** [← NEXUS](../README.md) | **Next:** [Gateway / Runtime Enforcement →](../../gateway)
 
@@ -99,7 +99,7 @@ CP.5.APAY is the **fourth enforcement plane**. It is not a wallet, an identity p
 ```
                        ┌──────────────────────────────────────────┐
   north-south          │  model / provider        (AI SAFE2 gateway)
-  east-west            │  agent ↔ agent           (NEXUS v0.6)
+  east-west            │  agent ↔ agent           (NEXUS)
   agent-to-tool        │  agent ↔ MCP/tools       (CP.5.MCP)
   agent-to-payment     │  agent ↔ VALUE           (CP.5.APAY)   ← this profile
                        └──────────────────────────────────────────┘
@@ -406,4 +406,4 @@ NEXUS/sdk/python/tests/test_apay_opa_contract.py  policy/builder drift guard
 
 ---
 
-*AI SAFE² v3.5 · CP.5.APAY/0.4 draft profile · NEXUS v0.6.0 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com)*
+*AI SAFE² v3.5 · CP.5.APAY/0.4 draft profile · NEXUS v0.6.1 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com)*

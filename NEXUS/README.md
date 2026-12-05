@@ -1,4 +1,4 @@
-# NEXUS v0.6.0
+# NEXUS v0.6.1
 
 <!-- ENTRY-ROUTES:START -->
 **On this page:** [Adopt](#use-nexus-with-v35) · [Architecture](#architecture) · [Install](#install) · [Start](#quick-start) · [Evidence](#testing) · [Next](#-navigation)
@@ -11,11 +11,15 @@
 
 [![Area: NEXUS](https://img.shields.io/badge/Area-NEXUS-820F1A?style=flat-square)](README.md)
 
-**NEXUS SDK 0.6.0** is available on PyPI as `nexus-a2a-sdk`. The SDK and its reference components have separate deployment qualification requirements. [PyPI package](https://pypi.org/project/nexus-a2a-sdk/0.6.0/) · [GitHub release](https://github.com/CyberStrategyInstitute/ai-safe2-framework/releases/tag/nexus-v0.6.0) · [Component versions](../docs/COMPONENT-VERSIONS.md)
+This checkout contains the **0.6.1 source candidate**, including the experimental
+[Post-Quantum Agent Channel](POST-QUANTUM-A2A.md). The latest PyPI package
+verified on 2026-12-04 was [NEXUS SDK 0.6.0](https://pypi.org/project/nexus-a2a-sdk/0.6.0/).
+See [component versions](../docs/COMPONENT-VERSIONS.md) and the
+[0.6.1 release notes](RELEASE-NOTES-v0.6.1.md) for qualification and installation.
 
 **Non-repudiable, Extensible, eXecutive-Unified, Sovereign Agent-to-Agent Governance**
 
-[![NEXUS](https://img.shields.io/badge/NEXUS-v0.6.0-820F1A?style=flat-square)](CHANGELOG.md)
+[![NEXUS](https://img.shields.io/badge/NEXUS-v0.6.1-820F1A?style=flat-square)](CHANGELOG.md)
 [![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../README.md)
 [![License](https://img.shields.io/badge/License-Apache_2.0-808080?style=flat-square)](LICENSE)
 [![NEXUS CI](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/workflows/ci.yml)
@@ -120,7 +124,7 @@ Two AISM invariants are added alongside the existing six: **I-7 Runtime-Bound Au
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│                            NEXUS v0.6.0                                     │
+│                            NEXUS v0.6.1                                     │
 ├───────────┬─────────────────────────────────────────────────────────────────┤
 │ L7        │ Value Integrity        CP.5.APAY: mandates, runtime binding,    │
 │           │                        containment, revocation, PTR evidence    │
@@ -460,4 +464,4 @@ See:
 
 ---
 
-*AI SAFE² v3.5 reference implementation · NEXUS v0.6.0 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com)*
+*AI SAFE² v3.5 reference implementation · NEXUS v0.6.1 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com)*

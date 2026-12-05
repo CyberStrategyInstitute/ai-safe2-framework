@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nexus-a2a-sdk"
-version = "0.6.0"
+version = "0.6.1"
 description = "NEXUS SDK: deterministic governance for agent, tool, and payment execution"
 readme = "sdk/python/README.md"
 license = "Apache-2.0"
@@ -33,12 +33,20 @@ classifiers = [
 ]
 requires-python = ">=3.10"
 
-# Core dependencies: intentionally minimal.
-# All security-critical logic is pure Python with stdlib only.
-# Optional extras below unlock production capabilities.
+# The core SDK depends only on the Python standard library.
+# The protected A2A route uses a separately built native transport.
+# Other integrations can use the optional dependencies below.
 dependencies = []
 
 [project.optional-dependencies]
+# Explicit A2A 1.0 HTTPS route for peers without the protected profile.
+a2a = [
+    "httpx>=0.27.0",
+    "anyio>=4.14.2",
+    "certifi>=2026.10.18",
+    "idna>=3.15",
+]
+
 # Production embeddings: enables real semantic drift detection in Memory Vaccine
 # (required for ACT-2+ deployments; stub mode is dev-only)
 embeddings = [
@@ -59,7 +67,12 @@ otel = [
 
 # RFC 9943 Signed Statements: Ed25519 COSE_Sign1 issuance and verification
 scitt = [
-    "cryptography>=42.0",
+    "cryptography>=51.0.1",
+]
+
+# Dual-signature verification for retained post-quantum transport evidence
+pq-evidence = [
+    "cryptography>=51.0.1",
 ]
 
 # Full production stack: embeddings + OPA + OTel + SCITT signing
@@ -69,7 +82,7 @@ full = [
     "opentelemetry-api>=1.24.0",
     "opentelemetry-sdk>=1.24.0",
     "opentelemetry-exporter-otlp>=1.24.0",
-    "cryptography>=42.0",
+    "cryptography>=51.0.1",
 ]
 
 # Development: testing and linting
@@ -78,7 +91,7 @@ dev = [
     "pytest-cov>=5.0.0",
     "ruff>=0.4.0",
     "mypy>=1.10.0",
-    "cryptography>=42.0",
+    "cryptography>=51.0.1",
 ]
 
 [project.urls]

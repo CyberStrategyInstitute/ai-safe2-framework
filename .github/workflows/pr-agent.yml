@@ -356,6 +356,7 @@ jobs:
               publication: {
                 substantive_count: substantive.length,
                 partial_count: partial.length,
+                coverage: partial.length > 0 ? 'partial_disclosed' : 'not_verified',
                 failure_count: failures.length,
                 active_failure_count: activeFailures.length,
                 substantive,
@@ -373,6 +374,7 @@ jobs:
                 `Status: **${receipt.status}**`,
                 `Substantive review publications: **${substantive.length}**`,
                 `Partial review publications: **${partial.length}**`,
+                `Review coverage: **${receipt.publication.coverage}**. See provider output for omitted files.`,
                 `Explicit failure publications: **${failures.length}**`,
                 `Action outcome: **${actionOutcome}**`,
                 `Free-route outcome: **${freeActionOutcome}**`,

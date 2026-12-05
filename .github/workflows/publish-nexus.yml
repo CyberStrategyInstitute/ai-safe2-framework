@@ -9,6 +9,7 @@ on:
       - .github/workflows/publish-nexus.yml
       - scripts/check_nexus_release.py
       - NEXUS/releases/**
+      - NEXUS/transport/**
   workflow_dispatch:
     inputs:
       target:
@@ -75,7 +76,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install build tools
-        run: python -m pip install build twine -r sdk/python/requirements.txt
+        run: python -m pip install build twine
+      - name: Install locked qualification dependencies
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r sdk/python/requirements-lock.txt
+          python -m pip check
       - name: Read package version
         id: package
         run: echo "version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')" >> "$GITHUB_OUTPUT"
@@ -96,10 +101,34 @@ jobs:
             fi
           fi
           python -I ../scripts/check_nexus_release.py check-index --index "$INDEX" --version "$VERSION"
-      - name: Run NEXUS tests
+      - name: Install OPA for release qualification
+        env:
+          OPA_VERSION: "1.4.2"
+          OPA_SHA256: "2c0ccdbbe0b8e2a5d12d9c42d92f1f34f494ffb32d1f3c4ddc36101be637d66f"
+        run: |
+          opa="$RUNNER_TEMP/nexus-release-opa"
+          curl -fsSL --retry 3 -o "$opa" "https://github.com/open-policy-agent/opa/releases/download/v$OPA_VERSION/opa_linux_amd64_static"
+          echo "$OPA_SHA256  $opa" | sha256sum -c -
+          chmod +x "$opa"
+          "$opa" version
+      - name: Run NEXUS tests and verify APAY and MCP coverage
         env:
           PYTHONPATH: ${{ github.workspace }}/NEXUS/sdk/python
-        run: python -m pytest sdk/python/tests -q
+          OPA_BIN: ${{ runner.temp }}/nexus-release-opa
+        run: |
+          report="$RUNNER_TEMP/nexus-release-tests.xml"
+          python -m pytest sdk/python/tests -q -rs --junitxml="$report"
+          python - "$report" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          cases = ET.parse(sys.argv[1]).findall(".//testcase")
+          for module in ("test_apay_agency_check", "test_mcp_adapter_authz"):
+              selected = [case for case in cases if module in case.attrib["classname"].split(".")]
+              if not selected or any(case.find("skipped") is not None for case in selected):
+                  raise SystemExit(f"Required {module} cases were missing or skipped")
+              print(f"{module}: {len(selected)} passed, zero skips")
+          PY
       - name: Build wheel and source distribution
         run: python -m build --outdir dist
       - name: Check package metadata
@@ -115,6 +144,29 @@ jobs:
             "import os, nexus_sdk, nexus_sdk.payments; assert nexus_sdk.__version__ == os.environ['VERSION'], nexus_sdk.__version__; print(nexus_sdk.__version__)"
         env:
           VERSION: ${{ steps.package.outputs.version }}
+      - name: Verify installed wheel against the official A2A peer
+        shell: bash
+        run: |
+          set -euo pipefail
+          wheels=(dist/*.whl)
+          python=wheel-smoke/bin/python
+          report="$RUNNER_TEMP/nexus-a2a.xml"
+          "$python" -m pip install --require-hashes --only-binary=:all: -r sdk/python/requirements-lock.txt
+          "$python" -m pip install "${wheels[0]}[a2a]" \
+            'a2a-sdk[http-server]==1.2.0' 'uvicorn==0.55.0'
+          "$python" -I -m pip check
+          "$python" -I -m pytest -q --import-mode=importlib --junitxml="$report" \
+            sdk/python/tests/test_compatible_a2a.py
+          "$python" -I - "$report" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          cases = ET.parse(sys.argv[1]).findall(".//testcase")
+          if (not any(case.attrib["name"] == "test_official_a2a_rest_binding_over_https" for case in cases)
+                  or any(case.find("skipped") is not None for case in cases)):
+              raise SystemExit("The required installed-wheel HTTPS cases were missing or skipped")
+          print(f"Installed-wheel HTTPS: {len(cases)} passed, zero skips")
+          PY
       - name: Upload verified distribution
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -123,12 +175,81 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  qualify-native:
+    name: Qualify installed post-quantum transport
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: nexus-dist
+          path: nexus-dist
+      - name: Install pinned independent TLS test tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools_dir="$RUNNER_TEMP/nexus-pq-tools"
+          mkdir -p "$tools_dir"
+          cd "$tools_dir"
+          download() {
+            local url="$1" digest="$2" file="$3"
+            curl --fail --location --silent --show-error --retry 3 --output "$file" "$url"
+            printf '%s  %s\n' "$digest" "$file" | sha256sum --check --strict
+          }
+          download \
+            'https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.15.2%2B20261201-x86_64-unknown-linux-gnu-install_only.tar.gz' \
+            'cf892429024476896c5493734be893cef607b0e71b76dde28a84dbad83b1d574' python.tar.gz
+          tar -xzf python.tar.gz
+          download \
+            'https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz' \
+            '809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03' openssl.tar.gz
+          tar -xzf openssl.tar.gz
+          cd openssl-3.5.10
+          ./Configure no-shared no-tests --openssldir="$tools_dir/ssl"
+          make -j4 build_sw >"$tools_dir/openssl-build.log" 2>&1 || {
+            tail -n 60 "$tools_dir/openssl-build.log"
+            exit 1
+          }
+          install -D -m 644 apps/openssl.cnf "$tools_dir/ssl/openssl.cnf"
+      - name: Build locked native transport
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          cargo +1.100.1 build --locked --release --manifest-path NEXUS/transport/Cargo.toml \
+            --target-dir "$RUNNER_TEMP/nexus-native"
+      - name: Run the full independent-wire suite on the installed wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools_dir="$RUNNER_TEMP/nexus-pq-tools"
+          "$tools_dir/python/bin/python3" -m venv "$RUNNER_TEMP/nexus-pq-wheel"
+          python="$RUNNER_TEMP/nexus-pq-wheel/bin/python"
+          wheels=(nexus-dist/*.whl)
+          test "${#wheels[@]}" -eq 1
+          "$python" -m pip install --require-hashes --only-binary=:all: -r NEXUS/sdk/python/requirements-lock.txt
+          "$python" -m pip install --no-deps "${wheels[0]}"
+          "$python" -I NEXUS/transport/qualification/verify_install.py \
+            --wheel "${wheels[0]}" --transport "$RUNNER_TEMP/nexus-native/release/nexus-pq-transport" \
+            --openssl "$tools_dir/openssl-3.5.10/apps/openssl" |
+            tee "$RUNNER_TEMP/nexus-pq-qualification.log"
+      - name: Retain native qualification evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: nexus-native-qualification
+          path: ${{ runner.temp }}/nexus-pq-qualification.log
+          if-no-files-found: error
+          retention-days: 30
+
   publish-testpypi:
     name: Publish NEXUS to TestPyPI
     if: >-
       !cancelled() && github.event_name == 'workflow_dispatch' &&
-      needs.build.result == 'success'
-    needs: build
+      needs.build.result == 'success' && needs.qualify-native.result == 'success'
+    needs: [build, qualify-native]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -152,8 +273,9 @@ jobs:
       github.event_name == 'push' && github.ref == 'refs/heads/main' &&
       github.repository == 'CyberStrategyInstitute/ai-safe2-framework' &&
       needs.select.outputs.version != '' &&
-      needs.select.outputs.version == needs.build.outputs.version
-    needs: [select, build]
+      needs.select.outputs.version == needs.build.outputs.version &&
+      needs.qualify-native.result == 'success'
+    needs: [select, build, qualify-native]
     runs-on: ubuntu-latest
     concurrency:
       group: nexus-pypi-${{ needs.select.outputs.version }}

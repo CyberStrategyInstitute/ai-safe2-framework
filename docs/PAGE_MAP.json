@@ -402,6 +402,10 @@
       "kind": "document"
     },
     {
+      "path": "NEXUS/POST-QUANTUM-A2A.md",
+      "kind": "document"
+    },
+    {
       "path": "NEXUS/README.md",
       "kind": "document"
     },
@@ -411,6 +415,14 @@
     },
     {
       "path": "NEXUS/RELEASE-NOTES-v0.6.0.md",
+      "kind": "document"
+    },
+    {
+      "path": "NEXUS/RELEASE-NOTES-v0.6.1.md",
+      "kind": "document"
+    },
+    {
+      "path": "NEXUS/RELEASE-PLAN-v0.6.1.md",
       "kind": "document"
     },
     {
@@ -470,6 +482,10 @@
       "kind": "document"
     },
     {
+      "path": "NEXUS/payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md",
+      "kind": "document"
+    },
+    {
       "path": "NEXUS/payments/CHALLENGE-LAB.md",
       "kind": "document"
     },
@@ -514,6 +530,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "NEXUS/releases/0.6.1.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "NEXUS/schemas/agbom-v0.3.schema.json",
       "kind": "machine-data"
     },
@@ -546,6 +566,22 @@
       "kind": "document"
     },
     {
+      "path": "NEXUS/sdk/python/tests/fixtures/agency_check/README.md",
+      "kind": "document"
+    },
+    {
+      "path": "NEXUS/sdk/python/tests/fixtures/agency_check/jwks.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/sdk/python/tests/fixtures/agency_check/receipt-allow.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/sdk/python/tests/fixtures/agency_check/receipt-service-paused.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "NEXUS/standards/EXECUTION-AUTHORITY-CROSSWALK.md",
       "kind": "document"
     },
@@ -567,6 +603,22 @@
     },
     {
       "path": "NEXUS/standards/execution-authority-crosswalk.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/transport/benchmarks/windows-handshake-limits-2026-12-03.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/transport/benchmarks/windows-loopback-2026-12-03.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/transport/qualification/windows-install-2026-12-03.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/transport/qualification/windows-runtime-matrix-2026-12-03.json",
       "kind": "machine-data"
     },
     {

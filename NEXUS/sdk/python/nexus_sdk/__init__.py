@@ -1,6 +1,6 @@
 """
 nexus_sdk - NEXUS-A2A Python SDK
-Cyber Strategy Institute | v0.6.0 | AI SAFE2 v3.5 Compatible
+Cyber Strategy Institute | v0.6.1 | AI SAFE2 v3.5 Compatible
 
 v0.5 additions:
     payments/    Sovereign Payment Gateway execution controls, independent
@@ -36,6 +36,7 @@ from nexus_sdk.agbom import (
     AgBOMComponent,
     AgBOMComponentType,
     AgBOMManager,
+    CryptoInventoryReference,
 )
 from nexus_sdk.aim import (
     AIMRecord,
@@ -91,7 +92,7 @@ from nexus_sdk.otel import (
     build_tool_call_nor,
 )
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 __all__ = [
     # CAEL core
     "CAELEnvelope", "CAELSender", "CAELPolicy", "CAELBudget", "CAELDelegation",
@@ -108,7 +109,7 @@ __all__ = [
     "NEXUSOutputReceipt", "InMemoryNORExporter", "NEXUSNORSpan",
     "OCSFEventClass", "build_tool_call_nor", "build_memory_nor",
     # AgBOM (v0.3)
-    "AgBOMManager", "AgBOMComponent", "AgBOMComponentType",
+    "AgBOMManager", "AgBOMComponent", "AgBOMComponentType", "CryptoInventoryReference",
     # AIM registry (v0.3 identity: registry-bound ACT tier)
     "AIMRegistry", "AIMRecord", "AIMValidationError", "aim_digest",
     # Bridges

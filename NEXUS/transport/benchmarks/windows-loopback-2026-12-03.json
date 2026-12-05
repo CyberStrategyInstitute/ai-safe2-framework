@@ -1,0 +1,449 @@
+{
+  "schema_version": "nexus.pq-transport-loopback.v1",
+  "measured_utc_date": "2026-12-03",
+  "evidence_scope": "local synthetic Windows loopback",
+  "native_source_revision": "49593057d0d4e56a438467b58e02c2a9ecc44aed",
+  "native_build_profile": "release",
+  "rust_toolchain": "1.100.1-x86_64-pc-windows-gnu",
+  "rustls": "0.23.48",
+  "aws_lc_rs": "1.19.0",
+  "openssl_certificate_generator": "OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)",
+  "runs": [
+    {
+      "body_limit": {
+        "accepted_bytes": 1048576,
+        "refusal_code": "message_too_large",
+        "refused_bytes": 1048577
+      },
+      "ciphertext_stream_samples": [
+        {
+          "client_to_server_tls_bytes": 14907,
+          "elapsed_ms": 428.77,
+          "goal_bytes": 4096,
+          "relay_forward_chunk_max_bytes": 16384,
+          "relay_sleep_after_chunk_ms": 0,
+          "server_to_client_tls_bytes": 10633
+        },
+        {
+          "client_to_server_tls_bytes": 273309,
+          "elapsed_ms": 409.08,
+          "goal_bytes": 262144,
+          "relay_forward_chunk_max_bytes": 16384,
+          "relay_sleep_after_chunk_ms": 0,
+          "server_to_client_tls_bytes": 10633
+        },
+        {
+          "client_to_server_tls_bytes": 14907,
+          "elapsed_ms": 558.18,
+          "goal_bytes": 4096,
+          "relay_forward_chunk_max_bytes": 512,
+          "relay_sleep_after_chunk_ms": 1.0,
+          "server_to_client_tls_bytes": 10633
+        }
+      ],
+      "handler_fixed_delay_ms": 25.0,
+      "host": {
+        "arch": "AMD64",
+        "logical_cpus": 16,
+        "os": "Windows",
+        "os_release": "11",
+        "python": "3.15.2",
+        "python_tls": "OpenSSL 3.5.10 1 Dec 2026"
+      },
+      "loads": [
+        {
+          "attempted": 20,
+          "errors": {},
+          "goal_bytes": 4096,
+          "handler_calls": 20,
+          "offered_concurrency": 1,
+          "receiver_and_live_children_sampled_peak_rss_bytes": 27537408,
+          "receiver_native_cpu_seconds": 0.3125,
+          "receiver_native_sampled_peak_rss_bytes": 16343040,
+          "replies": 20,
+          "senders": 1,
+          "successful_latency": {
+            "p50_ms": 478.91,
+            "p95_ms": 571.06
+          },
+          "wall_seconds_including_sampling_tail": 9.887
+        },
+        {
+          "attempted": 24,
+          "errors": {},
+          "goal_bytes": 4096,
+          "handler_calls": 24,
+          "offered_concurrency": 4,
+          "receiver_and_live_children_sampled_peak_rss_bytes": 52412416,
+          "receiver_native_cpu_seconds": 0.3906,
+          "receiver_native_sampled_peak_rss_bytes": 16842752,
+          "replies": 24,
+          "senders": 1,
+          "successful_latency": {
+            "p50_ms": 529.98,
+            "p95_ms": 591.45
+          },
+          "wall_seconds_including_sampling_tail": 3.818
+        },
+        {
+          "attempted": 32,
+          "errors": {
+            "sender_concurrency_exhausted": 16
+          },
+          "goal_bytes": 4096,
+          "handler_calls": 16,
+          "offered_concurrency": 8,
+          "receiver_and_live_children_sampled_peak_rss_bytes": 49049600,
+          "receiver_native_cpu_seconds": 0.3125,
+          "receiver_native_sampled_peak_rss_bytes": 16769024,
+          "replies": 16,
+          "senders": 1,
+          "successful_latency": {
+            "p50_ms": 577.11,
+            "p95_ms": 795.69
+          },
+          "wall_seconds_including_sampling_tail": 2.839
+        },
+        {
+          "attempted": 32,
+          "errors": {},
+          "goal_bytes": 4096,
+          "handler_calls": 32,
+          "offered_concurrency": 8,
+          "receiver_and_live_children_sampled_peak_rss_bytes": 74960896,
+          "receiver_native_cpu_seconds": 0.4844,
+          "receiver_native_sampled_peak_rss_bytes": 17231872,
+          "replies": 32,
+          "senders": 2,
+          "successful_latency": {
+            "p50_ms": 742.38,
+            "p95_ms": 913.08
+          },
+          "wall_seconds_including_sampling_tail": 3.823
+        },
+        {
+          "attempted": 32,
+          "errors": {
+            "sender_concurrency_exhausted": 16
+          },
+          "goal_bytes": 4096,
+          "handler_calls": 16,
+          "offered_concurrency": 16,
+          "receiver_and_live_children_sampled_peak_rss_bytes": 78524416,
+          "receiver_native_cpu_seconds": 0.3125,
+          "receiver_native_sampled_peak_rss_bytes": 17489920,
+          "replies": 16,
+          "senders": 2,
+          "successful_latency": {
+            "p50_ms": 814.84,
+            "p95_ms": 1089.67
+          },
+          "wall_seconds_including_sampling_tail": 2.358
+        },
+        {
+          "attempted": 8,
+          "errors": {},
+          "goal_bytes": 262144,
+          "handler_calls": 8,
+          "offered_concurrency": 1,
+          "receiver_and_live_children_sampled_peak_rss_bytes": 28667904,
+          "receiver_native_cpu_seconds": 0.25,
+          "receiver_native_sampled_peak_rss_bytes": 17981440,
+          "replies": 8,
+          "senders": 1,
+          "successful_latency": {
+            "p50_ms": 477.84,
+            "p95_ms": 567.56
+          },
+          "wall_seconds_including_sampling_tail": 3.976
+        }
+      ],
+      "method": "SDK native sender and receiver on loopback with live sender enrollment",
+      "native_binary_sha256": "10277ff60f8b9424b38ce11b6a4dfd54ec7f75624cb415a29b1e1d319e8ae0df",
+      "process_inspector_version": "7.2.2",
+      "receiver_limits": {
+        "connection_limit": 16,
+        "replay_capacity": 100000,
+        "sender_connection_limit": 4,
+        "sender_replay_capacity": 50000
+      },
+      "rss_sample_interval_ms": 50.0,
+      "stock_openssl_handshakes": {
+        "classical_x25519_and_ecdsa_p256": {
+          "client_to_server_bytes_min_max": [
+            1421,
+            1423
+          ],
+          "group": "X25519",
+          "p50_ms": 1.81,
+          "p95_ms": 3.04,
+          "receiver_leaf_der_bytes": 504,
+          "samples": 30,
+          "sender_leaf_der_bytes": 503,
+          "server_to_client_bytes_min_max": [
+            1417,
+            1419
+          ],
+          "total_tls_bytes_min_max": [
+            2838,
+            2842
+          ],
+          "transmitted_receiver_chain_der_bytes": [
+            504,
+            448
+          ],
+          "transmitted_sender_chain_der_bytes": [
+            503,
+            448
+          ]
+        },
+        "hybrid_x25519_mlkem768_and_ml_dsa_65": {
+          "client_to_server_bytes_min_max": [
+            16019,
+            16019
+          ],
+          "group": "X25519MLKEM768",
+          "p50_ms": 10.95,
+          "p95_ms": 16.6,
+          "receiver_leaf_der_bytes": 5599,
+          "samples": 30,
+          "sender_leaf_der_bytes": 5596,
+          "server_to_client_bytes_min_max": [
+            15929,
+            15929
+          ],
+          "total_tls_bytes_min_max": [
+            31948,
+            31948
+          ],
+          "transmitted_receiver_chain_der_bytes": [
+            5599,
+            5538
+          ],
+          "transmitted_sender_chain_der_bytes": [
+            5596,
+            5538
+          ]
+        }
+      }
+    },
+    {
+      "body_limit": {
+        "accepted_bytes": 1048576,
+        "refusal_code": "message_too_large",
+        "refused_bytes": 1048577
+      },
+      "ciphertext_stream_samples": [
+        {
+          "client_to_server_tls_bytes": 14907,
+          "elapsed_ms": 459.87,
+          "goal_bytes": 4096,
+          "relay_forward_chunk_max_bytes": 16384,
+          "relay_sleep_after_chunk_ms": 0,
+          "server_to_client_tls_bytes": 10633
+        },
+        {
+          "client_to_server_tls_bytes": 273309,
+          "elapsed_ms": 381.35,
+          "goal_bytes": 262144,
+          "relay_forward_chunk_max_bytes": 16384,
+          "relay_sleep_after_chunk_ms": 0,
+          "server_to_client_tls_bytes": 10633
+        },
+        {
+          "client_to_server_tls_bytes": 14907,
+          "elapsed_ms": 493.96,
+          "goal_bytes": 4096,
+          "relay_forward_chunk_max_bytes": 512,
+          "relay_sleep_after_chunk_ms": 1.0,
+          "server_to_client_tls_bytes": 10633
+        }
+      ],
+      "handler_fixed_delay_ms": 25.0,
+      "host": {
+        "arch": "AMD64",
+        "logical_cpus": 16,
+        "os": "Windows",
+        "os_release": "11",
+        "python": "3.15.2",
+        "python_tls": "OpenSSL 3.5.10 1 Dec 2026"
+      },
+      "loads": [
+        {
+          "attempted": 20,
+          "errors": {},
+          "goal_bytes": 4096,
+          "handler_calls": 20,
+          "offered_concurrency": 1,
+          "receiver_and_live_children_sampled_peak_rss_bytes": 21168128,
+          "receiver_native_cpu_seconds": 0.1719,
+          "receiver_native_sampled_peak_rss_bytes": 12832768,
+          "replies": 20,
+          "senders": 1,
+          "successful_latency": {
+            "p50_ms": 418.36,
+            "p95_ms": 518.22
+          },
+          "wall_seconds_including_sampling_tail": 8.819
+        },
+        {
+          "attempted": 24,
+          "errors": {},
+          "goal_bytes": 4096,
+          "handler_calls": 24,
+          "offered_concurrency": 4,
+          "receiver_and_live_children_sampled_peak_rss_bytes": 42835968,
+          "receiver_native_cpu_seconds": 0.3906,
+          "receiver_native_sampled_peak_rss_bytes": 13074432,
+          "replies": 24,
+          "senders": 1,
+          "successful_latency": {
+            "p50_ms": 536.04,
+            "p95_ms": 616.22
+          },
+          "wall_seconds_including_sampling_tail": 3.842
+        },
+        {
+          "attempted": 32,
+          "errors": {
+            "sender_concurrency_exhausted": 16
+          },
+          "goal_bytes": 4096,
+          "handler_calls": 16,
+          "offered_concurrency": 8,
+          "receiver_and_live_children_sampled_peak_rss_bytes": 42094592,
+          "receiver_native_cpu_seconds": 0.3125,
+          "receiver_native_sampled_peak_rss_bytes": 13230080,
+          "replies": 16,
+          "senders": 1,
+          "successful_latency": {
+            "p50_ms": 626.79,
+            "p95_ms": 742.05
+          },
+          "wall_seconds_including_sampling_tail": 2.962
+        },
+        {
+          "attempted": 32,
+          "errors": {},
+          "goal_bytes": 4096,
+          "handler_calls": 32,
+          "offered_concurrency": 8,
+          "receiver_and_live_children_sampled_peak_rss_bytes": 71426048,
+          "receiver_native_cpu_seconds": 0.5469,
+          "receiver_native_sampled_peak_rss_bytes": 13721600,
+          "replies": 32,
+          "senders": 2,
+          "successful_latency": {
+            "p50_ms": 768.44,
+            "p95_ms": 909.26
+          },
+          "wall_seconds_including_sampling_tail": 3.871
+        },
+        {
+          "attempted": 32,
+          "errors": {
+            "sender_concurrency_exhausted": 16
+          },
+          "goal_bytes": 4096,
+          "handler_calls": 16,
+          "offered_concurrency": 16,
+          "receiver_and_live_children_sampled_peak_rss_bytes": 71643136,
+          "receiver_native_cpu_seconds": 0.2812,
+          "receiver_native_sampled_peak_rss_bytes": 14098432,
+          "replies": 16,
+          "senders": 2,
+          "successful_latency": {
+            "p50_ms": 804.91,
+            "p95_ms": 1071.41
+          },
+          "wall_seconds_including_sampling_tail": 2.276
+        },
+        {
+          "attempted": 8,
+          "errors": {},
+          "goal_bytes": 262144,
+          "handler_calls": 8,
+          "offered_concurrency": 1,
+          "receiver_and_live_children_sampled_peak_rss_bytes": 22728704,
+          "receiver_native_cpu_seconds": 0.125,
+          "receiver_native_sampled_peak_rss_bytes": 14258176,
+          "replies": 8,
+          "senders": 1,
+          "successful_latency": {
+            "p50_ms": 428.26,
+            "p95_ms": 492.63
+          },
+          "wall_seconds_including_sampling_tail": 3.625
+        }
+      ],
+      "method": "SDK native sender and receiver on loopback with live sender enrollment",
+      "native_binary_sha256": "10277ff60f8b9424b38ce11b6a4dfd54ec7f75624cb415a29b1e1d319e8ae0df",
+      "process_inspector_version": "7.2.2",
+      "receiver_limits": {
+        "connection_limit": 16,
+        "replay_capacity": 100000,
+        "sender_connection_limit": 4,
+        "sender_replay_capacity": 50000
+      },
+      "rss_sample_interval_ms": 50.0,
+      "stock_openssl_handshakes": {
+        "classical_x25519_and_ecdsa_p256": {
+          "client_to_server_bytes_min_max": [
+            1421,
+            1424
+          ],
+          "group": "X25519",
+          "p50_ms": 1.6,
+          "p95_ms": 2.66,
+          "receiver_leaf_der_bytes": 503,
+          "samples": 30,
+          "sender_leaf_der_bytes": 504,
+          "server_to_client_bytes_min_max": [
+            1416,
+            1418
+          ],
+          "total_tls_bytes_min_max": [
+            2838,
+            2842
+          ],
+          "transmitted_receiver_chain_der_bytes": [
+            503,
+            448
+          ],
+          "transmitted_sender_chain_der_bytes": [
+            504,
+            448
+          ]
+        },
+        "hybrid_x25519_mlkem768_and_ml_dsa_65": {
+          "client_to_server_bytes_min_max": [
+            16019,
+            16019
+          ],
+          "group": "X25519MLKEM768",
+          "p50_ms": 13.02,
+          "p95_ms": 27.64,
+          "receiver_leaf_der_bytes": 5599,
+          "samples": 30,
+          "sender_leaf_der_bytes": 5596,
+          "server_to_client_bytes_min_max": [
+            15929,
+            15929
+          ],
+          "total_tls_bytes_min_max": [
+            31948,
+            31948
+          ],
+          "transmitted_receiver_chain_der_bytes": [
+            5599,
+            5538
+          ],
+          "transmitted_sender_chain_der_bytes": [
+            5596,
+            5538
+          ]
+        }
+      }
+    }
+  ]
+}

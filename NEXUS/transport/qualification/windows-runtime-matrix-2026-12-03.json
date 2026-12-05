@@ -1,0 +1,88 @@
+{
+  "format": "nexus-pq-windows-runtime-matrix/1",
+  "observed_on_utc_date": "2026-12-03",
+  "artifact_source_revision": "65fb5c634545305e5dce4baaccdf660b9477bfa8",
+  "openssl_sha256": "822034da8a01558c17cbe53f42f33985a6eaf7c89e21273779f9c6560d8c4d78",
+  "operating_system": "Windows",
+  "profile": "nexus-a2a-pq/1",
+  "sdk_version": "0.6.0",
+  "transport_sha256": "899b77b3ee0d9878911312cbdea00cade2749e81d6d32935acc0f3562fa27ded",
+  "wheel_sha256": "e51db62d02f726527a0fb698724a5d4059320eeee074d9e64d5e44586ddda6f9",
+  "scope": "One Windows host with isolated wheel installs and synthetic loopback credentials",
+  "separate_host_qualification": "not assessed",
+  "optional_benchmark": "excluded from independent-wire mode",
+  "runs": [
+    {
+      "python": "3.10.20",
+      "python_tls": "OpenSSL 1.1.1w  11 Sep 2023",
+      "scope": "native-runtime",
+      "status": "passed",
+      "tests": {
+        "exit_code": 0,
+        "passed": 1,
+        "selected": 1,
+        "skipped": 0
+      }
+    },
+    {
+      "python": "3.11.15",
+      "python_tls": "OpenSSL 3.5.7 9 Jun 2026",
+      "scope": "native-runtime",
+      "status": "passed",
+      "tests": {
+        "exit_code": 0,
+        "passed": 1,
+        "selected": 1,
+        "skipped": 0
+      }
+    },
+    {
+      "python": "3.12.13",
+      "python_tls": "OpenSSL 3.5.7 9 Jun 2026",
+      "scope": "native-runtime",
+      "status": "passed",
+      "tests": {
+        "exit_code": 0,
+        "passed": 1,
+        "selected": 1,
+        "skipped": 0
+      }
+    },
+    {
+      "python": "3.13.14",
+      "python_tls": "OpenSSL 3.5.7 9 Jun 2026",
+      "scope": "native-runtime",
+      "status": "passed",
+      "tests": {
+        "exit_code": 0,
+        "passed": 1,
+        "selected": 1,
+        "skipped": 0
+      }
+    },
+    {
+      "python": "3.14.6",
+      "python_tls": "OpenSSL 3.5.7 9 Jun 2026",
+      "scope": "native-runtime",
+      "status": "passed",
+      "tests": {
+        "exit_code": 0,
+        "passed": 1,
+        "selected": 1,
+        "skipped": 0
+      }
+    },
+    {
+      "python": "3.15.2",
+      "python_tls": "OpenSSL 3.5.10 1 Dec 2026",
+      "scope": "independent-wire",
+      "status": "passed",
+      "tests": {
+        "exit_code": 0,
+        "passed": 88,
+        "selected": 88,
+        "skipped": 0
+      }
+    }
+  ]
+}

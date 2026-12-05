@@ -243,4 +243,4 @@ catalog poisoning is solved.
 
 ---
 
-*CP.5.APAY/0.4 draft · NEXUS v0.6.0 · AI SAFE² v3.5*
+*Historical test baseline: CP.5.APAY/0.4 draft · NEXUS v0.6.0 · AI SAFE² v3.5*

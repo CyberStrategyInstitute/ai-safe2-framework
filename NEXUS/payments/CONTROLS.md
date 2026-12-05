@@ -357,8 +357,8 @@ A deployment states its level and publishes its metrics. A level claimed without
 
 ---
 
-*CP.5.APAY/0.4 draft · NEXUS v0.6.0 · AI SAFE² v3.5*
+*CP.5.APAY/0.4 draft · NEXUS v0.6.1 · AI SAFE² v3.5*
 
-`CP.5.APAY/0.4 draft` identifies the payment profile. `NEXUS v0.6.0`
+`CP.5.APAY/0.4 draft` identifies the payment profile. `NEXUS v0.6.1`
 identifies the source package. Neither identifier proves publication,
 deployment qualification, or production conformance.
