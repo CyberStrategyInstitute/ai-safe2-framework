@@ -49,6 +49,12 @@ Repositories select the phases required for each capability. A missing,
 Classification is an attributable observation. When logs are ambiguous, use
 `unknown`; do not guess from the final wrapper message.
 
+A green product phase does not override another failed required phase. A
+migration-policy or rollback failure can correctly hold a change even when all
+application tests pass. Treat that result as design evidence: change the
+implementation or obtain an explicit policy decision. Do not weaken the gate
+or relabel the workflow green merely to fit the candidate.
+
 ## Source observation
 
 An adopting repository creates an observation after its job phases complete:
@@ -165,6 +171,29 @@ Investigate the first unsupported boundary, not the final generic exit code:
 Preserve the exact revision, runner image, safe environment facts, phase
 results, test counts, artifacts, and limitations. A receipt proves only what
 those observations support.
+
+## Artifact availability and inspection
+
+Artifact upload success does not guarantee that a reviewer can download the
+artifact later. Retention expiry, permission changes, service outages, and
+account egress limits can block inspection while the workflow remains green.
+
+Write a compact, content-safe evidence summary to the job summary or another
+repository-visible record in addition to uploading the canonical artifact. At
+minimum, include:
+
+- subject and exact revision;
+- route and decision outcome;
+- produced, failed, skipped, unavailable, and missing capabilities;
+- discovered, executed, passed, failed, and skipped test counts;
+- finding count and the status of rollback evidence;
+- decision owner and merge-authorization state;
+- artifact name, run link, and any observed download failure; and
+- limitations that prevent a stronger claim.
+
+The summary is a fallback inspection surface, not a substitute for the signed
+or digest-bound artifact. If the artifact cannot be downloaded, report that
+state and do not infer fields that are absent from the summary or logs.
 
 ## Evidence-envelope mapping
 
