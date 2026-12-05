@@ -470,6 +470,10 @@
       "kind": "document"
     },
     {
+      "path": "NEXUS/payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md",
+      "kind": "document"
+    },
+    {
       "path": "NEXUS/payments/CHALLENGE-LAB.md",
       "kind": "document"
     },
@@ -544,6 +548,22 @@
     {
       "path": "NEXUS/sdk/python/README.md",
       "kind": "document"
+    },
+    {
+      "path": "NEXUS/sdk/python/tests/fixtures/agency_check/README.md",
+      "kind": "document"
+    },
+    {
+      "path": "NEXUS/sdk/python/tests/fixtures/agency_check/jwks.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/sdk/python/tests/fixtures/agency_check/receipt-allow.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/sdk/python/tests/fixtures/agency_check/receipt-service-paused.json",
+      "kind": "machine-data"
     },
     {
       "path": "NEXUS/standards/EXECUTION-AUTHORITY-CROSSWALK.md",

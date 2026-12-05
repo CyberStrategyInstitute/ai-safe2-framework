@@ -121,6 +121,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/llms.txt](NEXUS/llms.txt) | agent-route |
 | [NEXUS/nexus-docs.manifest.json](NEXUS/nexus-docs.manifest.json) | machine-data |
 | [NEXUS/payments/ADAPTER-GUIDE.md](NEXUS/payments/ADAPTER-GUIDE.md) | document |
+| [NEXUS/payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md](NEXUS/payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md) | document |
 | [NEXUS/payments/CHALLENGE-LAB.md](NEXUS/payments/CHALLENGE-LAB.md) | document |
 | [NEXUS/payments/CONTROLS.md](NEXUS/payments/CONTROLS.md) | document |
 | [NEXUS/payments/DEPLOYMENT-READINESS.md](NEXUS/payments/DEPLOYMENT-READINESS.md) | document |
@@ -140,6 +141,10 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/schemas/guardian-v0.3.schema.json](NEXUS/schemas/guardian-v0.3.schema.json) | machine-data |
 | [NEXUS/schemas/nor-v0.3.schema.json](NEXUS/schemas/nor-v0.3.schema.json) | machine-data |
 | [NEXUS/sdk/python/README.md](NEXUS/sdk/python/README.md) | document |
+| [NEXUS/sdk/python/tests/fixtures/agency_check/README.md](NEXUS/sdk/python/tests/fixtures/agency_check/README.md) | document |
+| [NEXUS/sdk/python/tests/fixtures/agency_check/jwks.json](NEXUS/sdk/python/tests/fixtures/agency_check/jwks.json) | machine-data |
+| [NEXUS/sdk/python/tests/fixtures/agency_check/receipt-allow.json](NEXUS/sdk/python/tests/fixtures/agency_check/receipt-allow.json) | machine-data |
+| [NEXUS/sdk/python/tests/fixtures/agency_check/receipt-service-paused.json](NEXUS/sdk/python/tests/fixtures/agency_check/receipt-service-paused.json) | machine-data |
 | [NEXUS/standards/EXECUTION-AUTHORITY-CROSSWALK.md](NEXUS/standards/EXECUTION-AUTHORITY-CROSSWALK.md) | document |
 | [NEXUS/standards/IETF-LIST-REVIEWS.md](NEXUS/standards/IETF-LIST-REVIEWS.md) | document |
 | [NEXUS/standards/README.md](NEXUS/standards/README.md) | document |

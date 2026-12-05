@@ -7,6 +7,25 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- [Agency Check Receipt Evidence](payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md)
+  (`nexus-apay-acr/0.1`) verifies optional, transaction-bound evidence for
+  advisory review. It preserves the existing payment decision and credential
+  release behavior. The receipt signature does not cover the declared card state.
+- [MCP Tool Authorization](adapters/mcp/README.md) adds
+  `MCPAdapter.authorize_tool_call` and tests against OPA. Tool dispatch and
+  production enforcement still require a configured adapter.
+
+### Security
+
+- MCP authorization now rejects caller-requested capabilities when verified
+  parent capabilities are unavailable instead of inferring the parent context
+  from the current grant. The adapter documentation also defines the supplied
+  revocation snapshot contract and its deployment-owned freshness boundary.
+
 ## [0.6.0]
 
 See the [0.6.0 release notes](RELEASE-NOTES-v0.6.0.md) for the upgrade and payment integration details.
