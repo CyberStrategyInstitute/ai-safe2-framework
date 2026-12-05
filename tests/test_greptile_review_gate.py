@@ -1,3 +1,5 @@
+import io
+import json
 import sys
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
@@ -54,6 +56,7 @@ def test_rejects_provider_check_when_free_review_credits_are_exhausted():
         review_comments=[],
         check_runs=[
             {
+                "app": {"slug": "greptile-apps"},
                 "name": "Greptile Security",
                 "conclusion": "neutral",
                 "output": {
@@ -85,6 +88,64 @@ def test_accepts_substantive_review_of_current_head():
     assert "1 inline" in result.reason
 
 
+def test_completed_review_can_discuss_quota_and_rate_limits():
+    review = actor() | {"id": 7, "commit_id": "b" * 40}
+    inline = actor() | {"pull_request_review_id": 7, "body": "Document the review quota exceeded state."}
+    result = evaluate(
+        head_sha="b" * 40,
+        reviews=[review],
+        issue_comments=[],
+        review_comments=[inline],
+        check_runs=[{
+            "app": {"slug": "greptile-apps"},
+            "name": "Greptile Review",
+            "conclusion": "success",
+            "output": {"summary": "Reviewed the rate limit and quota handling."},
+        }],
+    )
+    assert result.ok
+
+
+def test_reads_provider_check_from_later_page(monkeypatch):
+    class Page(io.BytesIO):
+        def __init__(self, checks, link=""):
+            super().__init__(json.dumps({"check_runs": checks}).encode())
+            self.headers = {"Link": link}
+
+    check = {
+        "app": {"slug": "greptile-apps"},
+        "name": "Greptile Review",
+        "conclusion": "neutral",
+        "output": {"summary": "Your organization used all free review credits."},
+    }
+    next_url = "https://api.github.com/repos/example/project/commits/example/check-runs?page=2"
+    pages = iter([Page([], f'<{next_url}>; rel="next"'), Page([check])])
+    monkeypatch.setattr(MODULE.urllib.request, "urlopen", lambda *_args, **_kw: next(pages))
+    checks = MODULE.GitHubClient(repository="example/project", token="fixture").get_check_runs("b" * 40)
+    result = evaluate(
+        head_sha="b" * 40, reviews=[], issue_comments=[], review_comments=[], check_runs=checks
+    )
+    assert checks == [check]
+    assert not result.ok
+    assert "free review credits" in result.reason
+
+
+def test_security_review_alone_does_not_complete_code_review():
+    result = evaluate(
+        head_sha="b" * 40,
+        reviews=[actor() | {"commit_id": "b" * 40, "body": "Security review published. " * 5}],
+        issue_comments=[],
+        review_comments=[],
+        check_runs=[{
+            "app": {"slug": "greptile-apps"},
+            "name": "Greptile Security",
+            "conclusion": "success",
+        }],
+    )
+    assert not result.ok
+    assert "code review is missing" in result.reason
+
+
 def test_workflow_does_not_turn_missing_review_into_success():
     workflow_path = ROOT / ".github" / "workflows" / "greptile-required.yml"
     workflow_text = workflow_path.read_text(encoding="utf-8")
@@ -96,8 +157,6 @@ def test_workflow_does_not_turn_missing_review_into_success():
 
 
 def test_greptile_review_remains_non_required_advisory_context():
-    import json
-
     policy = json.loads(
         (ROOT / ".github" / "required-checks.json").read_text(encoding="utf-8")
     )

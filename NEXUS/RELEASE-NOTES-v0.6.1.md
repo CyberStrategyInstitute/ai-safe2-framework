@@ -84,7 +84,7 @@ For the protected profile, build the native executable from the same reviewed so
 
 Protected and compatible routes are chosen explicitly. The protected route refuses a weaker profile. The compatible route verifies the HTTPS endpoint and refuses redirects. For consequential actions, use destination authorization and require observed outcome evidence from the acting system. Transport admission records that a request entered the receiver's admission path.
 
-The Agency Check receipt signature does not cover the declared card state. MCP tool dispatch and revocation snapshot freshness depend on the deployment.
+The Agency Check receipt signature does not cover the declared card state. Malformed receipts return fixed diagnostic codes without copying receipt fields into policy evidence. MCP tool dispatch and revocation snapshot freshness depend on the deployment. The deployment's established compartment governs calls even when the caller omits optional metadata.
 
 <a id="validation"></a>
 ## 🔎 Validation

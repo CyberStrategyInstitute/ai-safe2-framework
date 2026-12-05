@@ -17,10 +17,18 @@ The Python SDK for [NEXUS](https://github.com/CyberStrategyInstitute/ai-safe2-fr
 
 This source tree contains SDK 0.6.1. Check the [PyPI release history](https://pypi.org/project/nexus-a2a-sdk/#history) for available versions. To evaluate this source revision, use `pip install ./NEXUS` from a reviewed repository checkout. See [component versions](../../../docs/COMPONENT-VERSIONS.md) for the repository’s release status.
 
-For the experimental Post-Quantum Agent Channel, see [native build and installed qualification](../../POST-QUANTUM-A2A.md#qualify-an-installed-build) and [SDK runtime compatibility](../../POST-QUANTUM-A2A.md#check-sdk-runtime-compatibility).
+| What you need | Start here |
+| --- | --- |
+| Check the install | Run `python -c "import nexus_sdk; print(nexus_sdk.__version__)"` in the environment where you installed the SDK. |
+| Connect to a known A2A HTTPS peer | Install the `a2a` extra and follow [Compatible Agent Route](../../POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer). Use the exact HTTPS `message:send` URL supplied by the peer operator. |
+| Connect enrolled peers with post-quantum protection | Build the native transport from the same reviewed revision and run the [route check](../../POST-QUANTUM-A2A.md#check-a-protected-route-before-sending). See [installed qualification](../../POST-QUANTUM-A2A.md#qualify-an-installed-build) and [SDK runtime compatibility](../../POST-QUANTUM-A2A.md#check-sdk-runtime-compatibility). |
+| Add an MCP tool decision | Use the [repository reference adapter](../../adapters/mcp/README.md) with a verified principal, policy data, and your deployment's tool dispatch path. |
 
 ```bash
 pip install nexus-a2a-sdk
+
+# Explicit A2A HTTPS compatibility
+pip install "nexus-a2a-sdk[a2a]"
 
 # RFC 9943 Signed Statements and Ed25519 verification
 pip install "nexus-a2a-sdk[scitt]"

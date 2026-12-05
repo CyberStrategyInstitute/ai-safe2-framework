@@ -37,6 +37,45 @@ These are specification and source comparisons as of December 4, 2026. The quali
 
 An austere deployment may have intermittent network access, older peers, or restrictive middleboxes. Support a known, authenticated compatible endpoint and explicit timeouts. Keep protected traffic on its enrolled profile. Let callers inspect route readiness without submitting a task. Hold ambiguous writes until the original admission or action is reconciled. Route selection operates within the user's configured peer and data limits. Availability through separate receivers requires a single authoritative admission history or a separately qualified shared-state design.
 
+### User and operator scenarios
+
+| Situation | Expected result | Evidence |
+| --- | --- | --- |
+| First install | Import the wheel on the minimum supported Python version. Choose the compatible extra or build the protected transport only when needed. | [SDK install guide](sdk/python/README.md#install) and clean-wheel installation. |
+| Known peer with incomplete setup | Use the configured HTTPS endpoint. A missing trust root, hostname mismatch, or redirect stops delivery. | Installed-wheel HTTPS suite, including the official A2A Python SDK 1.2.0 peer. |
+| Experienced operator sends to several agents | Bound concurrent exchanges, correlate each route's result, and retain successful deliveries if another peer declines. Enrollment changes apply at the enforcing endpoint. | Installed protected-channel fan-out, rotation, and revocation tests. |
+| Operator under time pressure gets an uncertain result | Reconcile the original message ID before a replacement. The protected profile keeps its configured TLS requirements, and the compatible route makes one send attempt. | Installed admission recovery and response handling tests. |
+| Caller submits invalid or incomplete evidence | Reject malformed receipts with fixed diagnostic codes. Keep payment authorization unchanged. Use the deployment's MCP compartment and verified parent capabilities. | APAY and MCP release tests against OPA with a zero-skip check for both modules. |
+
+The protected route pins the hybrid group for this profile. The queue deadline
+controls when an exchange can start. Started exchanges have their own timeout.
+Install the native executable in an operator-controlled directory, verify its
+digest against the qualified build, and restrict the launching account's
+permissions. The native process handles credentials and message bodies.
+
+### Standards and release evidence
+
+| Standard or protocol | Evidence for this release | Boundary |
+| --- | --- | --- |
+| [TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html), [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024.html), [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final), [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) | The installed protected route is tested between its Rust TLS implementation and an independent OpenSSL peer. It requires `X25519MLKEM768` and ML-DSA-65 credentials. | The tests cover the named profile and peer configurations. Cryptographic module validation and deployment assurance require separate evidence. |
+| [A2A 1.0](https://a2a-protocol.org/latest/specification/) | The installed wheel exchanges one text message with the official SDK over HTTPS. Local fixtures cover the explicit route, refusal and uncertain outcomes. | Qualification covers HTTP+JSON `message:send`. Other bindings and third-party deployments need their own interoperability results. |
+| [MCP authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) | Tests compare the repository tool-call decision adapter and OPA and check its use of verified deployment context. | The deployment supplies transport authorization, verified principals, fresh revocation data, and tool dispatch. |
+
+### How to read skipped checks
+
+The release workflow stops on skipped APAY, MCP, installed HTTPS, or
+independent-wire cases within their qualification steps. The general SDK suite
+can skip tests that need an installed peer or native transport because dedicated
+jobs exercise those paths with their dependencies present. Static web and skill
+scans apply when their owning surfaces change. Publishing jobs run on the
+authorized event for the selected index. PyPI digest verification, index
+installation, and the GitHub tag follow production upload.
+
+A PR-Agent coverage notice identifies a partial review. Read its omitted-file
+list and compare it with the final diff. Greptile records the reviewed commit
+and file count. Both services report review evidence. Use isolated test results
+and human review for release decisions.
+
 ### Next work after v0.6.1
 
 1. **Agent Action Evidence**. Replace the general action receipt's signature stub with a versioned verifier and scoped trust roots. Correlate request, delegation, admission, execution decision and independent effect evidence. Test a lost reply, revoked worker, malformed receipt and a mixed-version workflow.

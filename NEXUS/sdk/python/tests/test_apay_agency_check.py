@@ -314,6 +314,16 @@ def test_evidence_contains_no_free_text_from_the_receipt(issuer):
                        "tool_name", "card_state", "card_state_source", "ruleset_version", "findings"}
 
 
+@pytest.mark.parametrize("field", ["deny_reason", "receipt_id", "tool_name", "timestamp_utc"])
+def test_schema_invalid_receipt_emits_only_diagnostic_codes(issuer, field):
+    body = dict(issuer.receipt(TX), **{field: "Private note for support"})
+    evidence = _verify(issuer.sign(body), issuer)
+    assert evidence["findings"] == ["ACR_SCHEMA_INVALID"]
+    assert "Private note" not in json.dumps(evidence)
+    assert evidence["receipt_id"] is None
+    assert not evidence["binding_verified"]
+
+
 def test_verifier_does_not_mutate_its_input(issuer):
     rec = issuer.receipt(TX)
     snapshot = copy.deepcopy(rec)

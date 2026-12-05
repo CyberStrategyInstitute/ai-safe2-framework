@@ -66,7 +66,9 @@ For MCP `2025-11-25`, `Mcp-Session-Id` is mapped to a principal-scoped state han
 
 ## Implementation status
 
-`adapter.py` is an interface skeleton. It is not a deployable security control. Every enforcement method raises `NotImplementedError` until an implementation is connected and tested. This is intentional fail-closed behavior.
+`adapter.py` exposes the tool-call decision described below. The remaining
+enforcement methods raise `NotImplementedError` until the deployment connects
+and tests its own implementation.
 
 ### What is implemented: tool-call authorization
 
@@ -84,7 +86,10 @@ decisions must agree. Without OPA those parity tests skip and parity is
 The `_meta` NEXUS context (`nexusCaelEnvelopeHash`, delegation depth, requested
 capabilities, and similar) is caller-asserted. It can only narrow a decision: the
 delegation depth used is the larger of the verified chain and the declared depth,
-the context compartment is never taken from `_meta` (the deployment supplies `context_compartment`, default `TASK_CONTEXT`, and a differing `nexusContextCompartment` is rejected; `authz.ts` passed the `_meta` value straight through, which let a caller select `CREDENTIAL_SURFACE`), and `nexusSenderDID` is never treated as identity: a caller-asserted DID is not a verified credential.
+the deployment supplies `context_compartment` (default `TASK_CONTEXT`), and
+the verified principal supplies identity. A caller can omit
+`nexusContextCompartment`. If supplied, it must agree with the deployment's
+value. The deployment's compartment governs the policy decision either way.
 Requested capabilities are compared with deployment-established
 `parent_capabilities`. If that parent context is unavailable, the adapter uses
 an empty set so any requested capability is rejected rather than inferred from

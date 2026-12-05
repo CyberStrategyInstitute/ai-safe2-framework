@@ -3,6 +3,9 @@
 pytest>=7.0
 cryptography>=42.0  # RFC 9943 Ed25519 Signed Statement tests
 httpx>=0.27.0  # HTTPS A2A route regression tests
+anyio>=4.14.2
+certifi>=2026.10.18
+idna>=3.15
 
 # Production add-ons (install what you need for your deployment phase):
 

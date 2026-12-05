@@ -135,6 +135,11 @@ def test_production_publish_is_bound_to_main_and_verified_before_tagging() -> No
     assert list(build_steps).index(peer_check["name"]) < list(build_steps).index("Upload verified distribution")
     assert "if" not in peer_check and not peer_check.get("continue-on-error")
     assert 'test_official_a2a_rest_binding_over_https' in peer_check["run"]
+    policy_check = build_steps["Run NEXUS tests and verify APAY and MCP coverage"]
+    assert "if" not in policy_check and not policy_check.get("continue-on-error")
+    assert "test_apay_agency_check" in policy_check["run"]
+    assert "test_mcp_adapter_authz" in policy_check["run"]
+    assert 'case.find("skipped")' in policy_check["run"]
     assert "id-token" not in workflow["permissions"]
     assert {name for name, job in jobs.items() if "id-token" in job.get("permissions", {})} == {
         "publish-pypi", "publish-testpypi"

@@ -13,19 +13,22 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 from urllib.error import URLError
+from urllib.parse import urlsplit
 
 GREPTILE_LOGINS = {"greptile-apps", "greptile-apps[bot]"}
+GREPTILE_CHECKS = {"Greptile Review", "Greptile Security"}
 DEGRADED_MARKERS = (
     "credit limit",
     "free review credits",
     "trial limit",
     "upgrade your plan",
-    "quota",
-    "rate limit",
+    "review quota exhausted",
+    "review quota exceeded",
+    "review rate limit exceeded",
     "unable to review",
     "review failed",
     "could not review",
-    "did not run",
+    "review did not run",
 )
 
 
@@ -52,30 +55,30 @@ def evaluate(
     check_runs: list[dict[str, Any]] | None = None,
 ) -> GateResult:
     """Evaluate API payloads without trusting a mere bot appearance as approval."""
-    greptile_checks = [
+    provider_checks = [
         check
         for check in (check_runs or [])
-        if "greptile" in str(check.get("name") or "").lower()
+        if (check.get("app") or {}).get("slug") == "greptile-apps"
+        and check.get("name") in GREPTILE_CHECKS
     ]
-    check_evidence = "\n".join(
-        "\n".join(
-            str(value or "")
-            for value in (
-                check.get("name"),
-                (check.get("output") or {}).get("title"),
-                (check.get("output") or {}).get("summary"),
-                (check.get("output") or {}).get("text"),
-            )
+    unsuccessful = next(
+        (check for check in provider_checks if check.get("conclusion") != "success"), None
+    )
+    if unsuccessful:
+        output = unsuccessful.get("output") or {}
+        summary = f"{output.get('title') or ''} {output.get('summary') or ''}".lower()
+        detail = next(
+            (marker for marker in DEGRADED_MARKERS if marker in summary),
+            unsuccessful.get("conclusion") or unsuccessful.get("status") or "unavailable",
         )
-        for check in greptile_checks
-    ).lower()
-    degraded_check = next((marker for marker in DEGRADED_MARKERS if marker in check_evidence), None)
-    if degraded_check:
         return GateResult(
             False,
             f"Greptile did not complete a review of {head_sha[:12]} "
-            f"(provider check reported: {degraded_check!r}).",
+            f"({unsuccessful['name']}: {detail}).",
         )
+    provider_review_completed = any(check["name"] == "Greptile Review" for check in provider_checks)
+    if provider_checks and not provider_review_completed:
+        return GateResult(False, f"Greptile code review is missing for {head_sha[:12]}.")
 
     bot_reviews = [
         review
@@ -104,14 +107,9 @@ def evaluate(
         if _login(comment) in GREPTILE_LOGINS
         and str(comment.get("updated_at") or comment.get("created_at") or "") >= submitted_at
     ]
-    evidence_text = "\n".join(
-        [_body(latest)]
-        + [_body(comment) for comment in linked_inline]
-        + [_body(comment) for comment in bot_issue_comments]
-    ).lower()
-
-    degraded = next((marker for marker in DEGRADED_MARKERS if marker in evidence_text), None)
-    if degraded:
+    bot_summary = _body(latest).lower()
+    degraded = next((marker for marker in DEGRADED_MARKERS if marker in bot_summary), None)
+    if degraded and not provider_review_completed:
         return GateResult(
             False,
             f"Greptile responded for {head_sha[:12]} but did not complete a review "
@@ -140,10 +138,15 @@ class GitHubClient:
         self.repository = repository
         self.token = token
 
-    def get_all(self, endpoint: str) -> list[dict[str, Any]]:
+    def get_all(self, endpoint: str, *, envelope: str | None = None) -> list[dict[str, Any]]:
         url = f"https://api.github.com/repos/{self.repository}/{endpoint}"
         items: list[dict[str, Any]] = []
+        seen_urls: set[str] = set()
         while url:
+            target = urlsplit(url)
+            if target.scheme != "https" or target.netloc != "api.github.com" or url in seen_urls:
+                raise ValueError("Invalid GitHub pagination URL")
+            seen_urls.add(url)
             request = urllib.request.Request(
                 url,
                 headers={
@@ -155,6 +158,8 @@ class GitHubClient:
             )
             with urllib.request.urlopen(request, timeout=30) as response:
                 payload = json.load(response)
+                if envelope is not None:
+                    payload = payload.get(envelope) if isinstance(payload, dict) else None
                 if not isinstance(payload, list):
                     raise TypeError(f"Expected a list from {endpoint}")
                 items.extend(payload)
@@ -162,22 +167,10 @@ class GitHubClient:
         return items
 
     def get_check_runs(self, head_sha: str) -> list[dict[str, Any]]:
-        url = f"https://api.github.com/repos/{self.repository}/commits/{head_sha}/check-runs"
-        request = urllib.request.Request(
-            url,
-            headers={
-                "Accept": "application/vnd.github+json",
-                "Authorization": f"Bearer {self.token}",
-                "User-Agent": "greptile-current-head-gate",
-                "X-GitHub-Api-Version": "2022-11-28",
-            },
+        return self.get_all(
+            f"commits/{head_sha}/check-runs?filter=latest&per_page=100",
+            envelope="check_runs",
         )
-        with urllib.request.urlopen(request, timeout=30) as response:
-            payload = json.load(response)
-        runs = payload.get("check_runs") if isinstance(payload, dict) else None
-        if not isinstance(runs, list):
-            raise TypeError("Expected check_runs from the commit checks endpoint")
-        return runs
 
 
 def _next_link(link_header: str) -> str:

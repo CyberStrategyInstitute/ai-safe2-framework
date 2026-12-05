@@ -74,6 +74,10 @@ It contains ids, enums, hashes and timestamps only.
 The verifier never raises on hostile input. Every failure becomes a `false` and a
 finding.
 
+For a receipt that fails schema validation, the verifier returns fixed finding
+codes and empty receipt fields. OPA still receives the advisory evidence shape.
+Keep the original receipt at its authorized source when investigating a failure.
+
 ## Binding to the payment request
 
 The binding anchors the receipt to one payment request through the transaction's

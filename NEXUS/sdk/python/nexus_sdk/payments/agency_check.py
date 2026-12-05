@@ -189,18 +189,18 @@ def verify_agency_check_receipt(
 
     nor = dict(receipt)
     findings = _schema_findings(nor)
-    out = _empty(findings)
-    out["schema_valid"] = not findings
-    if "ACR_SCHEMA_MISSING_FIELD" in findings:
-        return out
+    if findings:
+        return _empty(findings)
 
+    out = _empty([])
+    out["schema_valid"] = True
     out.update({
-        "receipt_id": nor["receipt_id"] if isinstance(nor["receipt_id"], str) else None,
-        "receipt_hash": nor["receipt_hash"] if isinstance(nor["receipt_hash"], str) else None,
-        "issued_at": nor["timestamp_utc"] if isinstance(nor["timestamp_utc"], str) else None,
-        "nor_outcome": nor["outcome"] if nor["outcome"] in ("allow", "deny") else None,
-        "nor_deny_reason": nor.get("deny_reason") if isinstance(nor.get("deny_reason"), str) else None,
-        "tool_name": nor["tool_name"] if isinstance(nor["tool_name"], str) else None,
+        "receipt_id": nor["receipt_id"],
+        "receipt_hash": nor["receipt_hash"],
+        "issued_at": nor["timestamp_utc"],
+        "nor_outcome": nor["outcome"],
+        "nor_deny_reason": nor.get("deny_reason"),
+        "tool_name": nor["tool_name"],
     })
 
     body = {k: v for k, v in nor.items() if k not in ("receipt_hash", "signature")}
@@ -211,7 +211,7 @@ def verify_agency_check_receipt(
     keys = trusted_keys.get("keys") if isinstance(trusted_keys, Mapping) else None
     if not isinstance(keys, list) or not keys or len(keys) > MAX_TRUSTED_KEYS:
         findings.append("ACR_NO_TRUSTED_KEYS")
-    elif out["hash_verified"] and out["schema_valid"]:
+    elif out["hash_verified"]:
         try:
             signature = _b64url_decode(nor["signature"])
         except (binascii.Error, ValueError):

@@ -341,9 +341,10 @@ class TestAdapterAuthorizeToolCall:
         assert r.decision is adapter.Decision.REJECT
         assert "TASK_CONTEXT cannot access credential: tools" in r.reason
 
-    def test_deployment_established_compartment_allows_credential_tool(self):
+    @pytest.mark.parametrize("meta", [None, {"progressToken": "test"}, {"nexusContextCompartment": "CREDENTIAL_SURFACE"}])
+    def test_deployment_established_compartment_allows_credential_tool(self, meta):
         grant = adapter.CapabilityGrant(tools=frozenset({"credential:vault"}))
-        body = _call("credential:vault", meta={"nexusContextCompartment": "CREDENTIAL_SURFACE"})
+        body = _call("credential:vault", meta=meta)
         r = adapter.MCPAdapter().authorize_tool_call(
             self.principal, grant, body, policy_data=DATA, context_compartment="CREDENTIAL_SURFACE")
         assert r.decision is adapter.Decision.ALLOW

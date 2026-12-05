@@ -135,12 +135,14 @@ class MCPAdapter:
         params = body.get("params")
         if not isinstance(params, Mapping) or not isinstance(params.get("name"), str):
             return AdapterResult(Decision.REJECT, "tools/call without a tool name")
+        meta = params.get("_meta")
         try:
-            ctx = _authz.parse_nexus_context(params.get("_meta"))
+            ctx = _authz.parse_nexus_context(meta)
         except _authz.NexusContextError as exc:
             return AdapterResult(Decision.REJECT, str(exc), findings=[f"malformed:{exc.field}"])
 
-        if ctx.context_compartment != context_compartment:
+        if (isinstance(meta, Mapping) and "nexusContextCompartment" in meta
+                and ctx.context_compartment != context_compartment):
             return AdapterResult(Decision.REJECT, "asserted context compartment differs from the established one",
                                  findings=["malformed:nexusContextCompartment"])
 
