@@ -148,12 +148,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          wheels=(dist/*.whl)
           python=wheel-smoke/bin/python
           report="$RUNNER_TEMP/nexus-a2a.xml"
-          "$python" -m pip install --require-hashes --only-binary=:all: -r sdk/python/requirements-lock.txt
-          "$python" -m pip install "${wheels[0]}[a2a]" \
-            'a2a-sdk[http-server]==1.2.0' 'uvicorn==0.55.0'
+          "$python" -m pip install --require-hashes --only-binary=:all: -r sdk/python/requirements-a2a-lock.txt
           "$python" -I -m pip check
           "$python" -I -m pytest -q --import-mode=importlib --junitxml="$report" \
             sdk/python/tests/test_compatible_a2a.py

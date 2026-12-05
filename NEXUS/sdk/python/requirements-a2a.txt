@@ -1,0 +1,4 @@
+# Official peer used by the installed-wheel HTTPS release qualification.
+-r requirements.txt
+a2a-sdk[http-server]==1.2.0
+uvicorn==0.55.0

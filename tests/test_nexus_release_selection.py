@@ -137,6 +137,10 @@ def test_production_publish_is_bound_to_main_and_verified_before_tagging() -> No
     peer_check = build_steps["Verify installed wheel against the official A2A peer"]
     assert list(build_steps).index(peer_check["name"]) < list(build_steps).index("Upload verified distribution")
     assert "if" not in peer_check and not peer_check.get("continue-on-error")
+    peer_installs = [line for line in peer_check["run"].splitlines() if "-m pip install" in line]
+    assert len(peer_installs) == 1
+    assert "--require-hashes --only-binary=:all:" in peer_installs[0]
+    assert "sdk/python/requirements-a2a-lock.txt" in peer_installs[0]
     assert 'test_official_a2a_rest_binding_over_https' in peer_check["run"]
     policy_check = build_steps["Run NEXUS tests and verify APAY and MCP coverage"]
     assert "if" not in policy_check and not policy_check.get("continue-on-error")
