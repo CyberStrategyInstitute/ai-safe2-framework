@@ -2,11 +2,11 @@
   "framework_version": "3.5.0",
   "paths": [
     {
-      "path": ".ai-safe2/PR_BODY_SKILLGATE_DEVELOPER_WORKFLOW.md",
+      "path": ".ai-safe2/PR_BODY_SKILL_ADMISSION_CORE.md",
       "kind": "document"
     },
     {
-      "path": ".ai-safe2/PR_BODY_SKILL_ADMISSION_CORE.md",
+      "path": ".ai-safe2/PR_BODY_SKILL_ONBOARDING_DEVELOPER_WORKFLOW.md",
       "kind": "document"
     },
     {
@@ -902,47 +902,11 @@
       "kind": "machine-data"
     },
     {
-      "path": "developer-workflow/evidence/repository-baseline.json",
-      "kind": "machine-data"
-    },
-    {
-      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/README.md",
+      "path": "developer-workflow/evidence/product-canary-2026-12-02/README.md",
       "kind": "document"
     },
     {
-      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-change-route.json",
-      "kind": "machine-data"
-    },
-    {
-      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-ci-receipt.json",
-      "kind": "machine-data"
-    },
-    {
-      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-observation.json",
-      "kind": "machine-data"
-    },
-    {
-      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-reevaluated-decision-record.json",
-      "kind": "machine-data"
-    },
-    {
-      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/critical-composite-envelope.json",
-      "kind": "machine-data"
-    },
-    {
-      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/critical-reevaluated-decision-record.json",
-      "kind": "machine-data"
-    },
-    {
-      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-hosted-test-envelope.json",
-      "kind": "machine-data"
-    },
-    {
-      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-reevaluated-decision-record.json",
-      "kind": "machine-data"
-    },
-    {
-      "path": "developer-workflow/evidence/skillgate-canary-2026-12-02/evidence-index.json",
+      "path": "developer-workflow/evidence/repository-baseline.json",
       "kind": "machine-data"
     },
     {

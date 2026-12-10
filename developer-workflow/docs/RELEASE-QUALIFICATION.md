@@ -66,8 +66,8 @@ risk, or claim that an external canary or security review occurred.
 The game and Skill Onboarding profiles are bundled previews with local routing
 fixtures. Game remains preview until a clean external game-repository canary is
 retained. Skill Onboarding has partial external evidence from the
-[SkillGate canary](../evidence/skillgate-canary-2026-12-02/README.md), but the
-run required manual exact-head dispatch, evidence attachment, reevaluation,
+[canary for a guarded product](../evidence/product-canary-2026-12-02/README.md).
+The run required manual exact-head dispatch, evidence attachment, reevaluation,
 and a pinned source repair for the public admission dependency. It remains
 preview until a second clean private-repository canary completes without those
 repairs. Mobile, API/service, general AI-agent, and infrastructure profiles

@@ -79,7 +79,7 @@ dashboard/index.html,html,current-topic-surface,Current routes and explicit comp
 dashboard/rosetta-template.html,html,generator-template,Internal HTML template; generated explorer is the user entry point.
 dashboard/rosetta.html,html,current-topic-surface,Current routes and explicit component/evidence boundaries; implementation claims remain scoped.
 developer-workflow/README.md,readme,current-topic-surface,Current routes and explicit component/evidence boundaries; implementation claims remain scoped.
-developer-workflow/evidence/skillgate-canary-2026-12-02/README.md,readme,current-topic-surface,Current routes and explicit component/evidence boundaries; implementation claims remain scoped.
+developer-workflow/evidence/product-canary-2026-12-02/README.md,readme,current-topic-surface,Current routes and explicit component/evidence boundaries; implementation claims remain scoped.
 docker-compose.yml,root-file,root-owning-source,"Retain owning license, contract, component or configuration semantics; update only when affected."
 docs/README.md,readme,current-topic-surface,Current routes and explicit component/evidence boundaries; implementation claims remain scoped.
 docs/advisories/README.md,readme,current-topic-surface,Current routes and explicit component/evidence boundaries; implementation claims remain scoped.

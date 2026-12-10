@@ -4,8 +4,8 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 
 | Path | Kind |
 | --- | --- |
-| [.ai-safe2/PR_BODY_SKILLGATE_DEVELOPER_WORKFLOW.md](.ai-safe2/PR_BODY_SKILLGATE_DEVELOPER_WORKFLOW.md) | document |
 | [.ai-safe2/PR_BODY_SKILL_ADMISSION_CORE.md](.ai-safe2/PR_BODY_SKILL_ADMISSION_CORE.md) | document |
+| [.ai-safe2/PR_BODY_SKILL_ONBOARDING_DEVELOPER_WORKFLOW.md](.ai-safe2/PR_BODY_SKILL_ONBOARDING_DEVELOPER_WORKFLOW.md) | document |
 | [.ai-safe2/component-versions.json](.ai-safe2/component-versions.json) | machine-data |
 | [.ai-safe2/decision-evals/critical-ci-missing-evidence.json](.ai-safe2/decision-evals/critical-ci-missing-evidence.json) | machine-data |
 | [.ai-safe2/decision-evals/docs-only.json](.ai-safe2/decision-evals/docs-only.json) | machine-data |
@@ -229,17 +229,8 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [developer-workflow/docs/integrations/MCP-PRO.md](developer-workflow/docs/integrations/MCP-PRO.md) | document |
 | [developer-workflow/docs/integrations/SKILL-ONBOARDING.md](developer-workflow/docs/integrations/SKILL-ONBOARDING.md) | document |
 | [developer-workflow/documentation-ownership.json](developer-workflow/documentation-ownership.json) | machine-data |
+| [developer-workflow/evidence/product-canary-2026-12-02/README.md](developer-workflow/evidence/product-canary-2026-12-02/README.md) | document |
 | [developer-workflow/evidence/repository-baseline.json](developer-workflow/evidence/repository-baseline.json) | machine-data |
-| [developer-workflow/evidence/skillgate-canary-2026-12-02/README.md](developer-workflow/evidence/skillgate-canary-2026-12-02/README.md) | document |
-| [developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-change-route.json](developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-change-route.json) | machine-data |
-| [developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-ci-receipt.json](developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-ci-receipt.json) | machine-data |
-| [developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-observation.json](developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-observation.json) | machine-data |
-| [developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-reevaluated-decision-record.json](developer-workflow/evidence/skillgate-canary-2026-12-02/automated-product-reevaluated-decision-record.json) | machine-data |
-| [developer-workflow/evidence/skillgate-canary-2026-12-02/critical-composite-envelope.json](developer-workflow/evidence/skillgate-canary-2026-12-02/critical-composite-envelope.json) | machine-data |
-| [developer-workflow/evidence/skillgate-canary-2026-12-02/critical-reevaluated-decision-record.json](developer-workflow/evidence/skillgate-canary-2026-12-02/critical-reevaluated-decision-record.json) | machine-data |
-| [developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-hosted-test-envelope.json](developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-hosted-test-envelope.json) | machine-data |
-| [developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-reevaluated-decision-record.json](developer-workflow/evidence/skillgate-canary-2026-12-02/enhanced-reevaluated-decision-record.json) | machine-data |
-| [developer-workflow/evidence/skillgate-canary-2026-12-02/evidence-index.json](developer-workflow/evidence/skillgate-canary-2026-12-02/evidence-index.json) | machine-data |
 | [developer-workflow/local-gate.json](developer-workflow/local-gate.json) | machine-data |
 | [developer-workflow/profiles/catalog.json](developer-workflow/profiles/catalog.json) | machine-data |
 | [developer-workflow/profiles/game.json](developer-workflow/profiles/game.json) | machine-data |

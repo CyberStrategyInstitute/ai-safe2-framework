@@ -5,7 +5,7 @@
 Version 1.1.1 is the public package repair for skill admission. PyPI 1.1.0
 contains guided start and project assessment but does not contain
 `safe2.admission` or advertise the `admission` extra. Developer Workflow
-SkillGate canaries therefore require 1.1.1.
+canaries for a guarded product therefore require 1.1.1.
 
 ```console
 python -m pip install --upgrade "ai-safe2[all]==1.1.1"
