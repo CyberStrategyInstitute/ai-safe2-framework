@@ -2,6 +2,7 @@ path,kind,disposition,reason
 .gitattributes,root-file,root-owning-source,"Retain owning license, contract, component or configuration semantics; update only when affected."
 .gitignore,root-file,root-owning-source,"Retain owning license, contract, component or configuration semantics; update only when affected."
 .gitleaks-baseline.json,root-file,root-owning-source,"Retain owning license, contract, component or configuration semantics; update only when affected."
+.gitleaks.toml,root-file,root-owning-source,"Retain owning license, contract, component or configuration semantics; update only when affected."
 .gitleaksignore,root-file,root-owning-source,"Retain owning license, contract, component or configuration semantics; update only when affected."
 .markdownlint-cli2.yaml,root-file,root-owning-source,"Retain owning license, contract, component or configuration semantics; update only when affected."
 .markdownlint.yaml,root-file,root-owning-source,"Retain owning license, contract, component or configuration semantics; update only when affected."

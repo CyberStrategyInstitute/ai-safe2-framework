@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+# CI run 47576503988 flagged the public post-quantum TLS group identifier in NEXUS.
+[[rules.allowlists]]
+condition = "AND"
+paths = ['''^NEXUS/''']
+regexTarget = "line"
+regexes = ['''^\s*(?:(?:"key_exchange_group"|\bkey_exchange_group\b)\s*:|assert\s+[\w.\[\]]+\.\bkey_exchange_group\b\s*==)\s*"X25519(?:MLKEM768)"\s*,?\s*$''']
