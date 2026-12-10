@@ -10,7 +10,7 @@ Reviewed: 2026-12-04
 | NEXUS | Runtime/distributed trust and enforcement option | [SDK 0.6.0 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.0/); adapter deployments require their own qualification |
 | Skills | Agent-facing governance and development methods | Supported surface; individual harness installation remains separate |
 | Developer Workflow | Provider-neutral risk routing, evidence contracts, validated envelope attachment, documentation ownership, PR templates, adoption guide, generated repository explanation, and game and Skill Onboarding preview profiles | Contract preview available; native-result collection and envelope mapping remain repository-specific |
-| Skill Onboarding | Quarantine, derivative review, exact-byte admission, read-only MCP, and separate control surface | Preview profile included; partial SkillGate private-repository canary retained; clean repeat canary, hosted deployment, and provider acceptance remain not tested |
+| Skill Onboarding | Quarantine, derivative review, exact-byte admission, read-only MCP, and separate control surface | Preview profile included; partial private-repository canary for a guarded product summarized; clean repeat canary, hosted deployment, and provider acceptance remain not tested |
 | MCP Pro | Public professional MCP product for coding tools | External product surface; adapter contract included |
 | Agency Check | Public everyday decision experience and Decision Card model | Deployment in progress; adapter contract included |
 | Codex and Claude | Both can continue coding and reviewing | Optional adapters; no configuration takeover |

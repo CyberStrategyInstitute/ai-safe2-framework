@@ -11,7 +11,7 @@ versions were verified on 2026-12-04 and are a dated observation.
 | NEXUS SDK and Sovereign Gateway scaffold | 0.6.1 | [Published SDK 0.6.0 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.0/). 0.6.1 is a source candidate. | `NEXUS/pyproject.toml`, SDK `__version__` |
 | Core Gateway, north-south provider proxy | 3.0.0 | Repository reference component; no package publication asserted | `gateway/main.py` |
 | MCP knowledge server | 3.1.0 | Repository package metadata; publication not asserted | `skills/mcp/pyproject.toml` |
-| Developer Workflow | 0.1.0 | Contract preview; minimum CLI 1.1.1 for SkillGate admission canaries | `developer-workflow/VERSION`, manifest |
+| Developer Workflow | 0.1.0 | Contract preview; minimum CLI 1.1.1 for a guarded product's admission canaries | `developer-workflow/VERSION`, manifest |
 
 The Developer Workflow's CLI minimum and 1.1.1 installation pin are
 intentional. Version 1.1.0 cannot run the admission canary from a public wheel

@@ -36,11 +36,11 @@ response as authorization.
 
 - Profile status: bundled preview with local routing fixtures and partial
   external adoption evidence.
-- External private-repository canary: SkillGate routed independent standard,
-  enhanced, and critical changes from one baseline. The canary required manual
-  exact-head dispatch, evidence attachment, decision reevaluation, and a pinned
-  source repair for the public admission dependency. See the
-  [evidence package](../../evidence/skillgate-canary-2026-12-02/README.md).
+- External private-repository canary: a guarded product routed separate
+  standard, enhanced, and critical changes from one baseline. The canary required
+  manual exact-head dispatch, evidence attachment, decision reevaluation, and a
+  pinned source repair for the public admission dependency. See the
+  [canary summary](../../evidence/product-canary-2026-12-02/README.md).
 - Historical canary evidence: public AI SAFE2 CLI 1.1.0 was checked against its
   PyPI SHA-256.
   Its metadata omits the `admission` extra and its files omit

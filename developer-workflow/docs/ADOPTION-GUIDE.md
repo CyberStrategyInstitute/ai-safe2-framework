@@ -120,10 +120,11 @@ not satisfy semantic, security, specialist, rollback, or other evidence unless
 the repository uses a separate evidence adapter built for that evidence type.
 The generic CI mapper rejects those four capability classes.
 
-SkillGate's initial canary attached evidence manually. Its enhanced decision
-stayed at `hold` while semantic review was missing, and its critical decision
-stayed at `hold` while specialist review was missing. Retain the native result,
-source observation, receipt, envelope, and reevaluated record together.
+A guarded product's initial canary attached evidence manually. Its enhanced
+decision stayed at `hold` while semantic review was missing, and its critical
+decision stayed at `hold` while specialist review was missing. Retain the
+native result, source observation, receipt, envelope, and reevaluated record
+together.
 
 ### Deploy scoped pull-request checks
 
