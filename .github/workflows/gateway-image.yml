@@ -1,7 +1,8 @@
 name: Gateway Image
 
 # Builds the root Dockerfile (the AI SAFE2 Gateway image) and smoke-tests
-# /health. The image previously failed to build because only pyproject.toml was
+# /health. tests/test_gateway_image_paths.py keeps the path filters in sync
+# with the Dockerfile COPY inputs. The image previously failed to build because only pyproject.toml was
 # copied before `pip install .`, and nothing in CI built it.
 
 on:
@@ -10,6 +11,11 @@ on:
     paths:
       - "Dockerfile"
       - "pyproject.toml"
+      - "README.md"
+      - "MIGRATION.md"
+      - "LICENSE"
+      - "LICENSE-MIT"
+      - "LICENSE-APACHE-2.0"
       - "gateway/**"
       - "config/**"
       - "safe2/**"
@@ -24,6 +30,11 @@ on:
     paths:
       - "Dockerfile"
       - "pyproject.toml"
+      - "README.md"
+      - "MIGRATION.md"
+      - "LICENSE"
+      - "LICENSE-MIT"
+      - "LICENSE-APACHE-2.0"
       - "gateway/**"
       - "config/**"
       - "safe2/**"
@@ -72,8 +83,9 @@ jobs:
             exit 1
           fi
           cat health.json
-          # Startup state (heartbeat/safe mode) may legitimately report
-          # "degraded" on first boot; assert the app served its own contract.
+          # Reachability and health-contract check only. "degraded" is accepted
+          # because the Gateway currently enters safe mode on first boot (stale
+          # heartbeat; tracked separately). This does not prove a healthy start.
           python3 - <<'PY'
           import json
           body = json.load(open("health.json"))
