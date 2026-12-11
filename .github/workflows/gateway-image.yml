@@ -1,0 +1,88 @@
+name: Gateway Image
+
+# Builds the root Dockerfile (the AI SAFE2 Gateway image) and smoke-tests
+# /health. The image previously failed to build because only pyproject.toml was
+# copied before `pip install .`, and nothing in CI built it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "pyproject.toml"
+      - "gateway/**"
+      - "config/**"
+      - "safe2/**"
+      - "scanner/**"
+      - "aisafe2_mcp_tools/**"
+      - "examples/aism-decision-card/**"
+      - "examples/aism-remediation/**"
+      - "examples/challenge-controlled-executor/**"
+      - "examples/environment-decision-card/**"
+      - ".github/workflows/gateway-image.yml"
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - "pyproject.toml"
+      - "gateway/**"
+      - "config/**"
+      - "safe2/**"
+      - "scanner/**"
+      - "aisafe2_mcp_tools/**"
+      - "examples/aism-decision-card/**"
+      - "examples/aism-remediation/**"
+      - "examples/challenge-controlled-executor/**"
+      - "examples/environment-decision-card/**"
+      - ".github/workflows/gateway-image.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    name: Build Gateway image and check /health
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker build --pull -t ai-safe2-gateway:ci .
+
+      - name: Start container
+        run: docker run -d --name gateway -p 127.0.0.1:8000:8000 ai-safe2-gateway:ci
+
+      - name: Check /health
+        run: |
+          for attempt in $(seq 1 30); do
+            code=$(curl -sS -o health.json -w '%{http_code}' http://127.0.0.1:8000/health || true)
+            if [ "$code" = "200" ]; then break; fi
+            sleep 2
+          done
+          if [ "$code" != "200" ]; then
+            echo "::error::/health did not return 200 (last code: ${code})"
+            exit 1
+          fi
+          cat health.json
+          # Startup state (heartbeat/safe mode) may legitimately report
+          # "degraded" on first boot; assert the app served its own contract.
+          python3 - <<'PY'
+          import json
+          body = json.load(open("health.json"))
+          assert body.get("version") == "3.0.0", body
+          assert body.get("status") in {"active", "degraded"}, body
+          assert body.get("audit_chain", {}).get("valid") is True, body
+          print("health OK:", body["status"])
+          PY
+
+      - name: Container logs
+        if: always()
+        run: docker logs gateway || true
