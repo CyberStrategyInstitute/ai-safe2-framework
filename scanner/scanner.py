@@ -408,6 +408,10 @@ class StaticScanner:
         if not isinstance(scoring, dict):
             raise TypeError("scanner config scoring must be a YAML mapping")
         self.severity_penalty.update(scoring)
+        self.coverage_reductions = self._config_reductions(
+            ALL_RULES, configured_exclusions, exclude
+        )
+        self.ignored_supported_files = 0
 
     @staticmethod
     def _load_config(config_path: str | None) -> dict[str, Any]:
@@ -439,6 +443,37 @@ class StaticScanner:
             configured.append(replace(rule, severity=severity))
         return configured
 
+    def _config_reductions(
+        self,
+        rules: list[Rule],
+        exclusions: dict[str, Any],
+        cli_exclusions: tuple[str, ...],
+    ) -> list[str]:
+        reductions: list[str] = []
+        overrides = self.config.get("control_overrides") or {}
+        severity_rank = {"INFO": 0, "LOW": 1, "MEDIUM": 2, "HIGH": 3, "CRITICAL": 4}
+        severities_by_control: dict[str, set[str]] = {}
+        for rule in rules:
+            severities_by_control.setdefault(rule.control_id, set()).add(rule.severity)
+        for control_id, override in overrides.items():
+            override = override or {}
+            if override.get("enabled", True) is False:
+                reductions.append(f"disabled control {control_id}")
+            requested = override.get("severity_override")
+            if requested and any(
+                severity_rank.get(requested, -1) < severity_rank.get(original, -1)
+                for original in severities_by_control.get(control_id, set())
+            ):
+                reductions.append(f"lowered severity for {control_id}")
+        configured_dirs = set(exclusions.get("directories", [])) - set(SKIP_DIRS)
+        if configured_dirs:
+            reductions.append("additional excluded directories")
+        if exclusions.get("file_patterns"):
+            reductions.append("configured file exclusions")
+        if cli_exclusions:
+            reductions.append("command-line file exclusions")
+        return reductions
+
     def _candidate_files(self, root_path: str) -> list[Path]:
         root = Path(root_path).resolve()
         if (root / ".git").exists():
@@ -457,6 +492,34 @@ class StaticScanner:
                     check=True,
                     capture_output=True,
                     timeout=30,
+                )
+                ignored = subprocess.run(
+                    [
+                        "git",
+                        "-C",
+                        str(root),
+                        "ls-files",
+                        "--others",
+                        "--ignored",
+                        "--exclude-standard",
+                        "-z",
+                    ],
+                    check=True,
+                    capture_output=True,
+                    timeout=30,
+                )
+                ignored_paths = [
+                    root / item.decode("utf-8", errors="surrogateescape")
+                    for item in ignored.stdout.split(b"\0")
+                    if item
+                ]
+                self.ignored_supported_files = sum(
+                    1
+                    for path in ignored_paths
+                    if not self._excluded(path, root)
+                    and any(
+                        path.name == ext or str(path).endswith(ext) for ext in SUPPORTED_EXTENSIONS
+                    )
                 )
                 return [
                     root / item.decode("utf-8", errors="surrogateescape")
@@ -823,6 +886,9 @@ class StaticScanner:
                 "pillar_scores": {k: round(v, 1) for k, v in pillar_scores.items()},
                 "gate_policy": self.config.get("thresholds", {}),
                 "config_loaded": bool(self.config_path),
+                "coverage_reduced": bool(self.coverage_reductions or self.ignored_supported_files),
+                "coverage_reduction_reasons": self.coverage_reductions,
+                "ignored_supported_files": self.ignored_supported_files,
             },
             act_estimate=act_summary,
             risk_formula_components={

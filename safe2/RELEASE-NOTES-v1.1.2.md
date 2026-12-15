@@ -18,7 +18,7 @@ workflow acceptance.
 | Core, complete, and admission installs were difficult to compare. | All three install choices are copyable and version-pinned. |
 | GitHub releases could be created without becoming the latest release. | A verified 1.1.2 GitHub release is marked latest after PyPI byte verification. |
 | Project help and MCP documentation mixed 161-control and 173-control descriptions. | Current project commands and documentation identify the 173-control v3.5 catalog. |
-| The documented scanner YAML was not loaded and users could not add exclusions. | `scan`, `score`, and `gate` accept `--config` and repeatable `--exclude` options through one shared engine. |
+| The documented scanner YAML was not loaded and users could not add exclusions. | `scan`, `score`, and `gate` accept `--config` and repeatable `--exclude` options through one shared engine; project gates require caller acknowledgment of reduced coverage. |
 | Tier 3 could pass a score of 90 or more despite blocking findings. | Tier gates apply score, severity, governance-gap, and configured ACT-tier rules. |
 | Test directories were skipped and `.gitignore` was not applied. | Tests remain covered for credential formats; Git projects honor ignored paths and still scan non-ignored untracked files. |
 | Recovery, card-number, and adversarial-CI rules produced avoidable false results. | Boundary-aware regression cases cover each reported defect. |
@@ -41,6 +41,10 @@ safe2 gate project . --tier Tier3
 Local hooks remain bypassable. Use hosted checks and revision-bound receipts as
 merge evidence. If repository settings cannot enforce required checks, make that
 evidence an explicit maintainer merge condition.
+
+Project scanner policy can tighten built-in tier requirements but cannot weaken
+them. A gate fails when configuration or ignore rules reduce supported-file
+coverage unless the CI caller explicitly adds `--allow-reduced-coverage`.
 
 ## Publication controls
 

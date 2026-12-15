@@ -71,8 +71,15 @@ def gate():
 @click.option(
     "--exclude", multiple=True, help="Additional relative path glob to exclude; repeat as needed"
 )
+@click.option(
+    "--allow-reduced-coverage",
+    is_flag=True,
+    help="Acknowledge config exclusions or ignored source files; CI caller must opt in",
+)
 @click.option("--quiet", is_flag=True)
-def gate_project(path, tier, fail_under, controls_json, config_path, exclude, quiet):
+def gate_project(
+    path, tier, fail_under, controls_json, config_path, exclude, allow_reduced_coverage, quiet
+):
     """Gate a codebase on its 173-control score."""
     result = project_engine.run_scan(
         path, controls_json=controls_json, config_path=config_path, exclude=exclude
@@ -80,10 +87,16 @@ def gate_project(path, tier, fail_under, controls_json, config_path, exclude, qu
     if not quiet:
         print_project_findings(result)
 
-    if project_engine.fails(result, tier, fail_under):
-        reason = (
-            "scan was truncated" if result.meta.get("scan_truncated") else "score below threshold"
-        )
+    if project_engine.fails(
+        result, tier, fail_under, allow_reduced_coverage=allow_reduced_coverage
+    ):
+        if result.meta.get("scan_truncated"):
+            reason = "scan was truncated"
+        elif result.meta.get("coverage_reduced") and not allow_reduced_coverage:
+            count = result.meta.get("ignored_supported_files", 0)
+            reason = f"coverage reduced by policy or ignore rules ({count} ignored supported files)"
+        else:
+            reason = "score or blocking policy failed"
         click.echo(f"\nGATE: FAIL - {reason} ({result.score}/100)", err=True)
         sys.exit(EXIT_FAIL)
     click.echo(f"\nGATE: PASS - score {result.score}/100")

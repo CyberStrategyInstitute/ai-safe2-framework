@@ -333,16 +333,20 @@ safe2 gate project . --tier Tier3 --config scanner-rules.yaml
 
 Start from the repository's
 [`scanner/config/default_rules.yaml`](../scanner/config/default_rules.yaml) when
-you need a project-owned policy file. The scanner respects `.gitignore` in a Git working tree while still checking
+you need a project-owned policy file. The scanner respects `.gitignore` in a
+Git working tree while still checking
 non-ignored untracked files. Repeat `--exclude` for generated or vendored paths
-that are not covered by `.gitignore`. Test files remain in coverage. Known
+that are not covered by `.gitignore`. A project gate fails when supported source
+is hidden by ignore rules or exclusions unless the CI caller explicitly adds
+`--allow-reduced-coverage`. Test files remain in coverage. Known
 credential formats are reported in tests, while non-critical fixture findings
 are suppressed by default and can be enabled in the YAML configuration.
 
 Tier gates apply both score and blocking severity. Tier 3 also applies the
-configured governance-gap and ACT-tier limits. A high score does not erase a
-blocking finding. Exclusions reduce coverage and must be reviewed as part of
-the gate decision.
+governance-gap and ACT-tier limits. Project configuration can tighten these
+rules but cannot weaken the built-in tier policy. A high score does not erase a
+blocking finding. `--allow-reduced-coverage` acknowledges a known coverage gap;
+it does not disable score or severity enforcement.
 
 ## Challenge Lab Evidence Workflow
 

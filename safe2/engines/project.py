@@ -56,7 +56,27 @@ def tier_fail(result: ScanResult, tier: str) -> bool:
             "require_act_tier_max": "ACT-2",
         },
     }
-    policy = defaults[tier] | result.meta.get("gate_policy", {}).get(tier, {})
+    baseline = defaults[tier]
+    configured = result.meta.get("gate_policy", {}).get(tier, {}) or {}
+    policy = dict(baseline)
+    policy["min_score"] = max(
+        float(baseline["min_score"]), float(configured.get("min_score", baseline["min_score"]))
+    )
+    policy["block_on_severity"] = sorted(
+        set(baseline.get("block_on_severity", [])) | set(configured.get("block_on_severity", []))
+    )
+    policy["require_no_governance_gaps"] = bool(
+        baseline.get("require_no_governance_gaps") or configured.get("require_no_governance_gaps")
+    )
+    rank = {"ACT-1": 1, "ACT-2": 2, "ACT-3": 3, "ACT-4": 4}
+    baseline_max = baseline.get("require_act_tier_max")
+    configured_max = configured.get("require_act_tier_max")
+    if baseline_max and configured_max:
+        policy["require_act_tier_max"] = min(
+            (baseline_max, configured_max), key=lambda value: rank.get(value, 0)
+        )
+    else:
+        policy["require_act_tier_max"] = baseline_max or configured_max
     if result.score < float(policy["min_score"]):
         return True
     blocked = set(policy.get("block_on_severity", []))
@@ -66,12 +86,19 @@ def tier_fail(result: ScanResult, tier: str) -> bool:
         return True
     maximum = policy.get("require_act_tier_max")
     estimated = result.act_estimate.get("estimated_tier")
-    rank = {"ACT-1": 1, "ACT-2": 2, "ACT-3": 3, "ACT-4": 4}
     return bool(maximum and estimated and rank.get(estimated, 0) > rank.get(maximum, 0))
 
 
-def fails(result: ScanResult, tier: str, fail_under: float | None) -> bool:
+def fails(
+    result: ScanResult,
+    tier: str,
+    fail_under: float | None,
+    *,
+    allow_reduced_coverage: bool = False,
+) -> bool:
     if result.meta.get("scan_truncated"):
+        return True
+    if result.meta.get("coverage_reduced") and not allow_reduced_coverage:
         return True
     if fail_under is not None:
         return result.score < fail_under

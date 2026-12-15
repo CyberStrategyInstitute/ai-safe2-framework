@@ -74,6 +74,11 @@ def cli() -> None:
 @click.option(
     "--exclude", multiple=True, help="Additional relative path glob to exclude; repeat as needed"
 )
+@click.option(
+    "--allow-reduced-coverage",
+    is_flag=True,
+    help="Acknowledge config exclusions or ignored source files; CI caller must opt in",
+)
 @click.option("--quiet", is_flag=True, help="Suppress console output (report only)")
 @click.option(
     "--show-passes", is_flag=True, help="Show controls that passed (for full audit output)"
@@ -90,6 +95,7 @@ def scan(
     controls_json: str | None,
     config_path: str | None,
     exclude: tuple[str, ...],
+    allow_reduced_coverage: bool,
     quiet: bool,
     show_passes: bool,
     max_findings: int,
@@ -128,6 +134,9 @@ def scan(
         should_fail = result.score < fail_under
     else:
         should_fail = _tier_fail(result, tier)
+    should_fail = should_fail or bool(
+        result.meta.get("coverage_reduced") and not allow_reduced_coverage
+    )
 
     if should_fail:
         if not quiet:
