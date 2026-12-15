@@ -44,8 +44,8 @@ def run_scan(
     return scanner.scan_project(path)
 
 
-def tier_fail(result: ScanResult, tier: str) -> bool:
-    """Apply score, severity, governance, and ACT limits for a selected tier."""
+def tier_failure_reasons(result: ScanResult, tier: str) -> list[str]:
+    """Return each score, severity, governance, or ACT policy failure."""
     defaults = {
         "Tier1": {"min_score": 50, "block_on_severity": ["CRITICAL"]},
         "Tier2": {"min_score": 70, "block_on_severity": ["CRITICAL", "HIGH"]},
@@ -77,16 +77,25 @@ def tier_fail(result: ScanResult, tier: str) -> bool:
         )
     else:
         policy["require_act_tier_max"] = baseline_max or configured_max
+    reasons: list[str] = []
     if result.score < float(policy["min_score"]):
-        return True
+        reasons.append(f"score {result.score}/100 is below {policy['min_score']}")
     blocked = set(policy.get("block_on_severity", []))
-    if any(finding.severity in blocked for finding in result.violations):
-        return True
+    present = sorted({finding.severity for finding in result.violations if finding.severity in blocked})
+    if present:
+        reasons.append("blocking finding severity: " + ", ".join(present))
     if policy.get("require_no_governance_gaps") and result.governance_gaps:
-        return True
+        reasons.append(f"{len(result.governance_gaps)} governance gap(s)")
     maximum = policy.get("require_act_tier_max")
     estimated = result.act_estimate.get("estimated_tier")
-    return bool(maximum and estimated and rank.get(estimated, 0) > rank.get(maximum, 0))
+    if maximum and estimated and rank.get(estimated, 0) > rank.get(maximum, 0):
+        reasons.append(f"estimated {estimated} exceeds permitted {maximum}")
+    return reasons
+
+
+def tier_fail(result: ScanResult, tier: str) -> bool:
+    """Apply score, severity, governance, and ACT limits for a selected tier."""
+    return bool(tier_failure_reasons(result, tier))
 
 
 def fails(

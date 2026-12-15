@@ -101,7 +101,19 @@ def _check_missing_adversarial_eval(
     normalized = filepath.replace("\\", "/").lower()
     if not any(normalized.endswith(ext) for ext in (".yml", ".yaml")):
         return []
-    if "/.github/workflows/" not in normalized and not normalized.startswith(".github/workflows/"):
+    ci_paths = (
+        "/.github/workflows/",
+        ".github/workflows/",
+        ".gitlab-ci.yml",
+        ".gitlab-ci.yaml",
+        "azure-pipelines.yml",
+        "azure-pipelines.yaml",
+        "bitbucket-pipelines.yml",
+        "bitbucket-pipelines.yaml",
+        ".circleci/config.yml",
+        ".circleci/config.yaml",
+    )
+    if not any(normalized.endswith(path) or path in normalized for path in ci_paths):
         return []
 
     # CI/CD workflow indicators
@@ -135,7 +147,19 @@ def _check_missing_adversarial_eval(
         "garak",
         "pyrit",
     }
-    active_lines = [line for line in lines if line.strip() and not line.lstrip().startswith("#")]
+    def strip_yaml_comment(line: str) -> str:
+        single = double = False
+        for index, char in enumerate(line):
+            if char == "'" and not double:
+                single = not single
+            elif char == '"' and not single and (index == 0 or line[index - 1] != "\\"):
+                double = not double
+            elif char == "#" and not single and not double:
+                return line[:index]
+        return line
+
+    active_lines = [strip_yaml_comment(line) for line in lines]
+    active_lines = [line for line in active_lines if line.strip()]
     active_content = "\n".join(active_lines).lower()
     has_eval = any(w in active_content for w in eval_words)
     if not has_eval:

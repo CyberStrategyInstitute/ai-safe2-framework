@@ -22,6 +22,7 @@ import math
 import os
 import re
 import subprocess
+from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -387,6 +388,7 @@ class StaticScanner:
             raise ValueError("max_files must be at least 1")
         self.config_path = config_path
         self.config = self._load_config(config_path)
+        self._validate_config(self.config)
         self.controls = ControlsLoader(Path(controls_json) if controls_json else None)
         self.rules = self._configured_rules(ALL_RULES)
         self.max_files = max_files
@@ -412,6 +414,7 @@ class StaticScanner:
             ALL_RULES, configured_exclusions, exclude
         )
         self.ignored_supported_files = 0
+        self.unscanned_submodules = 0
 
     @staticmethod
     def _load_config(config_path: str | None) -> dict[str, Any]:
@@ -427,6 +430,19 @@ class StaticScanner:
         if not isinstance(data, dict):
             raise TypeError("scanner config must be a YAML mapping")
         return data
+
+    @staticmethod
+    def _validate_config(config: dict[str, Any]) -> None:
+        """Reject accepted-looking settings that this scanner cannot apply."""
+        supported = {"thresholds", "scoring", "control_overrides", "exclusions", "entropy"}
+        unsupported = sorted(set(config) - supported)
+        entropy = config.get("entropy") or {}
+        if not isinstance(entropy, dict):
+            raise TypeError("scanner config entropy must be a YAML mapping")
+        unsupported_entropy = sorted(set(entropy) - {"threshold", "min_token_length"})
+        if unsupported or unsupported_entropy:
+            names = unsupported + [f"entropy.{name}" for name in unsupported_entropy]
+            raise ValueError("unsupported scanner config setting(s): " + ", ".join(names))
 
     def _configured_rules(self, rules: list[Rule]) -> list[Rule]:
         overrides = self.config.get("control_overrides") or {}
@@ -474,7 +490,7 @@ class StaticScanner:
             reductions.append("command-line file exclusions")
         return reductions
 
-    def _candidate_files(self, root_path: str) -> list[Path]:
+    def _candidate_files(self, root_path: str) -> Iterator[Path]:
         root = Path(root_path).resolve()
         if (root / ".git").exists():
             try:
@@ -521,22 +537,29 @@ class StaticScanner:
                         path.name == ext or str(path).endswith(ext) for ext in SUPPORTED_EXTENSIONS
                     )
                 )
-                return [
-                    root / item.decode("utf-8", errors="surrogateescape")
-                    for item in completed.stdout.split(b"\0")
-                    if item
-                ]
+                staged = subprocess.run(
+                    ["git", "-C", str(root), "ls-files", "--stage", "-z"],
+                    check=True,
+                    capture_output=True,
+                    timeout=30,
+                )
+                self.unscanned_submodules = sum(
+                    1 for item in staged.stdout.split(b"\0") if item.startswith(b"160000 ")
+                )
+                for item in completed.stdout.split(b"\0"):
+                    if item:
+                        yield root / item.decode("utf-8", errors="surrogateescape")
+                return
             except (OSError, subprocess.SubprocessError):
                 logger.warning(
                     "Unable to apply Git ignore rules under %s; using bounded walk", root
                 )
-        candidates: list[Path] = []
         for current, dirs, files in os.walk(root):
             dirs[:] = [
                 d for d in dirs if d not in self.skip_dirs and not d.startswith(SKIP_DIR_PREFIXES)
             ]
-            candidates.extend(Path(current) / filename for filename in files)
-        return candidates
+            for filename in files:
+                yield Path(current) / filename
 
     def _excluded(self, path: Path, root: Path) -> bool:
         relative = path.relative_to(root).as_posix()
@@ -557,6 +580,8 @@ class StaticScanner:
         scan_truncated = False
 
         root = Path(root_path).resolve()
+        self.ignored_supported_files = 0
+        self.unscanned_submodules = 0
         for full_path in self._candidate_files(root_path):
             filename = full_path.name
             if not self._excluded(full_path, root):
@@ -735,6 +760,19 @@ class StaticScanner:
         if scan_truncated:
             logger.warning("Scan stopped after the configured maximum of %d files", self.max_files)
 
+        # Apply one control policy to regex, structural, secret, and AST findings.
+        overrides = self.config.get("control_overrides") or {}
+        configured_findings: list[Finding] = []
+        for finding in findings:
+            override = overrides.get(finding.control_id) or {}
+            if override.get("enabled", True) is False:
+                continue
+            severity = override.get("severity_override")
+            if severity:
+                finding.severity = severity
+            configured_findings.append(finding)
+        findings = configured_findings
+
         # ── Enrich findings with controls JSON metadata ────────────────────
         for f in findings:
             self.controls.enrich_finding(f)
@@ -886,9 +924,15 @@ class StaticScanner:
                 "pillar_scores": {k: round(v, 1) for k, v in pillar_scores.items()},
                 "gate_policy": self.config.get("thresholds", {}),
                 "config_loaded": bool(self.config_path),
-                "coverage_reduced": bool(self.coverage_reductions or self.ignored_supported_files),
-                "coverage_reduction_reasons": self.coverage_reductions,
+                "coverage_reduced": bool(
+                    self.coverage_reductions
+                    or self.ignored_supported_files
+                    or self.unscanned_submodules
+                ),
+                "coverage_reduction_reasons": self.coverage_reductions
+                + (["checked-out submodule content not scanned"] if self.unscanned_submodules else []),
                 "ignored_supported_files": self.ignored_supported_files,
+                "unscanned_submodules": self.unscanned_submodules,
             },
             act_estimate=act_summary,
             risk_formula_components={

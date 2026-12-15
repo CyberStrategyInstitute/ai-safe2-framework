@@ -16,17 +16,21 @@ def _check_missing_recovery_objectives(
     """Report absent objectives only in a recovery-oriented configuration."""
     normalized = filepath.replace("\\", "/").lower()
     recovery_context = re.search(
-        r"\b(disaster[ _-]?recovery|business[ _-]?continuity|backup|restore|failover)\b",
+        r"(?<![A-Za-z0-9])(disaster[ _-]?recovery|business[ _-]?continuity|backup|restore|failover)(?![A-Za-z0-9])",
         f"{normalized}\n{content}",
         re.IGNORECASE,
     )
     if not recovery_context:
         return []
     has_rto = re.search(
-        r"\b(?:rto|recovery[ _-]?time(?:[ _-]?objective)?)\b", content, re.IGNORECASE
+        r"(?<![A-Za-z0-9])(?:rto|recovery[ _-]?time(?:[ _-]?objective)?)(?![A-Za-z0-9])",
+        content,
+        re.IGNORECASE,
     )
     has_rpo = re.search(
-        r"\b(?:rpo|recovery[ _-]?point(?:[ _-]?objective)?)\b", content, re.IGNORECASE
+        r"(?<![A-Za-z0-9])(?:rpo|recovery[ _-]?point(?:[ _-]?objective)?)(?![A-Za-z0-9])",
+        content,
+        re.IGNORECASE,
     )
     if has_rto and has_rpo:
         return []

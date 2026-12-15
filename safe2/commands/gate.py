@@ -95,8 +95,11 @@ def gate_project(
         elif result.meta.get("coverage_reduced") and not allow_reduced_coverage:
             count = result.meta.get("ignored_supported_files", 0)
             reason = f"coverage reduced by policy or ignore rules ({count} ignored supported files)"
+        elif fail_under is not None:
+            reason = f"score {result.score}/100 is below explicit threshold {fail_under}"
         else:
-            reason = "score or blocking policy failed"
+            reasons = project_engine.tier_failure_reasons(result, tier)
+            reason = "; ".join(reasons)
         click.echo(f"\nGATE: FAIL - {reason} ({result.score}/100)", err=True)
         sys.exit(EXIT_FAIL)
     click.echo(f"\nGATE: PASS - score {result.score}/100")

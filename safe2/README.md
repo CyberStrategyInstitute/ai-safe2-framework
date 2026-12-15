@@ -333,12 +333,16 @@ safe2 gate project . --tier Tier3 --config scanner-rules.yaml
 
 Start from the repository's
 [`scanner/config/default_rules.yaml`](../scanner/config/default_rules.yaml) when
-you need a project-owned policy file. The scanner respects `.gitignore` in a
+you need a project-owned policy file. Unknown or unimplemented configuration
+keys fail validation instead of appearing to take effect. Per-control policy is
+applied consistently to regex, structural, credential, and Python-AST findings.
+The scanner respects `.gitignore` in a
 Git working tree while still checking
 non-ignored untracked files. Repeat `--exclude` for generated or vendored paths
 that are not covered by `.gitignore`. A project gate fails when supported source
 is hidden by ignore rules or exclusions unless the CI caller explicitly adds
-`--allow-reduced-coverage`. Test files remain in coverage. Known
+`--allow-reduced-coverage`. Checked-out submodule content is reported as reduced
+coverage rather than silently treated as scanned. Test files remain in coverage. Known
 credential formats are reported in tests, while non-critical fixture findings
 are suppressed by default and can be enabled in the YAML configuration.
 

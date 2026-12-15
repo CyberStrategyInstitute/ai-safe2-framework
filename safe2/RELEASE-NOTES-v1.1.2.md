@@ -22,6 +22,9 @@ workflow acceptance.
 | Tier 3 could pass a score of 90 or more despite blocking findings. | Tier gates apply score, severity, governance-gap, and configured ACT-tier rules. |
 | Test directories were skipped and `.gitignore` was not applied. | Tests remain covered for credential formats; Git projects honor ignored paths and still scan non-ignored untracked files. |
 | Recovery, card-number, and adversarial-CI rules produced avoidable false results. | Boundary-aware regression cases cover each reported defect. |
+| Accepted configuration could appear active without affecting every finding source. | Unsupported keys fail loudly, and control policy applies across regex, structural, credential, and Python-AST findings. |
+| Ignored source and checked-out submodules could disappear from a clean-looking result. | The result marks both conditions as reduced coverage, and the gate fails unless the CI caller explicitly acknowledges that gap. |
+| A failed tier gate could report only a generic score failure. | Gate output names the blocking score, severity, governance, or ACT condition. |
 
 ## Quick start
 

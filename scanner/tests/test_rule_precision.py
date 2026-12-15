@@ -25,6 +25,9 @@ def test_recovery_rule_uses_boundaries_and_reports_only_missing_objectives() -> 
     )
     assert findings == [(1, "Recovery configuration does not define RTO/RPO")]
     assert _check_missing_recovery_objectives("purpose: general", [], "settings.yaml") == []
+    assert _check_missing_recovery_objectives(
+        "backup_enabled: true", [], "disaster_recovery_config.yaml"
+    ) == [(1, "Recovery configuration does not define RTO/RPO")]
 
 
 def test_adversarial_rule_ignores_precommit_and_comments_do_not_satisfy_gate() -> None:
@@ -40,3 +43,18 @@ def test_adversarial_rule_ignores_precommit_and_comments_do_not_satisfy_gate() -
     assert _check_missing_adversarial_eval(
         workflow, workflow.splitlines(), ".github/workflows/test.yml"
     ) == [(1, "CI/CD pipeline detected without adversarial evaluation gate (E5.1 required)")]
+
+    inline_comment = "name: test\njobs:\n  test:\n    run: pytest  # adversarial pending"
+    assert _check_missing_adversarial_eval(
+        inline_comment, inline_comment.splitlines(), ".github/workflows/test.yml"
+    ) == [(1, "CI/CD pipeline detected without adversarial evaluation gate (E5.1 required)")]
+
+    gitlab = "stages:\n  - test\ntest:\n  script: pytest"
+    assert _check_missing_adversarial_eval(
+        gitlab, gitlab.splitlines(), ".gitlab-ci.yml"
+    ) == [(1, "CI/CD pipeline detected without adversarial evaluation gate (E5.1 required)")]
+
+    quoted_hash = 'jobs:\n  test:\n    run: echo "# adversarial"'
+    assert _check_missing_adversarial_eval(
+        quoted_hash, quoted_hash.splitlines(), ".github/workflows/test.yml"
+    ) == []

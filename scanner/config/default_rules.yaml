@@ -106,32 +106,3 @@ exclusions:
 entropy:
   threshold: 4.5
   min_token_length: 20
-  # Patterns that are always excluded from entropy scanning regardless of score
-  false_positive_patterns:
-    - "https?://"
-    - "base64"
-    - "data:image"
-    - "sha256:"
-    - "-----BEGIN"
-    - "-----END"
-
-# ── ACT Tier Detection Sensitivity ───────────────────────────────────────────
-# Controls how aggressively the scanner estimates ACT tier from code signals.
-# 'strict': ACT-3 on any single autonomous signal
-# 'balanced': ACT-3 requires 2+ autonomous signals (default)
-# 'relaxed': ACT-3 requires 3+ autonomous signals
-
-act_tier_detection:
-  sensitivity: balanced
-  # Set to true to include ACT tier estimate in SARIF output
-  include_in_sarif: true
-
-# ── Report Configuration ──────────────────────────────────────────────────────
-
-report:
-  # Maximum number of findings per framework in the compliance report
-  max_evidence_per_framework: 10
-  # Include frameworks with zero violations in the report
-  include_passing_frameworks: true
-  # Controls JSON path — auto-detected if not set
-  # controls_json_path: "../safe2/data/ai-safe2-controls-v3.5.json"
