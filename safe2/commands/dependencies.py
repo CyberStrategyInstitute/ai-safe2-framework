@@ -186,9 +186,17 @@ def build_report(
         coverage.append(
             {
                 "ecosystem": "PyPI",
-                "status": "complete" if not errors else "incomplete",
+                "status": "incomplete",
                 "source": "pip-audit",
-                **({"detail": "; ".join(errors)} if errors else {}),
+                "detail": (
+                    "; ".join(errors)
+                    if errors
+                    else (
+                        "Resolution-free audit covers only packages explicitly listed in "
+                        "requirements files. Import a full resolved provider report with "
+                        "--python-report to establish complete dependency coverage."
+                    )
+                ),
             }
         )
     elif requirements:

@@ -37,9 +37,12 @@ requirement must be pinned to an exact version. A project that supplies only
 `pyproject.toml`, an unpinned requirements file, or another unsupported lock
 format returns incomplete coverage and exit 2. Generate the audit JSON in a
 trusted build environment and pass it with `--python-report`; the CLI will not
-invoke a target-controlled build backend. npm audits use the existing
-`package-lock.json`, disable lifecycle scripts, and treat tool errors or invalid
-JSON shapes as incomplete coverage.
+invoke a target-controlled build backend. The resolution-free live scan also
+remains incomplete because a requirements file may omit transitive packages. It
+still reports advisories found in listed packages, but only an imported full
+resolved provider report can establish complete Python dependency coverage. npm
+audits use the existing `package-lock.json`, disable lifecycle scripts, and
+treat tool errors or invalid JSON shapes as incomplete coverage.
 
 | Exit | Meaning |
 | --- | --- |

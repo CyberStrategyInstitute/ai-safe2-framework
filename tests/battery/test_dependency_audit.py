@@ -147,7 +147,7 @@ def test_live_npm_error_object_is_incomplete(tmp_path: Path, monkeypatch) -> Non
     assert result["summary"]["status"] == "incomplete"
 
 
-def test_python_live_audit_disables_resolution_and_builds(tmp_path: Path, monkeypatch) -> None:
+def test_python_live_audit_disables_builds_and_stays_incomplete(tmp_path: Path, monkeypatch) -> None:
     (tmp_path / "requirements.txt").write_text("mcp==1.30.0\n", encoding="utf-8")
     commands: list[list[str]] = []
     monkeypatch.setattr("safe2.commands.dependencies.shutil.which", lambda name: name)
@@ -160,9 +160,11 @@ def test_python_live_audit_disables_resolution_and_builds(tmp_path: Path, monkey
 
     result = build_report(tmp_path)
 
-    assert result["summary"]["status"] == "clear"
+    assert result["summary"]["status"] == "incomplete"
     assert "--no-deps" in commands[0]
     assert "--disable-pip" in commands[0]
+    python_coverage = next(item for item in result["coverage"] if item["ecosystem"] == "PyPI")
+    assert "only packages explicitly listed" in python_coverage["detail"]
 
 
 def test_pyproject_only_requires_imported_report(tmp_path: Path, monkeypatch) -> None:

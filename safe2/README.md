@@ -373,7 +373,10 @@ The live Python path accepts root-level, exactly pinned `requirements*.txt`
 files and disables dependency resolution and pip execution. A project that has
 only `pyproject.toml` must import JSON produced in a trusted build environment
 with `--python-report`. The CLI returns incomplete coverage rather than running
-target-controlled build backend code. npm audits use the lock file with
+target-controlled build backend code. A live requirements scan also stays
+incomplete because the file may omit transitive packages; it still reports
+advisories found in explicitly listed packages. Import a full resolved provider
+report to establish complete Python coverage. npm audits use the lock file with
 lifecycle scripts disabled. Provider errors and malformed output also return
 incomplete coverage.
 
