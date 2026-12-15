@@ -2714,6 +2714,10 @@
       "kind": "document"
     },
     {
+      "path": "safe2/PYPI-README.md",
+      "kind": "document"
+    },
+    {
       "path": "safe2/README.md",
       "kind": "document"
     },
@@ -2723,6 +2727,10 @@
     },
     {
       "path": "safe2/RELEASE-NOTES-v1.1.1.md",
+      "kind": "document"
+    },
+    {
+      "path": "safe2/RELEASE-NOTES-v1.1.2.md",
       "kind": "document"
     },
     {
@@ -3291,6 +3299,10 @@
     },
     {
       "path": "safe2/releases/1.1.1.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/releases/1.1.2.json",
       "kind": "machine-data"
     },
     {
