@@ -45,7 +45,16 @@ Start with one task and one operating boundary. The CLI produces evidence and a 
 
 ### The shortest safe start
 
-For the v3.5 commands below, use a reviewed clone of this branch. The source CLI is 1.1.1; installing from this checkout does not publish it to PyPI. [Source and published versions](docs/COMPONENT-VERSIONS.md) are tracked separately.
+For normal use, install the current public package in an isolated Python environment:
+
+```bash
+python -m pip install --upgrade "ai-safe2[all]"
+safe2 self-check --strict
+```
+
+This source tree contains CLI 1.1.2. The immutable release record and hosted
+workflow determine whether that source version has reached PyPI. Contributors
+testing the candidate from a reviewed checkout can use:
 
 ```bash
 python -m pip install ".[all]"

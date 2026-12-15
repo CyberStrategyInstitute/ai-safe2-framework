@@ -294,6 +294,6 @@ jobs:
             existing=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')
             test "$existing" = "$GITHUB_SHA"
           fi
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             --title "AI SAFE² CLI v$VERSION" --notes-file "safe2/RELEASE-NOTES-v$VERSION.md" \
             dist/* release-evidence/SHA256SUMS

@@ -4,9 +4,9 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ai-safe2"
-version = "1.1.1"
+version = "1.1.2"
 description = "Agent-facing governance, evidence, and assessment CLI for AI SAFE2 v3.5"
-readme = "safe2/README.md"
+readme = "safe2/PYPI-README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [
@@ -80,6 +80,10 @@ mcp-safe-wrap = "aisafe2_mcp_tools.wrap.__main__:cli"
 [project.urls]
 Homepage = "https://cyberstrategyinstitute.com/ai-safe2/"
 Repository = "https://github.com/CyberStrategyInstitute/ai-safe2-framework"
+Documentation = "https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/safe2/README.md"
+Issues = "https://github.com/CyberStrategyInstitute/ai-safe2-framework/issues"
+Changelog = "https://github.com/CyberStrategyInstitute/ai-safe2-framework/releases"
+Security = "https://github.com/CyberStrategyInstitute/ai-safe2-framework/security/policy"
 
 [tool.hatch.build.targets.wheel]
 packages = ["safe2", "scanner", "aisafe2_mcp_tools", "gateway"]
