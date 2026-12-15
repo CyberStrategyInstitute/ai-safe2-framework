@@ -24,6 +24,7 @@ INPUTS = [
     "safe2/__init__.py",
     "safe2/safe2-docs.manifest.json",
     "safe2/README.md",
+    "safe2/PYPI-README.md",
     "NEXUS/pyproject.toml",
     "NEXUS/sdk/python/nexus_sdk/__init__.py",
     "NEXUS/docker/gateway/gateway.py",
@@ -70,6 +71,12 @@ def write(root, name, text):
 
 def test_current_source_and_published_versions_are_distinct_and_valid(repository):
     assert guard.scan(repository) == []
+
+
+def test_immutable_package_readme_must_pin_the_source_release(repository):
+    readme = (repository / "safe2/PYPI-README.md").read_text(encoding="utf-8")
+    write(repository, "safe2/PYPI-README.md", readme.replace("==1.1.2", "==1.1.1"))
+    assert any("safe2/PYPI-README.md" in error for error in guard.scan(repository))
 
 
 @pytest.mark.parametrize(
