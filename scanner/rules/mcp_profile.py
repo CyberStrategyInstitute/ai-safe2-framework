@@ -306,7 +306,13 @@ def _check_header_body_integrity(
             "compare_header",
         )
     )
-    if uses_assertion_headers and not verifies_match:
+    direct_comparison = any(
+        ("mcp-method" in line.lower() and "body" in line.lower() and "method" in line.lower())
+        or ("mcp-name" in line.lower() and "body" in line.lower() and "name" in line.lower())
+        for line in lines
+        if "==" in line or "!=" in line
+    )
+    if uses_assertion_headers and not (verifies_match or direct_comparison):
         return [_first_mcp_line(lines)]
     return []
 
@@ -454,8 +460,8 @@ MCP_PROFILE_RULES: list[Rule] = [
     ),
     Rule(
         control_id="MCP-15",
-        severity="CRITICAL",
-        description="MCP assertion headers are used without visible header-to-JSON-RPC body consistency validation.",
+        severity="INFO",
+        description="MCP assertion headers may be used without visible header-to-JSON-RPC body consistency validation. This source heuristic is advisory.",
         remediation="Reject Mcp-Method or Mcp-Name assertions that disagree with the parsed JSON-RPC body before dispatch and retain the rejected request evidence.",
         check_fn=_check_header_body_integrity,
         file_exts=_CODE_EXTS + _CONFIG_EXTS,

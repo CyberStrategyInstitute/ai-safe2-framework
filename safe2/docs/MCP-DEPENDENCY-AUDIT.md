@@ -31,6 +31,16 @@ Live audits may contact package indexes and advisory providers. Use imported
 reports when the assessment environment must remain offline or when the exact
 provider response needs to be replayed.
 
+For Python, the live path accepts root-level `requirements*.txt` files only. It
+runs `pip-audit` with dependency resolution and pip execution disabled, so every
+requirement must be pinned to an exact version. A project that supplies only
+`pyproject.toml`, an unpinned requirements file, or another unsupported lock
+format returns incomplete coverage and exit 2. Generate the audit JSON in a
+trusted build environment and pass it with `--python-report`; the CLI will not
+invoke a target-controlled build backend. npm audits use the existing
+`package-lock.json`, disable lifecycle scripts, and treat tool errors or invalid
+JSON shapes as incomplete coverage.
+
 | Exit | Meaning |
 | --- | --- |
 | 0 | Every applicable provider completed and returned no advisories |

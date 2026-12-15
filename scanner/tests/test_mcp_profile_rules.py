@@ -10,6 +10,15 @@ def test_mcp15_header_body_mismatch_control_is_active() -> None:
     assert _check_header_body_integrity(fixed, fixed.splitlines(), "client.py") == []
 
 
+def test_mcp15_accepts_direct_header_body_comparison() -> None:
+    source = '''
+if headers["Mcp-Method"] != body["method"]:
+    raise ValueError("mismatch")
+call_tool(body)
+'''
+    assert _check_header_body_integrity(source, source.splitlines(), "client.py") == []
+
+
 def test_mcp17_mrtr_replay_control_is_active() -> None:
     source = "# model-mediated MCP response\ncall_tool(result)\n"
     assert _check_mrtr_integrity(source, source.splitlines(), "client.py")

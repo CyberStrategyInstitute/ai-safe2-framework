@@ -58,3 +58,8 @@ def test_adversarial_rule_ignores_precommit_and_comments_do_not_satisfy_gate() -
     assert _check_missing_adversarial_eval(
         quoted_hash, quoted_hash.splitlines(), ".github/workflows/test.yml"
     ) == []
+
+    literal_hash = "jobs:\n  test:\n    run: echo build#done && garak --config smoke"
+    assert _check_missing_adversarial_eval(
+        literal_hash, literal_hash.splitlines(), ".github/workflows/test.yml"
+    ) == []

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +23,12 @@ _ADVISORY_CONTROLS = {
 }
 
 
-def _run_json(command: list[str], cwd: Path) -> tuple[Any | None, str | None]:
+def _run_json(
+    command: list[str],
+    cwd: Path,
+    *,
+    accepted_returncodes: frozenset[int] = frozenset({0}),
+) -> tuple[Any | None, str | None]:
     try:
         completed = subprocess.run(
             command,
@@ -34,6 +40,9 @@ def _run_json(command: list[str], cwd: Path) -> tuple[Any | None, str | None]:
         )
     except (OSError, subprocess.SubprocessError) as exc:
         return None, str(exc)
+    if completed.returncode not in accepted_returncodes:
+        detail = completed.stderr.strip() or f"audit tool exited {completed.returncode}"
+        return None, detail
     try:
         return json.loads(completed.stdout), None
     except json.JSONDecodeError:
@@ -83,7 +92,9 @@ def _python_findings(report: Any) -> list[dict[str, Any]]:
 
 
 def _npm_findings(report: Any) -> list[dict[str, Any]]:
-    vulnerabilities = report.get("vulnerabilities", {}) if isinstance(report, dict) else {}
+    if not isinstance(report, dict) or not isinstance(report.get("vulnerabilities"), dict):
+        raise click.ClickException("npm audit JSON must contain a vulnerabilities mapping")
+    vulnerabilities = report["vulnerabilities"]
     findings: list[dict[str, Any]] = []
     for package, record in vulnerabilities.items():
         if not isinstance(record, dict):
@@ -110,6 +121,16 @@ def _npm_findings(report: Any) -> list[dict[str, Any]]:
     return findings
 
 
+def _consume_report(
+    report: Any,
+    parser: Callable[[Any], list[dict[str, Any]]],
+) -> tuple[list[dict[str, Any]], str | None]:
+    try:
+        return parser(report), None
+    except click.ClickException as exc:
+        return [], exc.format_message()
+
+
 def build_report(
     root: Path,
     *,
@@ -124,32 +145,44 @@ def build_report(
         [root / "pyproject.toml"] if (root / "pyproject.toml").is_file() else []
     )
     if python_report:
-        findings.extend(_python_findings(_load_json(python_report)))
-        coverage.append({"ecosystem": "PyPI", "status": "complete", "source": str(python_report)})
-    elif python_inputs and (pip_audit := shutil.which("pip-audit")):
+        parsed, error = _consume_report(_load_json(python_report), _python_findings)
+        findings.extend(parsed)
+        coverage.append(
+            {
+                "ecosystem": "PyPI",
+                "status": "incomplete" if error else "complete",
+                "source": str(python_report),
+                **({"detail": error} if error else {}),
+            }
+        )
+    elif requirements and (pip_audit := shutil.which("pip-audit")):
         reports: list[Any] = []
         errors: list[str] = []
-        if requirements:
-            for requirement in requirements:
-                value, error = _run_json(
-                    [pip_audit, "-r", str(requirement), "-f", "json", "--progress-spinner", "off"],
-                    root,
-                )
-                if error:
-                    errors.append(f"{requirement.name}: {error}")
-                else:
-                    reports.append(value)
-        else:
+        for requirement in requirements:
             value, error = _run_json(
-                [pip_audit, "--locked", str(root), "-f", "json", "--progress-spinner", "off"],
+                [
+                    pip_audit,
+                    "-r",
+                    str(requirement),
+                    "--no-deps",
+                    "--disable-pip",
+                    "-f",
+                    "json",
+                    "--progress-spinner",
+                    "off",
+                ],
                 root,
+                accepted_returncodes=frozenset({0, 1}),
             )
             if error:
-                errors.append(error)
+                errors.append(f"{requirement.name}: {error}")
             else:
                 reports.append(value)
         for value in reports:
-            findings.extend(_python_findings(value))
+            parsed, error = _consume_report(value, _python_findings)
+            findings.extend(parsed)
+            if error:
+                errors.append(error)
         coverage.append(
             {
                 "ecosystem": "PyPI",
@@ -158,7 +191,7 @@ def build_report(
                 **({"detail": "; ".join(errors)} if errors else {}),
             }
         )
-    elif python_inputs:
+    elif requirements:
         coverage.append(
             {
                 "ecosystem": "PyPI",
@@ -166,20 +199,53 @@ def build_report(
                 "source": "pip-audit unavailable; install ai-safe2[audit]",
             }
         )
+    elif python_inputs:
+        coverage.append(
+            {
+                "ecosystem": "PyPI",
+                "status": "incomplete",
+                "source": "pyproject.toml requires --python-report",
+                "detail": (
+                    "Live project resolution is disabled because build backends can execute "
+                    "target-controlled code. Generate pip-audit JSON in a trusted build "
+                    "environment and import it with --python-report."
+                ),
+            }
+        )
     else:
         coverage.append({"ecosystem": "PyPI", "status": "not_applicable", "source": "no Python dependency input"})
 
     package_lock = root / "package-lock.json"
     if npm_report:
-        findings.extend(_npm_findings(_load_json(npm_report)))
-        coverage.append({"ecosystem": "npm", "status": "complete", "source": str(npm_report)})
+        parsed, error = _consume_report(_load_json(npm_report), _npm_findings)
+        findings.extend(parsed)
+        coverage.append(
+            {
+                "ecosystem": "npm",
+                "status": "incomplete" if error else "complete",
+                "source": str(npm_report),
+                **({"detail": error} if error else {}),
+            }
+        )
     elif package_lock.is_file() and (npm := shutil.which("npm")):
-        value, error = _run_json([npm, "audit", "--json", "--package-lock-only"], root)
+        value, error = _run_json(
+            [npm, "audit", "--json", "--package-lock-only", "--ignore-scripts"],
+            root,
+            accepted_returncodes=frozenset({0, 1}),
+        )
         if error:
             coverage.append({"ecosystem": "npm", "status": "incomplete", "source": "npm audit", "detail": error})
         else:
-            findings.extend(_npm_findings(value))
-            coverage.append({"ecosystem": "npm", "status": "complete", "source": "npm audit"})
+            parsed, parse_error = _consume_report(value, _npm_findings)
+            findings.extend(parsed)
+            coverage.append(
+                {
+                    "ecosystem": "npm",
+                    "status": "incomplete" if parse_error else "complete",
+                    "source": "npm audit",
+                    **({"detail": parse_error} if parse_error else {}),
+                }
+            )
     elif package_lock.is_file():
         coverage.append({"ecosystem": "npm", "status": "not_assessed", "source": "npm unavailable"})
     else:

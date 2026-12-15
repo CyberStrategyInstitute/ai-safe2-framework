@@ -154,7 +154,12 @@ def _check_missing_adversarial_eval(
                 single = not single
             elif char == '"' and not single and (index == 0 or line[index - 1] != "\\"):
                 double = not double
-            elif char == "#" and not single and not double:
+            elif (
+                char == "#"
+                and not single
+                and not double
+                and (index == 0 or line[index - 1].isspace())
+            ):
                 return line[:index]
         return line
 

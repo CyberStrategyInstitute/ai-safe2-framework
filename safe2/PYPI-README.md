@@ -41,6 +41,12 @@ python -m pip install --upgrade "ai-safe2[audit]==1.2.0"
 safe2 dependencies audit . --output dependency-audit.json
 ```
 
+The live Python audit requires exactly pinned root-level `requirements*.txt`
+files. It disables dependency resolution and package builds. For projects that
+only provide `pyproject.toml`, generate `pip-audit` JSON in a trusted build
+environment and import it with `--python-report`. Invalid or unavailable
+provider evidence returns incomplete coverage and exit 2.
+
 ## Start safely
 
 Preview the local assessment plan before allowing content inspection:

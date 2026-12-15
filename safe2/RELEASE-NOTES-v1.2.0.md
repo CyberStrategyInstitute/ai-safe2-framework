@@ -43,6 +43,12 @@ The dependency command exits 0 for complete provider evidence with no findings,
 the required provider is unavailable. A clear report is not proof that a
 dependency is safe or that a mapped AI SAFE² control conforms.
 
+The live Python audit accepts exactly pinned root-level requirements files and
+disables dependency resolution and package builds. Projects that only provide
+`pyproject.toml` import provider JSON created in a trusted build environment.
+npm lifecycle scripts are disabled. Provider failures and malformed output
+produce incomplete coverage instead of a clean result.
+
 Project scanner policy can tighten built-in tier requirements but cannot weaken
 them. Test files remain visible for credential formats. The scanner covers Git
 tracked files and non-ignored untracked files; ignored build output is not read.

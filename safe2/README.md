@@ -369,6 +369,14 @@ produce an incomplete result and exit 2. Advisory mappings support MCP and
 supply-chain triage; they do not prove exploitability, remediation, or control
 conformance.
 
+The live Python path accepts root-level, exactly pinned `requirements*.txt`
+files and disables dependency resolution and pip execution. A project that has
+only `pyproject.toml` must import JSON produced in a trusted build environment
+with `--python-report`. The CLI returns incomplete coverage rather than running
+target-controlled build backend code. npm audits use the lock file with
+lifecycle scripts disabled. Provider errors and malformed output also return
+incomplete coverage.
+
 ## Challenge Lab Evidence Workflow
 
 The [Challenge CLI guide](docs/CHALLENGE-CLI.md) provides an offline fixture
