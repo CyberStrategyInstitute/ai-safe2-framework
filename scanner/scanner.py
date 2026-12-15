@@ -533,9 +533,7 @@ class StaticScanner:
                     1
                     for path in ignored_paths
                     if not self._excluded(path, root)
-                    and any(
-                        path.name == ext or str(path).endswith(ext) for ext in SUPPORTED_EXTENSIONS
-                    )
+                    and self._eligible_source(path)
                 )
                 staged = subprocess.run(
                     ["git", "-C", str(root), "ls-files", "--stage", "-z"],
@@ -573,6 +571,24 @@ class StaticScanner:
             for pattern in self.file_patterns
         )
 
+    @staticmethod
+    def _eligible_source(path: Path) -> bool:
+        """Apply the same source-eligibility contract to coverage and scanning."""
+        filepath = str(path)
+        normalized = filepath.replace("\\", "/").lower()
+        if normalized.endswith(
+            ("scanner/rules/mcp_profile.py", "aisafe2_mcp_tools/scan/pattern_scanner.py")
+        ):
+            return False
+        if path.name.endswith(".schema.json") or path.name in {
+            "ai-safe2-controls-v3.0.json",
+            "ai-safe2-controls-v3.5.json",
+            "mcp-profile-v3.1.json",
+            "uas-profile-v1.json",
+        }:
+            return False
+        return any(filepath.endswith(ext) or path.name == ext for ext in SUPPORTED_EXTENSIONS)
+
     def scan_project(self, root_path: str) -> ScanResult:
         findings: list[Finding] = []
         act_estimates: list[tuple[str, ACTEstimate]] = []  # (filepath, estimate)
@@ -583,29 +599,12 @@ class StaticScanner:
         self.ignored_supported_files = 0
         self.unscanned_submodules = 0
         for full_path in self._candidate_files(root_path):
-            filename = full_path.name
             if not self._excluded(full_path, root):
                 if scanned_files >= self.max_files:
                     scan_truncated = True
                     break
                 filepath_str = str(full_path)
-                normalized_path = filepath_str.replace("\\", "/").lower()
-                if normalized_path.endswith(
-                    ("scanner/rules/mcp_profile.py", "aisafe2_mcp_tools/scan/pattern_scanner.py")
-                ):
-                    continue
-                if filename.endswith(".schema.json") or filename in {
-                    "ai-safe2-controls-v3.0.json",
-                    "ai-safe2-controls-v3.5.json",
-                    "mcp-profile-v3.1.json",
-                    "uas-profile-v1.json",
-                }:
-                    continue
-
-                # Check if extension is supported
-                if not any(
-                    filepath_str.endswith(ext) or filename == ext for ext in SUPPORTED_EXTENSIONS
-                ):
+                if not self._eligible_source(full_path):
                     continue
 
                 try:

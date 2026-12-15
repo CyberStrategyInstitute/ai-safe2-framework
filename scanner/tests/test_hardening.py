@@ -115,6 +115,19 @@ def test_gitignore_is_respected_but_nonignored_untracked_files_are_scanned(tmp_p
     assert fails(result, "Tier1", None) is True
 
 
+def test_ignored_ineligible_catalog_does_not_reduce_coverage(tmp_path: Path) -> None:
+    if shutil.which("git") is None:
+        pytest.skip("git is unavailable")
+    subprocess.run(["git", "init", str(tmp_path)], check=True, capture_output=True)
+    (tmp_path / ".gitignore").write_text("generated.schema.json\n", encoding="utf-8")
+    (tmp_path / "generated.schema.json").write_text("{}\n", encoding="utf-8")
+
+    result = StaticScanner().scan_project(str(tmp_path))
+
+    assert result.meta["ignored_supported_files"] == 0
+    assert result.meta["coverage_reduced"] is False
+
+
 def test_checked_out_submodule_is_reported_as_reduced_coverage(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
