@@ -17,21 +17,28 @@ Use an isolated Python 3.11 through 3.14 environment.
 Complete feature set:
 
 ```console
-python -m pip install --upgrade "ai-safe2[all]==1.1.2"
+python -m pip install --upgrade "ai-safe2[all]==1.2.0"
 safe2 self-check --strict
 ```
 
 Core commands only:
 
 ```console
-python -m pip install --upgrade "ai-safe2==1.1.2"
+python -m pip install --upgrade "ai-safe2==1.2.0"
 ```
 
 Skill admission only:
 
 ```console
-python -m pip install --upgrade "ai-safe2[admission]==1.1.2"
+python -m pip install --upgrade "ai-safe2[admission]==1.2.0"
 safe2 admission --help
+```
+
+Dependency audit only:
+
+```console
+python -m pip install --upgrade "ai-safe2[audit]==1.2.0"
+safe2 dependencies audit . --output dependency-audit.json
 ```
 
 ## Start safely
@@ -56,6 +63,7 @@ explicit authorization.
 | Inventory a multi-agent environment | `safe2 doctor . --assess` |
 | Assess a project | `safe2 assess . --scan-content --inspect-config` |
 | Screen a skill without executing it | `safe2 gate skill PATH --strict` |
+| Audit Python and npm dependencies | `safe2 dependencies audit PATH` |
 | Bind reviewed skill bytes | `safe2 admission --help` |
 | Query a framework requirement | `safe2 framework query --control CP.12` |
 | Run a Challenge Lab workflow | `safe2 challenge --help` |

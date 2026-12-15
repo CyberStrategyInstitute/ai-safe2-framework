@@ -61,12 +61,16 @@ The scanner evaluates code and configuration against AI SAFE² patterns. It is a
 
 AI SAFE² v3.5 loads the **173-control core framework taxonomy** and adds a machine-readable **CP.5.MCP profile with MCP-1 through MCP-19**.
 
-The scanner currently exposes **64 detection rules**:
+The scanner currently exposes **67 detection rules**:
 
-- 52 pre-existing pillar and cross-pillar detection rules;
-- 12 grouped CP.5.MCP v3.1 rules covering the highest-value static indicators across MCP-1 through MCP-19.
+- 53 pillar, cross-pillar, and model-output execution-sink rules;
+- 14 grouped CP.5.MCP rules, including active MCP-15 header/body and MCP-17 round-trip integrity checks.
 
 Profile rules are grouped because several MCP controls require runtime evidence and cannot be proven by a one-pattern-per-control static check. The v3.1 release preserves existing detections rather than deleting rules merely to satisfy an outdated expected count.
+
+Static checks do not yet establish MCP-13 or MCP-14 enforcement. Keyword
+presence is not accepted as proof of revocation propagation or extension
+authorization. Use deployment evidence and adversarial tests for those controls.
 
 ### Retained protocol rules
 

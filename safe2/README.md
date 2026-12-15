@@ -12,10 +12,10 @@
 [![Area: CLI](https://img.shields.io/badge/Area-CLI-005696?style=flat-square)](README.md)
 ### Agent-facing assessment, evidence, decision support, and enforcement for AI SAFE² v3.5
 
-[![CLI](https://img.shields.io/badge/CLI-1.1.2-F6921E?style=flat-square)](../README.md)
+[![CLI](https://img.shields.io/badge/CLI-1.2.0-F6921E?style=flat-square)](../README.md)
 [![Framework](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-820F1A?style=flat-square)](../README.md)
 
-The CLI badge identifies source version **1.1.2**. A reviewed release record on
+The CLI badge identifies source version **1.2.0**. A reviewed release record on
 `main` triggers the guarded publication workflow; source metadata alone is not
 a publication receipt. See [component versions](../docs/COMPONENT-VERSIONS.md).
 
@@ -199,7 +199,7 @@ safe2 self-check --strict
 
 Use the smaller core install when optional scanners, gateways, and admission
 features are not needed: `python -m pip install --upgrade ai-safe2`.
-The source checkout below is for contributors testing version 1.1.2 before it
+The source checkout below is for contributors testing version 1.2.0 before it
 is published.
 
 From a repository clone:
@@ -266,6 +266,7 @@ pytest tests/ scanner/tests/
 | `safe2 scan project PATH` | Informational 173-control project scan | Reports findings; does not gate |
 | `safe2 score project PATH` | Compact project score | Reports score only |
 | `safe2 gate project PATH` | CI/CD project decision | Enforces tier or `--fail-under` threshold |
+| `safe2 dependencies audit PATH [--output FILE]` | Run pip-audit and npm audit, or normalize supplied provider JSON, then map advisories to AI SAFE² controls | Exit 0 means complete provider evidence returned no advisories; 1 means advisories; 2 means applicable coverage is incomplete. No conformance or exploitability claim |
 | `safe2 gate skill PATH --strict` | Skill trust decision | Approve, reject, or hold for review |
 | `safe2 admission inventory PATH --output FILE` | Inventory every candidate file without loading or executing the skill | Refuses links, special files, hard links, collisions, missing `SKILL.md`, and incomplete bounded coverage |
 | `safe2 admission issue SOURCE PATH ...` | Sign a reviewer-approved exact package and maximum capability envelope | Requires the current CLI scanner version, matching reviewed digest, current review window, strict gate approval, and Ed25519 key |
@@ -351,6 +352,22 @@ governance-gap and ACT-tier limits. Project configuration can tighten these
 rules but cannot weaken the built-in tier policy. A high score does not erase a
 blocking finding. `--allow-reduced-coverage` acknowledges a known coverage gap;
 it does not disable score or severity enforcement.
+
+### Dependency advisory evidence
+
+Install the audit provider and run the bounded project audit:
+
+```bash
+python -m pip install -e ".[audit]"
+safe2 dependencies audit . --output dependency-audit.json
+```
+
+The command uses `pip-audit` for Python dependency inputs and `npm audit` when
+`package-lock.json` is present. It can also normalize retained provider output
+with `--python-report` or `--npm-report`. Applicable but unavailable providers
+produce an incomplete result and exit 2. Advisory mappings support MCP and
+supply-chain triage; they do not prove exploitability, remediation, or control
+conformance.
 
 ## Challenge Lab Evidence Workflow
 

@@ -2730,7 +2730,7 @@
       "kind": "document"
     },
     {
-      "path": "safe2/RELEASE-NOTES-v1.1.2.md",
+      "path": "safe2/RELEASE-NOTES-v1.2.0.md",
       "kind": "document"
     },
     {
@@ -2867,6 +2867,10 @@
     },
     {
       "path": "safe2/data/decision-routing-policy-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/dependency-audit-v1.schema.json",
       "kind": "machine-data"
     },
     {
@@ -3230,6 +3234,10 @@
       "kind": "document"
     },
     {
+      "path": "safe2/docs/MCP-DEPENDENCY-AUDIT.md",
+      "kind": "document"
+    },
+    {
       "path": "safe2/docs/OPENTELEMETRY-ADAPTER.md",
       "kind": "document"
     },
@@ -3302,7 +3310,7 @@
       "kind": "machine-data"
     },
     {
-      "path": "safe2/releases/1.1.2.json",
+      "path": "safe2/releases/1.2.0.json",
       "kind": "machine-data"
     },
     {
