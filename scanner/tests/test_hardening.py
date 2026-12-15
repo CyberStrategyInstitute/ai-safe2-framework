@@ -205,6 +205,42 @@ def test_project_config_cannot_weaken_tier3_policy(tmp_path: Path) -> None:
     assert tier_fail(result, "Tier3") is True
 
 
+def test_entropy_and_scoring_reductions_fail_gate_without_explicit_acknowledgment(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "app.py").write_text("value = 1\n", encoding="utf-8")
+    config = tmp_path / "scanner.yaml"
+    config.write_text(
+        "entropy:\n"
+        "  threshold: 9.0\n"
+        "  min_token_length: 100\n"
+        "scoring:\n"
+        "  CRITICAL: 0\n"
+        "  HIGH: 0\n",
+        encoding="utf-8",
+    )
+
+    result = StaticScanner(config_path=str(config)).scan_project(str(tmp_path))
+
+    assert result.meta["coverage_reduced"] is True
+    assert set(result.meta["coverage_reduction_reasons"]) >= {
+        "raised entropy threshold",
+        "raised entropy minimum token length",
+        "lowered CRITICAL score penalty",
+        "lowered HIGH score penalty",
+    }
+    assert fails(result, "Tier1", None) is True
+    assert fails(result, "Tier1", None, allow_reduced_coverage=True) is False
+
+
+def test_unknown_scoring_key_fails_loudly(tmp_path: Path) -> None:
+    config = tmp_path / "scanner.yaml"
+    config.write_text("scoring:\n  BLOCKER: 0\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match=r"scoring\.BLOCKER"):
+        StaticScanner(config_path=str(config))
+
+
 def test_controls_catalog_is_not_scanned_as_application_input(tmp_path: Path) -> None:
     (tmp_path / "ai-safe2-controls-v3.5.json").write_text(
         '{"example": "4111111111111111"}', encoding="utf-8"

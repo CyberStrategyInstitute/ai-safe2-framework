@@ -440,8 +440,16 @@ class StaticScanner:
         if not isinstance(entropy, dict):
             raise TypeError("scanner config entropy must be a YAML mapping")
         unsupported_entropy = sorted(set(entropy) - {"threshold", "min_token_length"})
-        if unsupported or unsupported_entropy:
-            names = unsupported + [f"entropy.{name}" for name in unsupported_entropy]
+        scoring = config.get("scoring") or {}
+        if not isinstance(scoring, dict):
+            raise TypeError("scanner config scoring must be a YAML mapping")
+        unsupported_scoring = sorted(set(scoring) - set(_DEFAULT_SEVERITY_PENALTY))
+        if unsupported or unsupported_entropy or unsupported_scoring:
+            names = (
+                unsupported
+                + [f"entropy.{name}" for name in unsupported_entropy]
+                + [f"scoring.{name}" for name in unsupported_scoring]
+            )
             raise ValueError("unsupported scanner config setting(s): " + ", ".join(names))
 
     def _configured_rules(self, rules: list[Rule]) -> list[Rule]:
@@ -488,6 +496,15 @@ class StaticScanner:
             reductions.append("configured file exclusions")
         if cli_exclusions:
             reductions.append("command-line file exclusions")
+        entropy = self.config.get("entropy") or {}
+        if float(entropy.get("threshold", 4.5)) > 4.5:
+            reductions.append("raised entropy threshold")
+        if int(entropy.get("min_token_length", 20)) > 20:
+            reductions.append("raised entropy minimum token length")
+        scoring = self.config.get("scoring") or {}
+        for severity, default_penalty in _DEFAULT_SEVERITY_PENALTY.items():
+            if float(scoring.get(severity, default_penalty)) < default_penalty:
+                reductions.append(f"lowered {severity} score penalty")
         return reductions
 
     def _candidate_files(self, root_path: str) -> Iterator[Path]:

@@ -349,9 +349,11 @@ are suppressed by default and can be enabled in the YAML configuration.
 
 Tier gates apply both score and blocking severity. Tier 3 also applies the
 governance-gap and ACT-tier limits. Project configuration can tighten these
-rules but cannot weaken the built-in tier policy. A high score does not erase a
-blocking finding. `--allow-reduced-coverage` acknowledges a known coverage gap;
-it does not disable score or severity enforcement.
+rules but cannot silently weaken the built-in tier policy. Disabled controls,
+lowered severities, exclusions, less-sensitive entropy settings, and lower score
+penalties mark coverage as reduced and fail the gate by default. A high score
+does not erase a blocking finding. `--allow-reduced-coverage` acknowledges a
+known coverage gap; it does not disable score or severity enforcement.
 
 ### Dependency advisory evidence
 

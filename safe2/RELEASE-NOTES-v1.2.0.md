@@ -53,10 +53,12 @@ lifecycle scripts are disabled. Provider failures and malformed output produce
 incomplete coverage instead of a clean result.
 
 Project scanner policy can tighten built-in tier requirements but cannot weaken
-them. Test files remain visible for credential formats. The scanner covers Git
-tracked files and non-ignored untracked files; ignored build output is not read.
-Any ignored eligible source is reported as reduced coverage rather than a clean
-scan.
+them silently. Disabled controls, lowered severities, exclusions,
+less-sensitive entropy settings, and lower score penalties mark coverage as
+reduced and fail the gate by default. Test files remain visible for credential
+formats. The scanner covers Git tracked files and non-ignored untracked files;
+ignored build output is not read. Any ignored eligible source is reported as
+reduced coverage rather than a clean scan.
 
 ## Publication controls
 
