@@ -98,7 +98,10 @@ def _check_missing_adversarial_eval(
     Detect CI/CD configs without adversarial evaluation gates.
     """
     findings = []
-    if not any(filepath.endswith(ext) for ext in (".yml", ".yaml")):
+    normalized = filepath.replace("\\", "/").lower()
+    if not any(normalized.endswith(ext) for ext in (".yml", ".yaml")):
+        return []
+    if "/.github/workflows/" not in normalized and not normalized.startswith(".github/workflows/"):
         return []
 
     # CI/CD workflow indicators
@@ -132,7 +135,9 @@ def _check_missing_adversarial_eval(
         "garak",
         "pyrit",
     }
-    has_eval = any(w in content.lower() for w in eval_words)
+    active_lines = [line for line in lines if line.strip() and not line.lstrip().startswith("#")]
+    active_content = "\n".join(active_lines).lower()
+    has_eval = any(w in active_content for w in eval_words)
     if not has_eval:
         findings.append(
             (1, "CI/CD pipeline detected without adversarial evaluation gate (E5.1 required)")

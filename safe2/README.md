@@ -142,6 +142,10 @@ AI SAFE² decision.
 - It does not force every agent harness to call the skill admission verifier.
   A receipt controls a protected action only when a hook or external enforcement
   point denies non-`ALLOW` verification results.
+- Local Git hooks can be bypassed with `--no-verify`. Treat them as feedback,
+  not merge enforcement. Require CI evidence bound to the exact revision being
+  merged. Where repository settings cannot enforce that rule, make the clean
+  revision-bound receipt an explicit maintainer merge condition.
 
 ## Reference library
 
@@ -180,7 +184,7 @@ Static, MCP, skill, and gateway scores retain their native meanings.
 | [`examples/aism-decision-card/`](../examples/aism-decision-card/) | Runnable reference assessment and human acceptance example |
 
 This is a repository and packaging boundary, not a new framework pillar. AI
-SAFE² remains 161 core controls with CP.1 through CP.15. UAS is a separate
+SAFE² v3.5 contains 173 core controls with CP.1 through CP.15. UAS is a separate
 27-requirement regulatory profile extension.
 
 ## Install
@@ -306,6 +310,7 @@ pytest tests/ scanner/tests/
 | `safe2 dev plan SOURCE --output FILE` | Derive delivery-shape and risk-adjusted development requirements | Exit 0 means planning prerequisites are represented; grants no implementation or action authority |
 | `safe2 dev receipt PLAN SOURCE --artifact-root DIR --output FILE` | Bind required development evidence, final revision, test cycle, reviews, findings, and rollback | Evidence consistency only; never authorizes completion, merge, release, deployment, or risk acceptance |
 | `safe2 dev verify ARTIFACT` | Verify a development plan or receipt contract and integrity seal | Structural and byte-integrity check only |
+
 | `safe2 dev replay CORPUS --output FILE` | Replay deterministic development-policy cases | Policy regression only; no live model or calibration claim |
 | `safe2 feedback record ...` | Capture sanitized operational friction | Records typed outcome and verification state in local JSONL |
 | `safe2 self-check [--format json] [--output FILE] [--strict]` | Verify installed runtime, dependencies, entry point, and packaged contracts | Offline installation evidence only; not signature, vulnerability, project, or conformance validation |
@@ -315,6 +320,29 @@ pytest tests/ scanner/tests/
 | `safe2 schema export NAME` | Export one versioned JSON Schema | Writes to stdout or an integration-owned file |
 | `safe2 schema validate NAME FILE` | Validate an evidence artifact | Exit 0 valid, 1 contract violation, 2 unreadable input |
 | `safe2 challenge ...` | Run inert fixtures or explicitly authorized bounded evaluators; import, compare, verify, sign, and report evidence | [Challenge CLI guide](docs/CHALLENGE-CLI.md); bounded execution is not sandboxing or independent replication |
+
+### Project scanner configuration
+
+`scan project`, `score project`, and `gate project` share the same scanner
+configuration and exclusion behavior:
+
+```bash
+safe2 scan project . --config scanner-rules.yaml --exclude "generated/*"
+safe2 gate project . --tier Tier3 --config scanner-rules.yaml
+```
+
+Start from the repository's
+[`scanner/config/default_rules.yaml`](../scanner/config/default_rules.yaml) when
+you need a project-owned policy file. The scanner respects `.gitignore` in a Git working tree while still checking
+non-ignored untracked files. Repeat `--exclude` for generated or vendored paths
+that are not covered by `.gitignore`. Test files remain in coverage. Known
+credential formats are reported in tests, while non-critical fixture findings
+are suppressed by default and can be enabled in the YAML configuration.
+
+Tier gates apply both score and blocking severity. Tier 3 also applies the
+configured governance-gap and ACT-tier limits. A high score does not erase a
+blocking finding. Exclusions reduce coverage and must be reviewed as part of
+the gate decision.
 
 ## Challenge Lab Evidence Workflow
 

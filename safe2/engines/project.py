@@ -6,6 +6,7 @@ scanner/cli.py's `scan` command. Pulling it out here lets both
 `safe2 scan project` and `safe2 gate project` share one policy
 implementation instead of two copies drifting apart.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -13,11 +14,17 @@ from pathlib import Path
 from scanner.report import ISO42001Report  # noqa: F401
 from scanner.scanner import ScanResult, StaticScanner
 
-DEFAULT_CONTROLS_JSON = Path(__file__).resolve().parent.parent / "data" / "ai-safe2-controls-v3.5.json"
+DEFAULT_CONTROLS_JSON = (
+    Path(__file__).resolve().parent.parent / "data" / "ai-safe2-controls-v3.5.json"
+)
 
 
 def run_scan(
-    path: str, controls_json: str | None = None, max_files: int = 10_000
+    path: str,
+    controls_json: str | None = None,
+    max_files: int = 10_000,
+    config_path: str | None = None,
+    exclude: tuple[str, ...] = (),
 ) -> ScanResult:
     """Run the 173-control static audit against a project path.
 
@@ -28,17 +35,39 @@ def run_scan(
     resolved = controls_json
     if resolved is None and DEFAULT_CONTROLS_JSON.exists():
         resolved = str(DEFAULT_CONTROLS_JSON)
-    scanner = StaticScanner(controls_json=resolved, max_files=max_files)
+    scanner = StaticScanner(
+        controls_json=resolved,
+        max_files=max_files,
+        config_path=config_path,
+        exclude=exclude,
+    )
     return scanner.scan_project(path)
 
 
 def tier_fail(result: ScanResult, tier: str) -> bool:
-    """Same tier policy scanner/cli.py used: Tier3 strict, Tier2 balanced, Tier1 baseline."""
-    if tier == "Tier3" and result.score < 90:
+    """Apply score, severity, governance, and ACT limits for a selected tier."""
+    defaults = {
+        "Tier1": {"min_score": 50, "block_on_severity": ["CRITICAL"]},
+        "Tier2": {"min_score": 70, "block_on_severity": ["CRITICAL", "HIGH"]},
+        "Tier3": {
+            "min_score": 90,
+            "block_on_severity": ["CRITICAL", "HIGH", "MEDIUM"],
+            "require_no_governance_gaps": True,
+            "require_act_tier_max": "ACT-2",
+        },
+    }
+    policy = defaults[tier] | result.meta.get("gate_policy", {}).get(tier, {})
+    if result.score < float(policy["min_score"]):
         return True
-    if tier == "Tier2" and result.score < 70:
+    blocked = set(policy.get("block_on_severity", []))
+    if any(finding.severity in blocked for finding in result.violations):
         return True
-    return bool(tier == "Tier1" and result.score < 50)
+    if policy.get("require_no_governance_gaps") and result.governance_gaps:
+        return True
+    maximum = policy.get("require_act_tier_max")
+    estimated = result.act_estimate.get("estimated_tier")
+    rank = {"ACT-1": 1, "ACT-2": 2, "ACT-3": 3, "ACT-4": 4}
+    return bool(maximum and estimated and rank.get(estimated, 0) > rank.get(maximum, 0))
 
 
 def fails(result: ScanResult, tier: str, fail_under: float | None) -> bool:

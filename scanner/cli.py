@@ -63,7 +63,16 @@ def cli() -> None:
 @click.option(
     "--controls-json",
     default=None,
-    help="Path to ai-safe2-controls-v3.0.json (auto-detected if omitted)",
+    help="Path to an AI SAFE2 controls JSON (v3.5 auto-detected if omitted)",
+)
+@click.option(
+    "--config",
+    "config_path",
+    type=click.Path(exists=True, dir_okay=False),
+    help="Scanner YAML configuration",
+)
+@click.option(
+    "--exclude", multiple=True, help="Additional relative path glob to exclude; repeat as needed"
 )
 @click.option("--quiet", is_flag=True, help="Suppress console output (report only)")
 @click.option(
@@ -79,6 +88,8 @@ def scan(
     output: str,
     fail_under: float | None,
     controls_json: str | None,
+    config_path: str | None,
+    exclude: tuple[str, ...],
     quiet: bool,
     show_passes: bool,
     max_findings: int,
@@ -97,7 +108,7 @@ def scan(
         click.echo(f"Target: {path}")
         click.echo("─" * 60)
 
-    scanner = StaticScanner(controls_json=controls_json)
+    scanner = StaticScanner(controls_json=controls_json, config_path=config_path, exclude=exclude)
     result = scanner.scan_project(path)
 
     if not quiet:
@@ -128,11 +139,9 @@ def scan(
 
 
 def _tier_fail(result: ScanResult, tier: str) -> bool:
-    if tier == "Tier3" and result.score < 90:
-        return True
-    if tier == "Tier2" and result.score < 70:
-        return True
-    return bool(tier == "Tier1" and result.score < 50)
+    from safe2.engines.project import tier_fail
+
+    return tier_fail(result, tier)
 
 
 def _print_results(result: ScanResult, max_findings: int) -> None:

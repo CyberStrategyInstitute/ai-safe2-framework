@@ -10,6 +10,32 @@ import re
 from .base import Rule
 
 
+def _check_missing_recovery_objectives(
+    content: str, lines: list[str], filepath: str
+) -> list[tuple[int, str]]:
+    """Report absent objectives only in a recovery-oriented configuration."""
+    normalized = filepath.replace("\\", "/").lower()
+    recovery_context = re.search(
+        r"\b(disaster[ _-]?recovery|business[ _-]?continuity|backup|restore|failover)\b",
+        f"{normalized}\n{content}",
+        re.IGNORECASE,
+    )
+    if not recovery_context:
+        return []
+    has_rto = re.search(
+        r"\b(?:rto|recovery[ _-]?time(?:[ _-]?objective)?)\b", content, re.IGNORECASE
+    )
+    has_rpo = re.search(
+        r"\b(?:rpo|recovery[ _-]?point(?:[ _-]?objective)?)\b", content, re.IGNORECASE
+    )
+    if has_rto and has_rpo:
+        return []
+    missing = "/".join(
+        name for name, present in (("RTO", has_rto), ("RPO", has_rpo)) if not present
+    )
+    return [(1, f"Recovery configuration does not define {missing}")]
+
+
 def _check_recursion_without_limit(
     content: str, lines: list[str], filepath: str
 ) -> list[tuple[int, str]]:
@@ -193,15 +219,12 @@ P3_RULES: list[Rule] = [
         pattern=r"(AgentPipeline|SequentialAgent|orchestrator\.(run|invoke)|pipeline\.execute)",
         file_exts=(".py", ".js", ".ts", ".yaml"),
     ),
-    # Recovery checks
     Rule(
         control_id="P3.T6.6",
         severity="LOW",
-        description="No RTO/RPO definitions found in configuration — "
-        "recovery objectives not formally documented.",
-        remediation="Define Recovery Time Objective and Recovery Point Objective for AI components. "
-        "Include in disaster recovery plan per P3.T6.4.",
-        pattern=r"(?i)(rto|rpo|recovery_time|recovery_point)",
+        description="Recovery-oriented configuration does not define both RTO and RPO.",
+        remediation="Define bounded Recovery Time and Recovery Point Objectives for AI components.",
+        check_fn=_check_missing_recovery_objectives,
         file_exts=(".yaml", ".yml", ".json", ".toml"),
     ),
 ]

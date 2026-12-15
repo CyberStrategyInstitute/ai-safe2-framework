@@ -1,4 +1,4 @@
-# AI SAFE² v3.1 Scanner — Default Rule Configuration
+# AI SAFE² v3.5 Scanner - Default Rule Configuration
 # Configurable thresholds per ACT tier and rule behavior.
 # Pass this file to the scanner with: --config scanner/config/default_rules.yaml
 
@@ -134,4 +134,4 @@ report:
   # Include frameworks with zero violations in the report
   include_passing_frameworks: true
   # Controls JSON path — auto-detected if not set
-  # controls_json_path: "../skills/mcp/data/ai-safe2-controls-v3.0.json"
+  # controls_json_path: "../safe2/data/ai-safe2-controls-v3.5.json"
