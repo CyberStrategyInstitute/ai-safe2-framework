@@ -113,17 +113,19 @@ def verify_uninstalled() -> None:
         raise RuntimeError("safe2 console entry point remains in the active environment after uninstall")
 
 
-# Accepted CLI release tags: `v1.2.0`, or the dated house style containing
-# `CLI_1.2.0` (for example `2026-12-15_CLI_1.2.0` or `2026-12-15_CLI_1.2.0_Title`). The version in the tag must
-# equal pyproject.toml; anything else fails before a build is published.
+# Canonical CLI release tags use `safe2-cli-v1.2.0` so this repository's CLI,
+# framework, NEXUS, and other component releases cannot be confused. Historical
+# `v1.2.0` and dated tags remain readable for release-audit compatibility. The
+# version in the tag must equal pyproject.toml.
 _VERSION = r"(\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?(?:\.post\d+)?)"
+_PRODUCT_TAG = re.compile(rf"^safe2-cli-v{_VERSION}$", re.IGNORECASE)
 _V_TAG = re.compile(rf"^v{_VERSION}$")
 _CLI_TAG = re.compile(rf"(?:^|[_\-\s])CLI[_\-\s]v?{_VERSION}(?=$|[_\-\s][A-Za-z])", re.IGNORECASE)
 
 
 def cli_version_from_tag(tag: str) -> str | None:
     """Return the CLI version a release tag names, or None if it names none."""
-    for pattern in (_V_TAG, _CLI_TAG):
+    for pattern in (_PRODUCT_TAG, _V_TAG, _CLI_TAG):
         match = pattern.search(tag.strip())
         if match:
             return match.group(1)
@@ -134,7 +136,7 @@ def check_tag(tag: str, expected_version: str) -> None:
     version = cli_version_from_tag(tag)
     if version is None:
         raise RuntimeError(
-            f"release tag {tag!r} does not name a CLI version; use v{expected_version} "
+            f"release tag {tag!r} does not name a CLI version; use safe2-cli-v{expected_version} "
             f"or <date>_CLI_{expected_version}"
         )
     if version != expected_version:

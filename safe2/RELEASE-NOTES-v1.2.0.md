@@ -1,80 +1,186 @@
-# AI SAFE² CLI 1.2.0: Dependency Evidence and Scanner Enforcement
+# 🟠 AI SAFE² CLI 1.2.0: Find Vulnerable Dependencies and Enforce Honest Scan Coverage
 
-## Why this release
+**DEPENDENCY EVIDENCE • ENFORCED SCANNER POLICY • BROADER CI RECOGNITION • REVIEWABLE RELEASE RECEIPTS**
 
-The public 1.1.1 package works, including `safe2.admission`, but its PyPI page
-reused repository-oriented instructions. External acceptance also found scanner
-policy, precision, coverage, and dependency-vulnerability gaps. Version 1.2.0
-repairs the public installation path and adds a provider-backed dependency audit
-that distinguishes advisory evidence from static source findings.
+AI SAFE² CLI 1.2.0 helps people and agents answer a practical release question: **Did the project pass because the evidence supports it, or because the scanner missed, skipped, or misread something?**
 
-## Before and after
+This update was needed because external acceptance exposed defects that could weaken that answer. The previous CLI could miss current dependency advisories, accept scanner settings it did not fully apply, pass Tier 3 with HIGH findings, scan ignored build output, and misread legitimate security-test content. Version 1.2.0 fixes those defects and makes incomplete coverage visible.
 
-| Before 1.2.0 | With 1.2.0 |
-| --- | --- |
-| Package instructions mixed public installation with source-checkout status. | The PyPI page provides explicit core, complete, admission, and audit installation paths with absolute links. |
-| Project help and MCP documentation mixed 161-control and 173-control descriptions. | Current project commands identify the 173-control v3.5 catalog. |
-| Scanner YAML settings could be accepted without being applied consistently. | Unsupported settings fail loudly, and control policy applies across regex, structural, credential, and Python-AST findings. |
-| Tier 3 could pass a high score with blocking findings. | Tier gates apply score, severity, governance-gap, and ACT-tier rules and name the failure condition. |
-| Build output and ignored source could distort or silently narrow results. | Git ignore rules remove ignored build output; ignored eligible source, configured exclusions, and submodules become explicit coverage gaps. |
-| The static version list could miss a newly vulnerable package version. | `safe2 dependencies audit` runs or imports pip-audit and npm-audit evidence, preserves provider coverage, and fails closed when required evidence is unavailable. |
-| `mcp 1.29.0` and `1.30.0` could receive indistinguishable dependency results. | Battery tests require all five GitHub-reviewed MCP advisories to fail for 1.29.0 and clear for a provider report with no 1.30.0 findings. |
-| MCP-15 and MCP-17 checks existed but were not registered. | Both checks are active and have fail/pass regression cases. |
+<p>
+  <a href="#why-this-matters">Why It Matters</a> ·
+  <a href="#before-and-after">Before and After</a> ·
+  <a href="#whats-new">What's New</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#understand-the-result">Results</a> ·
+  <a href="#security-boundaries">Security</a> ·
+  <a href="#release-assurance">Release Assurance</a> ·
+  <a href="#validation">Validation</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/pull/485">Release PR</a>
+</p>
 
-## Quick start
+<p><strong>Explore the release:</strong>
+  <a href="https://pypi.org/project/ai-safe2/1.2.0/">Install from PyPI</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/safe2-cli-v1.2.0/safe2/README.md">CLI Guide</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/safe2-cli-v1.2.0/safe2/docs/MCP-DEPENDENCY-AUDIT.md">Dependency Audit Guide</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/49816258945">Publication Evidence</a>
+</p>
+
+---
+
+<a id="why-this-matters"></a>
+## 💡 Why should I care and use this now?
+
+A source scanner can find dangerous patterns and still miss a dependency with a published vulnerability. A high score can also hide skipped files, unapplied settings, or incomplete provider evidence.
+
+CLI 1.2.0 gives users and agents:
+
+- Provider-backed Python and npm dependency evidence.
+- Explicit incomplete states when the available evidence cannot support a clean result.
+- Tier gates that enforce score, severity, governance gaps, and Agent Capability Tier requirements together.
+- Coverage warnings when exclusions, ignored source, submodules, or weaker settings narrow a scan.
+- Better precision for test fixtures, recovery-objective terms, card-number patterns, and adversarial-testing rules.
+- CI recognition for GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines, and CircleCI.
+- Exact-revision release evidence that separates automated checks, external review, AI SAFE² assessment, and human authority.
+
+<a id="before-and-after"></a>
+## 🔄 Before and After
+
+<table width="100%">
+  <thead><tr><th>Before CLI 1.2.0</th><th>With CLI 1.2.0</th></tr></thead>
+  <tbody>
+    <tr><td>Static version checks could miss a newly vulnerable dependency.</td><td><code>safe2 dependencies audit</code> runs or imports evidence from <code>pip-audit</code> and <code>npm audit</code>.</td></tr>
+    <tr><td>A high score could pass Tier 3 while HIGH findings remained open.</td><td>Tier gates enforce score, severity, governance gaps, and Agent Capability Tier requirements.</td></tr>
+    <tr><td>Scanner settings could be accepted without every documented option taking effect.</td><td>Supported settings are applied. Unsupported settings fail loudly.</td></tr>
+    <tr><td>Exclusions and ignored files could narrow a scan without changing the apparent result.</td><td>Reduced source or policy coverage is reported and fails the gate unless explicitly acknowledged.</td></tr>
+    <tr><td>Ignored build output could distort scores and create false findings.</td><td>The scanner evaluates Git-tracked files and non-ignored untracked files while excluding ignored build output.</td></tr>
+    <tr><td>Security tests and framework language could trigger findings for naming the attacks they test.</td><td>Precision fixes preserve security-relevant test coverage while reducing known false positives.</td></tr>
+    <tr><td>Adversarial-evaluation recognition centered on GitHub workflow paths.</td><td>GitHub Actions, GitLab CI, Azure Pipelines, Bitbucket Pipelines, and CircleCI workflow paths are recognized.</td></tr>
+    <tr><td>The scanner could not reliably distinguish vulnerable <code>mcp 1.29.0</code> from fixed <code>mcp 1.30.0</code>.</td><td>Provider-backed regression tests distinguish the reviewed advisory evidence for those versions.</td></tr>
+  </tbody>
+</table>
+
+<a id="whats-new"></a>
+## 🧰 What’s new?
+
+<table width="100%">
+  <thead><tr><th>Capability</th><th>What it gives you</th><th>Documentation</th></tr></thead>
+  <tbody>
+    <tr><td><code>safe2 dependencies audit PATH</code></td><td>Provider-attributed dependency findings, coverage, mapped controls, and stable exit behavior.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/safe2-cli-v1.2.0/safe2/docs/MCP-DEPENDENCY-AUDIT.md">Dependency Audit Guide</a></td></tr>
+    <tr><td><code>ai-safe2[audit]</code></td><td>A smaller installation path for the dependency-audit provider.</td><td><a href="https://pypi.org/project/ai-safe2/1.2.0/">PyPI Package</a></td></tr>
+    <tr><td><code>safe2.dependency-audit.v1</code></td><td>A versioned JSON contract for agents, CI, and retained evidence.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/safe2-cli-v1.2.0/safe2/docs/MCP-DEPENDENCY-AUDIT.md#exit-and-evidence-contract">Output Contract</a></td></tr>
+    <tr><td>Coverage-aware project gates</td><td>Built-in policy cannot be weakened silently by exclusions or relaxed settings.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/safe2-cli-v1.2.0/safe2/README.md">CLI Guide</a></td></tr>
+    <tr><td>Broader CI recognition</td><td>Adversarial-evaluation checks recognize GitHub, GitLab, Azure, Bitbucket, and CircleCI workflow locations.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/safe2-cli-v1.2.0/scanner/rules/p5_evolve.py">Scanner Rule</a></td></tr>
+    <tr><td>MCP-15 and MCP-17 activation</td><td>Previously dormant checks now run with fail-and-pass regression coverage.</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/tree/safe2-cli-v1.2.0/tests/battery">MCP Test Battery</a></td></tr>
+  </tbody>
+</table>
+
+Existing assessment, AISM, Challenge Lab, skill admission, evidence, and multi-agent workflows remain available.
+
+<a id="quick-start"></a>
+## 🚀 Quick start
+
+### 1. Install or upgrade
 
 ```console
 python -m pip install --upgrade "ai-safe2[all]==1.2.0"
 safe2 --version
 safe2 self-check --strict
-safe2 dependencies audit . --output dependency-audit.json
-safe2 gate project . --tier Tier3
 ```
 
-Install only the dependency-audit provider when the rest of the optional suite
-is not needed:
+Install only the dependency-audit capability:
 
 ```console
 python -m pip install --upgrade "ai-safe2[audit]==1.2.0"
 ```
 
-The dependency command exits 0 for complete provider evidence with no findings,
-1 when advisories are present, and 2 when applicable coverage is incomplete or
-the required provider is unavailable. A clear report is not proof that a
-dependency is safe or that a mapped AI SAFE² control conforms.
+### 2. Audit project dependencies
 
-The live Python audit accepts exactly pinned root-level requirements files and
-disables dependency resolution and package builds. Projects that only provide
-`pyproject.toml` import provider JSON created in a trusted build environment.
-The resolution-free live scan reports advisories in listed packages but remains
-incomplete because a requirements file may omit transitive packages. Complete
-Python coverage requires an imported full resolved provider report. npm
-lifecycle scripts are disabled. Provider failures and malformed output produce
-incomplete coverage instead of a clean result.
+```console
+safe2 dependencies audit . --output dependency-audit.json
+```
 
-Project scanner policy can tighten built-in tier requirements but cannot weaken
-them silently. Disabled controls, lowered severities, exclusions,
-less-sensitive entropy settings, and lower score penalties mark coverage as
-reduced and fail the gate by default. Test files remain visible for credential
-formats. The scanner covers Git tracked files and non-ignored untracked files;
-ignored build output is not read. Any ignored eligible source is reported as
-reduced coverage rather than a clean scan.
+### 3. Run the enforced project gate
 
-## Publication controls
+```console
+safe2 gate project . --tier Tier3
+```
 
-Merging the reviewed release pull request adds one immutable 1.2.0 release
-record. The main-branch workflow rebuilds and tests the package, publishes
-through PyPI trusted publishing, verifies served files against reviewed digests,
-installs the PyPI-served wheel, runs installed-package checks, tags the exact
-revision, and creates the GitHub release.
+> **Safety note:** The live Python audit accepts root-level, exactly pinned <code>requirements*.txt</code> files. It disables dependency resolution and package builds. Projects that only provide <code>pyproject.toml</code> should import provider JSON produced in a trusted build environment. npm lifecycle scripts are disabled.
 
-Publication confirms reviewed-byte delivery and installed-package behavior. It
-does not establish framework conformance, deployment authorization,
-certification, exploitability, or effectiveness in an untested environment.
+<a id="understand-the-result"></a>
+## 🚦 Understand the result
 
-## Links
+<table width="100%">
+  <thead><tr><th>Exit</th><th>Result</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>0</code></td><td>🟢 Complete with no advisories reported</td><td>Applicable providers completed and returned no advisory findings for the assessed dependency evidence.</td></tr>
+    <tr><td><code>1</code></td><td>🟠 Advisories found</td><td>One or more dependency advisories require triage.</td></tr>
+    <tr><td><code>2</code></td><td>⚪ Incomplete</td><td>A provider was unavailable, output was invalid, or the available evidence did not establish complete coverage.</td></tr>
+  </tbody>
+</table>
 
-- [PyPI package](https://pypi.org/project/ai-safe2/)
-- [Complete CLI guide](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/safe2/README.md)
-- [Release workflow](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/safe2/docs/CLI-RELEASE-WORKFLOW.md)
-- [Security policy](https://github.com/CyberStrategyInstitute/ai-safe2-framework/security/policy)
+A clear report does not prove that a package is safe, that an advisory is exploitable in the assessed system, or that an AI SAFE² control conforms.
+
+<a id="security-boundaries"></a>
+## 🛡️ Security and evidence boundaries
+
+CLI 1.2.0 fails closed on invalid provider output, disables npm lifecycle scripts, and prevents the live Python path from resolving dependencies or executing target build backends.
+
+Important limits:
+
+- Root-level requirements files may omit transitive dependencies. A live requirements scan remains incomplete.
+- Complete Python coverage requires a provider report for the resolved environment.
+- <code>--allow-reduced-coverage</code> records an explicit exception. It does not restore missing evidence or erase a blocking finding.
+- Static findings and dependency advisories support triage. They do not establish exploitability, certification, deployment authorization, or framework conformance.
+
+<a id="release-assurance"></a>
+## 🔎 Release assurance
+
+<table width="100%">
+  <thead><tr><th>Review layer</th><th>Result</th><th>Evidence and boundary</th></tr></thead>
+  <tbody>
+    <tr><td>Greptile Review</td><td>Passed</td><td><a href="https://app.greptile.com/-/switch-tenant?tenant=cyber-strategy-institute&amp;next=%2FCyberStrategyInstitute%2Fai-safe2-framework%2Fpull%2F485">External AI code review for PR #485</a></td></tr>
+    <tr><td>Greptile Security</td><td>Passed</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/pull/485/checks">Recorded on the exact PR revision</a></td></tr>
+    <tr><td>Deterministic security checks</td><td>Passed</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/49671420251">Dependency review, Python dependency audit, secret-history scan, and repository guardrails</a></td></tr>
+    <tr><td>CodeQL</td><td>Passed</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/49671419978">Python and JavaScript/TypeScript analysis</a></td></tr>
+    <tr><td>AI SAFE² baseline</td><td><code>REVIEW</code>: 0 critical, 0 high, 7 medium, 1 low</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/49671419987">Metadata-only environment and change assessment</a>. Three expected security-relevant files changed and required review.</td></tr>
+    <tr><td>Clean-wheel qualification</td><td>Passed</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/49671420587">Windows, macOS, Ubuntu, Python 3.11 and 3.14 boundary checks</a></td></tr>
+    <tr><td>PR-Agent</td><td>Advisory check unavailable</td><td><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/49671419976">Non-required provider availability failure</a>. It did not override required checks or the human merge decision.</td></tr>
+  </tbody>
+</table>
+
+**Reviewed revision:** <code>54e6c1301c3f1bec6b1c8a5b0555f272ae4d1634</code><br>
+**Published merge revision:** <code>5f62c7b98eff108c6ce168bcc8c659c341221323</code>
+
+The AI SAFE² baseline is a disposition with evidence counts, not a framework-conformance score. Its metadata-only scope did not inspect runtime behavior, cloud control planes, or configuration contents. The result supported human review of the release; it did not authorize the release by itself.
+
+<a id="validation"></a>
+## 🧪 Validation and compatibility
+
+- All required pull-request checks passed.
+- PyPI trusted publishing completed successfully.
+- The workflow rebuilt the package, verified the served files, installed the public wheel, ran installed-package checks, tagged the merged revision, and created this GitHub release.
+- Python 3.11, 3.12, 3.13, and 3.14 are supported by the package test matrix.
+- Clean-wheel boundary checks passed on Windows, macOS, and Ubuntu.
+- AISM, NEXUS, MCP knowledge server, schema, documentation, and framework consistency checks passed.
+
+<a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/pull/485/checks">Review all PR checks</a> ·
+<a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/49816258945">Review publication evidence</a>.
+
+## 🧭 What stays the same?
+
+- AI SAFE² CLI supports accountable human decisions. It does not make them.
+- Findings remain risk and evidence signals, not proof of exploitability.
+- Framework mappings remain assessment evidence, not automatic compliance.
+- Missing, partial, reduced, unavailable, failed, and skipped states remain visible.
+
+---
+
+**Install CLI 1.2.0, run the dependency audit, and retain the evidence with the exact revision assessed.**
+
+<p>
+  <a href="https://pypi.org/project/ai-safe2/1.2.0/">Install AI SAFE² CLI 1.2.0</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/safe2-cli-v1.2.0/safe2/README.md">Complete CLI Guide</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/issues">Report an Issue</a> ·
+  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework">Framework Home</a>
+</p>
