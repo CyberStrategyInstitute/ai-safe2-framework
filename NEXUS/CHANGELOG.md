@@ -9,6 +9,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- Clarified SDK 0.6.1 publication, A2A implementation scope and the experimental channel in the documentation.
+
 ## [0.6.1]
 
 See the [0.6.1 release notes](RELEASE-NOTES-v0.6.1.md) for the deployment and qualification scope.

@@ -1594,6 +1594,18 @@
       "kind": "machine-data"
     },
     {
+      "path": "docs/rosetta/nist/README.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/rosetta/nist/outcomes.csv",
+      "kind": "machine-data"
+    },
+    {
+      "path": "docs/rosetta/nist/procurement.md",
+      "kind": "document"
+    },
+    {
       "path": "examples/README.md",
       "kind": "document"
     },

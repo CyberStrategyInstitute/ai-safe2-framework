@@ -4,6 +4,8 @@ Translate an external requirement into applicable AI SAFE2 controls and child cl
 
 The recovered baseline contains 496 tag rows and 706 AISM cells. One tag is the internal dependency E5.1_linked. The 33 external source-family records reconcile the original register with the CSA AICM crosswalk family. These historical relationships retain unreviewed status. Exact publisher clauses, editions and legal applicability require direct review. None of the recovered percentages is a verified current coverage denominator.
 
+[Start with NIST](rosetta/nist/README.md) to compare editions, inspect draft outcomes and follow a proposed relationship to a purchase decision.
+
 ## Find the validation you care about
 
 | Start with | Route | What to inspect |
