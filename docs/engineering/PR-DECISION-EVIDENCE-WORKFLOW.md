@@ -40,6 +40,33 @@ Use `review:solution`, `review:framework`, `review:static-web`, or
 `review:content` to identify ambiguous changes. Labels can only increase the
 review scope. Conflicting route labels fail closed.
 
+### Small editorial fixes and queue refreshes
+
+A README wording cleanup that preserves requirements and factual claims uses
+`content`; it needs no new control mapping, version bump, release note or
+whole-repository AI review. Review the actual diff: a README can also change
+security instructions, requirements or release claims, which may require
+`review:framework` or `review:solution` escalation. A label cannot lower code,
+configuration, policy, tests or unknown paths to content review.
+
+If another PR merges first, use GitHub **Update branch** or
+`gh pr update-branch PR_NUMBER`. Do not recreate the PR or copy an older README
+over current main. A conflict-free update keeps the original intent and the
+classifier uses the net merge-base diff; unrelated upstream code does not turn
+an editorial PR into a solution PR. Review any actual overlapping hunk against
+both changes. Never auto-resolve README conflicts by taking an entire side.
+
+Fresh-head checks rerun on the updated candidate. Earlier passing evidence
+remains attached to its original revision; human review and current factual
+claims still apply. The local-link check interprets percent-encoded URL paths,
+including spaces, before checking existence and containment. Genuine missing
+files and encoded paths outside the repository still fail.
+
+A compact description is enough: Summary, Why, Scope, Validation and Owner
+decision. State the wording change and factual boundary; leave unrelated release
+and implementation sections out. Keep the existing PR rather than filling the
+full feature template again after every branch update.
+
 ### CI rollout
 
 The AI SAFE2 repository applies the route at job level so each required workflow

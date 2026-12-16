@@ -24,7 +24,7 @@
 
 AI SAFE² connects AI risks to control requirements, implementation boundaries and evidence. Use it to design an agent, investigate a failure, review a vendor, or decide whether a system is ready for human approval.
 
-**This branch contains the AI SAFE² v3.5.** It adds 12 controls to the 161-control baseline. Component versions, published packages and deployed systems have their own status. [Review the migration](MIGRATION.md) and [verification record](docs/assessments/2026-11-19-v35-update/README.md).
+**AI SAFE² v3.5** added 12 controls to the previous 161-control baseline. Component versions, published packages and deployed systems have their own status. [Review the migration](MIGRATION.md) and [verification record](docs/assessments/2026-11-19-v35-update/README.md).
 
 [Start](#use-ai-safe-with-an-agent) · [Architecture](#the-core-architecture) · [Rosetta Stone](#the-universal-rosetta-stone) · [Implementations](#choose-your-implementation-path) · [Evidence](#test-the-result) · [Resources](#resource-library) · [Contribute](#help-improve-the-framework)
 
