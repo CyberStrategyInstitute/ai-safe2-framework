@@ -65,6 +65,8 @@ def qualify(expected_version: str) -> None:
     extras = set(metadata.get_all("Provides-Extra") or [])
     if "admission" not in extras:
         raise RuntimeError("installed distribution does not advertise the admission extra")
+    if "audit" not in extras:
+        raise RuntimeError("installed distribution does not advertise the audit extra")
     try:
         importlib.import_module("safe2.admission")
     except ImportError as error:
@@ -73,6 +75,8 @@ def qualify(expected_version: str) -> None:
     if self_check["verdict"] != "pass" or self_check["distribution"]["version"] != expected_version:
         raise RuntimeError("installed self-check did not pass for the expected distribution")
     run("schema", "list")
+    run("schema", "export", "dependency-audit-v1")
+    run("dependencies", "--help")
     run("example", "list")
     for example in ("aism-decision-card", "aism-remediation", "environment-decision-card"):
         run("example", "verify", example)
@@ -109,8 +113,8 @@ def verify_uninstalled() -> None:
         raise RuntimeError("safe2 console entry point remains in the active environment after uninstall")
 
 
-# Accepted CLI release tags: `v1.1.1`, or the dated house style containing
-# `CLI_1.1.1` (for example `2026-12-02_CLI_1.1.1` or `2026-12-02_CLI_1.1.1_Title`). The version in the tag must
+# Accepted CLI release tags: `v1.2.0`, or the dated house style containing
+# `CLI_1.2.0` (for example `2026-12-15_CLI_1.2.0` or `2026-12-15_CLI_1.2.0_Title`). The version in the tag must
 # equal pyproject.toml; anything else fails before a build is published.
 _VERSION = r"(\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?(?:\.post\d+)?)"
 _V_TAG = re.compile(rf"^v{_VERSION}$")
@@ -142,7 +146,7 @@ def check_tag(tag: str, expected_version: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--expected-version", default="1.1.1")
+    parser.add_argument("--expected-version", default="1.2.0")
     parser.add_argument("--verify-uninstalled", action="store_true")
     parser.add_argument("--check-tag")
     args = parser.parse_args()

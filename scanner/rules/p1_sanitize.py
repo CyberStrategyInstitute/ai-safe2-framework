@@ -296,7 +296,7 @@ P1_RULES: list[Rule] = [
         severity="HIGH",
         description="16-digit pattern that may be a credit card number — verify not in LLM context.",
         remediation="Apply PCI-DSS compliant tokenization. Never pass card data to an LLM.",
-        pattern=r"\b(?:\d[ -]?){15,16}\d\b",
+        pattern=r"(?<![\d.])(?:\d[ -]?){15}\d(?![\d.])",
         skip_comments=False,
     ),
     # Encoding attacks (P1.T1.8)
