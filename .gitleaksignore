@@ -20,3 +20,13 @@ e99d93870179497a09604f0e579d6042d7b56bac:NEXUS/transport/src/tls.rs:generic-api-
 3f638c4cce0589dc90117f808cd78f15cae0c3d2:NEXUS/sdk/python/tests/test_pq_channel.py:generic-api-key:380
 3f638c4cce0589dc90117f808cd78f15cae0c3d2:NEXUS/sdk/python/tests/test_pq_channel_loopback.py:generic-api-key:1795
 faa7da2add1fb90b2107f8375fac6ee93d50bcb8:NEXUS/sdk/python/tests/test_pq_channel_loopback.py:generic-api-key:1030
+
+# RFC 10024 public TLS group identifier in the reviewed NEXUS 0.6.1 squash merge.
+e34d63cd93832bf74ab37631a93bd432fc0f0141:NEXUS/transport/src/tls.rs:generic-api-key:64
+e34d63cd93832bf74ab37631a93bd432fc0f0141:NEXUS/sdk/python/nexus_sdk/pq_channel.py:generic-api-key:173
+e34d63cd93832bf74ab37631a93bd432fc0f0141:NEXUS/sdk/python/tests/test_pq_channel.py:generic-api-key:83
+e34d63cd93832bf74ab37631a93bd432fc0f0141:NEXUS/sdk/python/tests/test_pq_channel.py:generic-api-key:380
+e34d63cd93832bf74ab37631a93bd432fc0f0141:NEXUS/sdk/python/tests/test_pq_channel_loopback.py:generic-api-key:1031
+e34d63cd93832bf74ab37631a93bd432fc0f0141:NEXUS/sdk/python/tests/test_pq_channel_loopback.py:generic-api-key:1405
+e34d63cd93832bf74ab37631a93bd432fc0f0141:NEXUS/sdk/python/tests/test_pq_channel_loopback.py:generic-api-key:1925
+e34d63cd93832bf74ab37631a93bd432fc0f0141:NEXUS/sdk/python/tests/test_pq_channel_loopback.py:generic-api-key:1963

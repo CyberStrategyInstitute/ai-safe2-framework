@@ -3,6 +3,7 @@
 For CI gating use `safe2 gate`, which runs the same engines and turns the
 result into an exit code. `scan` is for a human looking at what's there.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -24,13 +25,32 @@ def scan():
 
 @scan.command("project")
 @click.argument("path", default=".", type=click.Path(exists=True))
-@click.option("--controls-json", default=None, help="Path to ai-safe2-controls-v3.0.json (auto-detected if omitted)")
+@click.option(
+    "--controls-json",
+    default=None,
+    help="Path to an AI SAFE2 controls JSON (v3.5 bundled by default)",
+)
+@click.option(
+    "--config",
+    "config_path",
+    type=click.Path(exists=True, dir_okay=False),
+    help="Scanner YAML configuration",
+)
+@click.option(
+    "--exclude", multiple=True, help="Additional relative path glob to exclude; repeat as needed"
+)
 @click.option("--max-findings", default=50, help="Maximum findings to display (default: 50)")
 @click.option("--max-files", default=10_000, type=click.IntRange(min=1), show_default=True)
-def scan_project(path, controls_json, max_findings, max_files):
-    """Scan a codebase against the 161 AI SAFE2 v3.5 controls."""
+def scan_project(path, controls_json, config_path, exclude, max_findings, max_files):
+    """Scan a codebase against the 173 AI SAFE2 v3.5 controls."""
     click.echo(f"\n{BOLD}AI SAFE2 v3.5 Project Scan{RESET}\nTarget: {path}\n" + "-" * 60)
-    result = project_engine.run_scan(path, controls_json=controls_json, max_files=max_files)
+    result = project_engine.run_scan(
+        path,
+        controls_json=controls_json,
+        max_files=max_files,
+        config_path=config_path,
+        exclude=exclude,
+    )
     print_project_findings(result, max_findings=max_findings)
 
 
@@ -44,7 +64,9 @@ def scan_skill(path, max_files, max_file_bytes, max_total_bytes):
     root = Path(path)
     try:
         findings = skill_gate.scan(
-            root, max_files=max_files, max_file_bytes=max_file_bytes,
+            root,
+            max_files=max_files,
+            max_file_bytes=max_file_bytes,
             max_total_bytes=max_total_bytes,
         )
     except skill_gate.ScanLimitExceeded as exc:
@@ -54,7 +76,12 @@ def scan_skill(path, max_files, max_file_bytes, max_total_bytes):
 
 @scan.command("mcp")
 @click.argument("path", default=".", type=click.Path(exists=True))
-@click.option("--severity", "-s", type=click.Choice(["critical", "high", "medium", "low", "all"]), default="all")
+@click.option(
+    "--severity",
+    "-s",
+    type=click.Choice(["critical", "high", "medium", "low", "all"]),
+    default="all",
+)
 @click.option("--output", "-o", type=click.Choice(["terminal", "json", "html"]), default="terminal")
 @click.option("--max-files", default=10_000, type=click.IntRange(1, 100_000), show_default=True)
 @click.option("--max-file-bytes", default=5_000_000, type=click.IntRange(1), show_default=True)
@@ -66,7 +93,9 @@ def scan_mcp(path, severity, output, max_files, max_file_bytes, max_total_bytes)
 
     target = Path(path).resolve()
     scanner = MCPScanner(
-        str(target), max_files=max_files, max_file_bytes=max_file_bytes,
+        str(target),
+        max_files=max_files,
+        max_file_bytes=max_file_bytes,
         max_total_bytes=max_total_bytes,
     )
     try:

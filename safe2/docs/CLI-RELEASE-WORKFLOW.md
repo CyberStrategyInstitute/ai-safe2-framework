@@ -12,6 +12,12 @@ decision. No separate GitHub release must be created first.
 4. Open the release pull request and let the hosted qualification checks finish.
 5. Merge only after the release owner approves the exact revision and evidence.
 
+Local commit and push hooks are advisory because a user can pass `--no-verify`.
+The release decision must use hosted qualification results and evidence bound to
+the exact revision being merged. If repository settings cannot require those
+checks, the maintainer applies the same rule procedurally and does not treat a
+local hook as enforcement.
+
 The release record is immutable. A pull request may add exactly one record, its
 version must match `pyproject.toml`, and the version must not already exist on the
 target package index.

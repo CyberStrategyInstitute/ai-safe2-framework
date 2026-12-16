@@ -10,6 +10,7 @@ from click.testing import CliRunner
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from safe2 import __version__
 from safe2.admission import (
     AdmissionError,
     create_inventory,
@@ -75,7 +76,7 @@ def _source(package_digest: str) -> dict:
         },
         "policy": {
             "policy_id": "org.skill-admission.v1",
-            "scanner_version": "safe2-1.1.1",
+            "scanner_version": f"safe2-{__version__}",
             "policy_version": "1.0.0",
         },
         "validity": {"not_before": _time(-5), "expires_at": _time(60)},

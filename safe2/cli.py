@@ -29,6 +29,7 @@ from safe2.commands.assess import assess_command
 from safe2.commands.challenge import challenge
 from safe2.commands.configuration import config, init_project
 from safe2.commands.decision import decision
+from safe2.commands.dependencies import dependencies
 from safe2.commands.dev import dev
 from safe2.commands.doctor import doctor
 from safe2.commands.evidence import evidence
@@ -80,6 +81,7 @@ def cli():
     safe2 adapter otel-jsonl traces.jsonl    OpenTelemetry evidence exchange
     safe2 doctor .                            multi-harness environment inventory
     safe2 decision evaluate request.json      bounded advisory review routing
+    safe2 dependencies audit .                Python/npm advisory evidence
     safe2 dev plan source.json                risk-adjusted development plan
     safe2 feedback record ...                 operational friction evidence
     safe2 schema list                         machine-readable evidence contracts
@@ -108,6 +110,7 @@ cli.add_command(evidence)
 cli.add_command(example)
 cli.add_command(doctor)
 cli.add_command(decision)
+cli.add_command(dependencies)
 cli.add_command(dev)
 cli.add_command(feedback)
 cli.add_command(gate)
