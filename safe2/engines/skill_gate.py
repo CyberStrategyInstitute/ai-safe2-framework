@@ -274,3 +274,36 @@ DECISION_EXIT_CODES = {
     "HOLD FOR REVIEW": 2,
     "REJECT": 1,
 }
+
+
+GATE_SCHEMA_VERSION = "safe2.skill-gate.v1"
+
+
+def gate_document(root: Path, findings: ScanFindings | None, strict: bool, *,
+                  error: str | None = None) -> dict:
+    """Machine-readable gate result. Incomplete coverage is REJECT, never APPROVE."""
+    if findings is None:
+        return {
+            "schema_version": GATE_SCHEMA_VERSION,
+            "target": Path(root).as_posix(),
+            "gate": {"decision": "REJECT", "highest_severity": "UNKNOWN", "strict": strict,
+                     "exit_code": DECISION_EXIT_CODES["REJECT"],
+                     "reason": error or "coverage is incomplete"},
+            "findings": [],
+            "coverage": {"complete": False, "files_read": None, "text_files": None,
+                         "bytes_read": None, "error": error or "coverage is incomplete"},
+            "limitations": ["Static heuristics only; not proof of safety."],
+        }
+    decision, severity = decision_for(findings, strict)
+    gaps = sum(1 for finding in findings if finding.rule_id == "TG-COVERAGE")
+    return {
+        "schema_version": GATE_SCHEMA_VERSION,
+        "target": Path(root).as_posix(),
+        "gate": {"decision": decision, "highest_severity": severity, "strict": strict,
+                 "exit_code": DECISION_EXIT_CODES[decision]},
+        "findings": [finding.as_dict() for finding in findings],
+        "coverage": {"complete": gaps == 0 and findings.text_files == findings.files_read > 0,
+                     "files_read": findings.files_read, "text_files": findings.text_files,
+                     "bytes_read": findings.bytes_read, "coverage_gaps": gaps},
+        "limitations": ["Static heuristics only; not proof of safety."],
+    }

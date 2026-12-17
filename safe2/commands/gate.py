@@ -22,6 +22,7 @@ mcp-scan --ci and mcp-score --ci-fail-below both used bare 0/1).
 from __future__ import annotations
 
 import asyncio
+import json
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -108,35 +109,37 @@ def gate_project(
 
 @gate.command("skill")
 @click.argument("path", default=".", type=click.Path(exists=True, file_okay=False))
-@click.option(
-    "--strict", is_flag=True, help="Treat HIGH severity as REJECT instead of HOLD FOR REVIEW"
-)
+@click.option("--strict", is_flag=True, help="Treat HIGH severity as REJECT instead of HOLD FOR REVIEW")
 @click.option("--quiet", is_flag=True)
+@click.option("--output", "-o", type=click.Choice(["text", "json"]), default="text", show_default=True,
+              help="json prints one safe2.skill-gate.v1 document; the exit-code contract is unchanged")
 @click.option("--max-files", default=10_000, type=click.IntRange(1, 100_000), show_default=True)
 @click.option("--max-file-bytes", default=5_000_000, type=click.IntRange(1), show_default=True)
 @click.option("--max-total-bytes", default=100_000_000, type=click.IntRange(1), show_default=True)
-def gate_skill(path, strict, quiet, max_files, max_file_bytes, max_total_bytes):
+def gate_skill(path, strict, quiet, output, max_files, max_file_bytes, max_total_bytes):
     """Gate a skill package on the static trust-gate rules."""
     root = Path(path)
     try:
         findings = skill_gate.scan(
-            root,
-            max_files=max_files,
-            max_file_bytes=max_file_bytes,
+            root, max_files=max_files, max_file_bytes=max_file_bytes,
             max_total_bytes=max_total_bytes,
         )
     except skill_gate.ScanLimitExceeded as exc:
-        click.echo(f"GATE: FAIL - {exc}", err=True)
+        if output == "json":
+            click.echo(json.dumps(skill_gate.gate_document(root, None, strict, error=str(exc)), indent=2))
+        else:
+            click.echo(f"GATE: FAIL - {exc}", err=True)
         sys.exit(EXIT_FAIL)
     decision, severity = skill_gate.decision_for(findings, strict)
 
+    if output == "json":
+        click.echo(json.dumps(skill_gate.gate_document(root, findings, strict), indent=2, ensure_ascii=False))
+        sys.exit(skill_gate.DECISION_EXIT_CODES[decision])
     if not quiet:
         print_skill_findings(root, findings)
     click.echo(f"\nGATE: {decision} (highest severity: {severity})")
-    click.echo(
-        f"Coverage: {findings.text_files}/{findings.files_read} text files; "
-        "static heuristics only, not proof of safety."
-    )
+    click.echo(f"Coverage: {findings.text_files}/{findings.files_read} text files; "
+               "static heuristics only, not proof of safety.")
     sys.exit(skill_gate.DECISION_EXIT_CODES[decision])
 
 
