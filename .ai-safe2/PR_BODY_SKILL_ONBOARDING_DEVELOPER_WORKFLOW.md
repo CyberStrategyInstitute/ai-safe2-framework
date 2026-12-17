@@ -2,8 +2,6 @@
 
 Base integrated: `347ec88`
 
-Head: `feat/skillgate-developer-workflow`
-
 ## Outcome
 
 Add a Skill Onboarding change profile to the AI SAFE2 Developer Workflow,
@@ -27,7 +25,7 @@ workflow evidence into runtime authority.
 - Keep source and repository-template scripts synchronized.
 - Pin the missing jsonschema type stubs required by hosted strict typing.
 - Refresh generated repository navigation after adding the PR evidence file.
-- Retain the SkillGate external canary package and its adoption findings.
+- Summarize the guarded product's external canary and its adoption findings.
 - Check out the exact pull-request head in the starter contract workflow.
 - Remove stale placeholder risks when attached evidence is reevaluated.
 
@@ -39,8 +37,8 @@ workflow evidence into runtime authority.
 - Workflow contract validation: passed.
 - Pinned jsonschema and mypy compatibility defect found after integrating the
   current main branch: fixed in both the source package and export template.
-- SkillGate standard, enhanced, and critical routes: observed as expected from
-  one merged baseline in draft PRs 9, 11, and 10.
+- Standard, enhanced, and critical routes for a guarded product were observed
+  from one merged baseline.
 - Critical missing-evidence control: `human-specialist-review` withheld and
   reevaluated decision remained `hold`.
 - External adoption result: partial. Exact-head checkout, automatic product
@@ -50,10 +48,11 @@ workflow evidence into runtime authority.
 ## Boundaries
 
 Local results are not hosted CI, independent security review, merge approval,
-release approval, or deployment evidence. SkillGate must still enforce an
-admission decision at the real install, load, update, and invocation boundary.
-The SkillGate canary does not qualify the Game profile and does not qualify the
-Skill Onboarding profile for general availability.
+release approval, or deployment evidence. A guarded product must still enforce
+an admission decision at the real install, load, update, and invocation boundary.
+The guarded product's canary provides partial adoption evidence. General
+availability for Skill Onboarding and qualification for the Game profile each
+require separate evidence.
 
 ## Compatibility and recovery
 
