@@ -81,7 +81,7 @@ test(agbom): add chain integrity violation test
 1. Passing tests (189+)
 2. No em dashes in any changed file
 3. CHANGELOG.md entry under [Unreleased]
-4. For specification changes: AI SAFE2 v3.1 control mapping in PR description
+4. For specification changes: AI SAFE2 v3.5 control mapping in PR description
 5. For new OPA policies: example input/expected output in the PR body
 6. For new bridges: integration test demonstrating round-trip with a real framework
 
@@ -102,6 +102,38 @@ By signing off, you certify that:
   incorporated into IETF or other standards submissions by CSI with attribution
 
 ---
+
+## Publish an SDK release
+
+Use a dedicated pull request for each stable SDK version. Add
+`NEXUS/releases/<version>.json` with the following fields, and provide
+`NEXUS/RELEASE-NOTES-v<version>.md`:
+
+```json
+{"schema_version": "nexus-sdk-release/v1", "version": "0.6.0"}
+```
+
+The record must match the SDK version in `NEXUS/pyproject.toml`. When the
+version changes, synchronize the SDK import version and component metadata.
+Keep published version status tied to the files users can install from PyPI.
+
+Merge the release PR to `main` to authorize publication. The
+[NEXUS publish workflow](../.github/workflows/publish-nexus.yml) tests and builds
+the merged revision, uploads the distributions via PyPI Trusted Publishing,
+checks their published hashes, and installs the wheel served by the index.
+It creates the matching GitHub tag and release after those checks succeed.
+Ordinary merges without a new release record skip production publishing.
+
+The production Trusted Publisher uses workflow `publish-nexus.yml` and
+environment `nexus-pypi`. Permit only the `main` branch in that environment.
+The CLI keeps its separate publishing permissions and environment.
+
+Run **Publish NEXUS to PyPI** manually with the `testpypi` target to exercise
+the candidate upload path. TestPyPI has its own Trusted Publisher.
+If upload succeeds and verification or tagging fails, rerun failed jobs on
+that run to retain the original artifact and revision. Check the index before
+retrying an upload failure. Stop if only some files were published and inspect
+the release before attempting recovery. A published file cannot be replaced.
 
 ## Security Issues
 

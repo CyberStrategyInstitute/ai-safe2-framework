@@ -1,0 +1,39 @@
+name: Select PR test scope
+
+on:
+  workflow_call:
+    outputs:
+      route:
+        description: Detected review route for the candidate
+        value: ${{ jobs.classify.outputs.route }}
+
+permissions:
+  contents: read
+
+jobs:
+  classify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      route: ${{ steps.route.outputs.route }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify changed paths
+        id: route
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          LABELS_JSON: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          set -euo pipefail
+          route=solution
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            route="$(python3 scripts/classify_pr_change.py --base "$BASE_SHA" --head "$HEAD_SHA" --labels-json "$LABELS_JSON" --classification-only)"
+          fi
+          case "$route" in content|static_web|framework|solution) ;; *) exit 1 ;; esac
+          echo "route=$route" >> "$GITHUB_OUTPUT"
+          printf 'Detected test route: `%s`\n' "$route" >> "$GITHUB_STEP_SUMMARY"

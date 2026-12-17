@@ -2,7 +2,7 @@ FROM python:3.14-slim
 
 LABEL org.opencontainers.image.title="NEXUS Sovereign Gateway"
 LABEL org.opencontainers.image.description="NEXUS-A2A sovereign gateway wrapping MCP/ACS endpoints"
-LABEL org.opencontainers.image.version="0.6.0"
+LABEL org.opencontainers.image.version="0.6.1"
 LABEL org.opencontainers.image.vendor="Cyber Strategy Institute"
 LABEL org.opencontainers.image.licenses="Apache-2.0"
 LABEL org.opencontainers.image.source="https://github.com/CyberStrategyInstitute/ai-safe2-framework"
@@ -17,17 +17,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python dependencies first (layer cache)
-COPY ../../sdk/python/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Install the NEXUS SDK
-COPY ../../sdk/python /app/sdk/python
-RUN pip install --no-cache-dir -e "/app/sdk/python[full]"
+# Install the SDK from its packaging root and the gateway HTTP runtime.
+COPY pyproject.toml LICENSE NOTICE /app/nexus/
+COPY sdk/python /app/nexus/sdk/python
+RUN pip install --no-cache-dir "/app/nexus[full]" fastapi uvicorn
 
 # Copy gateway application
-COPY gateway.py /app/gateway.py
-COPY safe2_log_fields.py /app/safe2_log_fields.py
+COPY docker/gateway/gateway.py /app/gateway.py
+COPY docker/gateway/safe2_log_fields.py /app/safe2_log_fields.py
 
 # OPA policies and schemas are mounted at runtime (see docker-compose.yml)
 # This allows policy updates without rebuilding the image.

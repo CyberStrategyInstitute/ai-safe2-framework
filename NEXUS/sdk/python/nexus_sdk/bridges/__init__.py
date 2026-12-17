@@ -28,9 +28,13 @@ Reference: NEXUS-A2A Spec v0.3 Part VII / Part IX
 """
 
 from __future__ import annotations
+
 import uuid
+from collections.abc import Mapping
 from datetime import datetime, timezone
 from typing import Any, Optional
+
+from nexus_sdk.pq_channel import PostQuantumAgentChannel, ProtectedDeliveryResult
 
 
 class NEXUSMCPBridge:
@@ -127,7 +131,7 @@ class NEXUSACSBridge:
 
     Deployment: place between NEXUS agent and any ACS-compatible Guardian.
     Reference: ACS v0.1.0, AOS v0.1.0 (aos.owasp.org), NEXUS-A2A v0.3
-    AI SAFE2 v3.1: S1.3, F3.1, CP.4, CP.5.MCP-7
+    AI SAFE2 v3.5: S1.3, F3.1, CP.4, CP.5.MCP-7
     """
 
     def build_tool_call_request(self, cael_tool_call: dict,
@@ -299,6 +303,25 @@ class NEXUSAIBridge:
 
     Reference: A2A Protocol - https://a2aprotocol.ai/docs/
     """
+
+    async def send_protected_task(
+        self, cael_envelope: dict, peer_name: str, channel: PostQuantumAgentChannel
+    ) -> dict:
+        """Send to a named enrollment over the strict post-quantum route."""
+        return await channel.send_task(cael_envelope, peer_name)
+
+    async def send_protected_tasks(
+        self,
+        deliveries: Mapping[str, dict],
+        channel: PostQuantumAgentChannel,
+        *,
+        concurrency: int = 4,
+        queue_timeout: float = 15.0,
+    ) -> dict[str, ProtectedDeliveryResult]:
+        """Send separate protected A2A messages and return per-route outcomes."""
+        return await channel.send_tasks(
+            deliveries, concurrency=concurrency, queue_timeout=queue_timeout
+        )
 
     def build_a2a_task(self, cael_envelope: dict) -> dict:
         """

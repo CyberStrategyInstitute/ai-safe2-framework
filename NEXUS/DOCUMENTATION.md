@@ -11,11 +11,16 @@ discover the complete implementation from one boundary.
 | --- | --- | --- |
 | Understand what NEXUS protects | [Overview](README.md) | [Threat model](payments/THREAT-MODEL.md) |
 | Install and integrate the SDK | [Python SDK](sdk/python/README.md) | [Examples](examples/) and SDK tests |
+| Try or review post-quantum agent communication | [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md) | [Sender enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment), [multi-agent delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents), [receiver state](POST-QUANTUM-A2A.md#keep-admission-state-across-restarts), and [transport evidence](POST-QUANTUM-A2A.md#capture-transport-evidence) |
+| Connect a compatible HTTPS peer | [Compatible Agent Route](POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer) | [Interop and release plan](RELEASE-PLAN-v0.6.1.md) |
+| Govern metered tool calls before spend | [Tool Mandate and durable tool budgets](TOOL-MANDATE.md) | [Mandate schema](schemas/tool-mandate-v0.1.schema.json) and SDK tests |
 | Protect agent-initiated payments | [Payment profile](payments/README.md) | [Gateway](payments/SOVEREIGN-GATEWAY.md) and [controls](payments/CONTROLS.md) |
 | Decide whether a deployment is ready | [Deployment readiness](payments/DEPLOYMENT-READINESS.md) | [Sandbox readiness](payments/SANDBOX-READINESS.md) |
 | Review security or assurance claims | [Security policy](SECURITY.md) | [Threat model](payments/THREAT-MODEL.md) and [Challenge Lab](payments/CHALLENGE-LAB.md) |
 | Extend an adapter or payment rail | [Adapter guide](payments/ADAPTER-GUIDE.md) | [Hardening and extension](payments/HARDENING-AND-EXTENSION.md) |
+| Review or submit standards contributions | [Standards contributions](standards/README.md) | [ETA crosswalk](standards/EXECUTION-AUTHORITY-CROSSWALK.md) and [submission plan](standards/SUBMISSION-PLAN.md) |
 | Consume NEXUS with an agent | [Agent instructions](AGENTS.md) | [Machine manifest](nexus-docs.manifest.json) and [LLM index](llms.txt) |
+| Publish an SDK version | [Release workflow](CONTRIBUTING.md#publish-an-sdk-release) | [GitHub Actions definition](../.github/workflows/publish-nexus.yml) |
 
 ## Status legend
 
@@ -35,6 +40,7 @@ meaning by itself.
 - [NEXUS overview and installation](README.md)
 - [Python SDK](sdk/python/README.md)
 - [Changelog](CHANGELOG.md)
+- [NEXUS v0.6.1 release notes](RELEASE-NOTES-v0.6.1.md) and [release plan](RELEASE-PLAN-v0.6.1.md)
 - [NEXUS v0.6.0 release notes](RELEASE-NOTES-v0.6.0.md)
 - [NEXUS v0.5.0 release notes](RELEASE-NOTES-v0.5.0.md)
 - [Security policy](SECURITY.md)
@@ -48,6 +54,7 @@ meaning by itself.
 - [Threat model](payments/THREAT-MODEL.md)
 - [Deployment proof and readiness](payments/DEPLOYMENT-READINESS.md)
 - [Policy parity](payments/POLICY-PARITY.md)
+- [Agency Check receipt evidence](payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md)
 - [Recovery](payments/RECOVERY.md)
 - [Sandbox readiness](payments/SANDBOX-READINESS.md)
 - [Challenge Lab](payments/CHALLENGE-LAB.md)
@@ -55,6 +62,8 @@ meaning by itself.
 ## Protocol, policy, and assurance
 
 - [Architecture and protocol overview](README.md#architecture)
+- [Standards contributions](standards/README.md)
+- [Execution-Time Authority crosswalk](standards/EXECUTION-AUTHORITY-CROSSWALK.md)
 - [Compliance material](compliance/)
 - [OPA policies](opa/)
 - [Schemas](schemas/)

@@ -5,12 +5,12 @@ from scanner.rules.mcp_profile import MCP_RULES
 
 
 def test_v31_total_rule_count() -> None:
-    """52 original rules + 12 MCP profile rules + 1 model-output execution-sink rule."""
-    assert len(ALL_RULES) == 65
+    """52 original rules + 14 MCP profile rules + 1 model-output execution-sink rule."""
+    assert len(ALL_RULES) == 67
 
 
 def test_mcp_profile_rule_count() -> None:
-    assert len(MCP_RULES) == 12
+    assert len(MCP_RULES) == 14
 
 
 def test_mcp19_is_advisory() -> None:

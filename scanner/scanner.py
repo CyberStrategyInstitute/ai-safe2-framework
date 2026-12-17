@@ -1,28 +1,33 @@
 """
-AI SAFE² v3.1 Static Analysis Engine
+AI SAFE² v3.5 Static Analysis Engine
 Copyright (c) 2026 Cyber Strategy Institute
 
-Upgraded from v2.1 (7 patterns, 4 controls) to v3.0:
-  - 40+ detection rules across all 5 pillars + CP.1-CP.10
+Current v3.5 engine:
+  - Detection rules across all 5 pillars and cross-pillar governance
   - Python AST structural analysis for agent topology detection
   - Config file inspection (n8n JSON, YAML agent definitions)
   - ACT tier estimation from code signals
   - CP.9/CP.10/CP.8 governance presence checks
-  - v3.0 Combined Risk Score formula (CVSS + Pillar + AAF estimate)
-  - 32-framework compliance mapping via ai-safe2-controls-v3.0.json
+  - Combined Risk Score formula (CVSS + Pillar + AAF estimate)
+  - Framework mapping through the current controls catalog
 """
 
 from __future__ import annotations
 
 import ast
+import fnmatch
 import json
 import logging
 import math
 import os
 import re
+import subprocess
+from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+import yaml
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
@@ -68,7 +73,7 @@ class ScanResult(BaseModel):
 
 class ControlsLoader:
     """
-    Loads ai-safe2-controls-v3.0.json to enrich findings with control metadata.
+    Loads the current AI SAFE2 controls JSON to enrich finding metadata.
     Works standalone — scanner functions without the JSON, just with less detail.
     """
 
@@ -80,6 +85,7 @@ class ControlsLoader:
         if json_path is None:
             # Try common paths relative to this file
             candidates = [
+                Path(__file__).parent.parent / "safe2" / "data" / "ai-safe2-controls-v3.5.json",
                 Path(__file__).parent.parent
                 / "skills"
                 / "mcp"
@@ -152,6 +158,7 @@ _ENTROPY_FALSE_POSITIVE_PATTERNS = re.compile(
 
 
 _CRITICAL_SCORE_CAP = 49.0  # below Tier1 (50), so every tier gate fails
+_DEFAULT_SEVERITY_PENALTY = {"CRITICAL": 10, "HIGH": 5, "MEDIUM": 2, "LOW": 1, "INFO": 0}
 _BARE_DEF = re.compile(
     r"\s*(?:async\s+)?def\s+\w+\s*\(.*\)\s*(?:->\s*[^:]+)?:\s*(?:#.*)?$"
     r"|\s*(?:async\s+)?def\s+\w+\s*\([^)]*$"
@@ -163,9 +170,9 @@ _KNOWN_SECRET = re.compile(
 )
 
 
-def _check_entropy(word: str, line: str) -> bool:
+def _check_entropy(word: str, line: str, *, min_length: int = 20, threshold: float = 4.5) -> bool:
     """Return True if word is likely a secret based on entropy."""
-    if len(word) < 20:
+    if len(word) < min_length:
         return False
     if _ENTROPY_FALSE_POSITIVE_PATTERNS.search(word):
         return False
@@ -182,7 +189,7 @@ def _check_entropy(word: str, line: str) -> bool:
     )
     if classes < 3:
         return False
-    return _shannon_entropy(word) > 4.5
+    return _shannon_entropy(word) > threshold
 
 
 # ── AST Structural Analysis ───────────────────────────────────────────────────
@@ -364,8 +371,6 @@ SKIP_DIRS = {
     "build",
     ".tox",
     ".eggs",
-    "tests",
-    "test",
 }
 
 SKIP_DIR_PREFIXES = (".test-temp", "pytest-", ".venv-", "venv-", ".uv-")
@@ -377,13 +382,229 @@ class StaticScanner:
         config_path: str | None = None,
         controls_json: str | None = None,
         max_files: int = 10_000,
+        exclude: tuple[str, ...] = (),
     ) -> None:
         if max_files < 1:
             raise ValueError("max_files must be at least 1")
         self.config_path = config_path
+        self.config = self._load_config(config_path)
+        self._validate_config(self.config)
         self.controls = ControlsLoader(Path(controls_json) if controls_json else None)
-        self.rules: list[Rule] = ALL_RULES
+        self.rules = self._configured_rules(ALL_RULES)
         self.max_files = max_files
+        configured_exclusions = self.config.get("exclusions") or {}
+        if not isinstance(configured_exclusions, dict):
+            raise TypeError("scanner config exclusions must be a YAML mapping")
+        self.skip_dirs = set(SKIP_DIRS) | set(configured_exclusions.get("directories", []))
+        self.file_patterns = tuple(configured_exclusions.get("file_patterns", [])) + tuple(exclude)
+        self.suppress_non_critical_in_tests = bool(
+            configured_exclusions.get("suppress_non_critical_in_tests", True)
+        )
+        entropy = self.config.get("entropy") or {}
+        if not isinstance(entropy, dict):
+            raise TypeError("scanner config entropy must be a YAML mapping")
+        self.entropy_threshold = float(entropy.get("threshold", 4.5))
+        self.entropy_min_token_length = int(entropy.get("min_token_length", 20))
+        self.severity_penalty = dict(_DEFAULT_SEVERITY_PENALTY)
+        scoring = self.config.get("scoring") or {}
+        if not isinstance(scoring, dict):
+            raise TypeError("scanner config scoring must be a YAML mapping")
+        self.severity_penalty.update(scoring)
+        self.coverage_reductions = self._config_reductions(
+            ALL_RULES, configured_exclusions, exclude
+        )
+        self.ignored_supported_files = 0
+        self.unscanned_submodules = 0
+
+    @staticmethod
+    def _load_config(config_path: str | None) -> dict[str, Any]:
+        if config_path is None:
+            return {}
+        path = Path(config_path)
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except (OSError, yaml.YAMLError) as exc:
+            raise ValueError(f"unable to load scanner config {path}: {exc}") from exc
+        if data is None:
+            return {}
+        if not isinstance(data, dict):
+            raise TypeError("scanner config must be a YAML mapping")
+        return data
+
+    @staticmethod
+    def _validate_config(config: dict[str, Any]) -> None:
+        """Reject accepted-looking settings that this scanner cannot apply."""
+        supported = {"thresholds", "scoring", "control_overrides", "exclusions", "entropy"}
+        unsupported = sorted(set(config) - supported)
+        entropy = config.get("entropy") or {}
+        if not isinstance(entropy, dict):
+            raise TypeError("scanner config entropy must be a YAML mapping")
+        unsupported_entropy = sorted(set(entropy) - {"threshold", "min_token_length"})
+        scoring = config.get("scoring") or {}
+        if not isinstance(scoring, dict):
+            raise TypeError("scanner config scoring must be a YAML mapping")
+        unsupported_scoring = sorted(set(scoring) - set(_DEFAULT_SEVERITY_PENALTY))
+        if unsupported or unsupported_entropy or unsupported_scoring:
+            names = (
+                unsupported
+                + [f"entropy.{name}" for name in unsupported_entropy]
+                + [f"scoring.{name}" for name in unsupported_scoring]
+            )
+            raise ValueError("unsupported scanner config setting(s): " + ", ".join(names))
+
+    def _configured_rules(self, rules: list[Rule]) -> list[Rule]:
+        overrides = self.config.get("control_overrides") or {}
+        if not isinstance(overrides, dict):
+            raise TypeError("scanner config control_overrides must be a YAML mapping")
+        configured: list[Rule] = []
+        for rule in rules:
+            override = overrides.get(rule.control_id) or {}
+            if not isinstance(override, dict):
+                raise TypeError(f"scanner override for {rule.control_id} must be a YAML mapping")
+            if override.get("enabled", True) is False:
+                continue
+            severity = override.get("severity_override", rule.severity)
+            configured.append(replace(rule, severity=severity))
+        return configured
+
+    def _config_reductions(
+        self,
+        rules: list[Rule],
+        exclusions: dict[str, Any],
+        cli_exclusions: tuple[str, ...],
+    ) -> list[str]:
+        reductions: list[str] = []
+        overrides = self.config.get("control_overrides") or {}
+        severity_rank = {"INFO": 0, "LOW": 1, "MEDIUM": 2, "HIGH": 3, "CRITICAL": 4}
+        severities_by_control: dict[str, set[str]] = {}
+        for rule in rules:
+            severities_by_control.setdefault(rule.control_id, set()).add(rule.severity)
+        for control_id, override in overrides.items():
+            override = override or {}
+            if override.get("enabled", True) is False:
+                reductions.append(f"disabled control {control_id}")
+            requested = override.get("severity_override")
+            if requested and any(
+                severity_rank.get(requested, -1) < severity_rank.get(original, -1)
+                for original in severities_by_control.get(control_id, set())
+            ):
+                reductions.append(f"lowered severity for {control_id}")
+        configured_dirs = set(exclusions.get("directories", [])) - set(SKIP_DIRS)
+        if configured_dirs:
+            reductions.append("additional excluded directories")
+        if exclusions.get("file_patterns"):
+            reductions.append("configured file exclusions")
+        if cli_exclusions:
+            reductions.append("command-line file exclusions")
+        entropy = self.config.get("entropy") or {}
+        if float(entropy.get("threshold", 4.5)) > 4.5:
+            reductions.append("raised entropy threshold")
+        if int(entropy.get("min_token_length", 20)) > 20:
+            reductions.append("raised entropy minimum token length")
+        scoring = self.config.get("scoring") or {}
+        for severity, default_penalty in _DEFAULT_SEVERITY_PENALTY.items():
+            if float(scoring.get(severity, default_penalty)) < default_penalty:
+                reductions.append(f"lowered {severity} score penalty")
+        return reductions
+
+    def _candidate_files(self, root_path: str) -> Iterator[Path]:
+        root = Path(root_path).resolve()
+        if (root / ".git").exists():
+            try:
+                completed = subprocess.run(
+                    [
+                        "git",
+                        "-C",
+                        str(root),
+                        "ls-files",
+                        "--cached",
+                        "--others",
+                        "--exclude-standard",
+                        "-z",
+                    ],
+                    check=True,
+                    capture_output=True,
+                    timeout=30,
+                )
+                ignored = subprocess.run(
+                    [
+                        "git",
+                        "-C",
+                        str(root),
+                        "ls-files",
+                        "--others",
+                        "--ignored",
+                        "--exclude-standard",
+                        "-z",
+                    ],
+                    check=True,
+                    capture_output=True,
+                    timeout=30,
+                )
+                ignored_paths = [
+                    root / item.decode("utf-8", errors="surrogateescape")
+                    for item in ignored.stdout.split(b"\0")
+                    if item
+                ]
+                self.ignored_supported_files = sum(
+                    1
+                    for path in ignored_paths
+                    if not self._excluded(path, root)
+                    and self._eligible_source(path)
+                )
+                staged = subprocess.run(
+                    ["git", "-C", str(root), "ls-files", "--stage", "-z"],
+                    check=True,
+                    capture_output=True,
+                    timeout=30,
+                )
+                self.unscanned_submodules = sum(
+                    1 for item in staged.stdout.split(b"\0") if item.startswith(b"160000 ")
+                )
+                for item in completed.stdout.split(b"\0"):
+                    if item:
+                        yield root / item.decode("utf-8", errors="surrogateescape")
+                return
+            except (OSError, subprocess.SubprocessError):
+                logger.warning(
+                    "Unable to apply Git ignore rules under %s; using bounded walk", root
+                )
+        for current, dirs, files in os.walk(root):
+            dirs[:] = [
+                d for d in dirs if d not in self.skip_dirs and not d.startswith(SKIP_DIR_PREFIXES)
+            ]
+            for filename in files:
+                yield Path(current) / filename
+
+    def _excluded(self, path: Path, root: Path) -> bool:
+        relative = path.relative_to(root).as_posix()
+        if any(
+            part in self.skip_dirs or part.startswith(SKIP_DIR_PREFIXES)
+            for part in path.relative_to(root).parts[:-1]
+        ):
+            return True
+        return any(
+            fnmatch.fnmatch(relative, pattern) or fnmatch.fnmatch(path.name, pattern)
+            for pattern in self.file_patterns
+        )
+
+    @staticmethod
+    def _eligible_source(path: Path) -> bool:
+        """Apply the same source-eligibility contract to coverage and scanning."""
+        filepath = str(path)
+        normalized = filepath.replace("\\", "/").lower()
+        if normalized.endswith(
+            ("scanner/rules/mcp_profile.py", "aisafe2_mcp_tools/scan/pattern_scanner.py")
+        ):
+            return False
+        if path.name.endswith(".schema.json") or path.name in {
+            "ai-safe2-controls-v3.0.json",
+            "ai-safe2-controls-v3.5.json",
+            "mcp-profile-v3.1.json",
+            "uas-profile-v1.json",
+        }:
+            return False
+        return any(filepath.endswith(ext) or path.name == ext for ext in SUPPORTED_EXTENSIONS)
 
     def scan_project(self, root_path: str) -> ScanResult:
         findings: list[Finding] = []
@@ -391,35 +612,16 @@ class StaticScanner:
         scanned_files = 0
         scan_truncated = False
 
-        for root, dirs, files in os.walk(root_path):
-            # Prune skip dirs in-place so os.walk doesn't descend
-            dirs[:] = [
-                d for d in dirs
-                if d not in SKIP_DIRS and not d.startswith(SKIP_DIR_PREFIXES)
-            ]
-
-            for filename in files:
+        root = Path(root_path).resolve()
+        self.ignored_supported_files = 0
+        self.unscanned_submodules = 0
+        for full_path in self._candidate_files(root_path):
+            if not self._excluded(full_path, root):
                 if scanned_files >= self.max_files:
                     scan_truncated = True
                     break
-                full_path = Path(root) / filename
                 filepath_str = str(full_path)
-                normalized_path = filepath_str.replace("\\", "/").lower()
-                if normalized_path.endswith(
-                    ("scanner/rules/mcp_profile.py", "aisafe2_mcp_tools/scan/pattern_scanner.py")
-                ):
-                    continue
-                if filename.endswith(".schema.json") or filename in {
-                    "ai-safe2-controls-v3.0.json",
-                    "mcp-profile-v3.1.json",
-                    "uas-profile-v1.json",
-                }:
-                    continue
-
-                # Check if extension is supported
-                if not any(
-                    filepath_str.endswith(ext) or filename == ext for ext in SUPPORTED_EXTENSIONS
-                ):
+                if not self._eligible_source(full_path):
                     continue
 
                 try:
@@ -440,40 +642,43 @@ class StaticScanner:
                         continue
 
                     # Known provider credential formats
-                    if not is_test:
-                        secret = _KNOWN_SECRET.search(line)
-                        if secret:
+                    secret = _KNOWN_SECRET.search(line)
+                    if secret:
+                        findings.append(
+                            Finding(
+                                control_id="P1.T1.4_ADV",
+                                severity="HIGH",
+                                file_path=filepath_str,
+                                line_number=i + 1,
+                                evidence=f"Credential format: {secret.group(0)[:8]}...",
+                                description="Provider credential embedded in source.",
+                                remediation="Revoke it and load credentials from a secret "
+                                "manager or the environment at runtime.",
+                            )
+                        )
+
+                    # Entropy scan (secrets that bypass regex)
+                    for raw_word in line.split():
+                        # Quotes and delimiters around a literal hid quoted keys.
+                        word = raw_word.strip("\"'`,;:()[]{}<>")
+                        if _check_entropy(
+                            word,
+                            line,
+                            min_length=self.entropy_min_token_length,
+                            threshold=self.entropy_threshold,
+                        ):
                             findings.append(
                                 Finding(
                                     control_id="P1.T1.4_ADV",
                                     severity="HIGH",
                                     file_path=filepath_str,
                                     line_number=i + 1,
-                                    evidence=f"Credential format: {secret.group(0)[:8]}...",
-                                    description="Provider credential embedded in source.",
-                                    remediation="Revoke it and load credentials from a secret "
-                                    "manager or the environment at runtime.",
+                                    evidence=f"High-entropy token: {word[:12]}... (entropy > 4.5)",
+                                    description="High-entropy string detected — may be an embedded secret or token.",
+                                    remediation="Verify this is not a credential. Move secrets to "
+                                    "environment variables or a secrets manager.",
                                 )
                             )
-
-                    # Entropy scan (secrets that bypass regex)
-                    if not is_test:
-                        for raw_word in line.split():
-                            # Quotes and delimiters around a literal hid quoted keys.
-                            word = raw_word.strip("\"'`,;:()[]{}<>")
-                            if _check_entropy(word, line):
-                                findings.append(
-                                    Finding(
-                                        control_id="P1.T1.4_ADV",
-                                        severity="HIGH",
-                                        file_path=filepath_str,
-                                        line_number=i + 1,
-                                        evidence=f"High-entropy token: {word[:12]}... (entropy > 4.5)",
-                                        description="High-entropy string detected — may be an embedded secret or token.",
-                                        remediation="Verify this is not a credential. Move secrets to "
-                                        "environment variables or a secrets manager.",
-                                    )
-                                )
 
                     # Regex rule scan
                     for rule in self.rules:
@@ -497,7 +702,11 @@ class StaticScanner:
                             continue
                         if re.search(rule.pattern, line, re.IGNORECASE):
                             # Reduce noise from test files for non-critical findings
-                            if is_test and rule.severity not in ("CRITICAL",):
+                            if (
+                                is_test
+                                and self.suppress_non_critical_in_tests
+                                and rule.severity not in ("CRITICAL",)
+                            ):
                                 continue
                             findings.append(
                                 Finding(
@@ -520,7 +729,11 @@ class StaticScanner:
                     try:
                         hits = rule.check_fn(content, lines, filepath_str)
                         for line_number, evidence in hits:
-                            if is_test and rule.severity not in ("CRITICAL",):
+                            if (
+                                is_test
+                                and self.suppress_non_critical_in_tests
+                                and rule.severity not in ("CRITICAL",)
+                            ):
                                 continue
                             findings.append(
                                 Finding(
@@ -560,11 +773,21 @@ class StaticScanner:
                         if estimate.tier != "N/A":
                             act_estimates.append((filepath_str, estimate))
 
-            if scan_truncated:
-                logger.warning(
-                    "Scan stopped after the configured maximum of %d files", self.max_files
-                )
-                break
+        if scan_truncated:
+            logger.warning("Scan stopped after the configured maximum of %d files", self.max_files)
+
+        # Apply one control policy to regex, structural, secret, and AST findings.
+        overrides = self.config.get("control_overrides") or {}
+        configured_findings: list[Finding] = []
+        for finding in findings:
+            override = overrides.get(finding.control_id) or {}
+            if override.get("enabled", True) is False:
+                continue
+            severity = override.get("severity_override")
+            if severity:
+                finding.severity = severity
+            configured_findings.append(finding)
+        findings = configured_findings
 
         # ── Enrich findings with controls JSON metadata ────────────────────
         for f in findings:
@@ -581,14 +804,13 @@ class StaticScanner:
         findings = unique_findings
 
         # ── Score calculation ──────────────────────────────────────────────
-        severity_penalty = {"CRITICAL": 10, "HIGH": 5, "MEDIUM": 2, "LOW": 1, "INFO": 0}
         # Repeated instances are evidence for one failed control, not independent controls.
         # Penalizing every line drove large projects to zero regardless of coverage.
         penalty_by_control: dict[str, int] = {}
         for finding in findings:
             penalty_by_control[finding.control_id] = max(
                 penalty_by_control.get(finding.control_id, 0),
-                severity_penalty.get(finding.severity, 0),
+                self.severity_penalty.get(finding.severity, 0),
             )
         penalty = sum(penalty_by_control.values())
         raw_score = max(0.0, 100.0 - penalty)
@@ -711,11 +933,22 @@ class StaticScanner:
                 "scanned_files": scanned_files,
                 "scan_truncated": scan_truncated,
                 "max_files": self.max_files,
-                "framework": "v3.1",
+                "framework": "v3.5",
                 "framework_url": "https://github.com/CyberStrategyInstitute/ai-safe2-framework",
                 "total_files_scanned": len(seen),
                 "controls_json_loaded": self.controls.loaded,
                 "pillar_scores": {k: round(v, 1) for k, v in pillar_scores.items()},
+                "gate_policy": self.config.get("thresholds", {}),
+                "config_loaded": bool(self.config_path),
+                "coverage_reduced": bool(
+                    self.coverage_reductions
+                    or self.ignored_supported_files
+                    or self.unscanned_submodules
+                ),
+                "coverage_reduction_reasons": self.coverage_reductions
+                + (["checked-out submodule content not scanned"] if self.unscanned_submodules else []),
+                "ignored_supported_files": self.ignored_supported_files,
+                "unscanned_submodules": self.unscanned_submodules,
             },
             act_estimate=act_summary,
             risk_formula_components={

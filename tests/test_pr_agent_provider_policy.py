@@ -101,12 +101,22 @@ def test_manual_review_checks_out_the_pull_request_revision():
     assert "persist-credentials: false" in workflow
 
 
-def test_degraded_or_truncated_free_review_cannot_suppress_fallback():
+def test_unavailable_free_review_cannot_suppress_fallback():
     import yaml
 
     workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     steps = {step.get("id"): step for step in workflow["jobs"]["review"]["steps"]}
     assert "steps.preflight.outputs.qualified == 'true'" in steps["pr-agent-free"]["if"]
     assert "PREFLIGHT_QUALIFIED" in steps["free-publication"]["env"]
-    assert "not included in this review" in steps["free-publication"]["with"]["script"]
+    assert "failureMarkers.some" in steps["free-publication"]["with"]["script"]
+    assert "reviewMarkers.some" in steps["free-publication"]["with"]["script"]
     assert "steps.free-publication.outputs.produced != 'true'" in steps["pr-agent-openai"]["if"]
+
+
+def test_coverage_disclosure_does_not_erase_substantive_review_evidence():
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+
+    assert "!normalized.includes('not included in this review')" not in workflow
+    assert "const coverageLimited = normalized.includes('not included in this review');" in workflow
+    assert "if (coverageLimited) partial.push(evidence);" in workflow
+    assert "if (substantiveReview) substantive.push(evidence);" in workflow

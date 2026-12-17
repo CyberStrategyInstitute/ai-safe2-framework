@@ -1,5 +1,5 @@
 """
-AI SAFE² v3.1 Scanner CLI
+AI SAFE² v3.5 Scanner CLI
 Usage: python -m scanner.cli scan <path> [OPTIONS]
 """
 
@@ -30,9 +30,9 @@ def _color(text: str, severity: str) -> str:
 
 @click.group()
 def cli() -> None:
-    """AI SAFE² v3.1 Static Analysis Scanner\n
-    Scans code and configs against 161 AI SAFE² v3.1 controls across
-    5 pillars and the Cross-Pillar Governance layer (CP.1-CP.10).
+    """AI SAFE² v3.5 Static Analysis Scanner\n
+    Scans code and configs against 173 AI SAFE² v3.5 controls across
+    5 pillars and the Cross-Pillar Governance layer (CP.1-CP.15).
     """
 
 
@@ -63,7 +63,21 @@ def cli() -> None:
 @click.option(
     "--controls-json",
     default=None,
-    help="Path to ai-safe2-controls-v3.0.json (auto-detected if omitted)",
+    help="Path to an AI SAFE2 controls JSON (v3.5 auto-detected if omitted)",
+)
+@click.option(
+    "--config",
+    "config_path",
+    type=click.Path(exists=True, dir_okay=False),
+    help="Scanner YAML configuration",
+)
+@click.option(
+    "--exclude", multiple=True, help="Additional relative path glob to exclude; repeat as needed"
+)
+@click.option(
+    "--allow-reduced-coverage",
+    is_flag=True,
+    help="Acknowledge config exclusions or ignored source files; CI caller must opt in",
 )
 @click.option("--quiet", is_flag=True, help="Suppress console output (report only)")
 @click.option(
@@ -79,11 +93,14 @@ def scan(
     output: str,
     fail_under: float | None,
     controls_json: str | None,
+    config_path: str | None,
+    exclude: tuple[str, ...],
+    allow_reduced_coverage: bool,
     quiet: bool,
     show_passes: bool,
     max_findings: int,
 ) -> None:
-    """Scan a project path against AI SAFE² v3.1 controls.
+    """Scan a project path against AI SAFE² v3.5 controls.
 
     \b
     Examples:
@@ -93,11 +110,11 @@ def scan(
       python -m scanner.cli scan . --tier Tier3 --quiet --report json --output report.json
     """
     if not quiet:
-        click.echo(f"\n{BOLD}AI SAFE² v3.1 Scanner{RESET}")
+        click.echo(f"\n{BOLD}AI SAFE² v3.5 Scanner{RESET}")
         click.echo(f"Target: {path}")
         click.echo("─" * 60)
 
-    scanner = StaticScanner(controls_json=controls_json)
+    scanner = StaticScanner(controls_json=controls_json, config_path=config_path, exclude=exclude)
     result = scanner.scan_project(path)
 
     if not quiet:
@@ -117,6 +134,9 @@ def scan(
         should_fail = result.score < fail_under
     else:
         should_fail = _tier_fail(result, tier)
+    should_fail = should_fail or bool(
+        result.meta.get("coverage_reduced") and not allow_reduced_coverage
+    )
 
     if should_fail:
         if not quiet:
@@ -128,11 +148,9 @@ def scan(
 
 
 def _tier_fail(result: ScanResult, tier: str) -> bool:
-    if tier == "Tier3" and result.score < 90:
-        return True
-    if tier == "Tier2" and result.score < 70:
-        return True
-    return bool(tier == "Tier1" and result.score < 50)
+    from safe2.engines.project import tier_fail
+
+    return tier_fail(result, tier)
 
 
 def _print_results(result: ScanResult, max_findings: int) -> None:
@@ -245,7 +263,7 @@ def show(report_path: str) -> None:
     with open(report_path, encoding="utf-8") as f:
         data = json.load(f)
 
-    click.echo(f"\n{BOLD}AI SAFE² v3.1 Compliance Report{RESET}")
+    click.echo(f"\n{BOLD}AI SAFE² v3.5 Compliance Report{RESET}")
     click.echo(f"Target:    {data.get('target', 'unknown')}")
     click.echo(f"Generated: {data.get('generated_at', 'unknown')}")
     click.echo(f"Score:     {data.get('summary', {}).get('score', '?')}/100")

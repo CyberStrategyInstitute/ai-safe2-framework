@@ -1,5 +1,5 @@
 """
-AI SAFE2 v3.1 Scanner — Pillar 1: Sanitize & Isolate Rules
+AI SAFE2 v3.5 Scanner — Pillar 1: Sanitize & Isolate Rules
 Covers: P1.T1.x (Sanitize), P1.T2.x (Isolate), S1.3-S1.7 (v3.0 new controls)
 """
 
@@ -296,7 +296,7 @@ P1_RULES: list[Rule] = [
         severity="HIGH",
         description="16-digit pattern that may be a credit card number — verify not in LLM context.",
         remediation="Apply PCI-DSS compliant tokenization. Never pass card data to an LLM.",
-        pattern=r"\b(?:\d[ -]?){15,16}\d\b",
+        pattern=r"(?<![\d.])(?:\d[ -]?){15}\d(?![\d.])",
         skip_comments=False,
     ),
     # Encoding attacks (P1.T1.8)

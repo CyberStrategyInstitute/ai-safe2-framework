@@ -19,7 +19,7 @@ provider strategy, tradeoffs, and reviewer procedure.
 | PR-Agent advisory availability | Routine semantic review focused on correctness, security, and regression risk | A substantive publication is verified after every attempt; absence fails this advisory check but it is not a required merge check |
 | Greptile review status | Confirms whether Greptile substantively reviewed the exact revision | Advisory; missing, stale, or quota-limited reviews are reported without blocking |
 | CODEOWNERS and human review | Architecture, authorization, policy, payment, cryptography, data, CI, and release judgment | Required owner approval absent |
-| AI SAFE2 decision evidence | Exact base/head risk classification, CLI 1.0.1 environment drift, required evidence, and machine/human records | Evidence generation fails; risk itself routes review rather than automatically blocking |
+| AI SAFE2 decision evidence | Exact base/head risk classification, CLI 1.1.1 environment drift, required evidence, and machine/human records | Evidence generation fails; risk itself routes review rather than automatically blocking |
 
 PR-Agent is the routine AI reviewer. Its software is open source. The provider
 chain deliberately prefers free inference, while keeping provider failure visible:
@@ -124,12 +124,15 @@ completion: it verifies that a current-attempt bot publication contains substant
 output, writes a privacy-minimized JSON execution receipt, and reports
 `review_unavailable` when the provider emits a failure message or no review. This
 advisory availability check is intentionally excluded from the required-status
-ruleset.
+ruleset. A substantive review may disclose files outside its token budget. The
+receipt records that coverage limit separately without erasing the review. An
+explicit failure published after the latest substantive review still leaves the
+advisory result unavailable.
 
-Greptile is reserved for major integration points: authentication or authorization, policy and enforcement, payment or settlement, cryptography, evidence integrity, migrations, release candidates, and large cross-boundary changes. `Greptile / Advisory status` distinguishes a substantive current-head review from a quota or error response, but never blocks ordinary development.
+Greptile is reserved for major integration points: authentication or authorization, policy and enforcement, payment or settlement, cryptography, evidence integrity, migrations, release notes, and large cross-boundary changes. `Greptile / Current-head review` passes only when Greptile produced substantive review evidence for the exact head commit. Missing, stale, quota-limited, or failed provider output leaves this non-required advisory check red. It does not block ordinary development or count as code failure.
 
 `Review Decision Evidence` applies `.ai-safe2/review-policy.json` to the exact
-base/head diff, runs the released AI SAFE2 CLI 1.0.1 against comparable baseline
+base/head diff, runs AI SAFE2 CLI 1.2.0 against comparable baseline
 and current checkouts, and retains JSON, Markdown, and hashes for 90 days. The
 report intentionally records unavailable historic finding attribution as unknown.
 It never converts absence of prior structured evidence into zero inherited defects.

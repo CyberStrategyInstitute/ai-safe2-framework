@@ -1,7 +1,7 @@
 # AI SAFE² CLI: Post-1.0 Capability Priorities
 ### What 1.0 includes, what it deliberately leaves out, and what should be built next
 
-[![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.1-F6921E?style=flat-square)](../../README.md)
+[![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../../README.md)
 [![CLI](https://img.shields.io/badge/CLI-Post--1.0_Priorities-820F1A?style=flat-square)](../README.md)
 
 [Framework Home](../../README.md) | [CLI Guide](../README.md) | [Operator Workflow](./CLI-1.0-WORKFLOW.md) | [Stability Policy](./CLI-STABILITY.md) | [Examples](../../examples/README.md)
@@ -85,8 +85,12 @@ performs no remote access or remediation.
 **Problem:** Polling and manual skill gates detect change, but cannot reliably
 block a skill, tool, or configuration before a harness activates it.
 
-**Build:** A small, versioned hook protocol and reference admission service for
-pre-install, pre-load, pre-tool, and post-task events. Keep the native gate
+**Current source:** Version 1.1.1 includes provider-neutral exact-byte inventory,
+signed admission receipts, external trust and revocation inputs, and optional
+runtime-envelope verification. These contracts do not intercept a harness.
+
+**Build next:** A small, versioned hook protocol and reference admission service
+for pre-install, pre-load, pre-tool, and post-task events. Keep the native gate
 synchronous and bounded; allow attributed third-party scanners to add evidence
 without becoming the decision authority.
 

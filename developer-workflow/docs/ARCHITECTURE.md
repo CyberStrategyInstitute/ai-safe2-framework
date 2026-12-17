@@ -94,11 +94,11 @@ flowchart LR
 | Runtime adapter | What happened when an agent or production system acted? | Add when runtime actions are in scope |
 | Strategic reviewer | Would a second opinion materially improve a major integration or release decision? | Selective, not an every-change default |
 
-The repository template ships a game profile. Optional adapter manifests live
-in the full package at `developer-workflow/adapters/manifests.json`; copy the
-selected declarations separately when adding an integration. A manifest is a
-declared integration boundary, not proof that the provider is connected or
-operational.
+The repository template ships game and Skill Onboarding preview profiles.
+Optional adapter manifests live in the full package at
+`developer-workflow/adapters/manifests.json`; copy the selected declarations
+separately when adding an integration. A manifest is a declared integration
+boundary, not proof that the provider is connected or operational.
 
 ## Product surfaces
 
@@ -123,6 +123,13 @@ action safe or authorizes the action.
 
 Agency Check is planned to live at `agency-check.app`. The domain is a
 deployment endpoint, not a dependency of AI SAFE2 Core.
+
+### Skill Onboarding
+
+For repositories that quarantine, remediate, approve, or distribute agent
+skills. Its Developer Workflow profile routes source changes and required
+evidence. SAFE2 CLI owns exact-byte admission receipts, and each host owns the
+install, load, update, and invocation enforcement point.
 
 ## Adapter boundary
 

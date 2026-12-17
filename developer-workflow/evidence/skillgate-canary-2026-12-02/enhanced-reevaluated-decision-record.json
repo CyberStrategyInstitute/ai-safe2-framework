@@ -1,0 +1,51 @@
+{
+  "schema_version": "ai-safe2.decision-record.v1",
+  "decision_id": "pr-11@b2963ba9b4c28ed10171d822f789f63d864c7ae9",
+  "subject": {
+    "identifier": "pr-11",
+    "revision": "b2963ba9b4c28ed10171d822f789f63d864c7ae9"
+  },
+  "route": "enhanced",
+  "outcome": "hold",
+  "required_evidence": [
+    "targeted-validation",
+    "regression-validation",
+    "semantic-review"
+  ],
+  "evidence": [
+    {
+      "evidence_id": "skillgate-pr-11-exact-head-product-validation",
+      "capability": "regression-validation",
+      "status": "produced",
+      "subject_revision": "b2963ba9b4c28ed10171d822f789f63d864c7ae9",
+      "producer": "github-actions-skillgate-product"
+    },
+    {
+      "evidence_id": "skillgate-pr-11-exact-head-product-validation",
+      "capability": "targeted-validation",
+      "status": "produced",
+      "subject_revision": "b2963ba9b4c28ed10171d822f789f63d864c7ae9",
+      "producer": "github-actions-skillgate-product"
+    }
+  ],
+  "risks": [
+    {
+      "status": "unknown",
+      "reason": "Missing produced evidence: semantic-review"
+    }
+  ],
+  "human_authority": {
+    "required": true,
+    "decision_owner": null,
+    "decision_at": null,
+    "rationale": null
+  },
+  "replay": {
+    "policy_digest": "sha256:b212f4d330582380f30b5ac6f57b44f11c304796d4f88c7742fb9f56234f074d",
+    "configuration_digest": "sha256:b212f4d330582380f30b5ac6f57b44f11c304796d4f88c7742fb9f56234f074d",
+    "producer_versions": {
+      "ai-safe2-cli": "1.0.1",
+      "github-actions-skillgate-product": "workflow@91c851533aca057198fe36d9031e03bbce0a48a0"
+    }
+  }
+}

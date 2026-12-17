@@ -7,10 +7,151 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [Unreleased] -- false-assurance hardening (2026-10-06)
+## [Unreleased]
+
+Source changes after 0.6.1. Not published; no version bump is applied. A
+release decision, version and publication remain with the maintainers.
+
+### Added
+
+- Experimental [Tool Mandate](TOOL-MANDATE.md) (`nexus-tool-mandate/0.1`,
+  `nexus_sdk.tool_mandate`) with a versioned JSON Schema. A mandate binds
+  allowed tools, per-call and total caps in integer micro-units of one ISO 4217
+  currency, an optional call count, a validity window, denied argument names,
+  the issuer and an approval reference under an RFC 8785 SHA-256 digest.
+  `evaluate_tool_call` returns machine-readable reason codes before any spend.
+- Grants by broker job and price class (`<broker>:job:<job>:<=<micros>`) in a
+  mandate's `allowed_tools`, additive to exact endpoint identifiers. Uncovered
+  jobs and calls above a price class are denied with `SCOPE_OVERFLOW`.
+- `GuardianPolicy(denied_arguments=...)` denies tool calls that carry a named
+  argument, at any depth and in any letter case, with `ARG_FORBIDDEN`.
+- `content_intent_hash(tool_id, input)`: SHA-256 of the tool id, `|`, and the
+  RFC 8785 canonical JSON of the input.
+- Reference durable stores `SQLiteAtomicPartitionStore` and
+  `SQLitePartitionBudgetLedger` (standard library only). Allocations and
+  reservations survive restart, concurrent writers serialize, and a second
+  settlement for one content intent is refused (`DuplicateContentIntentError`,
+  `DUPLICATE_SETTLED` or `DUPLICATE_IN_FLIGHT`).
+
+### Changed
+
+- `PartitionReservation` gains optional `content_intent_hash` and
+  `mandate_sha256` fields, empty by default. `to_dict()` output therefore
+  includes two additional keys.
+- Clarified SDK 0.6.1 publication, A2A implementation scope and the experimental channel in the documentation.
+
+## [0.6.1]
+
+See the [0.6.1 release notes](RELEASE-NOTES-v0.6.1.md) for the deployment and qualification scope.
+
+### Added
+
+- [Agency Check Receipt Evidence](payments/AGENCY-CHECK-RECEIPT-EVIDENCE.md)
+  (`nexus-apay-acr/0.1`) verifies optional, transaction-bound evidence for
+  advisory review. It preserves the existing payment decision and credential
+  release behavior. The receipt signature does not cover the declared card state.
+- [MCP Tool Authorization](adapters/mcp/README.md) adds
+  `MCPAdapter.authorize_tool_call` and tests against OPA. Tool dispatch and
+  production enforcement still require a configured adapter.
+- Experimental [Compatible Agent Route](POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer)
+  sends explicitly selected text through A2A 1.0 HTTPS to a configured endpoint.
+  The route refuses redirects and keeps transport failures distinct from reported outcomes.
+
+- Experimental [Protected Multi-Agent Delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents)
+  sends separate requests to enrolled peers and returns a correlated result per route.
+- [Live Sender Enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment) applies
+  operator-approved outbound route changes to queued and open protected exchanges.
+- [Protected Delivery Recovery](POST-QUANTUM-A2A.md#recover-an-uncertain-delivery) lets the
+  original sender check admission and close an unadmitted message ID to late delivery.
+- [Sender Capacity Limits](POST-QUANTUM-A2A.md#limit-capacity-per-sender) bound concurrent
+  connections and retained admission records per authenticated sender DID.
+- [Handshake Capacity Limits](POST-QUANTUM-A2A.md#limit-pending-tls-handshakes) limit pending TLS
+  handshakes per source IP and close stalled handshakes before they can retain the full connection budget.
+- [Workload Certificate Rotation](POST-QUANTUM-A2A.md#rotate-an-enrolled-workload-certificate)
+  supports receiver- and sender-enforced leaf certificate approval and retirement.
+- [Protected Transport Evidence](POST-QUANTUM-A2A.md#capture-transport-evidence)
+  records local TLS observations per exchange and exports an unsigned CycloneDX 1.6 CBOM.
+- [Cryptographic Inventory Link](POST-QUANTUM-A2A.md#link-transport-evidence-to-an-agbom)
+  associates exact CBOM bytes with a component in AgBOM history and exports a CycloneDX reference.
+- [Signed Transport Inventory](POST-QUANTUM-A2A.md#sign-retained-transport-inventory)
+  authenticates retained transport CBOM bytes using detached ML-DSA-65 and Ed25519 signatures.
+- [Certificate Chain Check](POST-QUANTUM-A2A.md#prepare-the-certificate-chain)
+  rejects mixed local certificate files before network use and mixed peer chains during TLS.
+- [Protected Route Check](POST-QUANTUM-A2A.md#check-a-protected-route-before-sending)
+  observes TLS and receiver enrollment without sending task content or reserving an admission.
+- [Enrollment Cutoff Evidence](POST-QUANTUM-A2A.md#track-a-fleet-revocation-cutoff)
+  includes publication and committed enrollment fingerprints in sender and receiver acknowledgements.
+- [Transport Qualification Probe](POST-QUANTUM-A2A.md#qualify-revocation-on-separate-hosts)
+  records held-request and reconnect results alongside independent receiver evidence.
+- [Installed Transport Qualification](POST-QUANTUM-A2A.md#qualify-an-installed-build)
+  verifies a local wheel and native transport through the installed SDK's protected paths.
+- [Native Runtime Compatibility](POST-QUANTUM-A2A.md#check-sdk-runtime-compatibility)
+  checks native TLS delivery with the installed SDK on older Python interpreters.
+
+### Security
+
+- MCP authorization now rejects caller-requested capabilities when verified
+  parent capabilities are unavailable instead of inferring the parent context
+  from the current grant. The adapter documentation also defines the supplied
+  revocation snapshot contract and its deployment-owned freshness boundary.
+
+## [0.6.0]
+
+See the [0.6.0 release notes](RELEASE-NOTES-v0.6.0.md) for the upgrade and payment integration details.
+
+### Added
+
+- Adds the Transparency Registration Service (`RFC9162TransparencyService`)
+  and Transparency Receipt Verifier (`SCITTReceiptVerifier`). The reference
+  service registers exact RFC 9943 Signed Statements, attaches RFC 9942
+  receipts, and independently verifies RFC 9162 SHA-256 inclusion proofs and
+  trusted-service signatures. Its in-memory log is not production assurance.
+- Implements ETA-19 with the human-readable Transparency Statement Issuer
+  (`SCITTSignedStatementIssuer`). It emits deterministic RFC 9943 COSE_Sign1
+  statements over canonical payment evidence and independently verifies
+  issuer, subject, key, content type, signature, encoding, and size bounds.
+  Transparency-service registration and RFC 9942 receipt verification remain
+  separate deployment evidence and are never inferred from an attached receipt.
+- Implements ETA-9 with the human-readable Shared Budget Authority
+  (`BudgetPartitionIssuer`). It atomically pre-partitions a pinned parent
+  ceiling into signed, holder-bound budgets, while independent ledgers enforce
+  reservation, replay, commitment, release, expiry, and fail-closed behavior.
+- Implements ETA-6 with the human-readable Reversibility-Aware Freshness Policy
+  (`FinalityFreshnessPolicy`). Runtime evidence ceilings tighten from reversible
+  to mediated to irreversible settlement, and authenticated runtime receipts
+  record the applied finality and ceiling.
+- Implements ETA-5 with the human-readable Execution Authority State contract
+  (`EvaluationState`), preserving established, not-established, denied, and
+  indeterminate outcomes in Python, OPA, and payment receipt evidence. Only an
+  established state can carry execution authority.
+
+### Documentation
+
+- Corrects payment documentation to distinguish the SafePay Exact shadow-mode
+  structural binding from production rail bindings, records Challenge Lab test
+  coverage, cites the 2025 DPRK theft figure, and separates the APAY profile
+  identifier from the NEXUS source-package version.
+- Adds the proposed Execution-Time Authority Internet-Draft source, ETA-1 through
+  ETA-20 implementation crosswalk, machine-readable evidence index, mailing-list
+  review drafts, standards-body briefs, and a gated submission plan. The package
+  records eleven implemented requirements, eight partial requirements, and one
+  gap. It does not claim standards adoption, independent evaluation, or
+  production conformance.
 
 Found by the four-area battery in `tests/battery/`. Assessment record:
 `docs/assessments/2026-10-06-false-assurance/`.
+
+### Fixed
+
+- Enforces COSE critical headers for SCITT statements and receipts, bounds
+  statement size and attached receipt count, and keeps the in-memory log at
+  reference assurance regardless of the signing adapter.
+- Validates SCITT statements before clearing their unprotected headers.
+  Registration reuses complete Merkle subtree hashes and retains no statement
+  payloads in the reference log.
+- Repairs the Compose gateway build context and SDK packaging-root installation,
+  declares the FastAPI runtime, and adds image-build and health smoke coverage
+  in CI for issue #416.
 
 ### Security
 

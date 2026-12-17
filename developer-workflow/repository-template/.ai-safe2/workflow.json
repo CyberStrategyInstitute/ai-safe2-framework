@@ -1,7 +1,7 @@
 {
   "schema_version": "ai-safe2.developer-workflow.v1",
   "workflow_id": "REPLACE-project-workflow",
-  "minimum_cli_version": "1.0.1",
+  "minimum_cli_version": "1.1.1",
   "profile": "game",
   "decision_owner": "REPLACE-maintainer",
   "routes": {

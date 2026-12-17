@@ -1,0 +1,320 @@
+{
+  "schema_version": "safe2.development-receipt.v1",
+  "receipt_id": "skill-admission-core.receipt.be45068",
+  "task_id": "skill-admission-core-2026-12-01",
+  "revision": "be45068279f3c1c3cbb36b5dea8e03724c3bc4ec",
+  "plan_sha256": "c290d9f7fc36f25de9d6ffdcad5d93b79ebeaaf3c851c42d0cca590134c31712",
+  "source_sha256": "1fc6d3d7b6174193a03f576c91a54ef2a8861cc2960bb7ab7b5e09beffa97316",
+  "claim_status": "contradicted",
+  "required_evidence": [
+    {
+      "evidence_id": "adversarial-tests",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "targeted-validation.md",
+      "expected_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72",
+      "observed_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72"
+    },
+    {
+      "evidence_id": "contract-tests",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "targeted-validation.md",
+      "expected_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72",
+      "observed_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72"
+    },
+    {
+      "evidence_id": "dependency-audit",
+      "declared_status": "unavailable",
+      "status": "unverifiable",
+      "reason": "operator_declared_unavailable",
+      "artifact_path": null,
+      "expected_sha256": null,
+      "observed_sha256": null
+    },
+    {
+      "evidence_id": "design-specification",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "design-review.md",
+      "expected_sha256": "014b7d8238b2c0c5ccb4dd0df26748a6cc7ca61c03c5a4d87251f8819ffad656",
+      "observed_sha256": "014b7d8238b2c0c5ccb4dd0df26748a6cc7ca61c03c5a4d87251f8819ffad656"
+    },
+    {
+      "evidence_id": "documentation-validation",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "targeted-validation.md",
+      "expected_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72",
+      "observed_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72"
+    },
+    {
+      "evidence_id": "full-tests",
+      "declared_status": "failed",
+      "status": "contradicted",
+      "reason": "operator_declared_failure",
+      "artifact_path": null,
+      "expected_sha256": null,
+      "observed_sha256": null
+    },
+    {
+      "evidence_id": "green-state",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "red-green.md",
+      "expected_sha256": "3c61256916227cf252cab81e91a2570f6978ba06c3afd98e561206660285c3ba",
+      "observed_sha256": "3c61256916227cf252cab81e91a2570f6978ba06c3afd98e561206660285c3ba"
+    },
+    {
+      "evidence_id": "human-release-decision",
+      "declared_status": "unavailable",
+      "status": "unverifiable",
+      "reason": "operator_declared_unavailable",
+      "artifact_path": null,
+      "expected_sha256": null,
+      "observed_sha256": null
+    },
+    {
+      "evidence_id": "human-review",
+      "declared_status": "unavailable",
+      "status": "unverifiable",
+      "reason": "operator_declared_unavailable",
+      "artifact_path": null,
+      "expected_sha256": null,
+      "observed_sha256": null
+    },
+    {
+      "evidence_id": "implementation-plan",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "design-review.md",
+      "expected_sha256": "014b7d8238b2c0c5ccb4dd0df26748a6cc7ca61c03c5a4d87251f8819ffad656",
+      "observed_sha256": "014b7d8238b2c0c5ccb4dd0df26748a6cc7ca61c03c5a4d87251f8819ffad656"
+    },
+    {
+      "evidence_id": "installed-wheel",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "package-validation.md",
+      "expected_sha256": "71c55c1ec4fa27e86d35d7ad7cf9c4fabfa43ad804c007ad025305d04f6b9765",
+      "observed_sha256": "71c55c1ec4fa27e86d35d7ad7cf9c4fabfa43ad804c007ad025305d04f6b9765"
+    },
+    {
+      "evidence_id": "manifest-consistency",
+      "declared_status": "failed",
+      "status": "contradicted",
+      "reason": "operator_declared_failure",
+      "artifact_path": null,
+      "expected_sha256": null,
+      "observed_sha256": null
+    },
+    {
+      "evidence_id": "negative-validation",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "targeted-validation.md",
+      "expected_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72",
+      "observed_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72"
+    },
+    {
+      "evidence_id": "red-state",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "red-green.md",
+      "expected_sha256": "3c61256916227cf252cab81e91a2570f6978ba06c3afd98e561206660285c3ba",
+      "observed_sha256": "3c61256916227cf252cab81e91a2570f6978ba06c3afd98e561206660285c3ba"
+    },
+    {
+      "evidence_id": "release-invariants",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "package-validation.md",
+      "expected_sha256": "71c55c1ec4fa27e86d35d7ad7cf9c4fabfa43ad804c007ad025305d04f6b9765",
+      "observed_sha256": "71c55c1ec4fa27e86d35d7ad7cf9c4fabfa43ad804c007ad025305d04f6b9765"
+    },
+    {
+      "evidence_id": "relevant-tests",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "targeted-validation.md",
+      "expected_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72",
+      "observed_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72"
+    },
+    {
+      "evidence_id": "security-review",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "security-review.md",
+      "expected_sha256": "fcd07ca242206e72176953c3351c1ceb3b6c048697bc541e5a10c1dc55055601",
+      "observed_sha256": "fcd07ca242206e72176953c3351c1ceb3b6c048697bc541e5a10c1dc55055601"
+    },
+    {
+      "evidence_id": "security-validation",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "targeted-validation.md",
+      "expected_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72",
+      "observed_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72"
+    },
+    {
+      "evidence_id": "targeted-validation",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "targeted-validation.md",
+      "expected_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72",
+      "observed_sha256": "14681ec032ab051afa5f53f305abc2303b7466cc69571b0348b6d32e3c0d7a72"
+    },
+    {
+      "evidence_id": "threat-model",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "design-review.md",
+      "expected_sha256": "014b7d8238b2c0c5ccb4dd0df26748a6cc7ca61c03c5a4d87251f8819ffad656",
+      "observed_sha256": "014b7d8238b2c0c5ccb4dd0df26748a6cc7ca61c03c5a4d87251f8819ffad656"
+    }
+  ],
+  "additional_evidence": [
+    {
+      "evidence_id": "broad-static-analysis",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "static-analysis-status.md",
+      "expected_sha256": "0f05224eb9fb49e07328f8a306f304b15496cbab2f006646abbd342b24d37522",
+      "observed_sha256": "0f05224eb9fb49e07328f8a306f304b15496cbab2f006646abbd342b24d37522"
+    },
+    {
+      "evidence_id": "full-suite-status",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "full-suite-status.md",
+      "expected_sha256": "0e29fbacfe03ad245d8f1b9f19aa21e5151a150e1f0a704d9b558132a8ae7cde",
+      "observed_sha256": "0e29fbacfe03ad245d8f1b9f19aa21e5151a150e1f0a704d9b558132a8ae7cde"
+    },
+    {
+      "evidence_id": "manifest-status",
+      "declared_status": "passed",
+      "status": "supported",
+      "reason": "artifact_hash_matched",
+      "artifact_path": "manifest-status.md",
+      "expected_sha256": "70d22884bd383ff7f9ac4a436cd8b4b116c84111520c053b7e4bdc5e7855a9d3",
+      "observed_sha256": "70d22884bd383ff7f9ac4a436cd8b4b116c84111520c053b7e4bdc5e7855a9d3"
+    }
+  ],
+  "process_checks": [
+    {
+      "id": "plan-disposition",
+      "status": "supported",
+      "reason": "plan_ready"
+    },
+    {
+      "id": "test-cycle",
+      "mode": "contract-first",
+      "status": "supported",
+      "reason": "red_and_green_evidence_supported"
+    },
+    {
+      "id": "before-after",
+      "status": "supported",
+      "reason": "comparable_evidence_supported"
+    },
+    {
+      "id": "independent-review",
+      "status": "unverifiable",
+      "reason": "human_review_missing"
+    },
+    {
+      "id": "specialist-review",
+      "status": "unverifiable",
+      "reason": "security_review_evidence_missing"
+    },
+    {
+      "id": "rollback",
+      "status": "supported",
+      "reason": "rollback_recorded"
+    },
+    {
+      "id": "open-findings",
+      "status": "contradicted",
+      "reason": "high_or_critical_findings_open"
+    }
+  ],
+  "reviews": [
+    {
+      "kind": "human",
+      "status": "unavailable"
+    },
+    {
+      "kind": "security",
+      "status": "unavailable"
+    },
+    {
+      "kind": "greptile",
+      "status": "not_requested"
+    },
+    {
+      "kind": "pr-agent",
+      "status": "not_requested"
+    }
+  ],
+  "open_findings": [
+    {
+      "id": "full-repository-suite-failed",
+      "severity": "high"
+    },
+    {
+      "id": "evidence-manifest-integration-failed",
+      "severity": "medium"
+    },
+    {
+      "id": "broad-ruff-gate-failed",
+      "severity": "medium"
+    }
+  ],
+  "residual_risks": [
+    "The security review is by the authoring agent; no independent human or specialist review has run.",
+    "The complete local repository suite and broad lint gate are not green. The base comparison found the same persistent test failure set, but it does not make the failed gate green.",
+    "A verifier result only protects hosts that enforce it immediately before install, load, update, and invocation.",
+    "Production key custody, trust-store distribution, revocation distribution, and transparency operations are not deployed or tested.",
+    "Static scanning does not prove absence of harmful runtime behavior, compromised dependencies, or reviewer error.",
+    "The Windows symbolic-link test skipped because the environment did not grant link creation privileges."
+  ],
+  "rollback": "Revert commit be45068279f3c1c3cbb36b5dea8e03724c3bc4ec or drop the local feat/skill-admission-core branch. The admission command is additive and has no production migration or deployed state to reverse.",
+  "completion_claim": "The exact-byte admission implementation, schemas, documentation, focused tests, and installed-wheel smoke are complete at be45068279f3c1c3cbb36b5dea8e03724c3bc4ec. A base comparison found no persistent branch-only test failure, but the full repository suite, broad lint, and one existing evidence-manifest integration test remain failed, so merge and release qualification are contradicted. No independent review, merge, release, deployment, or runtime enforcement is claimed.",
+  "authorization": {
+    "completion": false,
+    "merge": false,
+    "release": false,
+    "deploy": false,
+    "risk_acceptance": false
+  },
+  "limitations": [
+    "Artifact hashes prove byte equality, not correctness or execution authenticity.",
+    "Review and finding states are operator-supplied declarations.",
+    "Supported means the declared evidence is internally consistent with this plan.",
+    "A named human decision owner retains merge, release, deployment, and risk authority."
+  ],
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalization": "json-sort-keys-compact-utf8-v1",
+    "digest": "a73016eaa920d6e46be12ca43c14f4f2e7766943c71bd421b562d15a3d17511d",
+    "verification_scope": "all top-level content except integrity",
+    "authenticity": "unsigned"
+  }
+}

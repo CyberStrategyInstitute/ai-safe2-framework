@@ -1,0 +1,37 @@
+{
+  "format": "nexus.transport-handshake-limits-measurement/1",
+  "measured_utc_date": "2026-12-03",
+  "scope": "One synthetic loopback run on one Windows host and one source IP",
+  "native_build_profile": "release",
+  "receiver_source_git_blob": "37bad6fd8d416423e1865f6007ed6e2b5d3937d2",
+  "native_binary_sha256": "cf9780de8daa41c0059ca49807d3c56daaa0296a7d5ff86b146be2e2abf08416",
+  "host": {
+    "arch": "AMD64",
+    "logical_cpus": 16,
+    "os": "Windows",
+    "os_release": "11",
+    "python": "3.15.2",
+    "python_tls": "OpenSSL 3.5.10 1 Dec 2026"
+  },
+  "receiver_limits": {
+    "connection_limit": 16,
+    "handshake_ip_limit": 8,
+    "handshake_timeout_ms": 5000,
+    "replay_capacity": 100000,
+    "sender_connection_limit": 4,
+    "sender_replay_capacity": 50000
+  },
+  "body_limit": {
+    "accepted_bytes": 1048576,
+    "refusal_code": "message_too_large",
+    "refused_bytes": 1048577
+  },
+  "loads": [
+    {"goal_bytes": 4096, "offered_concurrency": 1, "senders": 1, "attempted": 20, "replies": 20, "handler_calls": 20, "errors": {}, "successful_latency": {"p50_ms": 450.11, "p95_ms": 535.49}},
+    {"goal_bytes": 4096, "offered_concurrency": 4, "senders": 1, "attempted": 24, "replies": 24, "handler_calls": 24, "errors": {}, "successful_latency": {"p50_ms": 502.23, "p95_ms": 573.88}},
+    {"goal_bytes": 4096, "offered_concurrency": 8, "senders": 1, "attempted": 32, "replies": 16, "handler_calls": 16, "errors": {"sender_concurrency_exhausted": 16}, "successful_latency": {"p50_ms": 569.06, "p95_ms": 676.28}},
+    {"goal_bytes": 4096, "offered_concurrency": 8, "senders": 2, "attempted": 32, "replies": 32, "handler_calls": 32, "errors": {}, "successful_latency": {"p50_ms": 766.46, "p95_ms": 963.79}},
+    {"goal_bytes": 4096, "offered_concurrency": 16, "senders": 2, "attempted": 32, "replies": 13, "handler_calls": 13, "errors": {"handshake_rejected": 16, "sender_concurrency_exhausted": 3}, "successful_latency": {"p50_ms": 728.61, "p95_ms": 908.92}},
+    {"goal_bytes": 262144, "offered_concurrency": 1, "senders": 1, "attempted": 8, "replies": 8, "handler_calls": 8, "errors": {}, "successful_latency": {"p50_ms": 438.95, "p95_ms": 488.37}}
+  ]
+}

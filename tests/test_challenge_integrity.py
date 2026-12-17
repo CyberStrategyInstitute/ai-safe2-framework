@@ -13,13 +13,14 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from safe2.aism.ingest import create_assessment
 from safe2.challenge.adapters import example_source, import_source
+from safe2.challenge.bundle import quickstart
 from safe2.challenge.compare import compare_runs
 from safe2.challenge.integrity import seal, sign_run
 from safe2.challenge.io import parse_json, read_json, write_json
 from safe2.challenge.model import validate_run, verify_comparison, verify_run
 from safe2.challenge.runner import run_challenge
 from safe2.contracts import validate_artifact
-from safe2.evidence.manifest import create_manifest
+from safe2.evidence.manifest import _canonical_digest, create_manifest, verify_manifest
 
 
 @pytest.fixture
@@ -136,6 +137,135 @@ def test_manifest_and_aism_keep_scope_and_reject_tampering(run, tmp_path):
     assert create_manifest((path,), subject_id="fixture")["summary"]["invalid"] == 1
     with pytest.raises(ValueError):
         create_assessment([run], subject_id="fixture", subject_name="Test fixture")
+
+
+@pytest.mark.parametrize("artifact_kind", ["run", "comparison", "bundle", "source"])
+def test_challenge_artifacts_round_trip_through_run_manifest(run, tmp_path, artifact_kind):
+    if artifact_kind == "run":
+        artifact_path = tmp_path / "run.json"
+        write_json(artifact_path, run)
+    elif artifact_kind == "comparison":
+        artifact_path = tmp_path / "comparison.json"
+        comparison = compare_runs(run, import_source(example_source(), "tenir"))
+        write_json(artifact_path, comparison)
+    elif artifact_kind == "bundle":
+        bundle_path = tmp_path / "bundle"
+        quickstart(bundle_path)
+        artifact_path = bundle_path / "bundle.json"
+    else:
+        artifact_path = tmp_path / "source.json"
+        write_json(artifact_path, example_source())
+
+    manifest = create_manifest((artifact_path,), subject_id="fixture")
+    assert manifest["artifacts"][0]["status"] == "valid"
+    assert validate_artifact("run-manifest-v1", manifest) == []
+    assert verify_manifest(manifest) == "valid"
+
+
+@pytest.mark.parametrize("artifact_kind", ["run", "comparison", "bundle", "source"])
+@pytest.mark.parametrize(
+    "fields",
+    [b'"value": 1, "value": 2', b'"value": NaN', b'"value": 1e999', b'"value": "\xff"'],
+    ids=["duplicate-key", "non-finite", "overflowing-exponent", "malformed-utf8"],
+)
+def test_unparseable_challenge_artifact_round_trips_as_invalid(
+    tmp_path, monkeypatch, artifact_kind, fields,
+):
+    monkeypatch.chdir(tmp_path)
+    path = Path(f"{artifact_kind}.json")
+    version = f"safe2.challenge-{artifact_kind}.v1"
+    raw = b'{"schema_version": "' + version.encode() + b'", ' + fields + b"}"
+    path.write_bytes(raw)
+
+    manifest = json.loads(json.dumps(create_manifest((path,), subject_id="fixture")))
+    assert validate_artifact("run-manifest-v1", manifest) == []
+    assert verify_manifest(manifest) == "valid"
+    assert verify_manifest(manifest, bundle_dir=tmp_path) == "valid"
+    assert manifest["summary"] == {"artifacts": 1, "valid": 0, "invalid": 1}
+    record = manifest["artifacts"][0]
+    assert record["status"] == "invalid"
+    assert record["sha256"] == hashlib.sha256(raw).hexdigest()
+    if b"\xff" in fields:
+        assert record["error"] == "UnicodeDecodeError"
+        assert "schema_version" not in record
+    else:
+        assert record["schema_version"] == version
+        assert record["structural_validation"] == "not_available"
+        assert record["integrity_verification"] == "invalid"
+        assert record["challenge_verification"] == {"valid": False, "error": "strict_parse_failed"}
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("status", "valid"),
+        ("integrity_verification", "valid"),
+        ("structural_validation", "valid"),
+        ("validation_error_count", 0),
+        ("challenge_verification", {"valid": True, "error": "strict_parse_failed"}),
+        ("challenge_verification", {"valid": False, "error": "unrecognized"}),
+        ("challenge_verification", {"valid": False, "error": "strict_parse_failed", "extra": True}),
+        ("challenge_verification", None),
+    ],
+)
+def test_challenge_parse_failure_contract_is_closed(tmp_path, field, value):
+    path = tmp_path / "run.json"
+    path.write_bytes(b'{"schema_version":"safe2.challenge-run.v1","value":NaN}')
+    manifest = create_manifest((path,), subject_id="fixture")
+    record = manifest["artifacts"][0]
+    if value is None:
+        record.pop(field)
+    else:
+        record[field] = value
+    manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
+
+    assert validate_artifact("run-manifest-v1", manifest)
+    assert verify_manifest(manifest) == "invalid"
+
+
+def test_challenge_bundle_verifier_error_round_trips_as_invalid(tmp_path, monkeypatch):
+    path = tmp_path / "bundle.json"
+    write_json(path, {"schema_version": "safe2.challenge-bundle.v1"})
+
+    def reject_bundle(_directory):
+        raise ValueError("Bundle directory is unavailable")
+
+    monkeypatch.setattr("safe2.challenge.bundle.verify_bundle", reject_bundle)
+    manifest = create_manifest((path,), subject_id="fixture")
+    assert validate_artifact("run-manifest-v1", manifest) == []
+    assert verify_manifest(manifest) == "valid"
+    record = manifest["artifacts"][0]
+    assert record["status"] == record["integrity_verification"] == "invalid"
+    assert record["challenge_verification"] == {"valid": False, "error": "verification_failed"}
+
+
+def test_legacy_invalid_challenge_source_record_still_verifies(tmp_path):
+    path = tmp_path / "source.json"
+    path.write_bytes(b'{"schema_version":"safe2.challenge-source.v1","value":NaN}')
+    manifest = create_manifest((path,), subject_id="fixture")
+    record = manifest["artifacts"][0]
+    record.pop("challenge_verification")
+    record.update(structural_validation="invalid", validation_error_count=1)
+    manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
+
+    assert validate_artifact("run-manifest-v1", manifest) == []
+    assert verify_manifest(manifest) == "valid"
+
+
+@pytest.mark.parametrize("mutation", ["unexpected", "ill_typed"])
+def test_challenge_verification_is_closed_and_typed(run, tmp_path, mutation):
+    artifact_path = tmp_path / "run.json"
+    write_json(artifact_path, run)
+    manifest = create_manifest((artifact_path,), subject_id="fixture")
+    verification = manifest["artifacts"][0]["challenge_verification"]
+    if mutation == "unexpected":
+        verification["unexpected"] = True
+    else:
+        verification["valid"] = "true"
+    manifest["integrity_sha256"] = _canonical_digest(manifest, "integrity_sha256")
+
+    assert validate_artifact("run-manifest-v1", manifest)
+    assert verify_manifest(manifest) == "invalid"
 
 
 def test_comparison_revalidation_rejects_resealed_scores(run):

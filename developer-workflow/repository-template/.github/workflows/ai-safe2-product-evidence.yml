@@ -1,0 +1,251 @@
+name: AI SAFE2 Product Evidence
+
+on:
+  workflow_call:
+    inputs:
+      observation_artifact:
+        description: Artifact produced by the product-test job.
+        required: true
+        type: string
+      observation_path:
+        description: Relative path to the CI observation inside the artifact.
+        required: false
+        default: ci-execution-observation.json
+        type: string
+      subject:
+        description: Decision subject, such as pr-42.
+        required: true
+        type: string
+      base_revision:
+        description: Exact base commit used to classify changed paths.
+        required: true
+        type: string
+      head_revision:
+        description: Exact tested candidate commit.
+        required: true
+        type: string
+      capabilities_json:
+        description: JSON array of capabilities this product adapter can support.
+        required: true
+        type: string
+      adapter_id:
+        description: Stable ID for the repository-owned product evidence adapter.
+        required: true
+        type: string
+      adapter_name:
+        description: Human-readable product evidence adapter name.
+        required: true
+        type: string
+      adapter_version:
+        description: Version of the repository-owned product evidence adapter.
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  evaluate:
+    name: AI SAFE2 product decision evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact tested candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.head_revision }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned evidence dependency
+        run: python -m pip install "jsonschema==4.25.1"
+
+      - name: Verify candidate and select configured profile
+        id: candidate
+        env:
+          BASE_REVISION: ${{ inputs.base_revision }}
+          HEAD_REVISION: ${{ inputs.head_revision }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          base = os.environ["BASE_REVISION"]
+          head = os.environ["HEAD_REVISION"]
+          if not re.fullmatch(r"[0-9a-f]{40}", base) or not re.fullmatch(r"[0-9a-f]{40}", head):
+              raise SystemExit("Base and head revisions must be full lowercase commit IDs.")
+          checkout = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          if checkout != head:
+              raise SystemExit("Checkout revision differs from the tested candidate.")
+          subprocess.run(["git", "cat-file", "-e", f"{base}^{{commit}}"], check=True)
+
+          workflow = json.loads(Path(".ai-safe2/workflow.json").read_text(encoding="utf-8"))
+          profile_id = workflow.get("profile")
+          if not isinstance(profile_id, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", profile_id):
+              raise SystemExit("Workflow profile must be a lowercase profile ID.")
+          profiles = Path(".ai-safe2/profiles")
+          profile = profiles / f"{profile_id}.json"
+          if profile.resolve().parent != profiles.absolute() or profile.is_symlink() or not profile.is_file():
+              raise SystemExit("Configured profile must be a file in .ai-safe2/profiles.")
+          if json.loads(profile.read_text(encoding="utf-8")).get("profile_id") != profile_id:
+              raise SystemExit("Configured profile ID differs from the profile file.")
+
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              print(f"profile={profile.as_posix()}", file=output)
+          PY
+
+      - name: Download product observation
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ${{ inputs.observation_artifact }}
+          path: ${{ runner.temp }}/product-observation
+
+      - name: Select product observation safely
+        id: observation
+        env:
+          OBSERVATION_PATH: ${{ inputs.observation_path }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path, PurePosixPath
+
+          relative = PurePosixPath(os.environ["OBSERVATION_PATH"])
+          if relative.is_absolute() or not relative.parts or ".." in relative.parts:
+              raise SystemExit("Observation path must stay inside the downloaded artifact.")
+          root = Path(os.environ["RUNNER_TEMP"]) / "product-observation"
+          candidate = root.joinpath(*relative.parts)
+          resolved = candidate.resolve()
+          if candidate.is_symlink() or not candidate.is_file() or not resolved.is_relative_to(root.resolve()):
+              raise SystemExit("Observation path must name one regular file inside the artifact.")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              print(f"path={candidate}", file=output)
+          PY
+
+      - name: Classify the exact change
+        env:
+          BASE_REVISION: ${{ inputs.base_revision }}
+          HEAD_REVISION: ${{ inputs.head_revision }}
+          PROFILE: ${{ steps.candidate.outputs.profile }}
+        run: |
+          git diff --name-only "$BASE_REVISION...$HEAD_REVISION" > "$RUNNER_TEMP/changed-paths.txt"
+          python scripts/classify_change.py \
+            --profile "$PROFILE" \
+            --paths-file "$RUNNER_TEMP/changed-paths.txt" \
+            --output "$RUNNER_TEMP/ai-safe2-change-route.json"
+
+      - name: Build decision skeleton
+        env:
+          SUBJECT: ${{ inputs.subject }}
+          HEAD_REVISION: ${{ inputs.head_revision }}
+        run: |
+          ROUTE="$(ROUTE_FILE="$RUNNER_TEMP/ai-safe2-change-route.json" python -c 'import json, os; print(json.load(open(os.environ["ROUTE_FILE"]))["route"])')"
+          python scripts/build_decision_record.py \
+            --subject "$SUBJECT" \
+            --revision "$HEAD_REVISION" \
+            --route "$ROUTE" \
+            --workflow .ai-safe2/workflow.json \
+            --output "$RUNNER_TEMP/ai-safe2-decision-skeleton.json"
+
+      - name: Select capabilities required for this route
+        id: capabilities
+        env:
+          SUPPORTED_CAPABILITIES_JSON: ${{ inputs.capabilities_json }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          supported = json.loads(os.environ["SUPPORTED_CAPABILITIES_JSON"])
+          if not isinstance(supported, list) or not supported or not all(
+              isinstance(item, str) and item for item in supported
+          ):
+              raise SystemExit("capabilities_json must be a non-empty string array.")
+          if len(supported) != len(set(supported)):
+              raise SystemExit("capabilities_json must not contain duplicates.")
+          decision = json.loads(
+              (Path(os.environ["RUNNER_TEMP"]) / "ai-safe2-decision-skeleton.json").read_text(encoding="utf-8")
+          )
+          required = set(decision["required_evidence"])
+          selected = [item for item in supported if item in required]
+          if not selected:
+              raise SystemExit("This route requires none of the product adapter's declared capabilities.")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              print("json=" + json.dumps(selected, separators=(",", ":")), file=output)
+          PY
+
+      - name: Evaluate, map, attach, and reevaluate product evidence
+        env:
+          OBSERVATION: ${{ steps.observation.outputs.path }}
+          CAPABILITIES_JSON: ${{ steps.capabilities.outputs.json }}
+          ADAPTER_ID: ${{ inputs.adapter_id }}
+          ADAPTER_NAME: ${{ inputs.adapter_name }}
+          ADAPTER_VERSION: ${{ inputs.adapter_version }}
+        run: |
+          python scripts/evaluate_ci_execution.py \
+            --input "$OBSERVATION" \
+            --output "$RUNNER_TEMP/ai-safe2-ci-execution-receipt.json"
+          python scripts/map_ci_receipt_to_evidence.py \
+            --receipt "$RUNNER_TEMP/ai-safe2-ci-execution-receipt.json" \
+            --decision-record "$RUNNER_TEMP/ai-safe2-decision-skeleton.json" \
+            --receipt-schema .ai-safe2/schemas/ci-execution-receipt-v1.schema.json \
+            --decision-schema .ai-safe2/schemas/decision-record-v1.schema.json \
+            --evidence-schema .ai-safe2/schemas/evidence-envelope-v1.schema.json \
+            --capabilities-json "$CAPABILITIES_JSON" \
+            --adapter-id "$ADAPTER_ID" \
+            --adapter-name "$ADAPTER_NAME" \
+            --adapter-version "$ADAPTER_VERSION" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --output "$RUNNER_TEMP/ai-safe2-product-evidence-envelope.json"
+          python scripts/attach_evidence.py \
+            --record "$RUNNER_TEMP/ai-safe2-decision-skeleton.json" \
+            --envelope "$RUNNER_TEMP/ai-safe2-product-evidence-envelope.json" \
+            --evidence-schema .ai-safe2/schemas/evidence-envelope-v1.schema.json \
+            --decision-schema .ai-safe2/schemas/decision-record-v1.schema.json \
+            --output "$RUNNER_TEMP/ai-safe2-decision-with-product-evidence.json"
+          python scripts/evaluate_decision.py \
+            --record "$RUNNER_TEMP/ai-safe2-decision-with-product-evidence.json" \
+            --output "$RUNNER_TEMP/ai-safe2-reevaluated-decision.json"
+          RECORD="$RUNNER_TEMP/ai-safe2-reevaluated-decision.json" python -c 'import json, jsonschema, os; jsonschema.validate(json.load(open(os.environ["RECORD"])), json.load(open(".ai-safe2/schemas/decision-record-v1.schema.json")))'
+
+      - name: Summarize product evidence state
+        run: |
+          echo "## AI SAFE2 product evidence" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/ai-safe2-reevaluated-decision.json" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "This evidence cannot authorize merge, release, deployment, or risk acceptance." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload product decision evidence
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: ai-safe2-product-decision-evidence
+          path: |
+            ${{ runner.temp }}/ai-safe2-change-route.json
+            ${{ runner.temp }}/ai-safe2-decision-skeleton.json
+            ${{ runner.temp }}/ai-safe2-ci-execution-receipt.json
+            ${{ runner.temp }}/ai-safe2-product-evidence-envelope.json
+            ${{ runner.temp }}/ai-safe2-decision-with-product-evidence.json
+            ${{ runner.temp }}/ai-safe2-reevaluated-decision.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Fail closed when product evidence was not produced
+        run: |
+          ENVELOPE="$RUNNER_TEMP/ai-safe2-product-evidence-envelope.json" python - <<'PY'
+          import json
+          import os
+
+          envelope = json.load(open(os.environ["ENVELOPE"], encoding="utf-8"))
+          if envelope["execution"]["status"] != "produced":
+              raise SystemExit("Product evidence was not produced. The decision remains at hold.")
+          PY

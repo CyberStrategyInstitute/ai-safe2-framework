@@ -55,7 +55,9 @@ def test_nexus_machine_manifest_points_to_existing_resources() -> None:
     )
 
     assert manifest["component"] == "NEXUS"
-    assert manifest["component_version"] == "0.6.0"
+    from nexus_sdk import __version__
+
+    assert manifest["component_version"] == __version__
     assert manifest["production_assurance"] is False
     assert {entry["audience"] for entry in manifest["entry_points"]} >= {
         "all",

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cyberstrategyinstitute.com/schemas/safe2/partial-manifest-publication-receipt-v1.schema.json",
+  "title": "AI SAFE2 Partial Manifest Publication Receipt",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "status",
+    "publication_phase",
+    "manifest_path",
+    "bundle_path",
+    "cleanup",
+    "manifest_sha256",
+    "integrity_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "safe2.partial-manifest-publication-receipt.v1"},
+    "status": {"const": "partial"},
+    "publication_phase": {
+      "enum": ["staging", "external_manifest_published", "inventory_created", "assessment_created"]
+    },
+    "manifest_path": {"type": "string", "minLength": 1},
+    "bundle_path": {"type": "string", "minLength": 1},
+    "cleanup": {"const": "failed"},
+    "manifest_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$", "minLength": 64, "maxLength": 64},
+    "integrity_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$", "minLength": 64, "maxLength": 64}
+  },
+  "additionalProperties": false
+}

@@ -179,7 +179,7 @@ class GatewayMetrics:
 class PaymentIntegrityGateway:
     """In-path enforcement for the agent-to-payment plane."""
 
-    FRAMEWORK_VERSION = "AI SAFE2 v3.1"
+    FRAMEWORK_VERSION = "AI SAFE2 v3.5"
     PROFILE_VERSION = "CP.5.APAY/0.4"
 
     def __init__(self, graph: AuthorityGraph, *,
@@ -511,6 +511,7 @@ class PaymentIntegrityGateway:
             "transaction_intent_id": intent_id,
             "decision_id": outcome.verdict.decision_id,
             "decision": outcome.verdict.decision.value,
+            "evaluation_state": outcome.verdict.evaluation_state.value,
             "settlement_id": result.settlement_id,
             "settlement_state": result.state,
             "settled_at": result.settled_at,
@@ -670,6 +671,7 @@ class PaymentIntegrityGateway:
             "policy_id": verdict.policy_id,
             "decision_id": verdict.decision_id,
             "decision": verdict.decision.value,
+            "evaluation_state": verdict.evaluation_state.value,
             "reason_codes": verdict.codes,
             "merchant_id": intent.merchant_id,
             "merchant_baseline_digest": intent.merchant_baseline_digest,

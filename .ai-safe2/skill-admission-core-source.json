@@ -1,0 +1,65 @@
+{
+  "schema_version": "safe2.development-plan-source.v1",
+  "task_id": "skill-admission-core-2026-12-01",
+  "title": "Add exact-byte skill admission receipts",
+  "outcome": "SAFE2 CLI inventories, signs, and verifies provider-neutral skill admission receipts without treating scanner output as safety or runtime authority.",
+  "delivery_shape": "architectural",
+  "risk_tier": "critical",
+  "change_kind": "code",
+  "work_product": "reusable",
+  "acceptance_conditions": [
+    "Inventory covers every regular file, rejects unsafe entries, and is deterministic.",
+    "Issuance fails unless current bytes match a named human review and the strict skill gate approves the package.",
+    "Verification requires an external trusted Ed25519 key and rejects signature, expiry, revocation, package, policy, and runtime-envelope mismatches.",
+    "Schemas, CLI help, documentation, package data, adversarial tests, and installed-wheel checks describe the same behavior.",
+    "The final revision has a development receipt and does not claim merge, release, deployment, or conformance authority."
+  ],
+  "scope": {
+    "include": [
+      "safe2/**",
+      "tests/**",
+      "docs/engineering/SKILL-ADMISSION-THREAT-MODEL.md",
+      "ai-safe2.manifest.json",
+      "repository-topics.manifest.json",
+      ".ai-safe2/**",
+      "pyproject.toml"
+    ],
+    "exclude": [
+      "hosted transparency deployment",
+      "marketplace publication",
+      "harness-specific install hooks",
+      "binary detonation",
+      "production key custody"
+    ]
+  },
+  "trust_boundaries": [
+    "Untrusted skill package to bounded local inventory and scanner.",
+    "Human review source to admission signer.",
+    "Signed receipt, package, trust store, revocations, and runtime request to verifier.",
+    "Verification result to a separate install, load, update, or invocation enforcement point."
+  ],
+  "assumptions": [
+    "The user request on 2026-12-01 approves the documented architecture and local implementation work, but not publication or deployment.",
+    "Ed25519 signing is available through the admission or all optional dependency set."
+  ],
+  "unknowns": [
+    "No provider-neutral lifecycle hook can force every current harness to invoke this verifier.",
+    "Production trust-store distribution, key custody, and hosted transparency operations are not yet deployed."
+  ],
+  "design": {
+    "summary": "Add portable inventory, signed admission, trust, revocation, and runtime-envelope contracts to SAFE2 CLI while keeping enforcement adapters and hosted operations separate.",
+    "artifact": "safe2/docs/SKILL-ADMISSION.md",
+    "approved": true,
+    "approval_reference": "user-request-2026-12-01"
+  },
+  "threat_model_reference": "docs/engineering/SKILL-ADMISSION-THREAT-MODEL.md",
+  "isolation": {
+    "strategy": "worktree",
+    "reference": "feat/skill-admission-core"
+  },
+  "testing": {
+    "mode": "contract-first",
+    "rationale": "Versioned receipts and fail-closed verification require executable contract and adversarial tests before implementation."
+  }
+}
+

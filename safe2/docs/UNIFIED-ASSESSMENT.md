@@ -22,7 +22,7 @@ working directory. The published bundle contains:
 | `assessment.json` | Canonical summary, coverage, disposition, and next actions |
 | `environment.json` | Sealed local harness, environment, asset, and posture evidence |
 | `project-scan.json` | Completed or explicitly unrequested static-analysis evidence |
-| `manifest.json` | Byte hashes and structural validation for machine evidence |
+| `manifest.json` | Canonical byte inventory and structural validation for machine evidence; manifest-mode bundles also include the hosted manifest and collection notes |
 | `decision-card.md` | Human-readable projection of the canonical assessment |
 
 ## Consent and privacy
@@ -35,7 +35,9 @@ than a clean result.
 scanner. `--inspect-config` requires the same consent and emits only allowlisted
 structural facts; raw configuration values are not retained. The workflow does
 not transmit telemetry or connect to cloud accounts, remote hosts, or active
-harness sessions.
+harness sessions. The one opt-in exception is `--manifest --post`, which sends a
+names-flags-digests manifest to a hosted service only when you ask for it; see
+[Project manifest for hosted assessment](ASSESS-MANIFEST.md).
 
 ## Interpreting the disposition
 

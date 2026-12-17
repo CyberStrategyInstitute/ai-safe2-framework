@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisafe2.dev/schemas/skill-admission-verification-v1.json",
+  "title": "AI SAFE2 Skill Admission Verification Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "evaluated_at", "receipt_id", "package_digest", "runtime_request_evaluated", "revocation_source_updated_at", "decision", "checks", "reasons", "authorization_granted", "limitations"],
+  "properties": {
+    "schema_version": {"const": "safe2.skill-admission-verification.v1"},
+    "evaluated_at": {"$ref": "skill-admission-source-v1.json#/$defs/timestamp"},
+    "receipt_id": {"type": ["string", "null"], "pattern": "^urn:safe2:skill-admission:[a-f0-9]{64}$"},
+    "package_digest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "runtime_request_evaluated": {"type": "boolean"},
+    "revocation_source_updated_at": {"type": ["string", "null"], "format": "date-time"},
+    "decision": {"enum": ["ALLOW", "DENY"]},
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "trusted_key", "signature", "key_validity", "receipt_validity", "revocation", "policy", "package", "current_gate", "invocation_conditions", "runtime_envelope"],
+      "properties": {
+        "contract": {"type": "string"},
+        "trusted_key": {"type": "string"},
+        "signature": {"type": "string"},
+        "key_validity": {"type": "string"},
+        "receipt_validity": {"type": "string"},
+        "revocation": {"type": "string"},
+        "policy": {"type": "string"},
+        "package": {"type": "string"},
+        "current_gate": {"type": "string"},
+        "invocation_conditions": {"type": "string"},
+        "runtime_envelope": {"type": "string"}
+      }
+    },
+    "reasons": {"type": "array", "maxItems": 100, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 200}},
+    "authorization_granted": {"const": false},
+    "limitations": {"$ref": "skill-admission-source-v1.json#/$defs/text_array"}
+  }
+}

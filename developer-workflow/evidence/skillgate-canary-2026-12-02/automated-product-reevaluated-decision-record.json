@@ -1,0 +1,91 @@
+{
+  "schema_version": "ai-safe2.decision-record.v1",
+  "decision_id": "pr-12@fe6eea87fa1c746d65772b3b652cd946e63471ab",
+  "subject": {
+    "identifier": "pr-12",
+    "revision": "fe6eea87fa1c746d65772b3b652cd946e63471ab"
+  },
+  "route": "critical",
+  "outcome": "hold",
+  "required_evidence": [
+    "targeted-validation",
+    "regression-validation",
+    "semantic-review",
+    "security-diff",
+    "exact-byte-admission",
+    "service-authorization-tests",
+    "installed-package",
+    "human-specialist-review",
+    "rollback-evidence"
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ci:skillgate-ci-fe6eea87fa1c746d65772b3b652cd946e63471ab",
+      "capability": "exact-byte-admission",
+      "status": "produced",
+      "subject_revision": "fe6eea87fa1c746d65772b3b652cd946e63471ab",
+      "producer": "skillgate-hosted-validation"
+    },
+    {
+      "evidence_id": "ci:skillgate-ci-fe6eea87fa1c746d65772b3b652cd946e63471ab",
+      "capability": "installed-package",
+      "status": "produced",
+      "subject_revision": "fe6eea87fa1c746d65772b3b652cd946e63471ab",
+      "producer": "skillgate-hosted-validation"
+    },
+    {
+      "evidence_id": "ci:skillgate-ci-fe6eea87fa1c746d65772b3b652cd946e63471ab",
+      "capability": "regression-validation",
+      "status": "produced",
+      "subject_revision": "fe6eea87fa1c746d65772b3b652cd946e63471ab",
+      "producer": "skillgate-hosted-validation"
+    },
+    {
+      "evidence_id": "ci:skillgate-ci-fe6eea87fa1c746d65772b3b652cd946e63471ab",
+      "capability": "service-authorization-tests",
+      "status": "produced",
+      "subject_revision": "fe6eea87fa1c746d65772b3b652cd946e63471ab",
+      "producer": "skillgate-hosted-validation"
+    },
+    {
+      "evidence_id": "ci:skillgate-ci-fe6eea87fa1c746d65772b3b652cd946e63471ab",
+      "capability": "targeted-validation",
+      "status": "produced",
+      "subject_revision": "fe6eea87fa1c746d65772b3b652cd946e63471ab",
+      "producer": "skillgate-hosted-validation"
+    }
+  ],
+  "risks": [
+    {
+      "status": "unknown",
+      "reason": "Missing produced evidence: human-specialist-review"
+    },
+    {
+      "status": "unknown",
+      "reason": "Missing produced evidence: rollback-evidence"
+    },
+    {
+      "status": "unknown",
+      "reason": "Missing produced evidence: security-diff"
+    },
+    {
+      "status": "unknown",
+      "reason": "Missing produced evidence: semantic-review"
+    }
+  ],
+  "human_authority": {
+    "required": true,
+    "decision_owner": null,
+    "decision_at": null,
+    "rationale": null
+  },
+  "replay": {
+    "policy_digest": "sha256:b212f4d330582380f30b5ac6f57b44f11c304796d4f88c7742fb9f56234f074d",
+    "configuration_digest": "sha256:b212f4d330582380f30b5ac6f57b44f11c304796d4f88c7742fb9f56234f074d",
+    "producer_versions": {
+      "ai-safe2-cli": "1.0.1",
+      "skillgate-hosted-validation": "0.1.0"
+    }
+  }
+}
+

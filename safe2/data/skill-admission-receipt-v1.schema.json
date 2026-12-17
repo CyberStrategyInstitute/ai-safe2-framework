@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisafe2.dev/schemas/skill-admission-receipt-v1.json",
+  "title": "AI SAFE2 Signed Skill Admission Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "receipt_id", "issued_at", "issuer", "key_id", "subject", "package", "source_identity", "review", "policy", "validity", "invocation_conditions", "capability_envelope", "gate", "transparency", "limitations", "signature"],
+  "properties": {
+    "schema_version": {"const": "safe2.skill-admission-receipt.v1"},
+    "receipt_id": {"type": "string", "pattern": "^urn:safe2:skill-admission:[a-f0-9]{64}$"},
+    "issued_at": {"$ref": "skill-admission-source-v1.json#/$defs/timestamp"},
+    "issuer": {"$ref": "skill-admission-source-v1.json#/$defs/short"},
+    "key_id": {"$ref": "skill-admission-source-v1.json#/$defs/short"},
+    "subject": {"$ref": "skill-admission-source-v1.json#/$defs/subject"},
+    "package": {"$ref": "skill-inventory-v1.json"},
+    "source_identity": {"$ref": "skill-admission-source-v1.json#/$defs/source_identity"},
+    "review": {"$ref": "skill-admission-source-v1.json#/$defs/review"},
+    "policy": {"$ref": "skill-admission-source-v1.json#/$defs/policy"},
+    "validity": {"$ref": "skill-admission-source-v1.json#/$defs/validity"},
+    "invocation_conditions": {"$ref": "skill-admission-source-v1.json#/$defs/invocation_conditions"},
+    "capability_envelope": {"$ref": "skill-admission-source-v1.json#/$defs/capability_envelope"},
+    "gate": {"type": "object", "additionalProperties": false, "required": ["engine", "engine_version", "mode", "decision", "highest_severity", "finding_count", "coverage"], "properties": {"engine": {"const": "safe2.skill-gate"}, "engine_version": {"type": "string", "minLength": 1, "maxLength": 100}, "mode": {"const": "strict"}, "decision": {"const": "APPROVE"}, "highest_severity": {"const": "NONE"}, "finding_count": {"const": 0}, "coverage": {"type": "object", "additionalProperties": false, "required": ["files_read", "text_files", "bytes_read", "complete"], "properties": {"files_read": {"type": "integer", "minimum": 1}, "text_files": {"type": "integer", "minimum": 1}, "bytes_read": {"type": "integer", "minimum": 0}, "complete": {"const": true}}}}},
+    "transparency": {"type": "object", "additionalProperties": false, "required": ["status"], "properties": {"status": {"const": "not_registered"}}},
+    "limitations": {"$ref": "skill-admission-source-v1.json#/$defs/text_array"},
+    "signature": {"type": "object", "additionalProperties": false, "required": ["algorithm", "value"], "properties": {"algorithm": {"const": "Ed25519"}, "value": {"type": "string", "pattern": "^[A-Za-z0-9+/]{86}==$"}}}
+  }
+}
+

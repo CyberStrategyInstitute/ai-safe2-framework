@@ -1,0 +1,33 @@
+{
+  "artifact_source_revision": "65fb5c634545305e5dce4baaccdf660b9477bfa8",
+  "format": "nexus-pq-install-qualification/1",
+  "negative_controls": {
+    "missing_signing_provider": {
+      "pytest_exit_code": 0,
+      "selected": 87,
+      "passed": 73,
+      "skipped": 14,
+      "qualification_status": "hold"
+    },
+    "malformed_wheel": "hold",
+    "stale_wheel_with_matching_package_version": "hold"
+  },
+  "observed_on_utc_date": "2026-12-03",
+  "openssl_sha256": "822034da8a01558c17cbe53f42f33985a6eaf7c89e21273779f9c6560d8c4d78",
+  "operating_system": "Windows",
+  "optional_benchmark": "excluded from this installed-artifact run",
+  "profile": "nexus-a2a-pq/1",
+  "python": "3.15.2",
+  "python_tls": "OpenSSL 3.5.10 1 Dec 2026",
+  "scope": "Locally built Windows candidate, isolated wheel install, synthetic loopback",
+  "sdk_version": "0.6.0",
+  "status": "passed",
+  "tests": {
+    "exit_code": 0,
+    "passed": 87,
+    "selected": 87,
+    "skipped": 0
+  },
+  "transport_sha256": "899b77b3ee0d9878911312cbdea00cade2749e81d6d32935acc0f3562fa27ded",
+  "wheel_sha256": "e51db62d02f726527a0fb698724a5d4059320eeee074d9e64d5e44586ddda6f9"
+}

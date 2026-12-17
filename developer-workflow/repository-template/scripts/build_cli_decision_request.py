@@ -7,7 +7,6 @@ import argparse
 import json
 from pathlib import Path
 
-
 RISK_TIERS = {"standard": "low", "enhanced": "medium", "critical": "critical"}
 
 
