@@ -11,9 +11,10 @@
 
 [![Area: NEXUS](https://img.shields.io/badge/Area-NEXUS-820F1A?style=flat-square)](README.md)
 
-This checkout contains the **0.6.1 source candidate**, including the experimental
-[Post-Quantum Agent Channel](POST-QUANTUM-A2A.md). The latest PyPI package
-verified on 2026-12-04 was [NEXUS SDK 0.6.0](https://pypi.org/project/nexus-a2a-sdk/0.6.0/).
+**NEXUS is Cyber Strategy Institute’s open-source implementation of AI SAFE² controls for agent-to-agent security.** Teams can adopt NEXUS or implement those controls in their own systems.
+
+[SDK 0.6.1 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.1/) includes [Guardian](sdk/python/nexus_sdk/guardian.py) and the experimental [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md). Review the [SDK tests](sdk/python/tests), try the [quick start](#quick-start) and [share feedback](https://github.com/CyberStrategyInstitute/ai-safe2-framework/issues) with your SDK version, route, expected result and sanitized observation. Report vulnerabilities privately through the [security policy](SECURITY.md).
+
 See [component versions](../docs/COMPONENT-VERSIONS.md) and the
 [0.6.1 release notes](RELEASE-NOTES-v0.6.1.md) for qualification and installation.
 

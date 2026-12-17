@@ -38,6 +38,7 @@ release decision, version and publication remain with the maintainers.
 - `PartitionReservation` gains optional `content_intent_hash` and
   `mandate_sha256` fields, empty by default. `to_dict()` output therefore
   includes two additional keys.
+- Clarified SDK 0.6.1 publication, A2A implementation scope and the experimental channel in the documentation.
 
 ## [0.6.1]
 

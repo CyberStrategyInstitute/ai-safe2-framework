@@ -193,7 +193,7 @@ def check_release_template() -> list[str]:
     ):
         if f'<a id="{anchor}"></a>' not in text or f'href="#{anchor}"' not in text:
             errors.append(f".github/RELEASE_TEMPLATE.md: missing stable navigation anchor {anchor}")
-    if text.count("<table>") < 3 or text.count("</table>") < 3:
+    if len(re.findall(r"<table(?:\s+[^>]*)?>", text)) < 3 or text.count("</table>") < 3:
         errors.append(".github/RELEASE_TEMPLATE.md: expected copy-safe HTML release tables")
     for heading in ("## 🔄 Before → After", "## 🧰 What’s new?", "## 🚦 Understand the result"):
         if heading not in text:
