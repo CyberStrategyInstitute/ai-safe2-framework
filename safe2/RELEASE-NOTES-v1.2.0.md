@@ -14,6 +14,7 @@ This update was needed because external acceptance exposed defects that could we
   <a href="#understand-the-result">Results</a> ·
   <a href="#security-boundaries">Security</a> ·
   <a href="#release-assurance">Release Assurance</a> ·
+  <a href="#findings-and-residual-risk">Findings</a> ·
   <a href="#validation">Validation</a> ·
   <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/pull/485">Release PR</a>
 </p>
@@ -153,6 +154,29 @@ Important limits:
 **Published merge revision:** <code>5f62c7b98eff108c6ce168bcc8c659c341221323</code>
 
 The AI SAFE² baseline is a disposition with evidence counts, not a framework-conformance score. Its metadata-only scope did not inspect runtime behavior, cloud control planes, or configuration contents. The result supported human review of the release; it did not authorize the release by itself.
+
+<a id="findings-and-residual-risk"></a>
+## 📋 Findings and residual risk
+
+<table width="100%">
+  <thead><tr><th>ID and severity</th><th>Observed condition and risk</th><th>Disposition and next action</th></tr></thead>
+  <tbody>
+    <tr><td><code>DRIFT-ASSET-CHANGED-AGENT-INSTRUCTION-AGENTS-MD</code> · medium</td><td><code>AGENTS.md</code> changed from the comparison baseline. An unreviewed instruction change could alter agent behavior or authority.</td><td>Expected release change accepted through PR review and merge. Retain the reviewed revision as the next baseline.</td></tr>
+    <tr><td><code>DRIFT-ASSET-CHANGED-CI-PIPELINE-GITHUB-WORKFLOWS-CLI-RELEASE-QUALIFICATION-YML</code> · medium</td><td>The CLI qualification workflow changed. An unreviewed change could weaken release evidence.</td><td>Expected release change accepted through PR review and hosted qualification. Baseline the merged workflow.</td></tr>
+    <tr><td><code>DRIFT-ASSET-CHANGED-CI-PIPELINE-GITHUB-WORKFLOWS-PUBLISH-YML</code> · medium</td><td>The publication workflow changed. An unreviewed change could alter package identity, provenance, or publication controls.</td><td>Expected release change accepted after guarded publication succeeded. Preserve the workflow run and asset digests.</td></tr>
+    <tr><td><code>PERSISTENT-STATE-REVIEW</code> · medium</td><td>19 persistent agent-state indicators were found. Metadata did not establish whether they are active or writable by an agent.</td><td>Open classification task. Identify active, example, fixture, and inactive files; record owner, write authority, provenance, quarantine, and rollback for active state.</td></tr>
+    <tr><td><code>SCHEDULED-AUTONOMY-REVIEW</code> · medium</td><td>Two heartbeat or scheduled-operation indicators were found. Metadata did not establish whether a scheduler can cause external effects.</td><td>Open classification task. Confirm activation, trigger, owner, credentials, permitted effects, expiration, approval gates, and kill switch.</td></tr>
+    <tr><td><code>SKILL-SUPPLY-CHAIN-REVIEW</code> · medium</td><td>Seven skill manifests were found. Presence does not establish that a skill is enabled, trusted, current, or unsafe.</td><td>Open classification task. Gate active skills and retain source, version, owner, permissions, approval, and exact digest.</td></tr>
+    <tr><td><code>MCP-INVENTORY-REVIEW</code> · medium</td><td>Nine MCP configuration candidates were found. The metadata-only run did not inspect servers, credentials, tools, or authorization.</td><td>Open classification task. Separate examples and snapshots from deployed configurations; inspect active configurations with consent.</td></tr>
+    <tr><td><code>HARNESS-PATH-CODEX</code> · low</td><td>Codex project configuration was present, but no Codex executable was on the CI runner PATH.</td><td>Expected CI coverage limitation. Assess an active Codex installation separately when runtime evidence is required.</td></tr>
+  </tbody>
+</table>
+
+<a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/49671419987">Open the exact-revision AI SAFE² evidence run</a>.
+
+**Residual coverage:** Runtime behavior, cloud control planes, configuration contents, and active deployment status were not assessed by this metadata-only baseline.
+
+**Distribution impact:** This release published <code>ai-safe2 1.2.0</code>. Later documentation or release-template corrections do not replace those immutable package bytes. A new package version and release record are required for another PyPI publication.
 
 <a id="validation"></a>
 ## 🧪 Validation and compatibility

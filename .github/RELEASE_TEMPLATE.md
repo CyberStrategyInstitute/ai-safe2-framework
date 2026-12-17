@@ -10,6 +10,7 @@
   <a href="#understand-the-result">Results</a> ·
   <a href="#security-boundaries">Security</a> ·
   <a href="#release-assurance">Release Assurance</a> ·
+  <a href="#findings-and-residual-risk">Findings</a> ·
   <a href="#validation">Validation</a> ·
   <a href="REPLACE_WITH_RELEASE_PR_URL">Release PR</a>
 </p>
@@ -187,6 +188,35 @@ review into a framework-conformance score.
 **Reviewed revision:** <code>REPLACE_WITH_EXACT_REVISION</code>
 
 [State why the recorded result supports release and what it does not prove.]
+
+<a id="findings-and-residual-risk"></a>
+## 📋 Findings and residual risk
+
+<!--
+If any review reports findings, list them here or link directly to a durable,
+accessible findings register. Counts alone are insufficient. Preserve the
+reviewer's native identifier and severity. State the observed condition, the
+risk if applicable, the owner disposition, the required next action, and the
+evidence source. Do not call a finding resolved because the release shipped.
+Use accepted, remediated, not applicable, deferred, or open only when the named
+owner and supporting evidence justify that state.
+-->
+
+<table width="100%">
+  <thead>
+    <tr><th>ID and severity</th><th>Observed condition and risk</th><th>Disposition and next action</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[Stable ID] · [severity]</td><td>[What was observed and the bounded risk.]</td><td>[Owner decision, status, action, and due condition.]</td><td><a href="REPLACE_WITH_FINDING_EVIDENCE_URL">[Exact-revision evidence]</a></td></tr>
+  </tbody>
+</table>
+
+**Residual coverage:** [Name runtime, cloud, configuration, provider, platform,
+or environmental evidence that was not assessed.]
+
+**Distribution impact:** [State whether this change creates a new package
+version and release record, only rebuilds a candidate distribution for
+qualification, or changes documentation without publishing to a package index.]
 
 <a id="validation"></a>
 ## 🧪 Validation and compatibility
