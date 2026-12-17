@@ -77,6 +77,17 @@ from nexus_sdk.guardian import (
     build_memory_store_step,
     build_tool_call_step,
 )
+from nexus_sdk.tool_mandate import (
+    MandateDecision,
+    MandateValidationError,
+    ToolGrant,
+    ToolMandate,
+    canonical_json,
+    content_intent_hash,
+    evaluate_tool_call,
+    find_denied_arguments,
+    parse_tool_grant,
+)
 from nexus_sdk.memory import (
     JouleWorkAccount,
     MemoryVaccine,
@@ -105,6 +116,10 @@ __all__ = [
     "GuardianStepContext", "NEXUSAgentContext", "NEXUSMemoryProvenance",
     "StepMethod", "NEXUSGuardianClient",
     "build_tool_call_step", "build_memory_store_step",
+    # Tool Mandate (nexus-tool-mandate/0.1, experimental agent-to-tool plane)
+    "ToolMandate", "ToolGrant", "MandateDecision", "MandateValidationError",
+    "canonical_json", "content_intent_hash", "evaluate_tool_call",
+    "find_denied_arguments", "parse_tool_grant",
     # OTel NOR (v0.3)
     "NEXUSOutputReceipt", "InMemoryNORExporter", "NEXUSNORSpan",
     "OCSFEventClass", "build_tool_call_nor", "build_memory_nor",

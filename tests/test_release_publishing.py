@@ -40,6 +40,7 @@ def test_cli_version_from_tag(tag, version):
 
 
 def test_check_tag_accepts_both_styles_when_version_matches():
+    check_tag("safe2-cli-v1.0.1", "1.0.1")
     check_tag("v1.0.1", "1.0.1")
     check_tag("2026-10-12_CLI_1.0.1", "1.0.1")
 

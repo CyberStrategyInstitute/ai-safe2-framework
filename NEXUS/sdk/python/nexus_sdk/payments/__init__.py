@@ -157,6 +157,11 @@ from nexus_sdk.payments.shared_budget import (
     PartitionedCoordinatorStateStore,
     PartitionReservation,
 )
+from nexus_sdk.payments.sqlite_partition_store import (
+    DuplicateContentIntentError,
+    SQLiteAtomicPartitionStore,
+    SQLitePartitionBudgetLedger,
+)
 from nexus_sdk.payments.scitt import (
     Ed25519SCITTSigner,
     Ed25519SCITTVerifier,
@@ -329,6 +334,7 @@ __all__ = [
     "InProcessHMACTestBudgetAuthenticator", "PartitionAllocation",
     "PartitionBudgetLedger", "PartitionedCoordinatorStateStore",
     "PartitionReservation",
+    "DuplicateContentIntentError", "SQLiteAtomicPartitionStore", "SQLitePartitionBudgetLedger",
     # RFC 9943 payment-evidence transparency statements
     "Ed25519SCITTSigner", "Ed25519SCITTVerifier", "SCITTError",
     "SCITTSignatureVerifier", "SCITTSigner",

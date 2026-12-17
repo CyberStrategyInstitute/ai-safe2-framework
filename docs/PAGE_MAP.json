@@ -430,6 +430,10 @@
       "kind": "document"
     },
     {
+      "path": "NEXUS/TOOL-MANDATE.md",
+      "kind": "document"
+    },
+    {
       "path": "NEXUS/adapters/mcp/README.md",
       "kind": "document"
     },
@@ -559,6 +563,10 @@
     },
     {
       "path": "NEXUS/schemas/nor-v0.3.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/schemas/tool-mandate-v0.1.schema.json",
       "kind": "machine-data"
     },
     {
@@ -1070,6 +1078,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "docs/AGENT-RUNTIME-EVIDENCE-MAPPING.md",
+      "kind": "document"
+    },
+    {
       "path": "docs/ASSESSMENT-SCOPE.md",
       "kind": "document"
     },
@@ -1556,6 +1568,18 @@
     {
       "path": "docs/examples/requirement-assessment-v2.json",
       "kind": "machine-data"
+    },
+    {
+      "path": "docs/rosetta/nist/README.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/rosetta/nist/outcomes.csv",
+      "kind": "machine-data"
+    },
+    {
+      "path": "docs/rosetta/nist/procurement.md",
+      "kind": "document"
     },
     {
       "path": "examples/README.md",
@@ -2678,7 +2702,15 @@
       "kind": "document"
     },
     {
+      "path": "safe2/PYPI-README.md",
+      "kind": "document"
+    },
+    {
       "path": "safe2/README.md",
+      "kind": "document"
+    },
+    {
+      "path": "safe2/RELEASE-NOTES-UNRELEASED.md",
       "kind": "document"
     },
     {
@@ -2687,6 +2719,10 @@
     },
     {
       "path": "safe2/RELEASE-NOTES-v1.1.1.md",
+      "kind": "document"
+    },
+    {
+      "path": "safe2/RELEASE-NOTES-v1.2.0.md",
       "kind": "document"
     },
     {
@@ -2823,6 +2859,10 @@
     },
     {
       "path": "safe2/data/decision-routing-policy-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/dependency-audit-v1.schema.json",
       "kind": "machine-data"
     },
     {
@@ -2978,6 +3018,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "safe2/data/provider-text-scan-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "safe2/data/pytest-capture-v1.schema.json",
       "kind": "machine-data"
     },
@@ -3023,6 +3067,10 @@
     },
     {
       "path": "safe2/data/skill-admission-verification-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/data/skill-gate-v1.schema.json",
       "kind": "machine-data"
     },
     {
@@ -3186,11 +3234,19 @@
       "kind": "document"
     },
     {
+      "path": "safe2/docs/MCP-DEPENDENCY-AUDIT.md",
+      "kind": "document"
+    },
+    {
       "path": "safe2/docs/OPENTELEMETRY-ADAPTER.md",
       "kind": "document"
     },
     {
       "path": "safe2/docs/OPERATIONAL-TRUTH.md",
+      "kind": "document"
+    },
+    {
+      "path": "safe2/docs/PROVIDER-TEXT-SCAN.md",
       "kind": "document"
     },
     {
@@ -3255,6 +3311,10 @@
     },
     {
       "path": "safe2/releases/1.1.1.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/releases/1.2.0.json",
       "kind": "machine-data"
     },
     {
@@ -3375,6 +3435,10 @@
     },
     {
       "path": "tests/fixtures/hostile/README.md",
+      "kind": "document"
+    },
+    {
+      "path": "tests/fixtures/provider-text/synthetic-install-page.md",
       "kind": "document"
     },
     {

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.classify_pr_change import changed_paths, classify, framework_impact, verified_static_pages
+from scripts.classify_pr_change import changed_paths, classify, framework_impact, lightweight_validation, verified_static_pages
 
 
 def test_solution_change_cannot_be_downgraded_by_label():
@@ -98,3 +98,46 @@ def test_conflicting_route_labels_are_rejected():
         assert "Only one" in str(error)
     else:
         raise AssertionError("conflicting route labels must fail closed")
+
+
+@pytest.mark.parametrize("target", [
+    "assets/AI%20SAFE2%20Architecture.png",
+    "assets/AI%20SAFE2%20Architecture.png?raw=true#preview",
+])
+def test_editorial_validation_decodes_url_paths(tmp_path, target):
+    asset = tmp_path / "assets/AI SAFE2 Architecture.png"
+    asset.parent.mkdir()
+    asset.write_bytes(b"fixture")
+    (tmp_path / "README.md").write_text(f"![Architecture]({target})", encoding="utf-8")
+    assert lightweight_validation(tmp_path, classify(["README.md"]))["status"] == "passed"
+
+
+@pytest.mark.parametrize("target", [
+    "assets/missing%20image.png", "../outside.png", "%2e%2e/outside.png",
+    "%252e%252e/outside.png", "assets/%FF.png",
+])
+def test_editorial_validation_rejects_missing_or_escaping_url_paths(tmp_path, target):
+    (tmp_path / "README.md").write_text(f"![Architecture]({target})", encoding="utf-8")
+    value = lightweight_validation(tmp_path, classify(["README.md"]))
+    assert value["status"] == "failed"
+    assert value["missing_local_references"] == [{"source": "README.md", "target": target}]
+
+
+def test_refresh_with_unrelated_main_change_keeps_editorial_scope(tmp_path):
+    git(tmp_path, "init", "-q")
+    (tmp_path / "README.md").write_text("Original copy.\n", encoding="utf-8")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "base")
+    git(tmp_path, "branch", "trusted-base")
+    (tmp_path / "README.md").write_text("Cleaner copy.\n", encoding="utf-8")
+    git(tmp_path, "commit", "-qam", "editorial")
+    git(tmp_path, "branch", "editorial")
+    git(tmp_path, "checkout", "-q", "trusted-base")
+    (tmp_path / "upstream.py").write_text("value = 1\n", encoding="utf-8")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "unrelated main change")
+    git(tmp_path, "checkout", "-q", "editorial")
+    git(tmp_path, "merge", "--no-edit", "trusted-base")
+    paths = changed_paths(tmp_path, "trusted-base", "HEAD")
+    assert paths == ["README.md"]
+    assert classify(paths)["route"] == "content"

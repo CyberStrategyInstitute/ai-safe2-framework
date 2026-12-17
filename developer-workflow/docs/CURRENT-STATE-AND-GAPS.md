@@ -7,7 +7,7 @@ Reviewed: 2026-12-04
 | Area | Current capability | Release status |
 | --- | --- | --- |
 | AI SAFE2 CLI | Consolidated scanning, gates, admission evidence, decisions, MCP controls, acceptance and self-check | [CLI 1.1.1 on PyPI](https://pypi.org/project/ai-safe2/1.1.1/); 1.1.0 lacks admission in its public wheel |
-| NEXUS | Runtime/distributed trust and enforcement option | [SDK 0.6.0 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.0/); adapter deployments require their own qualification |
+| NEXUS | Runtime/distributed trust and enforcement option | [SDK 0.6.1 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.1/); adapter deployments require their own qualification |
 | Skills | Agent-facing governance and development methods | Supported surface; individual harness installation remains separate |
 | Developer Workflow | Provider-neutral risk routing, evidence contracts, validated envelope attachment, documentation ownership, PR templates, adoption guide, generated repository explanation, and game and Skill Onboarding preview profiles | Contract preview available; native-result collection and envelope mapping remain repository-specific |
 | Skill Onboarding | Quarantine, derivative review, exact-byte admission, read-only MCP, and separate control surface | Preview profile included; partial private-repository canary for a guarded product summarized; clean repeat canary, hosted deployment, and provider acceptance remain not tested |

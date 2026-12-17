@@ -20,6 +20,7 @@ from assess_manifest_support import (
 from click.testing import CliRunner
 from jsonschema import Draft202012Validator
 
+from safe2 import __version__
 from safe2.cli import cli
 from safe2.contracts import validate_artifact
 from safe2.manifest.collect import (
@@ -43,7 +44,7 @@ def _vendored_bytes() -> bytes:
 def _good_manifest() -> dict:
     return {
         "manifest_version": "aisafe2-project-manifest/1",
-        "generator": {"name": GENERATOR_NAME, "version": "1.1.1"},
+        "generator": {"name": GENERATOR_NAME, "version": __version__},
         "generated_at": "2026-11-11T12:00:00Z",
         "project": {"name": "demo"},
         "agents": [],

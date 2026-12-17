@@ -65,6 +65,8 @@ def test_all_packaged_schemas_are_valid_draft_2020_12():
         "nexus-evidence-v1.schema.json",
         "skillspector-evidence-v1.schema.json",
         "skill-inventory-v1.schema.json",
+        "skill-gate-v1.schema.json",
+        "provider-text-scan-v1.schema.json",
         "skill-admission-source-v1.schema.json",
         "skill-admission-receipt-v1.schema.json",
         "skill-trust-store-v1.schema.json",

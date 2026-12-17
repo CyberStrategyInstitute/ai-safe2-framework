@@ -85,7 +85,7 @@ jobs:
           set -euo pipefail
           if [ "$INDEX" = pypi ]; then
             test "$VERSION" = "$INTENT_VERSION"
-            tag_ref="refs/tags/v$VERSION"
+            tag_ref="refs/tags/safe2-cli-v$VERSION"
             existing=$(git ls-remote --tags origin "$tag_ref")
             if [ -n "$existing" ]; then echo "::error::Release tag $tag_ref already exists."; exit 1; fi
           fi
@@ -288,12 +288,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag="v$VERSION"
+          tag="safe2-cli-v$VERSION"
           if ! gh api --silent --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
             -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"; then
             existing=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')
             test "$existing" = "$GITHUB_SHA"
           fi
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --latest=false \
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
             --title "AI SAFE² CLI v$VERSION" --notes-file "safe2/RELEASE-NOTES-v$VERSION.md" \
             dist/* release-evidence/SHA256SUMS

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisafe2.dev/schemas/provider-text-scan-v1.json",
+  "title": "SAFE2 provider-text scan v1",
+  "description": "Output of `safe2 scan text -o json`. Static findings for agent-actionable content inside data, with a data gate verdict and explicit coverage. Not proof of safety.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "target", "gate", "summary", "findings", "coverage", "limitations"],
+  "properties": {
+    "schema_version": {"const": "safe2.provider-text-scan.v1"},
+    "target": {"type": "string", "minLength": 1},
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "reason"],
+      "properties": {
+        "verdict": {"enum": ["APPROVE", "HOLD", "DENY"]},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["findings", "by_class"],
+      "properties": {
+        "findings": {"type": "integer", "minimum": 0},
+        "by_class": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}}
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["class", "rule_id", "severity", "file", "line", "description", "excerpt"],
+        "properties": {
+          "class": {"enum": ["COMMAND_IN_DATA", "AGENT_INSTRUCTION", "CREDENTIAL_PATTERN", "OFF_ALLOWLIST_URL", "HIDDEN_UNICODE", "COVERAGE_GAP"]},
+          "rule_id": {"type": "string", "pattern": "^(PT|TG)-[A-Z0-9-]+$"},
+          "severity": {"enum": ["info", "low", "medium", "high", "critical"]},
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 1},
+          "description": {"type": "string"},
+          "excerpt": {"type": "string", "maxLength": 160}
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complete", "files_read", "text_files", "bytes_read", "checks", "allow_hosts"],
+      "properties": {
+        "complete": {"type": "boolean"},
+        "files_read": {"type": "integer", "minimum": 0},
+        "text_files": {"type": "integer", "minimum": 0},
+        "bytes_read": {"type": "integer", "minimum": 0},
+        "checks": {
+          "type": "object",
+          "additionalProperties": {"enum": ["applied", "not_configured"]}
+        },
+        "allow_hosts": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  }
+}
