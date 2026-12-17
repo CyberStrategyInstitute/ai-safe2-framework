@@ -52,7 +52,7 @@
     "release-owner"
   ],
   "limitations": [
-    "Local route fixtures and a private-repository SkillGate canary have passed routing; the external canary required manual exact-head dispatch, evidence attachment, reevaluation, and a pinned source dependency fallback.",
+    "Local route fixtures and a private-repository canary for a guarded product have passed routing; the external canary required manual exact-head dispatch, evidence attachment, reevaluation, and a pinned source dependency fallback.",
     "The profile remains preview until a second clean external repository reproduces the canary without manual repair.",
     "The profile routes source changes and required evidence; it does not prove runtime enforcement, provider acceptance, or hosted deployment.",
     "Repositories must adapt identity, tenancy, signing-key custody, retention, billing, provider, deployment, and rollback boundaries."
