@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisafe2.dev/schemas/dependency-audit-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "subject", "summary", "coverage", "findings", "decision_scope", "limitations"],
+  "properties": {
+    "schema_version": {"const": "safe2.dependency-audit.v1"},
+    "subject": {"type": "string", "minLength": 1},
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "findings", "coverage_complete"],
+      "properties": {
+        "status": {"enum": ["clear", "vulnerable", "incomplete"]},
+        "findings": {"type": "integer", "minimum": 0},
+        "coverage_complete": {"type": "boolean"}
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ecosystem", "status", "source"],
+        "properties": {
+          "ecosystem": {"enum": ["PyPI", "npm"]},
+          "status": {"enum": ["complete", "incomplete", "not_assessed", "not_applicable"]},
+          "source": {"type": "string", "minLength": 1},
+          "detail": {"type": "string"}
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["ecosystem", "package", "installed_version", "advisory_ids", "controls", "source"],
+        "properties": {
+          "ecosystem": {"enum": ["PyPI", "npm"]},
+          "package": {"type": "string", "minLength": 1},
+          "installed_version": {"type": "string"},
+          "advisory_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+          "controls": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+          "source": {"enum": ["pip-audit", "npm audit"]}
+        }
+      }
+    },
+    "decision_scope": {"const": "dependency_advisory_evidence_only"},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  }
+}

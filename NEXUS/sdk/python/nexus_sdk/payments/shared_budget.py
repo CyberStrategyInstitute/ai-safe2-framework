@@ -278,6 +278,9 @@ class PartitionReservation:
     status: str = "reserved"
     settlement_id: str = ""
     release_reason: str = ""
+    # Optional bindings recorded by durable ledgers. Empty means "not supplied".
+    content_intent_hash: str = ""
+    mandate_sha256: str = ""
 
     def to_dict(self) -> dict:
         return dict(self.__dict__)

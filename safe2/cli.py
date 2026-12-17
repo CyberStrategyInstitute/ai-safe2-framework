@@ -29,6 +29,7 @@ from safe2.commands.assess import assess_command
 from safe2.commands.challenge import challenge
 from safe2.commands.configuration import config, init_project
 from safe2.commands.decision import decision
+from safe2.commands.dependencies import dependencies
 from safe2.commands.dev import dev
 from safe2.commands.doctor import doctor
 from safe2.commands.evidence import evidence
@@ -58,9 +59,11 @@ def cli():
     safe2 assess . --manifest --scan-content --inspect-config   plus hosted-assessment manifest
     safe2 config show              effective configuration and source
     safe2 scan skill ./my-skill     skill package static scan, findings only
+    safe2 scan text ./page.md -o json   provider text as data: APPROVE/HOLD/DENY
     safe2 scan mcp ./my-server      MCP server source scan, findings only
     safe2 gate project . --tier Tier2       exit 0/1 for CI
     safe2 gate skill ./my-skill --strict    exit 0/1/2 for CI
+    safe2 gate skill ./my-skill -o json     same decision as JSON
     safe2 admission inventory ./my-skill -o inventory.json
     safe2 admission verify receipt.json ./my-skill --trust-store trust.json --revocations revoked.json
     safe2 gate mcp https://host/mcp         exit 0/1 for CI
@@ -80,6 +83,7 @@ def cli():
     safe2 adapter otel-jsonl traces.jsonl    OpenTelemetry evidence exchange
     safe2 doctor .                            multi-harness environment inventory
     safe2 decision evaluate request.json      bounded advisory review routing
+    safe2 dependencies audit .                Python/npm advisory evidence
     safe2 dev plan source.json                risk-adjusted development plan
     safe2 feedback record ...                 operational friction evidence
     safe2 schema list                         machine-readable evidence contracts
@@ -108,6 +112,7 @@ cli.add_command(evidence)
 cli.add_command(example)
 cli.add_command(doctor)
 cli.add_command(decision)
+cli.add_command(dependencies)
 cli.add_command(dev)
 cli.add_command(feedback)
 cli.add_command(gate)

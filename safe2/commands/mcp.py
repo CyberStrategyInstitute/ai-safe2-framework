@@ -6,7 +6,7 @@ live MCP connection (stdio or HTTP) with injection scanning, audit
 logging, and rate limiting at runtime.
 
 `safe2 mcp serve` is intentionally a stub. The AI SAFE2 MCP Server
-(skills/mcp — a 388-line async server exposing the 161 controls as MCP
+(skills/mcp, an async server exposing the framework controls as MCP
 resources/tools) is a different product from the MCP Security Toolkit
 absorbed here, and folding it in without a full read-through would mean
 claiming an integration this pass didn't actually verify. Flagging that

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cyberstrategyinstitute.com/nexus/schemas/tool-mandate-v0.1.schema.json",
+  "title": "NEXUS Tool Mandate v0.1",
+  "description": "Experimental. Delegated spend authority for metered tool calls on the agent-to-tool plane: grants by endpoint or by broker job and price class, caps in integer micro-units of one ISO 4217 currency, a validity window, and forbidden argument names. sha256 is the SHA-256 of the RFC 8785 canonical JSON of every other field. Schema validation does not check the digest, the cap ordering or the time order; nexus_sdk.tool_mandate.ToolMandate.from_dict does. A valid digest proves the terms are intact, not that the issuer was entitled to approve them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mandate_id",
+    "issuer_id",
+    "currency",
+    "per_call_cap_micros",
+    "total_cap_micros",
+    "valid_from",
+    "valid_until",
+    "allowed_tools",
+    "sha256"
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/+-]{0,255}$"
+    },
+    "micros": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "grant": {
+      "type": "string",
+      "description": "An exact endpoint id, '<broker>:job:<job id>', or '<broker>:job:<job id>:<=<max unit price in micros>'.",
+      "oneOf": [
+        {"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}:job:[A-Za-z0-9][A-Za-z0-9._-]{0,127}(:<=(0|[1-9][0-9]{0,15}))?$"},
+        {"pattern": "^(?!.*:job:)[A-Za-z0-9][A-Za-z0-9._:@/+-]{0,255}$"}
+      ]
+    },
+    "argument_name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.$-]{1,128}$"
+    }
+  },
+  "properties": {
+    "schema": {"const": "nexus-tool-mandate/0.1"},
+    "mandate_id": {"$ref": "#/$defs/identifier"},
+    "issuer_id": {
+      "$ref": "#/$defs/identifier",
+      "description": "Identity of the human or system that approved these terms."
+    },
+    "approval_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Reference to the record where the approval was given. Its resolution is deployment-owned."
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217 alphabetic code. Every micro-unit amount is in this currency."
+    },
+    "per_call_cap_micros": {"$ref": "#/$defs/micros"},
+    "total_cap_micros": {"$ref": "#/$defs/micros"},
+    "calls_max": {"type": "integer", "minimum": 1},
+    "valid_from": {"$ref": "#/$defs/timestamp"},
+    "valid_until": {"$ref": "#/$defs/timestamp"},
+    "allowed_tools": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/grant"}
+    },
+    "denied_args": {
+      "type": "object",
+      "maxProperties": 256,
+      "description": "Tool id (or '*' for every tool) to argument names that must not be present in a call. Presence alone is denied, at any nesting depth, case-insensitively.",
+      "propertyNames": {"anyOf": [{"const": "*"}, {"$ref": "#/$defs/identifier"}]},
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {"$ref": "#/$defs/argument_name"}
+      }
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "examples": [
+    {
+      "schema": "nexus-tool-mandate/0.1",
+      "mandate_id": "mandate-example-0001",
+      "issuer_id": "issuer-example",
+      "approval_ref": "approval-record-example-0001",
+      "currency": "USD",
+      "per_call_cap_micros": 20000,
+      "total_cap_micros": 100000,
+      "calls_max": 5,
+      "valid_from": "2026-12-17T00:00:00Z",
+      "valid_until": "2026-12-17T06:00:00Z",
+      "allowed_tools": [
+        "tool-broker.run:job:company.search:<=10000",
+        "page-reader.fetch"
+      ],
+      "denied_args": {
+        "page-reader.fetch": ["injectPageScript"]
+      },
+      "sha256": "f71d973449725802c01099df398bbeaf299d40673f1c76d5199f13984101dadf"
+    }
+  ]
+}

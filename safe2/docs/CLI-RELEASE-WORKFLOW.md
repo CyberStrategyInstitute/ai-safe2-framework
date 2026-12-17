@@ -12,6 +12,12 @@ decision. No separate GitHub release must be created first.
 4. Open the release pull request and let the hosted qualification checks finish.
 5. Merge only after the release owner approves the exact revision and evidence.
 
+Local commit and push hooks are advisory because a user can pass `--no-verify`.
+The release decision must use hosted qualification results and evidence bound to
+the exact revision being merged. If repository settings cannot require those
+checks, the maintainer applies the same rule procedurally and does not treat a
+local hook as enforcement.
+
 The release record is immutable. A pull request may add exactly one record, its
 version must match `pyproject.toml`, and the version must not already exist on the
 target package index.
@@ -29,8 +35,10 @@ On the trusted `main` branch, the workflow:
 7. publishes through PyPI trusted publishing;
 8. waits for PyPI to serve both files with the exact built digests;
 9. downloads the served wheel, compares its bytes, installs it, and runs smoke checks;
-10. tags the exact built commit and creates the GitHub release with the verified
-    distribution and checksum record.
+10. tags the exact built commit as `safe2-cli-v<version>` and creates the GitHub
+    release as `AI SAFE² CLI v<version>` with the verified distribution and
+    checksum record. Product-specific tags distinguish CLI releases from AI SAFE²
+    framework, NEXUS, and other component releases in the same repository.
 
 An ordinary merge without a new release record does not publish. Pull requests
 build and validate but cannot publish. Only the two publish jobs receive an OIDC

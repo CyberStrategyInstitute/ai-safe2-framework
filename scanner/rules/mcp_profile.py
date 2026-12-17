@@ -26,6 +26,7 @@ _MCP_MARKERS = (
     "stdioServerParameters".lower(),
     "tools/list",
     "tools/call",
+    "call_tool",
     "mcp-method",
     "mcp-name",
 )
@@ -288,7 +289,7 @@ def _check_state_handle_binding(
     return findings
 
 
-def _check_protocol_integrity(
+def _check_header_body_integrity(
     content: str, lines: list[str], filepath: str
 ) -> list[tuple[int, str]]:
     if not _is_mcp_target(content, filepath):
@@ -305,10 +306,25 @@ def _check_protocol_integrity(
             "compare_header",
         )
     )
+    direct_comparison = any(
+        ("mcp-method" in line.lower() and "body" in line.lower() and "method" in line.lower())
+        or ("mcp-name" in line.lower() and "body" in line.lower() and "name" in line.lower())
+        for line in lines
+        if "==" in line or "!=" in line
+    )
+    if uses_assertion_headers and not (verifies_match or direct_comparison):
+        return [_first_mcp_line(lines)]
+    return []
+
+
+def _check_mrtr_integrity(
+    content: str, lines: list[str], filepath: str
+) -> list[tuple[int, str]]:
+    if not _is_mcp_target(content, filepath):
+        return []
+    lower = content.lower()
     uses_mrtr = "mrtr" in lower or "model-mediated" in lower
     replay = any(token in lower for token in ("nonce", "request_id", "replay", "response_hash"))
-    if uses_assertion_headers and not verifies_match:
-        return [_first_mcp_line(lines)]
     if uses_mrtr and not replay:
         return [_first_mcp_line(lines)]
     return []
@@ -440,6 +456,22 @@ MCP_PROFILE_RULES: list[Rule] = [
         description="Legacy Mcp-Session-Id appears to be used as identity, ownership, authentication, or authorization state.",
         remediation="Treat legacy Mcp-Session-Id only as a principal-scoped state handle. Bind authorization to a verified principal and policy context, not possession of the handle.",
         check_fn=_check_state_handle_binding,
+        file_exts=_CODE_EXTS + _CONFIG_EXTS,
+    ),
+    Rule(
+        control_id="MCP-15",
+        severity="INFO",
+        description="MCP assertion headers may be used without visible header-to-JSON-RPC body consistency validation. This source heuristic is advisory.",
+        remediation="Reject Mcp-Method or Mcp-Name assertions that disagree with the parsed JSON-RPC body before dispatch and retain the rejected request evidence.",
+        check_fn=_check_header_body_integrity,
+        file_exts=_CODE_EXTS + _CONFIG_EXTS,
+    ),
+    Rule(
+        control_id="MCP-17",
+        severity="CRITICAL",
+        description="Model-mediated tool response flow lacks visible request binding or replay protection.",
+        remediation="Bind each response and retry to the originating request, principal, action, and nonce; reject replay or mismatched responses and preserve the receipt.",
+        check_fn=_check_mrtr_integrity,
         file_exts=_CODE_EXTS + _CONFIG_EXTS,
     ),
     Rule(

@@ -160,6 +160,11 @@ def test_production_publish_is_bound_to_main_and_verified_before_tagging() -> No
     assert "verify-index" in jobs["github-release"]["needs"]
     assert "needs.verify-index.result == 'success'" in jobs["github-release"]["if"]
     assert jobs["github-release"]["permissions"] == {"contents": "write"}
+    release_step = next(
+        step for step in jobs["github-release"]["steps"] if step.get("name", "").startswith("Tag")
+    )
+    assert "--latest" in release_step["run"]
+    assert "--latest=false" not in release_step["run"]
 
 
 def test_release_validation_uses_pr_base_even_when_synchronize_has_before() -> None:

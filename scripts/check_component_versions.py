@@ -11,11 +11,11 @@ import argparse
 import ast
 import fnmatch
 import json
-from pathlib import Path
 import re
 import subprocess
 import tomllib
 import urllib.request
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY = ".ai-safe2/component-versions.json"
@@ -200,10 +200,15 @@ def scan(root: Path, *, check_pypi: bool = False) -> list[str]:
                 for match in re.finditer(
                     r"(?<![-\w])" + package + r"(?:\[[^]]+\])?==(\d+\.\d+\.\d+)", line
                 ):
+                    expected_version = (
+                        versions["cli"]
+                        if key == "cli" and rel == "safe2/PYPI-README.md"
+                        else published[key]["version"]
+                    )
                     expect(
                         f"{rel}:{number}:published {package} pin",
                         match[1],
-                        published[key]["version"],
+                        expected_version,
                     )
             if not history_line.search(line):
                 for key, pattern in rules:

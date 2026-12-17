@@ -61,19 +61,23 @@ The scanner evaluates code and configuration against AI SAFE² patterns. It is a
 
 AI SAFE² v3.5 loads the **173-control core framework taxonomy** and adds a machine-readable **CP.5.MCP profile with MCP-1 through MCP-19**.
 
-The scanner currently exposes **64 detection rules**:
+The scanner currently exposes **67 detection rules**:
 
-- 52 pre-existing pillar and cross-pillar detection rules;
-- 12 grouped CP.5.MCP v3.1 rules covering the highest-value static indicators across MCP-1 through MCP-19.
+- 53 pillar, cross-pillar, and model-output execution-sink rules;
+- 14 grouped CP.5.MCP rules, including active MCP-15 header/body and MCP-17 round-trip integrity checks.
 
 Profile rules are grouped because several MCP controls require runtime evidence and cannot be proven by a one-pattern-per-control static check. The v3.1 release preserves existing detections rather than deleting rules merely to satisfy an outdated expected count.
+
+Static checks do not yet establish MCP-13 or MCP-14 enforcement. Keyword
+presence is not accepted as proof of revocation propagation or extension
+authorization. Use deployment evidence and adversarial tests for those controls.
 
 ### Retained protocol rules
 
 - `server/discover` is optional under MCP `2026-07-28`; the scanner does **not** require it.
 - Legacy `Mcp-Session-Id` must not be treated as identity or the authorization boundary.
 - MCP-19 intended-resource/audience and SSRF findings are **advisory (`INFO`)** until deployment-specific authorization behavior can be proven.
-- Profile findings do not increase the 161 core framework count.
+- Profile findings do not increase the 173 core framework count.
 
 ---
 
@@ -127,7 +131,7 @@ python -m scanner.cli scan . --fail-under 80
 
 **Governance gaps:** structural indications that required ownership, logging, fail-safe, delegation, or protocol controls may be absent.
 
-**Framework mappings:** findings are enriched from the core control taxonomy when data is available. MCP profile metadata is maintained separately from the 161 core controls.
+**Framework mappings:** findings are enriched from the core control taxonomy when data is available. MCP profile metadata is maintained separately from the 173 core controls.
 
 Static findings are evidence inputs. They are not a substitute for runtime conformance testing.
 
@@ -188,11 +192,11 @@ jobs:
 The current data model separates:
 
 ```text
-skills/mcp/data/ai-safe2-controls-v3.0.json  stable 161-control core taxonomy
-skills/mcp/data/mcp-profile-v3.1.json       CP.5.MCP v3.1 profile overlay
+safe2/data/ai-safe2-controls-v3.5.json      current 173-control framework taxonomy
+skills/mcp/data/mcp-profile-v3.1.json       CP.5.MCP profile overlay
 ```
 
-This is intentional. v3.1 changes the MCP profile without pretending the core framework grew from 161 to 180 controls.
+The framework catalog and regulatory or technology profiles remain separate data contracts.
 
 ---
 
