@@ -31,7 +31,7 @@ and existing CLI numeric grades.
 ## 1. Overview
 
 This crosswalk maps every AI SAFE2 v3.5 pillar, topic, and maturity level to:
-- **NIST AI RMF 1.0** (Govern, Map, Measure, Manage)
+- **NIST AI RMF 1.0** (Govern, Map, Measure, Manage). [Compare with the SI RMF draft](../docs/rosetta/nist/README.md).
 - **ISO/IEC 42001:2022** (AI Management System clauses)
 - **EU AI Act** (Articles for high-risk AI systems)
 - **CSA AICM** (AI Controls Matrix domains/control IDs)
