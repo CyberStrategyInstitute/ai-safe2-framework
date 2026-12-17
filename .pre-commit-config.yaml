@@ -8,6 +8,6 @@ repos:
         additional_dependencies:
           - pytest==9.2.0
           - jsonschema==4.26.0
-          - mypy==1.19.0
+          - mypy==2.5.0
         pass_filenames: false
         always_run: true
