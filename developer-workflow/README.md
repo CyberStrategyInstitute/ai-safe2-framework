@@ -31,9 +31,9 @@ Version: 0.1.0 contract preview
 
 Minimum AI SAFE2 CLI: 1.1.1
 
-This compatibility floor includes the public admission package required by the
-SkillGate canary. PyPI 1.1.0 does not contain `safe2.admission` or advertise the
-`admission` extra. See [component versions](../docs/COMPONENT-VERSIONS.md).
+This compatibility floor includes the public admission package required by a
+canary for a guarded product. PyPI 1.1.0 does not contain `safe2.admission` or
+advertise the `admission` extra. See [component versions](../docs/COMPONENT-VERSIONS.md).
 
 AI SAFE2 Developer Workflow gives a software repository a visible,
 provider-neutral decision process for pull requests and releases. It determines
@@ -196,7 +196,7 @@ and risk boundary, not because every tool exists.
 | Strategic integration or release review | Greptile or another reviewer | Selective repository-context review at major integration points | Optional advisory integration |
 | Runtime authority and tool-call enforcement | NEXUS or another implementation | Enforcement evidence beyond source review | Separate runtime surface |
 | Human-readable action review | Agency Check | Translates evidence into a bounded human decision card | Separate product surface |
-| Agent skill supply-chain changes | Skill Onboarding profile | Routes quarantine, admission, MCP, control, provider, and packaging boundaries | Bundled preview; partial external SkillGate canary with repair findings |
+| Agent skill supply-chain changes | Skill Onboarding profile | Routes quarantine, admission, MCP, control, provider, and packaging boundaries | Bundled preview; partial external canary for a guarded product with repair findings |
 
 The table is a decision menu, not a claim that every integration executes in
 this preview. See [Adoption and capability guide](docs/ADOPTION-GUIDE.md).
