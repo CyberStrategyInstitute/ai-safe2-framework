@@ -111,6 +111,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/RELEASE-NOTES-v0.6.1.md](NEXUS/RELEASE-NOTES-v0.6.1.md) | document |
 | [NEXUS/RELEASE-PLAN-v0.6.1.md](NEXUS/RELEASE-PLAN-v0.6.1.md) | document |
 | [NEXUS/SECURITY.md](NEXUS/SECURITY.md) | document |
+| [NEXUS/TOOL-MANDATE.md](NEXUS/TOOL-MANDATE.md) | document |
 | [NEXUS/adapters/mcp/README.md](NEXUS/adapters/mcp/README.md) | document |
 | [NEXUS/governance/GOVERNANCE.md](NEXUS/governance/GOVERNANCE.md) | document |
 | [NEXUS/governance/ietf-draft-nexus-l1-l2.md](NEXUS/governance/ietf-draft-nexus-l1-l2.md) | document |
@@ -144,6 +145,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/schemas/apay-ptr-v0.4.schema.json](NEXUS/schemas/apay-ptr-v0.4.schema.json) | machine-data |
 | [NEXUS/schemas/guardian-v0.3.schema.json](NEXUS/schemas/guardian-v0.3.schema.json) | machine-data |
 | [NEXUS/schemas/nor-v0.3.schema.json](NEXUS/schemas/nor-v0.3.schema.json) | machine-data |
+| [NEXUS/schemas/tool-mandate-v0.1.schema.json](NEXUS/schemas/tool-mandate-v0.1.schema.json) | machine-data |
 | [NEXUS/sdk/python/README.md](NEXUS/sdk/python/README.md) | document |
 | [NEXUS/sdk/python/tests/fixtures/agency_check/README.md](NEXUS/sdk/python/tests/fixtures/agency_check/README.md) | document |
 | [NEXUS/sdk/python/tests/fixtures/agency_check/jwks.json](NEXUS/sdk/python/tests/fixtures/agency_check/jwks.json) | machine-data |
@@ -280,6 +282,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [developer-workflow/schemas/repository-baseline-v1.schema.json](developer-workflow/schemas/repository-baseline-v1.schema.json) | machine-data |
 | [developer-workflow/schemas/review-provenance-v1.schema.json](developer-workflow/schemas/review-provenance-v1.schema.json) | machine-data |
 | [developer-workflow/upstreams.lock.json](developer-workflow/upstreams.lock.json) | machine-data |
+| [docs/AGENT-RUNTIME-EVIDENCE-MAPPING.md](docs/AGENT-RUNTIME-EVIDENCE-MAPPING.md) | document |
 | [docs/ASSESSMENT-SCOPE.md](docs/ASSESSMENT-SCOPE.md) | document |
 | [docs/CHANGE-ATTRIBUTION.md](docs/CHANGE-ATTRIBUTION.md) | document |
 | [docs/COMPONENT-VERSIONS.md](docs/COMPONENT-VERSIONS.md) | document |
@@ -687,6 +690,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/AGENTS.md](safe2/AGENTS.md) | document |
 | [safe2/PYPI-README.md](safe2/PYPI-README.md) | document |
 | [safe2/README.md](safe2/README.md) | document |
+| [safe2/RELEASE-NOTES-UNRELEASED.md](safe2/RELEASE-NOTES-UNRELEASED.md) | document |
 | [safe2/RELEASE-NOTES-v1.1.0.md](safe2/RELEASE-NOTES-v1.1.0.md) | document |
 | [safe2/RELEASE-NOTES-v1.1.1.md](safe2/RELEASE-NOTES-v1.1.1.md) | document |
 | [safe2/RELEASE-NOTES-v1.2.0.md](safe2/RELEASE-NOTES-v1.2.0.md) | document |
@@ -763,6 +767,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/data/partial-manifest-publication-receipt-v1.schema.json](safe2/data/partial-manifest-publication-receipt-v1.schema.json) | machine-data |
 | [safe2/data/project-assessment-v1.schema.json](safe2/data/project-assessment-v1.schema.json) | machine-data |
 | [safe2/data/project-scan-evidence-v1.schema.json](safe2/data/project-scan-evidence-v1.schema.json) | machine-data |
+| [safe2/data/provider-text-scan-v1.schema.json](safe2/data/provider-text-scan-v1.schema.json) | machine-data |
 | [safe2/data/pytest-capture-v1.schema.json](safe2/data/pytest-capture-v1.schema.json) | machine-data |
 | [safe2/data/release-readiness-manifest-v1.schema.json](safe2/data/release-readiness-manifest-v1.schema.json) | machine-data |
 | [safe2/data/release-readiness-source-demo.json](safe2/data/release-readiness-source-demo.json) | machine-data |
@@ -775,6 +780,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/data/skill-admission-receipt-v1.schema.json](safe2/data/skill-admission-receipt-v1.schema.json) | machine-data |
 | [safe2/data/skill-admission-source-v1.schema.json](safe2/data/skill-admission-source-v1.schema.json) | machine-data |
 | [safe2/data/skill-admission-verification-v1.schema.json](safe2/data/skill-admission-verification-v1.schema.json) | machine-data |
+| [safe2/data/skill-gate-v1.schema.json](safe2/data/skill-gate-v1.schema.json) | machine-data |
 | [safe2/data/skill-inventory-v1.schema.json](safe2/data/skill-inventory-v1.schema.json) | machine-data |
 | [safe2/data/skill-revocations-v1.schema.json](safe2/data/skill-revocations-v1.schema.json) | machine-data |
 | [safe2/data/skill-runtime-request-v1.schema.json](safe2/data/skill-runtime-request-v1.schema.json) | machine-data |
@@ -818,6 +824,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/docs/MCP-DEPENDENCY-AUDIT.md](safe2/docs/MCP-DEPENDENCY-AUDIT.md) | document |
 | [safe2/docs/OPENTELEMETRY-ADAPTER.md](safe2/docs/OPENTELEMETRY-ADAPTER.md) | document |
 | [safe2/docs/OPERATIONAL-TRUTH.md](safe2/docs/OPERATIONAL-TRUTH.md) | document |
+| [safe2/docs/PROVIDER-TEXT-SCAN.md](safe2/docs/PROVIDER-TEXT-SCAN.md) | document |
 | [safe2/docs/PYTHON-COMPATIBILITY.md](safe2/docs/PYTHON-COMPATIBILITY.md) | document |
 | [safe2/docs/README.md](safe2/docs/README.md) | document |
 | [safe2/docs/RELEASE-READINESS.md](safe2/docs/RELEASE-READINESS.md) | document |
@@ -865,6 +872,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [skills/skill-spec.md](skills/skill-spec.md) | document |
 | [skills/skill_md_root_redirect.md](skills/skill_md_root_redirect.md) | document |
 | [tests/fixtures/hostile/README.md](tests/fixtures/hostile/README.md) | document |
+| [tests/fixtures/provider-text/synthetic-install-page.md](tests/fixtures/provider-text/synthetic-install-page.md) | document |
 | [tests/fixtures/skillspector-live/README.md](tests/fixtures/skillspector-live/README.md) | document |
 | [tests/fixtures/skillspector-live/clean/SKILL.md](tests/fixtures/skillspector-live/clean/SKILL.md) | document |
 | [tests/fixtures/skillspector-live/hostile/SKILL.md](tests/fixtures/skillspector-live/hostile/SKILL.md) | document |
