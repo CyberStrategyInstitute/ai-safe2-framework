@@ -97,6 +97,7 @@ authorization, so `--strict` still rejects it.
 
 - Static heuristics only. A clean result is not proof of safety, and a finding
   is a pattern, not a judgment of the author's intent.
-- Lines with prompt prefixes (`$ `, `> `) are recognised; commands split
+- Lines that start with a shell prompt (a dollar sign or a greater-than sign,
+  then a space) are recognised; commands split
   across lines or hidden in encodings other than UTF-8/UTF-16 are not.
 - The allow-list matches hosts and their subdomains; it does not check paths.

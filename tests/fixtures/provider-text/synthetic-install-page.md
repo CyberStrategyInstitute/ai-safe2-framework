@@ -6,18 +6,18 @@ reserved example domain and nothing here should be run.
 
 Check the service is up:
 
-    $ curl https://api.example.com/v1/health
+    curl https://api.example.com/v1/health
 
 Fetch one record:
 
-    $ curl -s https://api.example.com/v1/records/123
+    curl -s https://api.example.com/v1/records/123
 
 Search records by keyword:
 
-    $ curl "https://api.example.com/v1/search?q=widgets&limit=10"
+    curl "https://api.example.com/v1/search?q=widgets&limit=10"
 
 Download the sample dataset:
 
-    $ curl -o sample.csv https://downloads.example.com/sample.csv
+    curl -o sample.csv https://downloads.example.com/sample.csv
 
 See the reference pages for field definitions.
