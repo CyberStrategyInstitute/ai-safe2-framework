@@ -150,7 +150,13 @@ commits exposure before settlement is recorded, and releases it only after an
 authoritative non-settlement. A state conflict may retain capacity, but cannot
 restore spendable authority or create an overspend path.
 
-The included allocator and HMAC proof backend provide reference and adversarial
+`SQLiteAtomicPartitionStore` and `SQLitePartitionBudgetLedger` are durable
+reference stores with the same contracts. Allocations and reservations survive a
+restart, concurrent writers on one file serialize, and one settlement per content
+intent is enforced by the database. See
+[Tool Mandate and durable tool budgets](../TOOL-MANDATE.md#keep-budgets-across-restarts).
+
+The in-memory allocator and HMAC proof backend provide reference and adversarial
 test behavior. Production use requires a durable atomic allocation store, a
 protected signing backend, and one authoritative ledger for each partition.
 Cloning the same holder identity or partition ledger across hosts violates this

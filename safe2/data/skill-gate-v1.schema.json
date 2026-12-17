@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisafe2.dev/schemas/skill-gate-v1.json",
+  "title": "SAFE2 skill gate result v1",
+  "description": "Output of `safe2 gate skill -o json`. The decision and exit code follow the gate exit-code contract; incomplete coverage is REJECT. Static heuristics only, not proof of safety.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "target", "gate", "findings", "coverage", "limitations"],
+  "properties": {
+    "schema_version": {"const": "safe2.skill-gate.v1"},
+    "target": {"type": "string", "minLength": 1},
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "highest_severity", "strict", "exit_code"],
+      "properties": {
+        "decision": {"enum": ["APPROVE", "HOLD FOR REVIEW", "REJECT"]},
+        "highest_severity": {"enum": ["NONE", "HIGH", "CRITICAL", "UNKNOWN"]},
+        "strict": {"type": "boolean"},
+        "exit_code": {"enum": [0, 1, 2]},
+        "reason": {"type": "string"}
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rule_id", "severity", "file", "line", "description"],
+        "properties": {
+          "rule_id": {"type": "string", "pattern": "^TG-[A-Z0-9]+$"},
+          "severity": {"enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"]},
+          "file": {"type": "string"},
+          "line": {"type": "integer", "minimum": 1},
+          "description": {"type": "string"}
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complete", "files_read", "text_files", "bytes_read"],
+      "properties": {
+        "complete": {"type": "boolean"},
+        "files_read": {"type": ["integer", "null"], "minimum": 0},
+        "text_files": {"type": ["integer", "null"], "minimum": 0},
+        "bytes_read": {"type": ["integer", "null"], "minimum": 0},
+        "coverage_gaps": {"type": "integer", "minimum": 0},
+        "error": {"type": "string"}
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  }
+}

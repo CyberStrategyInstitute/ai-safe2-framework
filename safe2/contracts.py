@@ -78,6 +78,8 @@ SCHEMAS = {
     "manifest-collection-notes-v1": "manifest-collection-notes-v1.schema.json",
     "mcp-integrity-lock-v1": "mcp-integrity-lock-v1.schema.json",
     "skill-inventory-v1": "skill-inventory-v1.schema.json",
+    "skill-gate-v1": "skill-gate-v1.schema.json",
+    "provider-text-scan-v1": "provider-text-scan-v1.schema.json",
     "skill-admission-source-v1": "skill-admission-source-v1.schema.json",
     "skill-admission-receipt-v1": "skill-admission-receipt-v1.schema.json",
     "skill-trust-store-v1": "skill-trust-store-v1.schema.json",
