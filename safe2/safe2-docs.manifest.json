@@ -66,6 +66,11 @@
       "path": "docs/MCP-DEPENDENCY-AUDIT.md"
     },
     {
+      "audience": "operator",
+      "purpose": "provider-text-scan-and-gate-json",
+      "path": "docs/PROVIDER-TEXT-SCAN.md"
+    },
+    {
       "audience": "agent",
       "purpose": "framework-control-and-mapping-operations",
       "path": "docs/README.md"

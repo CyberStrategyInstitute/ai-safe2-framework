@@ -65,6 +65,20 @@
     "schemas": "schemas/",
     "policy": "opa/"
   },
+  "agent_to_tool_mandate": {
+    "status": "experimental",
+    "unreleased": true,
+    "guide": "TOOL-MANDATE.md",
+    "schema": "schemas/tool-mandate-v0.1.schema.json",
+    "schema_id": "nexus-tool-mandate/0.1",
+    "sdk_modules": ["nexus_sdk.tool_mandate", "nexus_sdk.payments.sqlite_partition_store"],
+    "durable_store_assurance": "reference",
+    "tests": [
+      "sdk/python/tests/test_tool_mandate.py",
+      "sdk/python/tests/test_guardian_denied_arguments.py",
+      "sdk/python/tests/test_sqlite_partition_store.py"
+    ]
+  },
   "standards": {
     "status": "draft-contribution",
     "entry_point": "standards/README.md",
