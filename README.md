@@ -12,7 +12,7 @@
 [![Core: 173 controls](https://img.shields.io/badge/Core-173_controls-005696?style=for-the-badge)](docs/CONTROLS-V3.5.md)
 [![MCP: 19 controls and 12 child clauses](https://img.shields.io/badge/MCP-19_controls_%2B_12_clauses-6842A6?style=for-the-badge)](00-cross-pillar/cp5_mcp_v35.md)
 
-**[Start with your project](#use-ai-safe-with-an-agent)** · **[Explore the controls](docs/CONTROLS-V3.5.md)** · **[Review v3.5](#what-v35-changes)** · **[Agent entry point](AGENTS.md)**
+**[Start with your project](#use-ai-safe-with-an-agent)** · **[Start with NIST](docs/rosetta/nist/README.md)** · **[Explore the controls](docs/CONTROLS-V3.5.md)** · **[Review v3.5](#what-v35-changes)** · **[Agent entry point](AGENTS.md)**
 
 [![Framework docs: CC BY-SA 4.0](https://img.shields.io/badge/Docs-CC_BY--SA_4.0-808080?style=flat-square)](LICENSE-CC-BY-SA-4.0)
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-15803D?style=flat-square)](LICENSE-MIT)
@@ -24,7 +24,7 @@
 
 AI SAFE² connects AI risks to control requirements, implementation boundaries and evidence. Use it to design an agent, investigate a failure, review a vendor, or decide whether a system is ready for human approval.
 
-**This branch contains the AI SAFE² v3.5.** It adds 12 controls to the 161-control baseline. Component versions, published packages and deployed systems have their own status. [Review the migration](MIGRATION.md) and [verification record](docs/assessments/2026-11-19-v35-update/README.md).
+**AI SAFE² v3.5** added 12 controls to the previous 161-control baseline. Component versions, published packages and deployed systems have their own status. [Review the migration](MIGRATION.md) and [verification record](docs/assessments/2026-11-19-v35-update/README.md).
 
 [Start](#use-ai-safe-with-an-agent) · [Architecture](#the-core-architecture) · [Rosetta Stone](#the-universal-rosetta-stone) · [Implementations](#choose-your-implementation-path) · [Evidence](#test-the-result) · [Resources](#resource-library) · [Contribute](#help-improve-the-framework)
 
@@ -145,7 +145,7 @@ v3.5 changes what an implementation must demonstrate. Updating a badge or import
 | Surface | Use it for | Current boundary | Next step |
 | --- | --- | --- | --- |
 | [Core Gateway](gateway/README.md) | Agent-to-model provider traffic | Gateway v3.0 reference component | Qualify current-state binding, aggregate limits and bypass resistance |
-| [NEXUS](NEXUS/README.md) | Agent identity, delegated authority, evidence and memory | [SDK 0.6.0 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.0/) | Qualify delegation-tree containment and independent effects |
+| [NEXUS](NEXUS/README.md) | CSI’s open-source implementation of AI SAFE² controls for agent-to-agent security | [SDK 0.6.1 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.1/) | Qualify delegation-tree containment and independent effects |
 | [NEXUS MCP adapter](NEXUS/adapters/mcp/README.md) | Agent-to-tool enforcement design | Fail-closed scaffolding | Implement and test before protected dispatch |
 | [Sovereign runtime examples](examples/README.md) | Stack-specific integration patterns | Example-specific reference evidence | Test each actual tool and side-effect path |
 | [SAFE2 CLI](safe2/README.md) | Inventory, assessment, evidence, framework lookup and readiness | Bounded source behavior | Attach deployment evidence and retain human decisions |

@@ -11,6 +11,7 @@ import subprocess
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 ROUTE_LABELS = {
     "review:solution": "solution",
@@ -242,6 +243,7 @@ def classify(paths: list[str], labels: list[str] | None = None, *, static_pages:
 def lightweight_validation(root: Path, result: dict[str, Any]) -> dict[str, Any]:
     if result["route"] not in {"content", "static_web", "framework"}:
         return {"required": False, "status": "not_applicable", "missing_local_references": []}
+    root = root.resolve()
     checked: list[str] = []
     missing: list[dict[str, str]] = []
     for relative in result["paths"]:
@@ -258,6 +260,16 @@ def lightweight_validation(root: Path, result: dict[str, Any]) -> dict[str, Any]
         for target in MARKDOWN_LINK.findall(text):
             clean = target.strip("<>").split("#", 1)[0]
             if not clean or re.match(r"^(?:[a-z]+:|//|#)", clean, re.IGNORECASE):
+                continue
+            # Markdown destinations are URLs: split literal query/fragment
+            # delimiters before decoding the path exactly once. Check containment
+            # after decoding so encoded traversal never bypasses the boundary.
+            try:
+                clean = unquote(clean.split("?", 1)[0], errors="strict")
+            except UnicodeDecodeError:
+                missing.append({"source": relative, "target": target})
+                continue
+            if not clean:
                 continue
             candidate = (path.parent / clean).resolve()
             try:
@@ -327,7 +339,7 @@ def render(result: dict[str, Any]) -> str:
     lines = [
         "# Proportionate Change Review",
         "",
-        f"**Route:** `{result['route']}` · **Compliance posture:** `{result['compliance_posture']}`",
+        f"**Route:** `{result['route']}` Â· **Compliance posture:** `{result['compliance_posture']}`",
         "",
         result["reason"],
         "",

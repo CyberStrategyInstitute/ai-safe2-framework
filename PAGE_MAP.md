@@ -402,6 +402,9 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [docs/engineering/REVIEW-AND-SECURITY-STACK.md](docs/engineering/REVIEW-AND-SECURITY-STACK.md) | document |
 | [docs/engineering/SKILL-ADMISSION-THREAT-MODEL.md](docs/engineering/SKILL-ADMISSION-THREAT-MODEL.md) | document |
 | [docs/examples/requirement-assessment-v2.json](docs/examples/requirement-assessment-v2.json) | machine-data |
+| [docs/rosetta/nist/README.md](docs/rosetta/nist/README.md) | document |
+| [docs/rosetta/nist/outcomes.csv](docs/rosetta/nist/outcomes.csv) | machine-data |
+| [docs/rosetta/nist/procurement.md](docs/rosetta/nist/procurement.md) | document |
 | [examples/README.md](examples/README.md) | document |
 | [examples/aism-decision-card/README.md](examples/aism-decision-card/README.md) | document |
 | [examples/aism-decision-card/assessment.json](examples/aism-decision-card/assessment.json) | machine-data |
