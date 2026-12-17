@@ -9,6 +9,36 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+Source changes after 0.6.1. Not published; no version bump is applied. A
+release decision, version and publication remain with the maintainers.
+
+### Added
+
+- Experimental [Tool Mandate](TOOL-MANDATE.md) (`nexus-tool-mandate/0.1`,
+  `nexus_sdk.tool_mandate`) with a versioned JSON Schema. A mandate binds
+  allowed tools, per-call and total caps in integer micro-units of one ISO 4217
+  currency, an optional call count, a validity window, denied argument names,
+  the issuer and an approval reference under an RFC 8785 SHA-256 digest.
+  `evaluate_tool_call` returns machine-readable reason codes before any spend.
+- Grants by broker job and price class (`<broker>:job:<job>:<=<micros>`) in a
+  mandate's `allowed_tools`, additive to exact endpoint identifiers. Uncovered
+  jobs and calls above a price class are denied with `SCOPE_OVERFLOW`.
+- `GuardianPolicy(denied_arguments=...)` denies tool calls that carry a named
+  argument, at any depth and in any letter case, with `ARG_FORBIDDEN`.
+- `content_intent_hash(tool_id, input)`: SHA-256 of the tool id, `|`, and the
+  RFC 8785 canonical JSON of the input.
+- Reference durable stores `SQLiteAtomicPartitionStore` and
+  `SQLitePartitionBudgetLedger` (standard library only). Allocations and
+  reservations survive restart, concurrent writers serialize, and a second
+  settlement for one content intent is refused (`DuplicateContentIntentError`,
+  `DUPLICATE_SETTLED` or `DUPLICATE_IN_FLIGHT`).
+
+### Changed
+
+- `PartitionReservation` gains optional `content_intent_hash` and
+  `mandate_sha256` fields, empty by default. `to_dict()` output therefore
+  includes two additional keys.
+
 ## [0.6.1]
 
 See the [0.6.1 release notes](RELEASE-NOTES-v0.6.1.md) for the deployment and qualification scope.

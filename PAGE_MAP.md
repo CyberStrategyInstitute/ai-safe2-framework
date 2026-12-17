@@ -111,6 +111,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/RELEASE-NOTES-v0.6.1.md](NEXUS/RELEASE-NOTES-v0.6.1.md) | document |
 | [NEXUS/RELEASE-PLAN-v0.6.1.md](NEXUS/RELEASE-PLAN-v0.6.1.md) | document |
 | [NEXUS/SECURITY.md](NEXUS/SECURITY.md) | document |
+| [NEXUS/TOOL-MANDATE.md](NEXUS/TOOL-MANDATE.md) | document |
 | [NEXUS/adapters/mcp/README.md](NEXUS/adapters/mcp/README.md) | document |
 | [NEXUS/governance/GOVERNANCE.md](NEXUS/governance/GOVERNANCE.md) | document |
 | [NEXUS/governance/ietf-draft-nexus-l1-l2.md](NEXUS/governance/ietf-draft-nexus-l1-l2.md) | document |
@@ -144,6 +145,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/schemas/apay-ptr-v0.4.schema.json](NEXUS/schemas/apay-ptr-v0.4.schema.json) | machine-data |
 | [NEXUS/schemas/guardian-v0.3.schema.json](NEXUS/schemas/guardian-v0.3.schema.json) | machine-data |
 | [NEXUS/schemas/nor-v0.3.schema.json](NEXUS/schemas/nor-v0.3.schema.json) | machine-data |
+| [NEXUS/schemas/tool-mandate-v0.1.schema.json](NEXUS/schemas/tool-mandate-v0.1.schema.json) | machine-data |
 | [NEXUS/sdk/python/README.md](NEXUS/sdk/python/README.md) | document |
 | [NEXUS/sdk/python/tests/fixtures/agency_check/README.md](NEXUS/sdk/python/tests/fixtures/agency_check/README.md) | document |
 | [NEXUS/sdk/python/tests/fixtures/agency_check/jwks.json](NEXUS/sdk/python/tests/fixtures/agency_check/jwks.json) | machine-data |

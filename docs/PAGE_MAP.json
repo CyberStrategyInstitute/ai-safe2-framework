@@ -430,6 +430,10 @@
       "kind": "document"
     },
     {
+      "path": "NEXUS/TOOL-MANDATE.md",
+      "kind": "document"
+    },
+    {
       "path": "NEXUS/adapters/mcp/README.md",
       "kind": "document"
     },
@@ -559,6 +563,10 @@
     },
     {
       "path": "NEXUS/schemas/nor-v0.3.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/schemas/tool-mandate-v0.1.schema.json",
       "kind": "machine-data"
     },
     {
