@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 from click.testing import CliRunner
@@ -99,7 +100,8 @@ def test_allow_host_reports_only_off_list_urls(tmp_path):
     text = "See https://docs.example.com/a and https://other.example.net/b\n"
     result = _scan_one(tmp_path, text, allow_hosts=("example.com",))
     urls = [f for f in result.findings if f.finding_class == "OFF_ALLOWLIST_URL"]
-    assert len(urls) == 1 and "other.example.net" in urls[0].excerpt
+    assert len(urls) == 1
+    assert urlsplit(urls[0].excerpt).hostname == "other.example.net"
     assert result.to_dict()["coverage"]["checks"]["OFF_ALLOWLIST_URL"] == "applied"
 
 
