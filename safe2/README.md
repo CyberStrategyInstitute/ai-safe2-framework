@@ -268,6 +268,7 @@ pytest tests/ scanner/tests/
 | `safe2 gate project PATH` | CI/CD project decision | Enforces tier or `--fail-under` threshold |
 | `safe2 dependencies audit PATH [--output FILE]` | Run pip-audit and npm audit, or normalize supplied provider JSON, then map advisories to AI SAFE² controls | Exit 0 means complete provider evidence returned no advisories; 1 means advisories; 2 means applicable coverage is incomplete. No conformance or exploitability claim |
 | `safe2 gate skill PATH --strict` | Skill trust decision | Approve, reject, or hold for review |
+| `safe2 scan text PATH -o json` | Provider-text scan of data an agent will read (unreleased) | Reports commands, agent instructions, credentials, off-list URLs and hidden Unicode with an APPROVE, HOLD or DENY verdict; never executes or fetches |
 | `safe2 admission inventory PATH --output FILE` | Inventory every candidate file without loading or executing the skill | Refuses links, special files, hard links, collisions, missing `SKILL.md`, and incomplete bounded coverage |
 | `safe2 admission issue SOURCE PATH ...` | Sign a reviewer-approved exact package and maximum capability envelope | Requires the current CLI scanner version, matching reviewed digest, current review window, strict gate approval, and Ed25519 key |
 | `safe2 admission verify RECEIPT PATH ...` | Verify signer trust, current revocations, exact bytes, current strict gate, and optional runtime request | Returns `ALLOW` only for the named evidence and conditions; does not itself perform or authorize the protected action |

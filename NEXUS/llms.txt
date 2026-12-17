@@ -30,6 +30,11 @@
 - [Workload Certificate Rotation](POST-QUANTUM-A2A.md#rotate-an-enrolled-workload-certificate): Approve, overlap, and retire leaf certificates without removing a peer
 - [Issuer Root Rollover](POST-QUANTUM-A2A.md#roll-over-an-issuer-root): Coordinate trust-bundle changes and verify retirement at senders and receivers
 
+## Agent-to-tool spend
+
+- [Tool Mandate and durable tool budgets](TOOL-MANDATE.md): Experimental mandate object, job and price-class grants, argument deny-list, content intent hash, and restart-safe SQLite budget ledger
+- [Tool mandate schema](schemas/tool-mandate-v0.1.schema.json): `nexus-tool-mandate/0.1` JSON Schema
+
 ## Sovereign Payment Gateway
 
 - [Payment profile](payments/README.md): Status, design, controls, and acceptance gates

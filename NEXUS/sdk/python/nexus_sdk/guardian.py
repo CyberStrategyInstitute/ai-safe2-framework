@@ -43,7 +43,10 @@ from urllib.parse import unquote
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from enum import Enum
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, Optional
+
+from nexus_sdk.tool_mandate import MandateValidationError, find_denied_arguments
 
 if TYPE_CHECKING:  # pragma: no cover
     from nexus_sdk.aim import AIMRegistry
@@ -442,6 +445,7 @@ class GuardianPolicy:
       1. Revocation list (hard deny)
       2. Delegation scope overflow (deny if requested > inherited)
       3. Memory zone enforcement (deny if PERMANENT without mandate)
+      3b. Per-tool argument deny-list (deny ARG_FORBIDDEN before any spend)
       4. Argument-level tool policies (deny /etc/passwd, etc.)
       5. ACT tier capability check (deny ACT-1 doing ACT-3 ops)
       6. Default: allow
@@ -460,7 +464,8 @@ class GuardianPolicy:
                  treat_undeclared_tier_as: Optional[int] = 4,
                  min_reasoning_chars: int = 40,
                  min_reasoning_words: int = 5,
-                 aim_registry: Optional["AIMRegistry"] = None):
+                 aim_registry: Optional["AIMRegistry"] = None,
+                 denied_arguments: Optional[Mapping[str, Sequence[str]]] = None):
         self.revoked_dids = set(revoked_dids or [])
         self.blocked_argument_patterns = blocked_argument_patterns or [
             "/etc/passwd", "/etc/shadow", "/etc/sudoers",
@@ -482,6 +487,13 @@ class GuardianPolicy:
         # AIM v0.3 registry: when set, the registered ACT tier governs and an
         # unregistered agent is denied. Request-supplied tiers become claims.
         self.aim_registry = aim_registry
+        # Per-tool argument deny-list: tool name (or "*") -> argument names that
+        # must not be present in a tool call. Presence alone denies, at any
+        # depth, case-insensitively. A tool mandate's denied_args fits here.
+        self.denied_arguments = {
+            str(tool): tuple(str(name) for name in names)
+            for tool, names in (denied_arguments or {}).items()
+        }
 
     def evaluate(self, ctx: GuardianStepContext) -> GuardianVerdictResult:
         """
@@ -544,6 +556,14 @@ class GuardianPolicy:
                 reasoning=f"Delegation depth {ctx.delegation_depth} exceeds maximum {self.max_delegation_depth}",
                 reason_codes=["DELEGATION_DEPTH_EXCEEDED"],
             )
+
+        # Rule 3b: Per-tool argument deny-list, decided before any reservation
+        # or spend. A provider option that changes what the tool does (for
+        # example a page reader's script-injection switch) is refused by name.
+        if ctx.method == StepMethod.TOOL_CALL_REQUEST and self.denied_arguments:
+            verdict = self._evaluate_denied_arguments(ctx)
+            if verdict is not None:
+                return verdict
 
         # Rule 4: Memory zone enforcement
         if ctx.method in (StepMethod.MEMORY_STORE, StepMethod.MEMORY_CONTEXT_RETRIEVAL):
@@ -647,6 +667,29 @@ class GuardianPolicy:
                 pass  # Malformed timestamp - do not block, log
 
         return None
+
+    def _evaluate_denied_arguments(self, ctx: GuardianStepContext) -> Optional[GuardianVerdictResult]:
+        names = (*self.denied_arguments.get("*", ()),
+                 *self.denied_arguments.get(ctx.action_method or "", ()))
+        if not names:
+            return None
+        try:
+            present = find_denied_arguments(ctx.action_arguments or {}, names)
+        except MandateValidationError:
+            return GuardianVerdictResult(
+                decision=GuardianVerdict.DENY,
+                step_id=ctx.step_id,
+                reasoning="Tool arguments exceed inspection bounds; deny-list cannot be applied",
+                reason_codes=["ARGUMENTS_UNINSPECTABLE"],
+            )
+        if not present:
+            return None
+        return GuardianVerdictResult(
+            decision=GuardianVerdict.DENY,
+            step_id=ctx.step_id,
+            reasoning=f"Tool {ctx.action_method!r} forbids argument(s): {', '.join(present)}",
+            reason_codes=["ARG_FORBIDDEN"],
+        )
 
     def _evaluate_tool_arguments(self, ctx: GuardianStepContext) -> Optional[GuardianVerdictResult]:
         """

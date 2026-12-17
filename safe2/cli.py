@@ -59,9 +59,11 @@ def cli():
     safe2 assess . --manifest --scan-content --inspect-config   plus hosted-assessment manifest
     safe2 config show              effective configuration and source
     safe2 scan skill ./my-skill     skill package static scan, findings only
+    safe2 scan text ./page.md -o json   provider text as data: APPROVE/HOLD/DENY
     safe2 scan mcp ./my-server      MCP server source scan, findings only
     safe2 gate project . --tier Tier2       exit 0/1 for CI
     safe2 gate skill ./my-skill --strict    exit 0/1/2 for CI
+    safe2 gate skill ./my-skill -o json     same decision as JSON
     safe2 admission inventory ./my-skill -o inventory.json
     safe2 admission verify receipt.json ./my-skill --trust-store trust.json --revocations revoked.json
     safe2 gate mcp https://host/mcp         exit 0/1 for CI
