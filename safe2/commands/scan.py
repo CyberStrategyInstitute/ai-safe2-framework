@@ -6,11 +6,13 @@ result into an exit code. `scan` is for a human looking at what's there.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import click
 
 from safe2.engines import project as project_engine
+from safe2.engines import provider_text
 from safe2.engines import skill_gate
 from safe2.reporting.formats import print_project_findings, print_skill_findings
 
@@ -72,6 +74,50 @@ def scan_skill(path, max_files, max_file_bytes, max_total_bytes):
     except skill_gate.ScanLimitExceeded as exc:
         raise click.ClickException(str(exc)) from exc
     print_skill_findings(root, findings)
+
+
+@scan.command("text")
+@click.argument("path", type=click.Path(exists=True))
+@click.option("--output", "-o", type=click.Choice(["terminal", "json"]), default="terminal", show_default=True)
+@click.option("--allow-host", "allow_hosts", multiple=True, metavar="HOST",
+              help="Expected URL host (subdomains included); other hosts are reported. Repeatable.")
+@click.option("--max-files", default=10_000, type=click.IntRange(1, 100_000), show_default=True)
+@click.option("--max-file-bytes", default=5_000_000, type=click.IntRange(1), show_default=True)
+@click.option("--max-total-bytes", default=100_000_000, type=click.IntRange(1), show_default=True)
+def scan_text(path, output, allow_hosts, max_files, max_file_bytes, max_total_bytes):
+    """Scan provider text (docs, tool descriptions, fetched pages) that an agent will read.
+
+    \b
+    Finds shell commands inside data, instructions aimed at AI agents,
+    credential patterns, URLs off an allow-list, and hidden Unicode. Reports a
+    data gate verdict (APPROVE, HOLD or DENY) but always exits 0 when the scan
+    completes; use the verdict, not the exit code. Nothing is executed.
+    """
+    try:
+        result = provider_text.scan(
+            Path(path), allow_hosts=tuple(allow_hosts), max_files=max_files,
+            max_file_bytes=max_file_bytes, max_total_bytes=max_total_bytes,
+        )
+    except skill_gate.ScanLimitExceeded as exc:
+        raise click.ClickException(str(exc)) from exc
+    document = result.to_dict()
+    if output == "json":
+        click.echo(json.dumps(document, indent=2, ensure_ascii=False))
+        return
+    click.echo(f"\n{BOLD}Provider Text Scan - {_console(document['target'])}{RESET}")
+    coverage = document["coverage"]
+    click.echo(f"Coverage: {coverage['text_files']}/{coverage['files_read']} files inspected as text; "
+               f"{coverage['bytes_read']} bytes read. Static heuristics only, not proof of safety.")
+    for finding in document["findings"]:
+        click.echo(f"  [{finding['severity'].upper()}] {finding['class']} {finding['rule_id']} "
+                   f"{_console(finding['file'])}:{finding['line']} - {_console(finding['description'])}")
+    if not document["findings"]:
+        click.echo("No findings.")
+    click.echo(f"\nDATA GATE: {document['gate']['verdict']} - {document['gate']['reason']}")
+
+
+def _console(text: str) -> str:
+    return "".join(ch if ch.isprintable() else f"<U+{ord(ch):04X}>" for ch in str(text))
 
 
 @scan.command("mcp")

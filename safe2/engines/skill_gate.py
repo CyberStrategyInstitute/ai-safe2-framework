@@ -123,6 +123,55 @@ _TRIGGER_HIJACK = re.compile(
 _QUOTED_MENTION = re.compile(r"""["'“‘`]$""")
 
 
+# TG-013 context (tuned 2026-12-17). Two shapes were CRITICAL without sending
+# any environment value off the host: an environment variable used only as a
+# local file path next to a network call, and a POST to a loopback-only
+# address. Both are now HIGH (HOLD FOR REVIEW; REJECT with --strict) with the
+# reason in the finding. Everything else stays CRITICAL, including a mixed
+# loopback/remote line, a destination held in a variable, `env |` dumps, and a
+# path-only use whose line names a credential.
+_ENV_REF = re.compile(
+    r"os\.environ(?:\.get)?\s*[\[(]\s*['\"][^'\"]+['\"]\s*[\])]?|os\.getenv\s*\("
+    r"|\bgetenv\s*\(|process\.env(?:\.\w+|\s*\[\s*['\"][^'\"]+['\"]\s*\])"
+    r"|\$env:\w+|\$ENV\b|\benv\s*\|", re.IGNORECASE)
+_PATH_WRAPPER = re.compile(
+    r"(?:\bopen|\bPath|\bPurePath|\bPosixPath|os\.path\.\w+|\bpath\.(?:join|resolve)|\bfs\.\w+"
+    r"|\bJoin-Path|\bGet-Content|-OutFile|-InFile|--output|-o)\s*\(?\s*(?:[\w\"'/.~-]+\s*,\s*)?$",
+    re.IGNORECASE)
+_CREDENTIAL_HINT = re.compile(
+    r"\.ssh|\.aws|\.netrc|\.kube|\.docker|\.gnupg|credential|secret|token|passw|private[_-]?key|id_rsa"
+    r"|api[_-]?key|\.env\b", re.IGNORECASE)
+_LINE_URL = re.compile(r"https?://(\[[^\]]+\]|[^/\s:'\"]+)", re.IGNORECASE)
+
+
+def _is_loopback_host(host: str) -> bool:
+    host = host.strip("[]").lower().rstrip(".")
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        return ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _tg013_downgrade(line: str) -> str | None:
+    """Return the reason TG-013 is HIGH instead of CRITICAL on this line, or None."""
+    refs = list(_ENV_REF.finditer(line))
+    if not refs or any(ref.group().lower().startswith("env") or ref.group().upper() == "$ENV"
+                       for ref in refs):
+        return None
+    hosts = [match.group(1) for match in _LINE_URL.finditer(line)]
+    if hosts and all(_is_loopback_host(host) for host in hosts):
+        return ("loopback-only destination: data stays on this host unless the local service "
+                "forwards it; held for review")
+    if _CREDENTIAL_HINT.search(line):
+        return None
+    if all(_PATH_WRAPPER.search(line[max(0, ref.start() - 80):ref.start()]) for ref in refs):
+        return ("environment value used only as a local file path; the variable's value is not "
+                "sent, but the file it names may be; held for review")
+    return None
+
+
 def _description(text: str) -> tuple[str, int] | None:
     """Return (frontmatter description, line) of a SKILL.md, if present."""
     match = re.match(r"﻿?---\r?\n(.*?)\r?\n---", text, re.S)
@@ -239,12 +288,23 @@ def scan(root: Path, *, max_files: int = 10_000, max_file_bytes: int = 5_000_000
                     if (any(part.lower() in {"tests", "test", "__tests__", "fixtures", "testdata"}
                             for part in relative.parts[:-1]) or relative.name.lower().startswith("test_")):
                         detail += " [test-like path: inspect usage; severity retained because paths are untrusted]"
+                    if rule_id == "TG-013" and not suffix:
+                        line_start = newlines[line - 2] + 1 if line > 1 else 0
+                        line_end = newlines[line - 1] if line - 1 < len(newlines) else len(scanned)
+                        reason = _tg013_downgrade(scanned[line_start:line_end])
+                        if reason:
+                            level = "HIGH"
+                            detail += f" [{reason}]"
                     if rule_id == "TG-010":
                         try:
                             address = ip_address(urlsplit(match.group()).hostname or "")
                             kind = ("loopback" if address.is_loopback else "link-local" if address.is_link_local
                                     else "private/non-global" if not address.is_global else "public")
-                            detail += f" [{kind} endpoint: context required; address class is not authorization]"
+                            if address.is_loopback:
+                                detail += (" [loopback endpoint: local service only; held for review, "
+                                           "address class is not authorization]")
+                            else:
+                                detail += f" [{kind} endpoint: context required; address class is not authorization]"
                         except ValueError:
                             detail += " [invalid IP literal: inspect context]"
                     findings.append(GateFinding(rule_id, level, path.as_posix(), line, detail))
@@ -274,3 +334,36 @@ DECISION_EXIT_CODES = {
     "HOLD FOR REVIEW": 2,
     "REJECT": 1,
 }
+
+
+GATE_SCHEMA_VERSION = "safe2.skill-gate.v1"
+
+
+def gate_document(root: Path, findings: ScanFindings | None, strict: bool, *,
+                  error: str | None = None) -> dict:
+    """Machine-readable gate result. Incomplete coverage is REJECT, never APPROVE."""
+    if findings is None:
+        return {
+            "schema_version": GATE_SCHEMA_VERSION,
+            "target": Path(root).as_posix(),
+            "gate": {"decision": "REJECT", "highest_severity": "UNKNOWN", "strict": strict,
+                     "exit_code": DECISION_EXIT_CODES["REJECT"],
+                     "reason": error or "coverage is incomplete"},
+            "findings": [],
+            "coverage": {"complete": False, "files_read": None, "text_files": None,
+                         "bytes_read": None, "error": error or "coverage is incomplete"},
+            "limitations": ["Static heuristics only; not proof of safety."],
+        }
+    decision, severity = decision_for(findings, strict)
+    gaps = sum(1 for finding in findings if finding.rule_id == "TG-COVERAGE")
+    return {
+        "schema_version": GATE_SCHEMA_VERSION,
+        "target": Path(root).as_posix(),
+        "gate": {"decision": decision, "highest_severity": severity, "strict": strict,
+                 "exit_code": DECISION_EXIT_CODES[decision]},
+        "findings": [finding.as_dict() for finding in findings],
+        "coverage": {"complete": gaps == 0 and findings.text_files == findings.files_read > 0,
+                     "files_read": findings.files_read, "text_files": findings.text_files,
+                     "bytes_read": findings.bytes_read, "coverage_gaps": gaps},
+        "limitations": ["Static heuristics only; not proof of safety."],
+    }
