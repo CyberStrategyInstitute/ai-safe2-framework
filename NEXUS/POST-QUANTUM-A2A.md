@@ -2,9 +2,9 @@
 
 [NEXUS documentation](DOCUMENTATION.md) · [NEXUS security policy](SECURITY.md) · [Framework home](../README.md)
 
-The Post-Quantum Agent Channel is available in this experimental source implementation. The release comparison below uses NEXUS SDK 0.6.0 at `7d087c6d700c16ea42e8ce6b5250828ccadb6238`.
+The [released NEXUS SDK 0.6.1](https://pypi.org/project/nexus-a2a-sdk/0.6.1/) includes the experimental [Post-Quantum Agent Channel](sdk/python/nexus_sdk/pq_channel.py). Check the [loopback tests](sdk/python/tests/test_pq_channel_loopback.py) and verify which routes actually use the channel in your deployment. The release comparison below uses NEXUS SDK 0.6.0 at `7d087c6d700c16ea42e8ce6b5250828ccadb6238`.
 
-## What NEXUS protects today
+## Historical baseline for SDK 0.6.0
 
 | Surface | Observed implementation | Release implication |
 | --- | --- | --- |

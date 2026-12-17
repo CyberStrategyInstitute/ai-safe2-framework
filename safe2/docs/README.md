@@ -20,6 +20,7 @@ evidence operations, validation records, and product guidance.
 | Write a project manifest for hosted assessment | [`assess --manifest`](ASSESS-MANIFEST.md) |
 | Produce or verify task evidence | [Task receipts](TASK-RECEIPTS.md) and [operational truth](OPERATIONAL-TRUTH.md) |
 | Admit exact skill bytes under bounded capabilities | [Skill admission receipts](SKILL-ADMISSION.md) |
+| Check provider text before an agent reads it, or get skill-gate JSON | [Provider-text scan](PROVIDER-TEXT-SCAN.md) |
 | Run a challenge | [Challenge CLI](CHALLENGE-CLI.md) |
 | Integrate external evidence | [Adapter SDK](ADAPTER-SDK.md), [Codex JSONL](CODEX-JSONL-ADAPTER.md), and [OpenTelemetry](OPENTELEMETRY-ADAPTER.md) |
 | Diagnose failure | [Failure localization](FAILURE-LOCALIZATION.md) |

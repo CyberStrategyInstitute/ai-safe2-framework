@@ -32,13 +32,25 @@ def test_top_level_help():
         "config",
         "assess",
         "adapter",
+        "dependencies",
     ):
         assert name in result.output
 
 
 def test_every_subcommand_group_has_help():
     runner = CliRunner()
-    for group in ("scan", "gate", "score", "report", "mcp", "feedback", "schema", "dev", "config"):
+    for group in (
+        "scan",
+        "gate",
+        "score",
+        "report",
+        "mcp",
+        "feedback",
+        "schema",
+        "dev",
+        "config",
+        "dependencies",
+    ):
         result = runner.invoke(cli, [group, "--help"])
         assert result.exit_code == 0, f"safe2 {group} --help failed: {result.output}"
 

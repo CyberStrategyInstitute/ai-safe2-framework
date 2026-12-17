@@ -12,13 +12,12 @@
 [![Area: CLI](https://img.shields.io/badge/Area-CLI-005696?style=flat-square)](README.md)
 ### Agent-facing assessment, evidence, decision support, and enforcement for AI SAFE² v3.5
 
-[![CLI](https://img.shields.io/badge/CLI-1.1.1-F6921E?style=flat-square)](../README.md)
+[![CLI](https://img.shields.io/badge/CLI-1.2.0-F6921E?style=flat-square)](../README.md)
 [![Framework](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-820F1A?style=flat-square)](../README.md)
 
-The CLI badge identifies source version **1.1.1**, not a completed PyPI publication.
-Release target **1.1.1** repairs the public package boundary for skill admission.
-PyPI 1.1.0 does not contain `safe2.admission` or the `admission` extra. See
-[component versions](../docs/COMPONENT-VERSIONS.md).
+The CLI badge identifies source version **1.2.0**. A reviewed release record on
+`main` triggers the guarded publication workflow; source metadata alone is not
+a publication receipt. See [component versions](../docs/COMPONENT-VERSIONS.md).
 
 [Start](#start-with-the-outcome) | [Give this to your agent](#give-this-to-your-agent) | [Install](#install) | [Choose a workflow](#choose-a-workflow) | [Harness compatibility](#harness-compatibility) | [Command reference](#command-map) | [Limits](#what-it-does-not-do)
 
@@ -76,9 +75,8 @@ Paste this into Codex, Claude Code, Hermes, OpenClaw, Antigravity, or another
 agent that can run local commands and read files:
 
 ```text
-Install AI SAFE² CLI in an isolated Python environment. Use version 1.1.1 or a
-reviewed source checkout that contains the guided-start and skill-admission
-commands. Public version 1.1.0 does not contain the admission package. Do not use elevated
+Install AI SAFE² CLI in an isolated Python environment. Use the current public
+version or a reviewed source checkout. Do not use elevated
 privileges, do not expose secrets, do not enable a daemon, and do not connect to
 remote systems unless I explicitly authorize a named target. Run `safe2
 self-check --strict`, then run `safe2 start .` and show me its read-only plan.
@@ -122,7 +120,7 @@ CI workers, and custom runtimes.
 | Native evidence translation | Supported where an explicit adapter exists | Codex JSONL and OpenTelemetry JSON exports |
 | Provider-neutral evidence | Supported | Versioned adapter, harness, system-identity, receipt, usage, scanner, and challenge contracts |
 | Automatic account/session access | Not supported | The CLI does not log into or scrape an agent service |
-| Universal pre-install or pre-action interception | Portable admission verification is supported in source 1.1.1; universal interception is not | Each harness still requires a pre-install, pre-load, update, or invocation hook, or an external enforcement layer |
+| Universal pre-install or pre-action interception | Portable admission verification is supported; universal interception is not | Each harness still requires a pre-install, pre-load, update, or invocation hook, or an external enforcement layer |
 
 Do not confuse “works when invoked by this harness” with “native integration.”
 Named products change quickly; adapters must preserve provider version, scope,
@@ -144,6 +142,10 @@ AI SAFE² decision.
 - It does not force every agent harness to call the skill admission verifier.
   A receipt controls a protected action only when a hook or external enforcement
   point denies non-`ALLOW` verification results.
+- Local Git hooks can be bypassed with `--no-verify`. Treat them as feedback,
+  not merge enforcement. Require CI evidence bound to the exact revision being
+  merged. Where repository settings cannot enforce that rule, make the clean
+  revision-bound receipt an explicit maintainer merge condition.
 
 ## Reference library
 
@@ -182,14 +184,23 @@ Static, MCP, skill, and gateway scores retain their native meanings.
 | [`examples/aism-decision-card/`](../examples/aism-decision-card/) | Runnable reference assessment and human acceptance example |
 
 This is a repository and packaging boundary, not a new framework pillar. AI
-SAFE² remains 161 core controls with CP.1 through CP.15. UAS is a separate
+SAFE² v3.5 contains 173 core controls with CP.1 through CP.15. UAS is a separate
 27-requirement regulatory profile extension.
 
 ## Install
 
-For this release, use `pip install "ai-safe2[all]==1.1.1"` after PyPI publication succeeds.
-Use `safe2 init` and `safe2 assess` with that package. The instructions below
-install source version 1.1.1 and enable its guided-start and admission commands.
+For normal use, install the current public package in an isolated Python
+environment:
+
+```bash
+python -m pip install --upgrade "ai-safe2[all]"
+safe2 self-check --strict
+```
+
+Use the smaller core install when optional scanners, gateways, and admission
+features are not needed: `python -m pip install --upgrade ai-safe2`.
+The source checkout below is for contributors testing version 1.2.0 before it
+is published.
 
 From a repository clone:
 
@@ -255,7 +266,9 @@ pytest tests/ scanner/tests/
 | `safe2 scan project PATH` | Informational 173-control project scan | Reports findings; does not gate |
 | `safe2 score project PATH` | Compact project score | Reports score only |
 | `safe2 gate project PATH` | CI/CD project decision | Enforces tier or `--fail-under` threshold |
+| `safe2 dependencies audit PATH [--output FILE]` | Run pip-audit and npm audit, or normalize supplied provider JSON, then map advisories to AI SAFE² controls | Exit 0 means complete provider evidence returned no advisories; 1 means advisories; 2 means applicable coverage is incomplete. No conformance or exploitability claim |
 | `safe2 gate skill PATH --strict` | Skill trust decision | Approve, reject, or hold for review |
+| `safe2 scan text PATH -o json` | Provider-text scan of data an agent will read (unreleased) | Reports commands, agent instructions, credentials, off-list URLs and hidden Unicode with an APPROVE, HOLD or DENY verdict; never executes or fetches |
 | `safe2 admission inventory PATH --output FILE` | Inventory every candidate file without loading or executing the skill | Refuses links, special files, hard links, collisions, missing `SKILL.md`, and incomplete bounded coverage |
 | `safe2 admission issue SOURCE PATH ...` | Sign a reviewer-approved exact package and maximum capability envelope | Requires the current CLI scanner version, matching reviewed digest, current review window, strict gate approval, and Ed25519 key |
 | `safe2 admission verify RECEIPT PATH ...` | Verify signer trust, current revocations, exact bytes, current strict gate, and optional runtime request | Returns `ALLOW` only for the named evidence and conditions; does not itself perform or authorize the protected action |
@@ -299,6 +312,7 @@ pytest tests/ scanner/tests/
 | `safe2 dev plan SOURCE --output FILE` | Derive delivery-shape and risk-adjusted development requirements | Exit 0 means planning prerequisites are represented; grants no implementation or action authority |
 | `safe2 dev receipt PLAN SOURCE --artifact-root DIR --output FILE` | Bind required development evidence, final revision, test cycle, reviews, findings, and rollback | Evidence consistency only; never authorizes completion, merge, release, deployment, or risk acceptance |
 | `safe2 dev verify ARTIFACT` | Verify a development plan or receipt contract and integrity seal | Structural and byte-integrity check only |
+
 | `safe2 dev replay CORPUS --output FILE` | Replay deterministic development-policy cases | Policy regression only; no live model or calibration claim |
 | `safe2 feedback record ...` | Capture sanitized operational friction | Records typed outcome and verification state in local JSONL |
 | `safe2 self-check [--format json] [--output FILE] [--strict]` | Verify installed runtime, dependencies, entry point, and packaged contracts | Offline installation evidence only; not signature, vulnerability, project, or conformance validation |
@@ -308,6 +322,66 @@ pytest tests/ scanner/tests/
 | `safe2 schema export NAME` | Export one versioned JSON Schema | Writes to stdout or an integration-owned file |
 | `safe2 schema validate NAME FILE` | Validate an evidence artifact | Exit 0 valid, 1 contract violation, 2 unreadable input |
 | `safe2 challenge ...` | Run inert fixtures or explicitly authorized bounded evaluators; import, compare, verify, sign, and report evidence | [Challenge CLI guide](docs/CHALLENGE-CLI.md); bounded execution is not sandboxing or independent replication |
+
+### Project scanner configuration
+
+`scan project`, `score project`, and `gate project` share the same scanner
+configuration and exclusion behavior:
+
+```bash
+safe2 scan project . --config scanner-rules.yaml --exclude "generated/*"
+safe2 gate project . --tier Tier3 --config scanner-rules.yaml
+```
+
+Start from the repository's
+[`scanner/config/default_rules.yaml`](../scanner/config/default_rules.yaml) when
+you need a project-owned policy file. Unknown or unimplemented configuration
+keys fail validation instead of appearing to take effect. Per-control policy is
+applied consistently to regex, structural, credential, and Python-AST findings.
+The scanner respects `.gitignore` in a
+Git working tree while still checking
+non-ignored untracked files. Repeat `--exclude` for generated or vendored paths
+that are not covered by `.gitignore`. A project gate fails when supported source
+is hidden by ignore rules or exclusions unless the CI caller explicitly adds
+`--allow-reduced-coverage`. Checked-out submodule content is reported as reduced
+coverage rather than silently treated as scanned. Test files remain in coverage. Known
+credential formats are reported in tests, while non-critical fixture findings
+are suppressed by default and can be enabled in the YAML configuration.
+
+Tier gates apply both score and blocking severity. Tier 3 also applies the
+governance-gap and ACT-tier limits. Project configuration can tighten these
+rules but cannot silently weaken the built-in tier policy. Disabled controls,
+lowered severities, exclusions, less-sensitive entropy settings, and lower score
+penalties mark coverage as reduced and fail the gate by default. A high score
+does not erase a blocking finding. `--allow-reduced-coverage` acknowledges a
+known coverage gap; it does not disable score or severity enforcement.
+
+### Dependency advisory evidence
+
+Install the audit provider and run the bounded project audit:
+
+```bash
+python -m pip install -e ".[audit]"
+safe2 dependencies audit . --output dependency-audit.json
+```
+
+The command uses `pip-audit` for Python dependency inputs and `npm audit` when
+`package-lock.json` is present. It can also normalize retained provider output
+with `--python-report` or `--npm-report`. Applicable but unavailable providers
+produce an incomplete result and exit 2. Advisory mappings support MCP and
+supply-chain triage; they do not prove exploitability, remediation, or control
+conformance.
+
+The live Python path accepts root-level, exactly pinned `requirements*.txt`
+files and disables dependency resolution and pip execution. A project that has
+only `pyproject.toml` must import JSON produced in a trusted build environment
+with `--python-report`. The CLI returns incomplete coverage rather than running
+target-controlled build backend code. A live requirements scan also stays
+incomplete because the file may omit transitive packages; it still reports
+advisories found in explicitly listed packages. Import a full resolved provider
+report to establish complete Python coverage. npm audits use the lock file with
+lifecycle scripts disabled. Provider errors and malformed output also return
+incomplete coverage.
 
 ## Challenge Lab Evidence Workflow
 

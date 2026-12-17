@@ -132,7 +132,7 @@ advisory result unavailable.
 Greptile is reserved for major integration points: authentication or authorization, policy and enforcement, payment or settlement, cryptography, evidence integrity, migrations, release notes, and large cross-boundary changes. `Greptile / Current-head review` passes only when Greptile produced substantive review evidence for the exact head commit. Missing, stale, quota-limited, or failed provider output leaves this non-required advisory check red. It does not block ordinary development or count as code failure.
 
 `Review Decision Evidence` applies `.ai-safe2/review-policy.json` to the exact
-base/head diff, runs AI SAFE2 CLI 1.1.1 against comparable baseline
+base/head diff, runs AI SAFE2 CLI 1.2.0 against comparable baseline
 and current checkouts, and retains JSON, Markdown, and hashes for 90 days. The
 report intentionally records unavailable historic finding attribution as unknown.
 It never converts absence of prior structured evidence into zero inherited defects.

@@ -9,6 +9,8 @@
   <a href="#quick-start">Quick Start</a> ·
   <a href="#understand-the-result">Results</a> ·
   <a href="#security-boundaries">Security</a> ·
+  <a href="#release-assurance">Release Assurance</a> ·
+  <a href="#findings-and-residual-risk">Findings</a> ·
   <a href="#validation">Validation</a> ·
   <a href="REPLACE_WITH_RELEASE_PR_URL">Release PR</a>
 </p>
@@ -27,6 +29,10 @@ Copy this file into the GitHub release editor and replace every uppercase
 placeholder or REPLACE_WITH value. Delete comments and sections that do not
 apply. Use HTML markup for navigation, external links and release tables: it
 survives copy paths that collapse Markdown row breaks or duplicate rich links.
+Use ordinary Markdown paragraphs for body text. Do not wrap body sections in
+HTML tables, centered containers, blockquotes or fixed-width elements. GitHub
+controls the maximum release-body width; the template should use the complete
+available content column. Add width="100%" to release tables.
 Give every navigated section an explicit HTML id. Do not use Markdown link
 syntax. Verify every URL against the release tag or merged main.
 
@@ -72,7 +78,7 @@ than implementation details.]
 <a id="before-and-after"></a>
 ## 🔄 Before → After
 
-<table>
+<table width="100%">
   <thead>
     <tr><th>Before this update</th><th>With [Component] [Version]</th></tr>
   </thead>
@@ -86,7 +92,7 @@ than implementation details.]
 <a id="whats-new"></a>
 ## 🧰 What’s new?
 
-<table>
+<table width="100%">
   <thead>
     <tr><th>Command or capability</th><th>Purpose</th><th>Documentation or artifact</th></tr>
   </thead>
@@ -128,7 +134,7 @@ than implementation details.]
 <a id="understand-the-result"></a>
 ## 🚦 Understand the result
 
-<table>
+<table width="100%">
   <thead>
     <tr><th>Assessment</th><th>Meaning</th></tr>
   </thead>
@@ -155,6 +161,62 @@ Important limits:
 - [Any operational prerequisite or trust assumption.]
 
 <a href="REPLACE_WITH_BOUNDARY_GUIDE_URL">Review the documented boundary and prerequisites</a>.
+
+<a id="release-assurance"></a>
+## 🔎 Release assurance
+
+<!--
+Report evidence, not a generic quality claim. Bind every result to the exact
+reviewed revision. Distinguish deterministic checks, independent or external
+review, and the product's own assessment. Name failures, skips and coverage
+limits. Do not convert a metadata-only posture, native scan score, or advisory
+review into a framework-conformance score.
+-->
+
+<table width="100%">
+  <thead>
+    <tr><th>Review layer</th><th>Result</th><th>Evidence and boundary</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>External review</td><td>[Pass, fail, unavailable, or advisory result]</td><td><a href="REPLACE_WITH_EXTERNAL_REVIEW_URL">[Named reviewer and exact-revision evidence]</a></td></tr>
+    <tr><td>Deterministic security checks</td><td>[Exact results]</td><td><a href="REPLACE_WITH_SECURITY_CHECKS_URL">[Code, dependency, secret, workflow, and policy checks actually run]</a></td></tr>
+    <tr><td>AI SAFE² baseline</td><td>[Disposition and severity counts, or native score with method]</td><td><a href="REPLACE_WITH_SAFE2_EVIDENCE_URL">[Scope, coverage, findings, revision, and limitations]</a></td></tr>
+    <tr><td>Known exception</td><td>[Failure, skip, unavailable provider, or none]</td><td>[Whether required, advisory, accepted, deferred, or blocking]</td></tr>
+  </tbody>
+</table>
+
+**Reviewed revision:** <code>REPLACE_WITH_EXACT_REVISION</code>
+
+[State why the recorded result supports release and what it does not prove.]
+
+<a id="findings-and-residual-risk"></a>
+## 📋 Findings and residual risk
+
+<!--
+If any review reports findings, list them here or link directly to a durable,
+accessible findings register. Counts alone are insufficient. Preserve the
+reviewer's native identifier and severity. State the observed condition, the
+risk if applicable, the owner disposition, the required next action, and the
+evidence source. Do not call a finding resolved because the release shipped.
+Use accepted, remediated, not applicable, deferred, or open only when the named
+owner and supporting evidence justify that state.
+-->
+
+<table width="100%">
+  <thead>
+    <tr><th>ID and severity</th><th>Observed condition and risk</th><th>Disposition and next action</th><th>Evidence</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[Stable ID] · [severity]</td><td>[What was observed and the bounded risk.]</td><td>[Owner decision, status, action, and due condition.]</td><td><a href="REPLACE_WITH_FINDING_EVIDENCE_URL">[Exact-revision evidence]</a></td></tr>
+  </tbody>
+</table>
+
+**Residual coverage:** [Name runtime, cloud, configuration, provider, platform,
+or environmental evidence that was not assessed.]
+
+**Distribution impact:** [State whether this change creates a new package
+version and release record, only rebuilds a candidate distribution for
+qualification, or changes documentation without publishing to a package index.]
 
 <a id="validation"></a>
 ## 🧪 Validation and compatibility
