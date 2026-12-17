@@ -181,3 +181,12 @@ are kept for interface parity with the in-memory ledger.
   It refuses floats instead of serializing them.
 - No AI SAFE2 conformance, production readiness or release is claimed by this
   page.
+
+## Related
+
+- [Agent runtime evidence record mapping (proposal)](../docs/AGENT-RUNTIME-EVIDENCE-MAPPING.md)
+  shows how mandate, reservation and settlement fields could appear in a
+  signed per-call evidence record, and how that record maps to AI SAFE2
+  controls and external standards.
+- [Provider-text scan](../safe2/docs/PROVIDER-TEXT-SCAN.md) checks the text a
+  tool provider returns before an agent reads it.
