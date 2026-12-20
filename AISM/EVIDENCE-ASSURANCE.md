@@ -86,3 +86,12 @@ its own criteria. Neither C5 nor E4 establishes an organization's AISM Level 5.
 [Technology Profile](./TECHNOLOGY-CONTRIBUTION-PROFILE.md) | [Validation](./TECHNOLOGY-VALIDATION.md) | [Examples](../research/technology-contribution-examples.md)
 
 *AI SAFE² v3.5 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com/ai-safe2/)*
+
+## Scope of an assurance statement
+
+Use the [Technology Card](templates/TECHNOLOGY-CARD.md) to identify the exact
+property a mechanism addresses. A proof applies to its formal assumptions.
+A runtime claim also needs the deployed artifact, current policy and evidence
+that the final effect passed through that mechanism. Treat a model score as a
+signal within its evaluated scope. Review the [tool change example](../research/weekly/2026-12-18/review.md)
+when scope, permissions or downstream interpretation changes.

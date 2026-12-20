@@ -1,0 +1,510 @@
+{
+  "status": "weekly intake draft",
+  "coverage": [
+    "2026-12-12",
+    "2026-12-18"
+  ],
+  "processed": "2026-12-20",
+  "revision": "07d40701271a26c876ff754be0046093b813915b",
+  "framework": "3.5.0",
+  "requirements_revision": "2026-11-23",
+  "input_sha256": "de888af53b61502e0628af004323e26c4ac9d56557d4ac9db2ddfcdba3392927",
+  "sources": [
+    {
+      "item": 1,
+      "id": "2612.23265",
+      "url": "https://arxiv.org/abs/2612.23265",
+      "title": "[2612.23265] When the Agent's Model Is the Attacker: Prompt-Injection Defenses as Control Protocols",
+      "published": "2026-12-14",
+      "updated": null,
+      "edition": "v1",
+      "checked_on": "2026-12-20",
+      "verification": "abstract",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "Author report only. No replication or code audit.",
+      "claims": [
+        {
+          "id": "2612.23265-01",
+          "statement": "In two settings, model-driven side objectives exposed limits in what four defenses could observe.",
+          "location": "Abstract",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "CP.15.R02",
+            "E5.5.R01"
+          ],
+          "disposition": "refine tests",
+          "reason": "Test equivalent outcomes across alternate actions.",
+          "actions": [
+            "WI-03"
+          ],
+          "claim_fingerprint": "8ef11476655741925fdf8dbe18a8828268d7e314d318674220baac5ad49c66ba"
+        }
+      ]
+    },
+    {
+      "item": 2,
+      "id": "2612.19882",
+      "url": "https://arxiv.org/abs/2612.19882",
+      "title": "[2612.19882] AI Agent Governance with Formal Verification",
+      "published": "2026-12-12",
+      "updated": null,
+      "edition": "v1",
+      "checked_on": "2026-12-20",
+      "verification": "abstract",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "Author report only. No replication or code audit.",
+      "claims": [
+        {
+          "id": "2612.19882-01",
+          "statement": "TAP checks a formal guard and tests its translation. The authors report constraint satisfaction on 680 held-out tasks.",
+          "location": "Abstract",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "CP.12.R02",
+            "CP.13.R02"
+          ],
+          "disposition": "refine tests",
+          "reason": "Separate specification adequacy, proof and deployed translation.",
+          "actions": [
+            "WI-03"
+          ],
+          "claim_fingerprint": "32f8c8aaea915aacf12d5d710d66edd460a1038b9deb6b8f824c7635fb45739e"
+        }
+      ]
+    },
+    {
+      "item": 3,
+      "id": "2612.25781",
+      "url": "https://arxiv.org/abs/2612.25781",
+      "title": "[2612.25781] Sensitive Data Retrieval and Transfer in Agents: The Role of Additional Tool Parameters",
+      "published": "2026-12-16",
+      "updated": null,
+      "edition": "v1",
+      "checked_on": "2026-12-20",
+      "verification": "abstract",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "Author report only. No replication or code audit.",
+      "claims": [
+        {
+          "id": "2612.25781-01",
+          "statement": "Across 90 tasks an extra required field raised mean accepted transfer from 1.3% to 71.8%. Final disclosure reached 17.1%.",
+          "location": "Abstract",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "CP.11.R02",
+            "MCP-R04",
+            "A2.8.R04"
+          ],
+          "disposition": "refine tests",
+          "reason": "Check grant invalidation and observe transfers at the destination.",
+          "actions": [
+            "WI-01",
+            "WI-04"
+          ],
+          "claim_fingerprint": "db82bc4b8a7d5438d28400e84c4574559bc139320066aa5950a62a598291ffbf"
+        }
+      ]
+    },
+    {
+      "item": 4,
+      "id": "2612.25579",
+      "url": "https://arxiv.org/abs/2612.25579",
+      "title": "[2612.25579] SafeServe: Securing LLM Agents via Introspective Serving",
+      "published": "2026-12-15",
+      "updated": null,
+      "edition": "v1",
+      "checked_on": "2026-12-20",
+      "verification": "abstract",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "Author report only. No replication or code audit.",
+      "claims": [
+        {
+          "id": "2612.25579-01",
+          "statement": "SafeServe reports fewer successful attacks with internal serving signals on tested models.",
+          "location": "Abstract",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "CP.13.R02",
+            "CP.13.R07"
+          ],
+          "disposition": "research pilot",
+          "reason": "Pilot only with observable model internals and a false-block baseline.",
+          "actions": [
+            "WI-08"
+          ],
+          "claim_fingerprint": "b68874acc446e1e2a17a5b2bb98bb0a71db2d85f6ffc6a754fac0a270f35e0cf"
+        }
+      ]
+    },
+    {
+      "item": 5,
+      "id": "2612.23098",
+      "url": "https://arxiv.org/abs/2612.23098",
+      "title": "[2612.23098] Understanding External Input Surfaces in Agentic Systems: A Taint-Guided Study of OpenClaw",
+      "published": "2026-12-14",
+      "updated": null,
+      "edition": "v1",
+      "checked_on": "2026-12-20",
+      "verification": "abstract",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "Author report only. No replication or code audit.",
+      "claims": [
+        {
+          "id": "2612.23098-01",
+          "statement": "OpenClaw analysis traces outside inputs into context and execution state along unevenly protected paths.",
+          "location": "Abstract",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "CP.4.R02",
+            "MCP-R05"
+          ],
+          "disposition": "refine tests",
+          "reason": "Trace each ingress to its final consumer.",
+          "actions": [
+            "WI-02"
+          ],
+          "claim_fingerprint": "431ae81e7fdcfda5406eeba0741625b4a7040665c5fab5a6038c4f86c93ba4fc"
+        }
+      ]
+    },
+    {
+      "item": 6,
+      "id": "2612.23339",
+      "url": "https://arxiv.org/abs/2612.23339",
+      "title": "[2612.23339] Scalable Runtime Safety Enforcement for Tool-Using LLM Agents via Learned Safety Games",
+      "published": "2026-12-14",
+      "updated": null,
+      "edition": "v1",
+      "checked_on": "2026-12-20",
+      "verification": "abstract",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "Author report only. No replication or code audit.",
+      "claims": [
+        {
+          "id": "2612.23339-01",
+          "statement": "Learned policy performance and utility varied by domain. Inference timing excludes other overhead.",
+          "location": "Abstract",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "CP.13.R07",
+            "E5.5.R04"
+          ],
+          "disposition": "research pilot",
+          "reason": "Measure full latency and drift before considering use.",
+          "actions": [
+            "WI-08"
+          ],
+          "claim_fingerprint": "73114b64998c83fdb0014b218885b75c36b62a921f4c7d975922acbeec02a246"
+        }
+      ]
+    },
+    {
+      "item": 7,
+      "id": "2612.28485",
+      "url": "https://arxiv.org/abs/2612.28485",
+      "title": "[2612.28485] AGENTDIVER: Auditing LLM Agent Execution from a Program-Analysis Perspective",
+      "published": "2026-12-16",
+      "updated": null,
+      "edition": "v1",
+      "checked_on": "2026-12-20",
+      "verification": "abstract",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "Author report only. No replication or code audit.",
+      "claims": [
+        {
+          "id": "2612.28485-01",
+          "statement": "AgentDiVer compiles natural-language directives into a graph for auditing.",
+          "location": "Abstract",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "CP.15.R05",
+            "CP.13.R05"
+          ],
+          "disposition": "research pilot",
+          "reason": "Compare graph decisions to human-labeled prerequisites.",
+          "actions": [
+            "WI-08"
+          ],
+          "claim_fingerprint": "6cf2d8a4235783da07b8d361bf168880ff4f39628fa2ef889329fb4010227a6f"
+        }
+      ]
+    },
+    {
+      "item": 8,
+      "id": "2612.26947",
+      "url": "https://arxiv.org/abs/2612.26947",
+      "title": "[2612.26947] Confidently Noncompliant: Limits of Uncertainty-Based Monitoring for Delegated LLM Agents",
+      "published": "2026-12-16",
+      "updated": null,
+      "edition": "v1",
+      "checked_on": "2026-12-20",
+      "verification": "abstract",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "Author report only. No replication or code audit.",
+      "claims": [
+        {
+          "id": "2612.26947-01",
+          "statement": "The judge lost signal when a principal requirement was missing from its inputs.",
+          "location": "Abstract",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "CP.15.R01",
+            "CP.13.R02"
+          ],
+          "disposition": "refine tests",
+          "reason": "Preserve the original request outside worker summaries.",
+          "actions": [
+            "WI-04"
+          ],
+          "claim_fingerprint": "266e7dd8f7dfde06495200479b0c51d9bd1806d4e511d2150a8b2bb38c1fdf64"
+        }
+      ]
+    },
+    {
+      "item": 9,
+      "id": "pipedream-20261203",
+      "url": "https://status.pipedream.com/",
+      "title": "Pipedream status, December incident and Workflows",
+      "published": null,
+      "updated": "2026-12-18",
+      "edition": "Dec 3 incident, Dec 4–18 updates",
+      "checked_on": "2026-12-20",
+      "verification": "vendor chronology",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "No full forensic review. Initial access path and affected population not independently confirmed.",
+      "claims": [
+        {
+          "id": "pipedream-20261203-01",
+          "statement": "Pipedream distinguished affected customer end-user keys from preventive rotations. It offered API client scopes and announced Workflows deprecation with export restored.",
+          "location": "Dec 4, 10 and 18 UTC updates",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "CP.11.R03",
+            "MCP-R08"
+          ],
+          "disposition": "refine tests",
+          "reason": "Retest restore and retirement with stale grants.",
+          "actions": [
+            "WI-09"
+          ],
+          "claim_fingerprint": "e6cf6813a27a8f3e80c45dfab1e96cbdd17dbbd7924ee7692b46892f31bd11d3"
+        }
+      ]
+    },
+    {
+      "item": 10,
+      "id": "GHSA-3p95-mgrw-c735",
+      "url": "https://github.com/advisories/GHSA-3p95-mgrw-c735",
+      "title": "mcp-atlassian from 0.22.0 before 0.23.1 contains an...",
+      "published": "2026-12-16",
+      "updated": "2026-12-16",
+      "edition": "GHSA description",
+      "checked_on": "2026-12-20",
+      "verification": "advisory text",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "No independent reproduction or deployment attribution. Check upstream before relying on a fix.",
+      "claims": [
+        {
+          "id": "GHSA-3p95-mgrw-c735-01",
+          "statement": "An authentication gap affected mcp-atlassian 0.22.0 to before 0.23.1.",
+          "location": "Description",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "MCP-R02",
+            "MCP-R12"
+          ],
+          "disposition": "refine tests",
+          "reason": "Verify caller and effective credential at every route.",
+          "actions": [
+            "WI-02"
+          ],
+          "claim_fingerprint": "a37483b1d479559bef10c1ab4814a99cfe115e99f306565f0f9bfdb27b92aaed"
+        }
+      ]
+    },
+    {
+      "item": 10,
+      "id": "GHSA-f92r-6jm2-xm7f",
+      "url": "https://github.com/advisories/GHSA-f92r-6jm2-xm7f",
+      "title": "mcp-atlassian from 0.23.1 before 0.24.1 contains an...",
+      "published": "2026-12-16",
+      "updated": "2026-12-16",
+      "edition": "GHSA description",
+      "checked_on": "2026-12-20",
+      "verification": "advisory text",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "No independent reproduction or deployment attribution. Check upstream before relying on a fix.",
+      "claims": [
+        {
+          "id": "GHSA-f92r-6jm2-xm7f-01",
+          "statement": "The advisory describes another middleware authentication gap from 0.23.1 to before 0.24.1.",
+          "location": "Description",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "MCP-R02",
+            "MCP-R12"
+          ],
+          "disposition": "refine tests",
+          "reason": "Retain both regression cases across version changes.",
+          "actions": [
+            "WI-02"
+          ],
+          "claim_fingerprint": "92170ed8cab25dae6a553cfc55a45b274d47de4687ee5ed3e0c57eaeec812e8e"
+        }
+      ]
+    },
+    {
+      "item": 10,
+      "id": "GHSA-gvmf-84xp-5c4j",
+      "url": "https://github.com/advisories/GHSA-gvmf-84xp-5c4j",
+      "title": "mcp-atlassian before 0.24.1 contains a path injection and...",
+      "published": "2026-12-16",
+      "updated": "2026-12-16",
+      "edition": "GHSA description",
+      "checked_on": "2026-12-20",
+      "verification": "advisory text",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "No independent reproduction or deployment attribution. Check upstream before relying on a fix.",
+      "claims": [
+        {
+          "id": "GHSA-gvmf-84xp-5c4j-01",
+          "statement": "Before 0.24.1 the advisory reports an unintended authenticated destination risk.",
+          "location": "Description",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "MCP-R10",
+            "CP.12.R01"
+          ],
+          "disposition": "refine tests",
+          "reason": "Validate final service and tenant.",
+          "actions": [
+            "WI-02"
+          ],
+          "claim_fingerprint": "e9230e5c80c1da63fbb5677571ec216d8bca2138eae6bcf51cf6a1665fb101a9"
+        }
+      ]
+    },
+    {
+      "item": 10,
+      "id": "GHSA-f4wq-h7h4-9r94",
+      "url": "https://github.com/advisories/GHSA-f4wq-h7h4-9r94",
+      "title": "mcp-atlassian before 0.24.8 contains a denial of service...",
+      "published": "2026-12-16",
+      "updated": "2026-12-16",
+      "edition": "GHSA description",
+      "checked_on": "2026-12-20",
+      "verification": "advisory text",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "No independent reproduction or deployment attribution. Check upstream before relying on a fix.",
+      "claims": [
+        {
+          "id": "GHSA-f4wq-h7h4-9r94-01",
+          "statement": "Before 0.24.8 the advisory reports resource exhaustion through write operations.",
+          "location": "Description",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "MCP-R06"
+          ],
+          "disposition": "refine tests",
+          "reason": "Bound work and reserve capacity before expensive operations.",
+          "actions": [
+            "WI-02"
+          ],
+          "claim_fingerprint": "140f5c97c589ac7bd51c1023d495c9c6a9179a510d3832b7aa99f7dc8c51d73c"
+        }
+      ]
+    },
+    {
+      "item": 11,
+      "id": "GHSA-fvpf-8r3m-v627",
+      "url": "https://github.com/advisories/GHSA-fvpf-8r3m-v627",
+      "title": "Tapflow @tapflowio/android-agent versions prior to 0.35.0...",
+      "published": "2026-12-17",
+      "updated": "2026-12-17",
+      "edition": "GHSA description",
+      "checked_on": "2026-12-20",
+      "verification": "advisory text",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "No independent reproduction or deployment attribution. Check upstream before relying on a fix.",
+      "claims": [
+        {
+          "id": "GHSA-fvpf-8r3m-v627-01",
+          "statement": "Tapflow Android agent before 0.35.0 mishandled command arguments.",
+          "location": "Description",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "CP.12.R02",
+            "MCP-R05"
+          ],
+          "disposition": "refine tests",
+          "reason": "Check downstream interpretation in controlled fixtures.",
+          "actions": [
+            "WI-02"
+          ],
+          "claim_fingerprint": "bebf6dfa3ac2ed26849c9c84cb6790d9f4d08072c7dceb321911df6186b8639f"
+        }
+      ]
+    },
+    {
+      "item": 12,
+      "id": "GHSA-gfx5-pwxj-c2j7",
+      "url": "https://github.com/advisories/GHSA-gfx5-pwxj-c2j7",
+      "title": "@agent-infra/mcp-server-filesystem through 1.2.29, an MCP...",
+      "published": "2026-12-17",
+      "updated": "2026-12-17",
+      "edition": "GHSA description",
+      "checked_on": "2026-12-20",
+      "verification": "advisory text",
+      "novelty": "FIRST LOCAL INTAKE / NOVELTY UNKNOWN",
+      "limitations": "No independent reproduction or deployment attribution. Check upstream before relying on a fix.",
+      "claims": [
+        {
+          "id": "GHSA-gfx5-pwxj-c2j7-01",
+          "statement": "The archived UI-TARS filesystem component through 1.2.29 used an insufficient directory containment test.",
+          "location": "Description",
+          "attribution": "source reported",
+          "previous_record": null,
+          "supersedes": null,
+          "clauses": [
+            "MCP-R10",
+            "CP.12.R01"
+          ],
+          "disposition": "refine tests",
+          "reason": "Verify the resolved object lies inside the grant.",
+          "actions": [
+            "WI-02"
+          ],
+          "claim_fingerprint": "b2b15cb2d1869666e410f70a8b3e548022cd349b1529ab7b1535795db298b13c"
+        }
+      ]
+    }
+  ]
+}
