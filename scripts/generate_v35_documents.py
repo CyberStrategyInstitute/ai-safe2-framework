@@ -68,6 +68,7 @@ def documents() -> dict[str, str]:
     for c in mcp['controls']:
         lines += [f"## {c['id']} {c['name']}",'',c['description'],'']+[f"- **{cl['id']}** {cl['requirement']}" for cl in c['requirements']]
     lines += ['','[v3.1 compatibility specification](cp5_mcp_server_security.md) | [Cross-Pillar Governance](README.md) | [Framework Home](../README.md)','']
+    lines.extend(['## Applying MCP-R04 at a material change', '', '[Weekly guidance](../research/weekly/2026-12-18/review.md) connects catalog drift', 'to CP.11, CP.12 and independent outcome evidence. Record the old and proposed', 'authority, the affected grants and the owner decision. Treat rediscovery,', 'reconnection and restart as observations. None supplies approval.', ''])
     pages['00-cross-pillar/cp5_mcp_v35.md']='\n'.join(lines)
     return pages
 

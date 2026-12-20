@@ -75,7 +75,7 @@ def test_current_source_and_published_versions_are_distinct_and_valid(repository
 
 def test_immutable_package_readme_must_pin_the_source_release(repository):
     readme = (repository / "safe2/PYPI-README.md").read_text(encoding="utf-8")
-    write(repository, "safe2/PYPI-README.md", readme.replace("==1.2.0", "==1.1.1"))
+    write(repository, "safe2/PYPI-README.md", readme.replace("==1.2.1", "==1.1.1"))
     assert any("safe2/PYPI-README.md" in error for error in guard.scan(repository))
 
 
@@ -84,7 +84,7 @@ def test_immutable_package_readme_must_pin_the_source_release(repository):
     [
         "[![CLI](https://img.shields.io/badge/CLI-0.8.0-orange)](x)",
         "AI SAFE² CLI 0.7.0 provides current evidence.",
-        'python -m pip install "ai-safe2[all]==1.2.0"',
+        'python -m pip install "ai-safe2[all]==999.0.0"',
         'python -m pip install "ai-safe2==0.9.0"',
         'python -m pip install "nexus-a2a-sdk==999.0.0"',
         "NEXUS v0.3.0 is the current component.",
@@ -99,7 +99,7 @@ def test_stale_claims_and_unpublished_install_pins_fail(repository, text):
 @pytest.mark.parametrize(
     "path,old,new",
     [
-        ("safe2/__init__.py", '"1.2.0"', '"0.8.0"'),
+        ("safe2/__init__.py", '"1.2.1"', '"0.8.0"'),
         ("NEXUS/docker/gateway/gateway.py", '"0.6.2"', '"0.3.0"'),
         ("NEXUS/docker/otel/collector-config.yaml", '"0.6.2"', '"0.3.0"'),
         ("skills/mcp/src/mcp_server/config.py", '"3.5.0"', '"3.0.0"'),

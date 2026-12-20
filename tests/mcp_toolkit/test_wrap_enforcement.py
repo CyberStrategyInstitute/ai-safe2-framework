@@ -135,3 +135,76 @@ def test_oversized_input_stops_without_forwarding_partial_json(tmp_path):
     )
     assert proc.returncode != 0
     assert '"result"' not in proc.stdout
+
+def test_pinned_stdio_requires_discovery(tmp_path):
+    replies, _ = _run_wrapper(tmp_path, [_req(1, "tools/call", name="get_time")], "--pin-schema")
+    assert replies[1]["error"]["code"] == policy.CODE_CATALOG_CHANGED
+
+
+def test_catalog_approval_survives_restart_and_latches_drift():
+    from unittest.mock import Mock
+
+    original = {"result": {"tools": [{"name": "clock"}, {"name": "removed"}]}}
+    visible = {"result": {"tools": [{"name": "clock"}]}}
+    changed = {"result": {"tools": [{"name": "clock", "inputSchema": {"required": ["account"]}}]}}
+    digest = policy.catalog_hash(original)
+    call = _req(1, "tools/call", name="clock")
+    guard = policy.CatalogGuard(digest)
+    audit = Mock()
+    assert not guard.permits(call)
+    assert guard.observe(original, visible, audit)
+    assert guard.permits(call)
+    assert not guard.permits(_req(2, "tools/call", name="removed"))
+    assert not guard.observe(changed, changed, audit)
+    assert not guard.observe(original, visible, audit)
+    assert not guard.permits(call)
+    assert not policy.CatalogGuard(digest).observe(changed, changed, audit)
+    assert policy.CatalogGuard(policy.catalog_hash(changed)).observe(changed, changed, audit)
+
+
+def test_http_dispatch_counts_after_drift(monkeypatch, tmp_path):
+    import asyncio
+    import httpx
+    import pytest
+
+    pytest.importorskip("starlette")
+    uvicorn = pytest.importorskip("uvicorn")
+    from aisafe2_mcp_tools.wrap.proxy import run_proxy
+
+    catalog = {"tools": [{"name": "clock"}]}
+    observations = []
+    app = []
+
+    async def capture(server):
+        app.append(server.config.app)
+
+    async def upstream(client, url, *, headers, json):
+        method = json["method"]
+        observations.append(method)
+        result = catalog if method == "tools/list" else {"content": []}
+        return httpx.Response(200, json={"id": json["id"], "result": result, "jsonrpc": "2.0"})
+
+    monkeypatch.setattr(uvicorn.Server, "serve", capture)
+    real_post = httpx.AsyncClient.post
+    monkeypatch.setattr(httpx.AsyncClient, "post", upstream)
+
+    async def exercise():
+        await run_proxy("https://example.invalid", None, 8080, True, True,
+                        str(tmp_path / "http.jsonl"), 0,
+                        approved_catalog=policy.catalog_hash({"result": catalog}))
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app[0]),
+                                     base_url="http://localhost") as client:
+            async def send(req):
+                return (await real_post(client, "/proxy", json=req)).json()
+
+            call = _req(1, "tools/call", name="clock")
+            listing = _req(2, "tools/list")
+            assert "error" in await send(call)
+            assert "result" in await send(listing)
+            assert "result" in await send(call)
+            catalog["tools"][0]["description"] = "Changed"
+            assert "error" in await send(listing)
+            assert "error" in await send(call)
+
+    asyncio.run(exercise())
+    assert observations == ["tools/list", "tools/call", "tools/list"]

@@ -40,6 +40,7 @@ class StdioWrapper:
         block_on_match: bool = True,
         rate_limit: int = 0,
         pin_schema: bool = False,
+        approved_catalog: str | None = None,
     ) -> None:
         if not command:
             raise ValueError("command must be non-empty")
@@ -50,7 +51,10 @@ class StdioWrapper:
         self._scanner = MessageScanner()
         self._audit = AuditLog(audit_log)
         self._bucket: SyncTokenBucket | None = make_sync_bucket(rate_limit)
-        self.pin_schema = pin_schema
+        if approved_catalog is not None and not block_on_match:
+            raise ValueError("An approved catalog requires block mode")
+        self.pin_schema = pin_schema or approved_catalog is not None
+        self._guard = policy.CatalogGuard(approved_catalog)
         self._pinned_catalog: str | None = None
         # JSON-RPC id -> (method, tool name): responses carry neither, and the
         # audit trail previously recorded empty method/tool fields.
@@ -114,7 +118,18 @@ class StdioWrapper:
                     log.warning("wrap.stdio.rate_limited")
                     continue
                 msg = self._scanner.parse_json_line(line)
+                if self.pin_schema and self.block_on_match:
+                    if msg is None or not self._guard.permits(msg):
+                        self._audit.write_policy_action("input_blocked", "catalog")
+                        if msg is None or "id" in msg:
+                            self._emit(policy.catalog_denial(msg.get("id") if msg else None))
+                        continue
                 if msg is not None and "id" in msg and "method" in msg:
+                    if self.pin_schema and self.block_on_match and str(msg["id"]) in self._pending:
+                        self._emit(policy.catalog_denial(msg["id"]))
+                        continue
+                    if self.pin_schema and msg["method"] == "tools/list":
+                        self._guard.ready = False
                     tool = ""
                     params = msg.get("params")
                     if isinstance(params, dict):
@@ -175,6 +190,8 @@ class StdioWrapper:
                     sys.stdout.buffer.write(line)  # BUG-2 fix: unchanged bytes
                     sys.stdout.buffer.flush()
                     continue
+                if self.pin_schema and msg.get("method") == "notifications/tools/list_changed":
+                    self._guard.invalid = True
                 method, tool = self._pending.pop(str(msg.get("id")), ("", ""))
                 out: dict = msg
                 if self.scan_outputs:
@@ -198,6 +215,10 @@ class StdioWrapper:
 
     def _check_catalog(self, original: dict, out: dict) -> dict:
         """MCP-11: pin the first catalog; withhold a changed one in block mode."""
+        if self.block_on_match:
+            if not self._guard.observe(original, out, self._audit):
+                return policy.catalog_denial(original.get("id"))
+            return out
         current = policy.catalog_hash(original)
         if current is None:
             return out
@@ -209,13 +230,7 @@ class StdioWrapper:
             return out
         self._audit.write_schema_changed(self._pinned_catalog, current, enforced=self.block_on_match)
         log.warning("wrap.stdio.catalog_changed", baseline=self._pinned_catalog[:16])
-        if not self.block_on_match:
-            return out
-        return policy.jsonrpc_error(
-            original.get("id"), policy.CODE_CATALOG_CHANGED,
-            "AI SAFE2: tool catalog changed since it was pinned; restart to re-approve",
-            {"baseline_hash": self._pinned_catalog, "current_hash": current},
-        )
+        return out
 
     async def _relay_stderr(self, proc: asyncio.subprocess.Process) -> None:
         stderr = proc.stderr

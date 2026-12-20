@@ -2694,6 +2694,14 @@
       "kind": "document"
     },
     {
+      "path": "research/weekly/2026-12-18/review.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/weekly/2026-12-18/source-ledger.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "resources/NIST_AI_Agent_Standards_Initiative_RFI_Submission.md",
       "kind": "document"
     },
@@ -2735,6 +2743,10 @@
     },
     {
       "path": "safe2/RELEASE-NOTES-v1.2.0.md",
+      "kind": "document"
+    },
+    {
+      "path": "safe2/RELEASE-NOTES-v1.2.1.md",
       "kind": "document"
     },
     {
@@ -3327,6 +3339,10 @@
     },
     {
       "path": "safe2/releases/1.2.0.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "safe2/releases/1.2.1.json",
       "kind": "machine-data"
     },
     {

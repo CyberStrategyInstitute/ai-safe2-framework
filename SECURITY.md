@@ -12,8 +12,8 @@ workflows verify uploads by installing them. CLI 0.2.0 and later include the ski
 | Surface | Version | Security support |
 | ------- | ------- | ---------------- |
 | AI SAFE² Framework | 3.5.x | Current |
-| `ai-safe2` CLI package | 1.2.x | Current source release line; use the guarded release record and exact-revision checks before publication |
-| `ai-safe2` CLI package | 1.1.x | Latest verified public package: [1.1.1](https://pypi.org/project/ai-safe2/1.1.1/) with `safe2.admission` and the `admission` extra |
+| `ai-safe2` CLI package | 1.2.x | [Published CLI 1.2.0](https://pypi.org/project/ai-safe2/1.2.0/) |
+| `ai-safe2` CLI package | 1.1.x | Developer Workflow compatibility pin: [1.1.1](https://pypi.org/project/ai-safe2/1.1.1/) with `safe2.admission` and the `admission` extra |
 | NEXUS reference implementation | 0.6.x | Current source version |
 | NEXUS published SDK | 0.6.x | Consult the [PyPI release history](https://pypi.org/project/nexus-a2a-sdk/#history) for available builds |
 | Gateway | 3.0.x | Current component (north-south plane) |
