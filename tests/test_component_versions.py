@@ -84,7 +84,7 @@ def test_immutable_package_readme_must_pin_the_source_release(repository):
     [
         "[![CLI](https://img.shields.io/badge/CLI-0.8.0-orange)](x)",
         "AI SAFE² CLI 0.7.0 provides current evidence.",
-        'python -m pip install "ai-safe2[all]==1.2.0"',
+        'python -m pip install "ai-safe2[all]==999.0.0"',
         'python -m pip install "ai-safe2==0.9.0"',
         'python -m pip install "nexus-a2a-sdk==999.0.0"',
         "NEXUS v0.3.0 is the current component.",

@@ -2,12 +2,12 @@
 
 Framework, implementation, schema, protocol, and publication versions are
 independent. This map describes the current source tree. PyPI publication
-versions were verified on 2026-12-04 and are a dated observation.
+versions were verified on 2026-12-20 and are a dated observation.
 
 | Component | Source version | Published package / availability | Authority |
 | --- | --- | --- | --- |
 | AI SAFE² framework | 3.5.0 | Repository normative documents | `ai-safe2.manifest.json` |
-| AI SAFE² CLI | 1.2.0 | Last verified observation: [Published CLI 1.1.1 on PyPI](https://pypi.org/project/ai-safe2/1.1.1/). The 1.2.0 release record requests guarded publication. | Root `pyproject.toml`, `safe2/__init__.py` |
+| AI SAFE² CLI | 1.2.0 | Last verified observation: [Published CLI 1.2.0 on PyPI](https://pypi.org/project/ai-safe2/1.2.0/). | Root `pyproject.toml`, `safe2/__init__.py` |
 | NEXUS SDK and Sovereign Gateway scaffold | 0.6.1 | [Published SDK 0.6.1 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.1/). [GitHub release](https://github.com/CyberStrategyInstitute/ai-safe2-framework/releases/tag/nexus-v0.6.1). | `NEXUS/pyproject.toml`, SDK `__version__` |
 | Core Gateway, north-south provider proxy | 3.0.0 | Repository reference component; no package publication asserted | `gateway/main.py` |
 | MCP knowledge server | 3.1.0 | Repository package metadata; publication not asserted | `skills/mcp/pyproject.toml` |
@@ -55,3 +55,12 @@ copying or packaging files.
 Repository skill source descriptions already name framework v3.1. An older
 installed copy outside the repository is a separate installation and is not
 updated by changing these source files.
+
+## Publication handoff
+
+After each upload, the release owner checks both package indexes with
+`python scripts/check_component_versions.py --check-pypi`. Record the observation
+date, update the inventory and published links together, and preserve old receipts.
+An unavailable index leaves publication unverified. Developer Workflow follows
+its own [reviewed lock](../developer-workflow/upstreams.lock.json) and cooldown.
+Change that install pin in a separate dependency review.

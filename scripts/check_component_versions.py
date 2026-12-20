@@ -159,11 +159,14 @@ def scan(root: Path, *, check_pypi: bool = False) -> list[str]:
         workflow["minimum_cli_version"],
         workflow_manifest["minimum_ai_safe2_cli"],
     )
+    if inventory["published_versions_verified_on"] not in version_map:
+        errors.append("Component version map must include the reviewed publication date")
     if normalized(workflow["minimum_cli_version"]) > normalized(published["cli"]["version"]):
         errors.append("developer-workflow requires an unpublished CLI")
     lock = json.loads((root / "developer-workflow/upstreams.lock.json").read_text())
     pin = next(item["pin"] for item in lock["upstreams"] if item["id"] == "ai-safe2-cli")
-    expect("developer-workflow/upstreams.lock.json:cli", pin, published["cli"]["version"])
+    if not normalized(workflow["minimum_cli_version"]) <= normalized(pin) <= normalized(published["cli"]["version"]):
+        errors.append("Developer Workflow CLI pin outside the supported publication range")
 
     files = (
         subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True)
@@ -182,6 +185,7 @@ def scan(root: Path, *, check_pypi: bool = False) -> list[str]:
         if (
             rel.startswith(("tests/", "scripts/"))
             or "/tests/" in rel
+            or rel == ".ai-safe2/evidence/skill-admission-core/package-validation.md"  # Historical wheel receipt
             or rel == INVENTORY
             # Generated path inventories cite historical filenames, not current versions.
             or rel in {"PAGE_MAP.md", "docs/PAGE_MAP.json"}
@@ -203,6 +207,7 @@ def scan(root: Path, *, check_pypi: bool = False) -> list[str]:
                     expected_version = (
                         versions["cli"]
                         if key == "cli" and rel == "safe2/PYPI-README.md"
+                        else pin if key == "cli" and rel.startswith("developer-workflow/")
                         else published[key]["version"]
                     )
                     expect(
@@ -237,6 +242,10 @@ def scan(root: Path, *, check_pypi: bool = False) -> list[str]:
                 f"https://pypi.org/pypi/{entry['package']}/json", timeout=20
             ) as response:
                 data = json.load(response)
+            if key == "cli" and not any(
+                not f.get("yanked") for f in data.get("releases", {}).get(pin, [])
+            ):
+                errors.append(f"Developer Workflow pin {pin} lacks a non-yanked PyPI file")
             expect(INVENTORY + ":published " + key, entry["version"], data["info"]["version"])
             if not data["releases"].get(entry["version"]):
                 errors.append(
