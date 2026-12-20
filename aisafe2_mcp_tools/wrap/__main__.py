@@ -74,11 +74,12 @@ def stdio(
 @click.option("--audit-log", default="~/.mcp-safe-wrap/audit.jsonl")
 @click.option("--rate-limit", default=100, type=int,
               help="Max requests per hour per IP (default: 100)")
+@click.option("--approved-catalog", help="Operator-approved lowercase SHA-256 of the complete catalog. Requires block mode.")
 @click.option("--pin-schema", is_flag=True, default=False,
-              help="MCP-11: Record tools/list hash at startup and alert on changes (catalog provenance)")
+              help="Pin the first catalog and stop calls after observed drift in block mode.")
 def proxy(
     target_url: str, token: str | None, local_port: int, scan_inputs: bool,
-    scan_outputs: bool, audit_log: str | None, rate_limit: int, pin_schema: bool,
+    scan_outputs: bool, audit_log: str | None, rate_limit: int, pin_schema: bool, approved_catalog: str | None = None,
 ) -> None:
     """
     Run a local HTTP proxy wrapping a remote MCP server.
@@ -102,7 +103,7 @@ def proxy(
             scan_outputs=scan_outputs,
             audit_log_path=audit_log,
             rate_limit=rate_limit,
-            pin_schema=pin_schema,
+            pin_schema=pin_schema, approved_catalog=approved_catalog,
         ))
     except KeyboardInterrupt:
         pass

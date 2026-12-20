@@ -774,3 +774,22 @@ by the CLI.
 ## v3.5 framework contracts
 
 Use `safe2 framework query --control CP.12`, `safe2 framework query --source NIST_AI_RMF`, `safe2 framework audit`, and `safe2 framework readiness evidence.json`. The [current contracts](../docs/CONTROLS-V3.5.md) define 173 controls and their child clauses. The commands expose recorded scope and evidence limits.
+
+## Catalog admission in the MCP wrappers (source preview)
+
+For `safe2 mcp wrap-stdio` and `safe2 mcp wrap-proxy`, the proposed
+`--approved-catalog` option takes a lowercase SHA-256 digest from the operator.
+Calculate it with `aisafe2_mcp_tools.wrap.policy.catalog_hash` on an independently
+reviewed complete tools/list response. Keep it in operator-controlled deployment
+configuration across restarts. Never derive approval from an incoming catalog.
+
+In block mode, wait for one complete list before calling a tool. Paginated catalogs
+are unsupported. A mismatch invalidates the session. Review the actual changes
+and restart with the owner-approved digest. Restrict the wrapper to one trust
+context per process. Calls already sent require downstream reconciliation.
+
+`--pin-schema` alone learns a new baseline per process. Log-only mode supplies
+no admission guarantee. Both rely on observed catalogs. Independently check
+credentials, helper versions, resolved destinations and delegated limits at
+commitment. See [MCP-R04 guidance](../research/weekly/2026-12-18/review.md).
+These source changes have no published package claim.

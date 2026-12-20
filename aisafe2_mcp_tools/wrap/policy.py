@@ -13,7 +13,7 @@ Policy (block mode, critical/high findings only):
     tools are delivered (MCP-2 return-path sanitization, MCP-11 provenance);
   - any other response: replaced by a JSON-RPC error for the same id;
   - pinned catalog changed: the changed catalog is withheld (fail closed) until
-    an operator re-approves it by restarting with a new baseline.
+    a new session. Only an external digest preserves the pin across restarts.
 Medium findings are redacted and forwarded, as before. Log-only mode forwards
 redacted content and records everything.
 """
@@ -95,3 +95,56 @@ def removed_tool_names(original: dict[str, Any], delivered: dict[str, Any]) -> l
     except (KeyError, TypeError, AttributeError):
         return []
     return [n for n in before if n not in after]
+
+class CatalogGuard:
+    """A changed catalog ends the session's authority to dispatch tool calls."""
+
+    def __init__(self, approved: str | None = None) -> None:
+        if approved is not None and not re.fullmatch("[0-9a-f]{64}", approved):
+            raise ValueError("Expected a lowercase SHA-256 catalog digest")
+        self.baseline = approved
+        self.ready = False
+        self.invalid = False
+        self.names: set[str] = set()
+
+    def observe(self, message: dict, delivered: dict, audit: Any) -> bool:
+        current = catalog_hash(message)
+        result = message.get("result")
+        tools = result.get("tools", []) if isinstance(result, dict) else []
+        if self.invalid:
+            return False
+        if current is None or result.get("nextCursor") or "error" in message:
+            self.invalid = True
+            return False
+        names = [tool.get("name") for tool in tools if isinstance(tool, dict)]
+        if (len(names) != len(tools) or any(not isinstance(n, str) or not n for n in names)
+                or len(set(names)) != len(names)):
+            self.invalid = True
+            return False
+        if self.baseline is None:
+            self.baseline = current
+        if current != self.baseline:
+            self.invalid = True
+            audit.write_schema_changed(self.baseline, current, enforced=True)
+            return False
+        if not self.ready:
+            audit.write_schema_pinned(current)
+        self.ready = True
+        visible = delivered.get("result")
+        tools_out = visible.get("tools", []) if isinstance(visible, dict) else []
+        self.names = set(names).intersection(
+            tool["name"] for tool in tools_out if isinstance(tool, dict) and isinstance(tool.get("name"), str)
+        )
+        return True
+
+    def permits(self, message: dict) -> bool:
+        if message.get("method") != "tools/call":
+            return True
+        params = message.get("params")
+        name = params.get("name") if isinstance(params, dict) else None
+        return self.ready and not self.invalid and isinstance(name, str) and name in self.names
+
+
+def catalog_denial(request_id: Any) -> dict:
+    return jsonrpc_error(request_id, CODE_CATALOG_CHANGED,
+                         "Catalog unavailable or changed. Review the approved tool set before dispatch.", {})
