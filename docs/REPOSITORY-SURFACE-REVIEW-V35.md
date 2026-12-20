@@ -4,7 +4,7 @@
 
 ## Scope and interpretation
 
-Inventory: **94 README files, 13 HTML files and 38 other root files**. README/HTML counts are distinct categories; a root README is counted as a README. This is structural/documentation review, not runtime conformance or independent incident verification.
+Inventory: **94 README files, 13 HTML files and 37 other root files**. README/HTML counts are distinct categories; a root README is counted as a README. This is structural/documentation review, not runtime conformance or independent incident verification.
 
 Every surfaced path has a disposition. Current topic READMEs share a navigation rail; module-specific headings, quickstarts and evidence boundaries remain local. Frozen challenges, dated assessments, release records, adversarial fixtures and separate policy material retain their meanings. Uniform navigation does not require identical bodies or images on fixtures.
 
@@ -14,7 +14,7 @@ Every surfaced path has a disposition. Current topic READMEs share a navigation 
 | current-topic-surface | 70 |
 | generator-template | 1 |
 | historical-or-frozen | 24 |
-| root-owning-source | 34 |
+| root-owning-source | 33 |
 | separate-policy-material | 9 |
 | test-fixture | 2 |
 
@@ -30,7 +30,7 @@ Added guides: [v3.5 adoption and validation](../guides/V35-ADOPTION-AND-VALIDATI
 
 ## Review passes and path checks
 
-1. Inventory all tracked/current README, HTML and root surfaces; classify historical, fixture, policy, generator and owning-source exceptions.
+1. Inventory all tracked README, HTML and root surfaces; classify historical, fixture, policy, generator and owning-source exceptions.
 2. Inspect current framework counts, catalog selection, guide/index routes, component boundaries and visual entry points.
 3. Validate local Markdown files, primary anchors, HTML file/anchor links, source/control/child-clause projections and generated freshness.
 4. Exercise human and agent journeys through source mapping, current control requirements, research, implementation acceptance and version boundaries. Browser observations and executed test results are recorded in the PR description for the reviewed head.
