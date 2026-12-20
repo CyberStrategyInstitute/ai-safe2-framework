@@ -52,7 +52,7 @@ python -m pip install --upgrade "ai-safe2[all]"
 safe2 self-check --strict
 ```
 
-This source tree contains CLI 1.2.0. The immutable release record and hosted
+This source tree contains CLI 1.2.1. The immutable release record and hosted
 workflow determine whether that source version has reached PyPI. Contributors
 testing the candidate from a reviewed checkout can use:
 

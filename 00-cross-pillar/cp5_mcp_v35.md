@@ -102,3 +102,10 @@ Validate issuer, intended resource or audience, authorization metadata, redirect
 - **MCP-R12** Tool, tenant and purpose boundaries survive service credential use. Test fallback to shared operator authority.
 
 [v3.1 compatibility specification](cp5_mcp_server_security.md) | [Cross-Pillar Governance](README.md) | [Framework Home](../README.md)
+
+## Applying MCP-R04 at a material change
+
+[Weekly guidance](../research/weekly/2026-12-18/review.md) connects catalog drift
+to CP.11, CP.12 and independent outcome evidence. Record the old and proposed
+authority, the affected grants and the owner decision. Treat rediscovery,
+reconnection and restart as observations. None supplies approval.

@@ -10,8 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_release_version_is_consistent_across_package_and_qualification() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert project["project"]["version"] == "1.2.0"
-    assert __package_version__ == __version__ == "1.2.0"
+    import json
+
+    version = project["project"]["version"]
+    record = ROOT / "safe2" / "releases" / f"{version}.json"
+    assert json.loads(record.read_text(encoding="utf-8"))["version"] == version
+    assert __package_version__ == __version__ == version
     workflow = (ROOT / ".github/workflows/cli-release-qualification.yml").read_text(
         encoding="utf-8"
     )

@@ -79,3 +79,20 @@ controls separately through the effect column. Each asserted effect needs eviden
 - Acceptance tests before adoption:
 - Rollback/withdrawal path:
 - Review date and triggers (version, policy, dependency, incident, or bypass change):
+
+## Scope of each assurance claim
+
+Use one entry for each proof, scanner finding, model signal or independent observation. [Worked example](../../research/weekly/2026-12-18/review.md).
+
+- Decision owner, intended benefit and prohibited effect:
+- Original principal instruction and approved workflow revision:
+- Exact property expressed, applicable clause and excluded behavior:
+- Inputs the decision point actually sees after transformations:
+- Trusted components, privileges, configuration and artifact revisions:
+- Difference between specification, reviewed code and deployed behavior:
+- Independent source, custody, coverage window and correlation reference:
+- Contrary evidence, unobserved effects and residual uncertainty:
+- Disposition, restrictions, recovery owner and conditions for reassessment:
+
+If a mandatory effect cannot be observed, record unknown. Keep the underlying
+observation separate from the owner's decision to accept residual risk.

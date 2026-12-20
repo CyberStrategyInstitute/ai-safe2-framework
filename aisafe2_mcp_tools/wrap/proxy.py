@@ -42,6 +42,7 @@ async def run_proxy(
     rate_limit: int,
     pin_schema: bool = False,
     block: bool = True,
+    approved_catalog: str | None = None,
 ) -> None:
     """
     Start the HTTP proxy server.
@@ -70,6 +71,10 @@ async def run_proxy(
         )
         sys.exit(1)
 
+    if approved_catalog is not None and not block:
+        raise ValueError("An approved catalog requires block mode")
+    pin_schema = pin_schema or approved_catalog is not None
+    guard = policy.CatalogGuard(approved_catalog)
     audit = AuditLog(audit_log_path)
     scanner = MessageScanner()
     ip_buckets: dict[str, AsyncTokenBucket] = defaultdict(
@@ -103,6 +108,8 @@ async def run_proxy(
                 status_code=400,
             )
 
+        if not isinstance(body, dict):
+            return JSONResponse(policy.catalog_denial(None), status_code=400)
         method = str(body.get("method", ""))
         params = body.get("params")
         tool_name = str(params.get("name", "")) if isinstance(params, dict) else ""
@@ -126,9 +133,14 @@ async def run_proxy(
                     ))
             body = sanitized_body if isinstance(sanitized_body, dict) else body
 
+        if pin_schema and block and method == "tools/list":
+            guard.ready = False
         # Forward to upstream
         async with httpx.AsyncClient(timeout=30.0, verify=True) as client:
             try:
+                if pin_schema and block and not guard.permits(body):
+                    audit.write_policy_action("input_blocked", method, tool_name, client_ip)
+                    return JSONResponse(policy.catalog_denial(body.get("id")))
                 resp = await client.post(target_url, headers=upstream_headers, json=body)
                 response_data: dict[str, object] = resp.json()
             except httpx.ConnectError as exc:
@@ -141,6 +153,12 @@ async def run_proxy(
                     {"jsonrpc": "2.0", "error": {"code": -32002, "message": str(type(exc).__name__)}},
                     status_code=502,
                 )
+
+        if pin_schema and block and method == "tools/list" and (
+            not resp.is_success or not isinstance(response_data, dict)
+        ):
+            guard.invalid = True
+            return JSONResponse(policy.catalog_denial(body.get("id")))
 
         # Scan inbound (output) — tool responses going to LLM client
         original = response_data
@@ -166,6 +184,12 @@ async def run_proxy(
         # MCP-11: catalog pinning. Hash the catalog only (not the envelope id), and
         # in block mode withhold a changed catalog instead of delivering it.
         if pin_schema and method == "tools/list":
+            if block:
+                if not isinstance(original, dict) or original.get("id") != body.get("id"):
+                    guard.invalid = True
+                if guard.invalid or not guard.observe(original, response_data, audit):
+                    return JSONResponse(policy.catalog_denial(body.get("id")))
+                return JSONResponse(response_data)
             current = policy.catalog_hash(original)
             if current is not None:
                 if not _schema_baseline:
@@ -176,13 +200,6 @@ async def run_proxy(
                     log.warning("proxy.schema_changed", baseline=_schema_baseline["hash"][:16],
                                 current=current[:16])
                     audit.write_schema_changed(_schema_baseline["hash"], current, enforced=block)
-                    if block:
-                        response_data = policy.jsonrpc_error(
-                            original.get("id"), policy.CODE_CATALOG_CHANGED,
-                            "AI SAFE2: tool catalog changed since it was pinned; "
-                            "restart the proxy to re-approve",
-                            {"baseline_hash": _schema_baseline["hash"], "current_hash": current},
-                        )
 
         return JSONResponse(response_data)
 

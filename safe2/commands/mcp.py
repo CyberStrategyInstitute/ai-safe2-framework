@@ -104,9 +104,10 @@ def pin_executable(target: Path, server: str, command: str, accept_current: bool
 @click.option("--scan-outputs/--no-scan-outputs", default=True)
 @click.option("--block/--log-only", default=True, help="Block injections (default) or log-only mode")
 @click.option("--rate-limit", default=0, type=int, help="Max requests/hour/session (0=disabled)")
+@click.option("--approved-catalog", help="Operator-approved lowercase SHA-256 of the complete catalog. Requires block mode.")
 @click.option("--pin-schema", is_flag=True, default=False,
-              help="MCP-11: pin the first tool catalog; in block mode a changed catalog is withheld")
-def wrap_stdio(command, audit_log, scan_inputs, scan_outputs, block, rate_limit, pin_schema):
+              help="Pin a session catalog. Block mode stops calls before discovery and after drift.")
+def wrap_stdio(command, audit_log, scan_inputs, scan_outputs, block, rate_limit, pin_schema, approved_catalog=None):
     """Wrap a STDIO MCP server with injection scanning and audit logging.
 
     \b
@@ -122,7 +123,7 @@ def wrap_stdio(command, audit_log, scan_inputs, scan_outputs, block, rate_limit,
         scan_outputs=scan_outputs,
         block_on_match=block,
         rate_limit=rate_limit,
-        pin_schema=pin_schema,
+        pin_schema=pin_schema, approved_catalog=approved_catalog,
     )
     try:
         asyncio.run(wrapper.run())
@@ -138,12 +139,13 @@ def wrap_stdio(command, audit_log, scan_inputs, scan_outputs, block, rate_limit,
 @click.option("--scan-outputs/--no-scan-outputs", default=True)
 @click.option("--audit-log", default="~/.safe2/mcp-audit.jsonl")
 @click.option("--rate-limit", default=100, type=int, help="Max requests/hour/IP")
+@click.option("--approved-catalog", help="Operator-approved lowercase SHA-256 of the complete catalog. Requires block mode.")
 @click.option("--pin-schema", is_flag=True, default=False,
-              help="MCP-11: pin the first tool catalog; in block mode a changed catalog is withheld")
+              help="Pin a session catalog. Block mode stops calls before discovery and after drift.")
 @click.option("--block/--log-only", default=True,
               help="Block hostile requests/responses (default) or record and redact only")
 def wrap_proxy(target_url, token, local_port, scan_inputs, scan_outputs, audit_log, rate_limit,
-               pin_schema, block):
+               pin_schema, block, approved_catalog=None):
     """Run a local HTTP proxy wrapping a remote MCP server."""
     from aisafe2_mcp_tools.wrap.proxy import run_proxy
 
@@ -157,7 +159,7 @@ def wrap_proxy(target_url, token, local_port, scan_inputs, scan_outputs, audit_l
                 scan_outputs=scan_outputs,
                 audit_log_path=audit_log,
                 rate_limit=rate_limit,
-                pin_schema=pin_schema,
+                pin_schema=pin_schema, approved_catalog=approved_catalog,
                 block=block,
             )
         )

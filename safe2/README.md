@@ -12,10 +12,10 @@
 [![Area: CLI](https://img.shields.io/badge/Area-CLI-005696?style=flat-square)](README.md)
 ### Agent-facing assessment, evidence, decision support, and enforcement for AI SAFE² v3.5
 
-[![CLI](https://img.shields.io/badge/CLI-1.2.0-F6921E?style=flat-square)](../README.md)
+[![CLI](https://img.shields.io/badge/CLI-1.2.1-F6921E?style=flat-square)](../README.md)
 [![Framework](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-820F1A?style=flat-square)](../README.md)
 
-The CLI badge identifies source version **1.2.0**. A reviewed release record on
+The CLI badge identifies source version **1.2.1**. A reviewed release record on
 `main` triggers the guarded publication workflow; source metadata alone is not
 a publication receipt. See [component versions](../docs/COMPONENT-VERSIONS.md).
 
@@ -199,7 +199,7 @@ safe2 self-check --strict
 
 Use the smaller core install when optional scanners, gateways, and admission
 features are not needed: `python -m pip install --upgrade ai-safe2`.
-The source checkout below is for contributors testing version 1.2.0 before it
+The source checkout below is for contributors testing version 1.2.1 before it
 is published.
 
 From a repository clone:
@@ -774,3 +774,22 @@ by the CLI.
 ## v3.5 framework contracts
 
 Use `safe2 framework query --control CP.12`, `safe2 framework query --source NIST_AI_RMF`, `safe2 framework audit`, and `safe2 framework readiness evidence.json`. The [current contracts](../docs/CONTROLS-V3.5.md) define 173 controls and their child clauses. The commands expose recorded scope and evidence limits.
+
+## Catalog admission in the MCP wrappers (1.2.1)
+
+For `safe2 mcp wrap-stdio` and `safe2 mcp wrap-proxy`, the
+`--approved-catalog` option takes a lowercase SHA-256 digest from the operator.
+Calculate it with `aisafe2_mcp_tools.wrap.policy.catalog_hash` on an independently
+reviewed complete tools/list response. Keep it in operator-controlled deployment
+configuration across restarts. Never derive approval from an incoming catalog.
+
+In block mode, wait for one complete list before calling a tool. Paginated catalogs
+are unsupported. A mismatch invalidates the session. Review the actual changes
+and restart with the owner-approved digest. Restrict the wrapper to one trust
+context per process. Calls already sent require downstream reconciliation.
+
+`--pin-schema` alone learns a new baseline per process. Log-only mode supplies
+no admission guarantee. Both rely on observed catalogs. Independently check
+credentials, helper versions, resolved destinations and delegated limits at
+commitment. See [MCP-R04 guidance](../research/weekly/2026-12-18/review.md).
+See the [1.2.1 release notes](RELEASE-NOTES-v1.2.1.md).
