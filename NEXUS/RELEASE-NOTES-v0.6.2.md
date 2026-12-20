@@ -14,7 +14,7 @@ A completion message can disagree with what reached a destination. NEXUS lets a 
 
 ## 🔄 Before → After
 
-<table width="100%"><thead><tr><th>Before</th><th>After</th></tr></thead><tbody><tr><td>An agent report alone leaves the actual effect unresolved.</td><td>Reviewers can compare the agent report with an independent record.</td></tr></tbody></table>
+<table width="100%"><thead><tr><th>Before</th><th>After</th></tr></thead><tbody><tr><td>An agent report alone leaves the actual effect unresolved.</td><td>Reviewers can compare the reported effect with records from a designated collector, preserve conflicting observations and investigate discrepancies before closing the task.</td></tr></tbody></table>
 
 <a id="whats-new"></a>
 
