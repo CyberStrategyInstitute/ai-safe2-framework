@@ -11,7 +11,7 @@ C04 owns the assurance rule. P4 and P5 own live observation and validation. Para
 
 **Acceptance** Evaluation integrity and protected monitoring. Separate grader custody, test recognition, contaminated results and false completion.
 
-[Research](../research/040_v35_c16.md)
+[Research](../research/040-Monitor-and-Evaluator-Independence.md)
 
 ## CP.5 | C27
 
@@ -22,7 +22,7 @@ Evaluation and training environments need dedicated isolation, scope, stopping a
 
 **Acceptance** Evaluation infrastructure as an operating boundary. Verify scope and independent results on synthetic infrastructure.
 
-[Research](../research/051_v35_c27.md)
+[Research](../research/051-Evaluation-Platform-Security.md)
 
 ## CP.13 | C48
 
@@ -35,6 +35,6 @@ Independent custody alone cannot establish evaluator competence or representativ
 
 **Acceptance** Use a flawed grader, conflicted reviewer and contaminated test set. Verify that their verdict cannot silently become independent assurance.
 
-[Research](../research/072_v35_c48.md)
+[Research](../research/072-Assurer-Competence-and-Conflict-Management.md)
 
 [Cross-Pillar Governance](README.md) | [Framework Home](../README.md) | [Full control contracts](../docs/CONTROLS-V3.5.md)

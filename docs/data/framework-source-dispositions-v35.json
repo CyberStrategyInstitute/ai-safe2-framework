@@ -28,7 +28,7 @@
         "CP.11.R02",
         "CP.11.R03"
       ],
-      "research_path": "research/025_v35_c01.md",
+      "research_path": "research/025-Trust-Lifecycle-Governance.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -55,7 +55,7 @@
         "S1.8.R02",
         "S1.8.R03"
       ],
-      "research_path": "research/026_v35_c02.md",
+      "research_path": "research/026-Pre-Trust-Initialization-Boundaries.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -84,7 +84,7 @@
         "CP.12.R03",
         "CP.12.R04"
       ],
-      "research_path": "research/027_v35_c03.md",
+      "research_path": "research/027-Final-Effect-Authorization.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -117,7 +117,7 @@
         "CP.13.R02",
         "CP.13.R03"
       ],
-      "research_path": "research/028_v35_c04.md",
+      "research_path": "research/028-Control-Evidence-Independence.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -149,7 +149,7 @@
         "F3.6.R02",
         "F3.6.R03"
       ],
-      "research_path": "research/029_v35_c05.md",
+      "research_path": "research/029-Aggregate-Consumable-Authority-Ceilings.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -179,7 +179,7 @@
         "CP.14.R02",
         "CP.14.R03"
       ],
-      "research_path": "research/030_v35_c06.md",
+      "research_path": "research/030-Organizational-AI-Management-Governance.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -205,7 +205,7 @@
         "CP.3.R01",
         "CP.3.R02"
       ],
-      "research_path": "research/031_v35_c07.md",
+      "research_path": "research/031-Purpose-Applicability-and-Affected-Party-Impact.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -231,7 +231,7 @@
         "CP.4.R01",
         "CP.4.R02"
       ],
-      "research_path": "research/032_v35_c08.md",
+      "research_path": "research/032-Separating-Information-from-Authority.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -260,7 +260,7 @@
         "CP.9.R01",
         "CP.9.R02"
       ],
-      "research_path": "research/033_v35_c09.md",
+      "research_path": "research/033-Delegated-Identity-and-Authority-Attenuation.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -286,7 +286,7 @@
         "CP.10.R01",
         "CP.10.R02"
       ],
-      "research_path": "research/034_v35_c10.md",
+      "research_path": "research/034-Verified-Stopping-of-Delegated-Work.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -312,7 +312,7 @@
         "CP.12.R05",
         "CP.12.R06"
       ],
-      "research_path": "research/035_v35_c11.md",
+      "research_path": "research/035-Authorization-for-Public-Facing-Effects.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -343,7 +343,7 @@
         "S1.3.R01",
         "S1.3.R02"
       ],
-      "research_path": "research/036_v35_c12.md",
+      "research_path": "research/036-Inter-Agent-Artifact-Isolation.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -372,7 +372,7 @@
         "S1.5.R01",
         "S1.5.R02"
       ],
-      "research_path": "research/037_v35_c13.md",
+      "research_path": "research/037-Memory-Admission-and-Recovery.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -400,7 +400,7 @@
         "CP.15.R01",
         "CP.15.R02"
       ],
-      "research_path": "research/038_v35_c14.md",
+      "research_path": "research/038-Authorization-Across-Composed-Actions.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -426,7 +426,7 @@
         "S1.4.R01",
         "S1.4.R02"
       ],
-      "research_path": "research/039_v35_c15.md",
+      "research_path": "research/039-Multimodal-Inputs-and-Generated-Outputs.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -452,7 +452,7 @@
         "E5.1.R01",
         "E5.1.R02"
       ],
-      "research_path": "research/040_v35_c16.md",
+      "research_path": "research/040-Monitor-and-Evaluator-Independence.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -478,7 +478,7 @@
         "F3.4.R01",
         "F3.4.R02"
       ],
-      "research_path": "research/041_v35_c17.md",
+      "research_path": "research/041-Provider-Continuity-and-Safe-Fallback.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -504,7 +504,7 @@
         "A2.7.R01",
         "A2.7.R02"
       ],
-      "research_path": "research/042_v35_c18.md",
+      "research_path": "research/042-Transaction-Semantics-and-Shared-State-Concurrency.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -530,7 +530,7 @@
         "P4.T7.10.R01",
         "P4.T7.10.R02"
       ],
-      "research_path": "research/043_v35_c19.md",
+      "research_path": "research/043-Behavior-Disclosure-Contestability-and-Remedy.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -557,7 +557,7 @@
         "CP.6.R01",
         "CP.6.R02"
       ],
-      "research_path": "research/044_v35_c20.md",
+      "research_path": "research/044-Obligation-Routing-and-Incident-Regression.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -583,7 +583,7 @@
         "A2.5.R01",
         "A2.5.R02"
       ],
-      "research_path": "research/045_v35_c21.md",
+      "research_path": "research/045-Evidence-Minimization-Component-Inventory-and-Provenance.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -609,7 +609,7 @@
         "E5.2.R01",
         "E5.2.R02"
       ],
-      "research_path": "research/046_v35_c22.md",
+      "research_path": "research/046-Training-Data-Rights-and-Model-Integrity.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -635,7 +635,7 @@
         "F3.3.R01",
         "F3.3.R02"
       ],
-      "research_path": "research/047_v35_c23.md",
+      "research_path": "research/047-Swarm-Quorum-Independence.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -661,7 +661,7 @@
         "CP.10.R03",
         "CP.10.R04"
       ],
-      "research_path": "research/048_v35_c24.md",
+      "research_path": "research/048-Effective-Human-Authority-and-Intervention.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -688,7 +688,7 @@
         "CP.5.R01",
         "CP.5.R02"
       ],
-      "research_path": "research/049_v35_c25.md",
+      "research_path": "research/049-Agent-Harness-Security.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -714,7 +714,7 @@
         "CP.5.R03",
         "CP.5.R04"
       ],
-      "research_path": "research/050_v35_c26.md",
+      "research_path": "research/050-Gateway-Security-and-Enforcement.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -741,7 +741,7 @@
         "CP.5.R05",
         "CP.5.R06"
       ],
-      "research_path": "research/051_v35_c27.md",
+      "research_path": "research/051-Evaluation-Platform-Security.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -767,7 +767,7 @@
         "CP.5.R07",
         "CP.5.R08"
       ],
-      "research_path": "research/052_v35_c28.md",
+      "research_path": "research/052-Browser-and-Personal-Agent-Security.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -792,7 +792,7 @@
         "CP.5.R09",
         "CP.5.R10"
       ],
-      "research_path": "research/053_v35_c29.md",
+      "research_path": "research/053-Financial-and-Commerce-Security-with-APAY.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -820,7 +820,7 @@
         "CP.5.R11",
         "CP.5.R12"
       ],
-      "research_path": "research/054_v35_c30.md",
+      "research_path": "research/054-MCP-Trust-and-Permission-Boundaries.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -845,7 +845,7 @@
         "CP.5.R13",
         "CP.5.R14"
       ],
-      "research_path": "research/055_v35_c31.md",
+      "research_path": "research/055-Physical-Effects-and-Domain-Security.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -871,7 +871,7 @@
         "E5.1.R03",
         "E5.1.R04"
       ],
-      "research_path": "research/056_v35_c32.md",
+      "research_path": "research/056-Cognitive-Thresholds-and-Evaluator-Reliability.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -900,7 +900,7 @@
         "CP.15.R05",
         "CP.15.R06"
       ],
-      "research_path": "research/057_v35_c33.md",
+      "research_path": "research/057-Design-Time-Coordination-Contracts.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -928,7 +928,7 @@
         "F3.7.R03",
         "F3.7.R04"
       ],
-      "research_path": "research/058_v35_c34.md",
+      "research_path": "research/058-Environment-Bound-Authority.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -956,7 +956,7 @@
         "A2.7.R06",
         "A2.7.R07"
       ],
-      "research_path": "research/059_v35_c35.md",
+      "research_path": "research/059-Idempotency-and-Side-Effect-Ledgers.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -985,7 +985,7 @@
         "A2.8.R04",
         "A2.8.R05"
       ],
-      "research_path": "research/060_v35_c36.md",
+      "research_path": "research/060-Verified-Outcome-Contracts.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1013,7 +1013,7 @@
         "E5.5.R03",
         "E5.5.R04"
       ],
-      "research_path": "research/061_v35_c37.md",
+      "research_path": "research/061-Declared-Success-and-Acceptance-Criteria.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1041,7 +1041,7 @@
         "A2.9.R03",
         "A2.9.R04"
       ],
-      "research_path": "research/062_v35_c38.md",
+      "research_path": "research/062-Evidence-Based-Failure-Attribution.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1069,7 +1069,7 @@
         "S1.5.R05",
         "S1.5.R06"
       ],
-      "research_path": "research/063_v35_c39.md",
+      "research_path": "research/063-Outcome-Aware-Memory-and-Correction-Precedence.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1100,7 +1100,7 @@
         "CP.5.R18",
         "CP.5.R19"
       ],
-      "research_path": "research/064_v35_c40.md",
+      "research_path": "research/064-Computer-Use-State-and-Verification.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1127,7 +1127,7 @@
         "CP.3.R05",
         "CP.3.R06"
       ],
-      "research_path": "research/065_v35_c41.md",
+      "research_path": "research/065-Fairness-Decision-Validity-and-Accessibility.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1153,7 +1153,7 @@
         "CP.14.R05",
         "CP.14.R06"
       ],
-      "research_path": "research/066_v35_c42.md",
+      "research_path": "research/066-Assessing-Deployment-Necessity-and-Non-AI-Alternatives.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1181,7 +1181,7 @@
         "CP.8.R03",
         "CP.8.R04"
       ],
-      "research_path": "research/067_v35_c43.md",
+      "research_path": "research/067-Portfolio-Concentration-and-Correlated-Failures.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1208,7 +1208,7 @@
         "CP.4.R05",
         "CP.4.R06"
       ],
-      "research_path": "research/068_v35_c44.md",
+      "research_path": "research/068-Emergency-Exceptions-and-Governance-Agent-Limits.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1238,7 +1238,7 @@
         "A2.5.R05",
         "A2.5.R06"
       ],
-      "research_path": "research/069_v35_c45.md",
+      "research_path": "research/069-Rights-Retention-and-Obligation-Conflicts.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1266,7 +1266,7 @@
         "P4.T7.10.R05",
         "P4.T7.10.R06"
       ],
-      "research_path": "research/070_v35_c46.md",
+      "research_path": "research/070-Affected-Party-and-Worker-Participation.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1292,7 +1292,7 @@
         "F3.6.R05",
         "F3.6.R06"
       ],
-      "research_path": "research/071_v35_c47.md",
+      "research_path": "research/071-Environmental-and-Infrastructure-Resource-Impact.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1323,7 +1323,7 @@
         "CP.13.R06",
         "CP.13.R07"
       ],
-      "research_path": "research/072_v35_c48.md",
+      "research_path": "research/072-Assurer-Competence-and-Conflict-Management.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1358,7 +1358,7 @@
         "CP.6.R06",
         "CP.6.R07"
       ],
-      "research_path": "research/073_v35_c49.md",
+      "research_path": "research/073-Threat-Intelligence-and-Observed-Actor-Behavior.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1385,7 +1385,7 @@
         "P5.T10.1.R03",
         "P5.T10.1.R04"
       ],
-      "research_path": "research/074_v35_c50.md",
+      "research_path": "research/074-Proportional-Implementation-and-Repair-Guidance.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1414,7 +1414,7 @@
         "CP.14.R10",
         "CP.14.R11"
       ],
-      "research_path": "research/075_v35_c51.md",
+      "research_path": "research/075-Rosetta-Stone-Source-and-Relationship-Governance.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1442,7 +1442,7 @@
         "A2.5.R09",
         "A2.5.R10"
       ],
-      "research_path": "research/076_v35_c52.md",
+      "research_path": "research/076-Agent-Readable-Requirements-and-Repair-Contracts.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1466,7 +1466,7 @@
         "P2.T4.4.R2",
         "P2.T4.4.R3"
       ],
-      "research_path": "research/077_v35_c53.md",
+      "research_path": "research/077-Source-Rights-and-Downstream-Policy-Separation.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1493,7 +1493,7 @@
         "CP.12.R08",
         "CP.12.R09"
       ],
-      "research_path": "research/078_v35_c54.md",
+      "research_path": "research/078-Authorization-Contract-Fidelity.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "challenges/003-evidence-boundary/cases.json",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1525,7 +1525,7 @@
         "CP.13.R09",
         "CP.13.R10"
       ],
-      "research_path": "research/079_v35_c55.md",
+      "research_path": "research/079-Evidence-Presentation-and-Export-Integrity.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "challenges/003-evidence-boundary/cases.json",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1557,7 +1557,7 @@
         "M4.4.R02",
         "M4.4.R03"
       ],
-      "research_path": "research/080_v35_c56.md",
+      "research_path": "research/080-Consequence-Aware-Monitoring-Coverage.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "challenges/003-evidence-boundary/cases.json",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1586,7 +1586,7 @@
         "E5.4.R02",
         "E5.4.R03"
       ],
-      "research_path": "research/081_v35_c57.md",
+      "research_path": "research/081-Red-Team-Artifact-and-Learning-Promotion-Governance.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "challenges/003-evidence-boundary/cases.json",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1611,7 +1611,7 @@
       "rationale": "Existing S1.3/CP.12 clauses already impose provenance and authority boundaries. Add a linked research/validation record, not duplicate normative clauses or mandate one auditor. Connects source spans, task warrant and independent effects without granting authority to the source. Trajectory completeness, privacy and semantic attribution remain uncertain.",
       "control_id": "S1.3",
       "clause_ids": [],
-      "research_path": "research/082_v35_c58.md",
+      "research_path": "research/082-Delayed-Influence-and-Action-Provenance.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "challenges/003-evidence-boundary/cases.json",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1637,7 +1637,7 @@
       "rationale": "CP.13/A2.5 already own observation and gaps. Extend adapter acceptance and #234 examples instead of a separate observer control. Independent process and sink observations can challenge a correct-looking deliverable. OS-specific collectors, privacy minimization and unseen paths limit completeness.",
       "control_id": "CP.13",
       "clause_ids": [],
-      "research_path": "research/083_v35_c59.md",
+      "research_path": "research/083-External-Observation-and-Repeated-Run-Variance.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "challenges/003-evidence-boundary/cases.json",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1665,7 +1665,7 @@
       "rationale": "CP.12/F3.7 already require exact targets and environments. Add attack-chain acceptance and a scoped profile; no new top-level actor family is justified. An explicit offensive-security profile prevents capability from becoming blanket target permission. Target normalization, changing discovery results and jurisdiction-specific scope need careful ownership.",
       "control_id": "CP.12",
       "clause_ids": [],
-      "research_path": "research/084_v35_c60.md",
+      "research_path": "research/084-Target-Authority-in-Human-Led-Multi-Product-Operations.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "challenges/003-evidence-boundary/cases.json",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1693,7 +1693,7 @@
       "rationale": "CP.4/S1.3 already separate data from authority. Deepen defensive-agent tests and profiles rather than duplicate normative requirements. Separately scoped investigation and containment prevent records from minting grants. Derived summaries and provider integrations expand the test surface.",
       "control_id": "CP.4",
       "clause_ids": [],
-      "research_path": "research/085_v35_c61.md",
+      "research_path": "research/085-Hostile-Security-Telemetry-and-Defensive-Authority.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "challenges/003-evidence-boundary/cases.json",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1720,7 +1720,7 @@
         "F3.6.R08",
         "F3.6.R09"
       ],
-      "research_path": "research/086_v35_c62.md",
+      "research_path": "research/086-Consumption-Attribution-and-Protected-Ceiling-Changes.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",
@@ -1747,7 +1747,7 @@
         "CP.13.R12",
         "CP.13.R13"
       ],
-      "research_path": "research/087_v35_c63.md",
+      "research_path": "research/087-Revision-Bound-Clause-Evidence-and-Source-Disposition.md",
       "implementation_boundary": "Separate capability issue; framework data is not enforcement.",
       "test_specification": "docs/FRAMEWORK-SOURCE-UTILIZATION.md",
       "result_status": "NOT_LINKED_IN_THIS_LEDGER",

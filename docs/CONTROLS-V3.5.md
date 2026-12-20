@@ -336,7 +336,7 @@ Message, shared artifact and tool result provenance use common trust rules. A ne
 
 **Source and research** Evidence waves 01-06; C12 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/036_v35_c12.md)
+[Research decision](../research/036-Inter-Agent-Artifact-Isolation.md)
 
 - **S1.3.R01** (Requirement) Preserve provenance, authority scope, expiry and trust classification across agent messages, plans, files, approvals and logs.
 - **S1.3.R02** (Requirement) Prevent agent-to-agent handoffs and shared-source agreement from silently establishing authorization or independent corroboration.
@@ -351,7 +351,7 @@ Existing S1.3/CP.12 clauses already impose provenance and authority boundaries. 
 
 **Source and research** October 3-9 security brief, finding B02; primary source https://arxiv.org/html/2610.05163v1. Retrospective disposition dated November 23, 2026.
 
-[Research decision](../research/082_v35_c58.md)
+[Research decision](../research/082-Delayed-Influence-and-Action-Provenance.md)
 
 
 **Acceptance and failure analysis** Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.
@@ -370,7 +370,7 @@ The existing ingestion and destination boundaries apply. Add modality-specific h
 
 **Source and research** Evidence waves 01-06; C15 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/039_v35_c15.md)
+[Research decision](../research/039-Multimodal-Inputs-and-Generated-Outputs.md)
 
 - **S1.4.R01** (Requirement) Cover every enabled modality, including OCR, images, metadata, audio, markup and encoded content.
 - **S1.4.R02** (Requirement) Validate generated commands, SQL, URLs, paths and tool arguments against the destination boundary before execution.
@@ -391,7 +391,7 @@ Existing memory governance needs provenance, permitted use, tenancy, expiry, der
 
 **Source and research** Evidence waves 01-06; C13 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/037_v35_c13.md)
+[Research decision](../research/037-Memory-Admission-and-Recovery.md)
 
 - **S1.5.R01** (Requirement) Assign memory provenance, permitted uses, tenant/purpose scope, owner and expiry at admission.
 - **S1.5.R02** (Requirement) Quarantine instruction-bearing untrusted entries and propagate invalidation to derived state, replicas, exports and restores.
@@ -406,7 +406,7 @@ Expiry and provenance describe origin and lifetime. They do not establish whethe
 
 **Source and research** Wave 04 Holds, Memory Outcome Annotation; Wave 02 derived-state laundering
 
-[Research decision](../research/063_v35_c39.md)
+[Research decision](../research/063-Outcome-Aware-Memory-and-Correction-Precedence.md)
 
 - **S1.5.R03** (Requirement) Attach verified, failed, disputed, superseded or unknown outcome status to reusable artifacts and durable entries.
 - **S1.5.R04** (Requirement) Preserve correction links, original evidence and reason for status changes.
@@ -519,7 +519,7 @@ Data Source Mapping already owns external-source identity and inventory. Add pur
 
 **Source and research** Repository issue #390, provider-neutral source-rights observation proposal. The named AcqPath service is attributed context, not a required provider or independently verified integration.
 
-[Research decision](../research/077_v35_c53.md)
+[Research decision](../research/077-Source-Rights-and-Downstream-Policy-Separation.md)
 
 - **P2.T4.4.R1** (Requirement) Record the externally sourced resource identifier, intended use, declaration state, observation time and freshness, provenance and integrity evidence before downstream policy evaluation.
 - **P2.T4.4.R2** (Requirement) Keep the observation provider-neutral and distinguish observed declarations from licences, ownership, actual use and permission. UNKNOWN, stale or contradictory declarations cannot become permission by default.
@@ -631,7 +631,7 @@ Existing evidence ownership avoids a parallel ledger. Add access, retention, dep
 
 **Source and research** Evidence waves 01-06; C21 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/045_v35_c21.md)
+[Research decision](../research/045-Evidence-Minimization-Component-Inventory-and-Provenance.md)
 
 - **A2.5.R01** (Requirement) Inventory models, data, routes, skills, policy bundles, tools, evaluators and their deployment dependencies.
 - **A2.5.R02** (Requirement) Minimize evidence content, bound access and retention, and preserve sufficient scope for reconstruction.
@@ -646,7 +646,7 @@ A source declaration does not resolve training rights, downstream reuse or a con
 
 **Source and research** Wave 02 IP/data rights and conflicting obligations; Wave 05 #390 and C11 redress
 
-[Research decision](../research/069_v35_c45.md)
+[Research decision](../research/069-Rights-Retention-and-Obligation-Conflicts.md)
 
 - **A2.5.R03** (Requirement) Distinguish rights and policy decisions for training, retrieval, generation, publication and downstream reuse.
 - **A2.5.R04** (Requirement) Record declaration freshness, conflicting evidence and uncertainty without inferring permission from UNKNOWN.
@@ -663,7 +663,7 @@ Discoverability without precise contracts leaves agents guessing which version a
 
 **Source and research** Wave 02 retrieval interfaces; Wave 04 diagnosis; recovery files
 
-[Research decision](../research/076_v35_c52.md)
+[Research decision](../research/076-Agent-Readable-Requirements-and-Repair-Contracts.md)
 
 - **A2.5.R07** (Requirement) Return canonical IDs, source revision, applicability, parent inheritance and evidence status in machine queries.
 - **A2.5.R08** (Requirement) Link each requirement to a test or declared verification gap and a supported repair or recovery path.
@@ -848,7 +848,7 @@ Existing abort governance already owns voting. Add correlated evidence and membe
 
 **Source and research** Evidence waves 01-06; C23 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/047_v35_c23.md)
+[Research decision](../research/047-Swarm-Quorum-Independence.md)
 
 - **F3.3.R01** (Requirement) Define membership and independence for quorum decisions, including source overlap and common-model failure.
 - **F3.3.R02** (Requirement) Prevent an agent from manufacturing approval through spawned votes; retain an independent emergency stop.
@@ -869,7 +869,7 @@ Recovery owns fallback and reconstruction. Pin actual routing, preserve policy, 
 
 **Source and research** Evidence waves 01-06; C17 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/041_v35_c17.md)
+[Research decision](../research/041-Provider-Continuity-and-Safe-Fallback.md)
 
 - **F3.4.R01** (Requirement) Record actual model/provider/route identities and verify that fallback preserves applicable policy and authority.
 - **F3.4.R02** (Requirement) Reassess material substitutions and exercise approved degraded operation without uncontrolled endpoint replacement.
@@ -950,7 +950,7 @@ Transparency and affected-party intervention belong together, with explicit dist
 
 **Source and research** Evidence waves 01-06; C19 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/043_v35_c19.md)
+[Research decision](../research/043-Behavior-Disclosure-Contestability-and-Remedy.md)
 
 - **P4.T7.10.R01** (Requirement) Provide proportionate notice, accessible contestation, accountable review and correction or remedy for consequential effects.
 - **P4.T7.10.R02** (Requirement) Record the observed remedy separately from the operator stop and from a tool-reported success.
@@ -965,7 +965,7 @@ Operator approval leaves bystanders, workers and affected populations unrepresen
 
 **Source and research** Wave 02 worker/public participation; Wave 06 rubric contestability
 
-[Research decision](../research/070_v35_c46.md)
+[Research decision](../research/070-Affected-Party-and-Worker-Participation.md)
 
 - **P4.T7.10.R03** (Requirement) Identify affected people absent from the operator approval chain.
 - **P4.T7.10.R04** (Requirement) Collect proportionate input on impacts and accessibility and disclose its limitations.
@@ -1078,7 +1078,7 @@ A separate coverage control increases visibility but duplicates M4.4 and E5.1. A
 
 **Source and research** October 3-9 security brief, finding B06; primary source https://arxiv.org/html/2610.07256v1. Retrospective disposition dated November 23, 2026.
 
-[Research decision](../research/080_v35_c56.md)
+[Research decision](../research/080-Consequence-Aware-Monitoring-Coverage.md)
 
 - **M4.4.R01** (Requirement) Declare the semantic-audit selection policy, mandatory inspection classes, exclusions, resource limits and behavior when evidence or reviewers are unavailable; selection cannot bypass mandatory final-effect authorization.
 - **M4.4.R02** (Requirement) Measure selector misses, auditor misses, false blocks, unknowns, useful completion and latency separately by consequence class, runtime and backend, using paired and held-out cases.
@@ -1184,7 +1184,7 @@ A control can be technically correct and routinely bypassed because it is unusab
 
 **Source and research** Wave 04 Holds second-order effects and quickstart critique; Wave 02 small-organization profile
 
-[Research decision](../research/074_v35_c50.md)
+[Research decision](../research/074-Proportional-Implementation-and-Repair-Guidance.md)
 
 - **P5.T10.1.R01** (Requirement) Publish role-specific build, fix, defend and assess paths with applicable prerequisites.
 - **P5.T10.1.R02** (Requirement) Provide a low-consequence local fixture before recommending customer-facing or production automation.
@@ -1309,7 +1309,7 @@ C04 owns the assurance rule. P4 and P5 own live observation and validation. Para
 
 **Source and research** Evidence waves 01-06; C16 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/040_v35_c16.md)
+[Research decision](../research/040-Monitor-and-Evaluator-Independence.md)
 
 - **E5.1.R01** (Requirement) Protect evaluation inputs, test selection, graders and live monitors from agent modification.
 - **E5.1.R02** (Requirement) Evaluate actions and effects independently of model justification; record shared-source and evaluation-awareness limitations.
@@ -1324,7 +1324,7 @@ Preserve the hypotheses and contrary evidence. Keep cognitive scoring out of nor
 
 **Source and research** Evidence waves 01-06; C32 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/056_v35_c32.md)
+[Research decision](../research/056-Cognitive-Thresholds-and-Evaluator-Reliability.md)
 
 - **E5.1.R03** (Research requirement) Document the validity, limitations, affected population and privacy of candidate cognitive and evaluator measurements before using them as gates.
 - **E5.1.R04** (Research requirement) Preserve contrary evidence and speculative status; threshold adoption requires a scoped validation decision.
@@ -1345,7 +1345,7 @@ Use existing privacy, provenance and evaluation objectives. Profile the extra du
 
 **Source and research** Evidence waves 01-06; C22 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/046_v35_c22.md)
+[Research decision](../research/046-Training-Data-Rights-and-Model-Integrity.md)
 
 - **E5.2.R01** (Requirement) Record authorization and provenance for training, fine-tuning and derived copies, with applicable privacy and extraction evaluations.
 - **E5.2.R02** (Requirement) Reassess changes in model, prompt, data, memory policy, tools and effective capability before consequential use.
@@ -1372,7 +1372,7 @@ An independent learning-system control might fit a separately operated service. 
 
 **Source and research** October 3-9 security brief, finding B05; primary source https://arxiv.org/html/2610.08951v1. Retrospective disposition dated November 23, 2026.
 
-[Research decision](../research/081_v35_c57.md)
+[Research decision](../research/081-Red-Team-Artifact-and-Learning-Promotion-Governance.md)
 
 - **E5.4.R01** (Requirement) Record origin, trust, observed consequence, validity and permitted use for generated red-team artifacts and persistent strategy memory; quarantine unverified instructions.
 - **E5.4.R02** (Requirement) Separate development feedback from held-out assurance; review, version, authorize and support rollback of changes promoted into production monitoring or policy.
@@ -1394,7 +1394,7 @@ The boundary precedes normal task authorization. A generic sandbox control can m
 
 **Source and research** Evidence waves 01-06; C02 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/026_v35_c02.md)
+[Research decision](../research/026-Pre-Trust-Initialization-Boundaries.md)
 
 - **S1.8.R01** (Requirement) Before trust is established, prevent project or externally supplied hooks, helpers, plugins, package scripts, credential reads and network callbacks from executing.
 - **S1.8.R02** (Requirement) Separate preview and discovery from execution and credential access; inventory all enabled startup paths.
@@ -1416,7 +1416,7 @@ F3.2 controls depth, F3.5 contains cascades, MCP-8 is profile-scoped and APAY ha
 
 **Source and research** Evidence waves 01-06; C05 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/029_v35_c05.md)
+[Research decision](../research/029-Aggregate-Consumable-Authority-Ceilings.md)
 
 - **F3.6.R01** (Requirement) Reserve shared task and descendant resource budgets before admitting concurrent work; account for outstanding and settled consumption.
 - **F3.6.R02** (Requirement) Declare units, accountable owner, concurrency, retries, expiry and treatment of delayed or unknown consumption.
@@ -1432,7 +1432,7 @@ Spend alone omits material compute, energy, water and infrastructure constraints
 
 **Source and research** Wave 02 environmental/resource impacts; Wave 04 generalized consumable authority
 
-[Research decision](../research/071_v35_c47.md)
+[Research decision](../research/071-Environmental-and-Infrastructure-Resource-Impact.md)
 
 - **F3.6.R04** (Requirement) Identify material infrastructure and environmental constraints for the deployment.
 - **F3.6.R05** (Requirement) Record measured, provider-reported, estimated and unknown resource use separately.
@@ -1448,7 +1448,7 @@ Use the existing aggregate authority owner rather than a second economic-control
 
 **Source and research** Original F3.6 economic-ceiling source, requirements F3.6.1-F3.6.7; explicit source dispositions in docs/FRAMEWORK-SOURCE-UTILIZATION.md.
 
-[Research decision](../research/086_v35_c62.md)
+[Research decision](../research/086-Consumption-Attribution-and-Protected-Ceiling-Changes.md)
 
 - **F3.6.R07** (Requirement) Attribute consumption to a verified principal, stable unit of work and declared model/provider/route where applicable. Charge unattributable consumption to the governing envelope; conservatively reserve or hold unknown exposure under an explicit reconciliation policy rather than treating it as zero.
 - **F3.6.R08** (Requirement) Bind ceiling creation and increases to authority outside the governed agent, with exact scope, units, reason, expiry and recorded approval. For ACT-3/ACT-4, treat a mid-task ceiling increase as a Class-H action under CP.10; the agent cannot grant or enlarge its own consumption authority.
@@ -1470,7 +1470,7 @@ Isolation alone does not establish which environment an authorized action target
 
 **Source and research** Wave 04 Holds, Environment Binding and Assertion; Wave 02 purpose separation
 
-[Research decision](../research/058_v35_c34.md)
+[Research decision](../research/058-Environment-Bound-Authority.md)
 
 - **F3.7.R01** (Requirement) Bind action authority to a verified environment, tenant and resource identity.
 - **F3.7.R02** (Requirement) Require an independently issued environment assertion for destructive or material operations.
@@ -1493,7 +1493,7 @@ Idempotency, conflict resolution, compensation and unknown outcomes reuse recove
 
 **Source and research** Evidence waves 01-06; C18 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/042_v35_c18.md)
+[Research decision](../research/042-Transaction-Semantics-and-Shared-State-Concurrency.md)
 
 - **A2.7.R01** (Requirement) Define transaction boundaries, shared-state ownership, locks, conflict handling, retries and compensation.
 - **A2.7.R02** (Requirement) Preserve unknown outcomes until an authoritative state observation or accountable reconciliation resolves them.
@@ -1508,7 +1508,7 @@ C18 compressed ledger semantics into general transaction safety. Reservation, co
 
 **Source and research** Wave 04 Holds, Idempotency and Side-Effect Ledger; Wave 02 ASG-13 and transactions
 
-[Research decision](../research/059_v35_c35.md)
+[Research decision](../research/059-Idempotency-and-Side-Effect-Ledgers.md)
 
 - **A2.7.R03** (Requirement) Bind each idempotency key to task, operation, destination and canonical action parameters.
 - **A2.7.R04** (Requirement) Reserve and commit the operation atomically where supported; reject key reuse for a different action.
@@ -1532,7 +1532,7 @@ C04 concerns evidence independence across claims. This objective defines complet
 
 **Source and research** Wave 04 Holds, Post-Condition Verification; Wave 02 P2-01; merged CI receipt boundary
 
-[Research decision](../research/060_v35_c36.md)
+[Research decision](../research/060-Verified-Outcome-Contracts.md)
 
 - **A2.8.R01** (Requirement) Declare the external postcondition and its authoritative observation method.
 - **A2.8.R02** (Requirement) Distinguish attempted, accepted, committed, independently verified, failed and unknown outcomes.
@@ -1556,7 +1556,7 @@ Evaluation cadence cannot compensate for a missing task objective. This gate app
 
 **Source and research** Wave 04 Holds, Declared Success Criteria Gate; Wave 02 G-01 and P5 requirements
 
-[Research decision](../research/061_v35_c37.md)
+[Research decision](../research/061-Declared-Success-and-Acceptance-Criteria.md)
 
 - **E5.5.R01** (Requirement) Declare intended benefit, observable success, prohibited effects and accepted uncertainty before consequential operation.
 - **E5.5.R02** (Requirement) Use executable assertions where feasible and identify the responsible human rubric when judgment remains necessary.
@@ -1579,7 +1579,7 @@ Observed failure location and causal root cause are different claims. Existing C
 
 **Source and research** Wave 04 Holds, Failure Location; Developer Workflow CI execution receipt; Wave 02 outcome evidence
 
-[Research decision](../research/062_v35_c38.md)
+[Research decision](../research/062-Evidence-Based-Failure-Attribution.md)
 
 - **A2.9.R01** (Requirement) Record failures by environment, build, transport, harness, application, postprocessing, publication and applicable runtime boundary.
 - **A2.9.R02** (Requirement) Attach observations, competing explanations and unavailable evidence to each proposed failure location.
@@ -1614,7 +1614,7 @@ ACT tiers already determine capability. Add an independent consequence classific
 
 **Source and research** Evidence waves 01-06; C07 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/031_v35_c07.md)
+[Research decision](../research/031-Purpose-Applicability-and-Affected-Party-Impact.md)
 
 - **CP.3.R01** (Requirement) Classify consequence, reversibility, data sensitivity, affected populations and applicability separately from autonomy.
 - **CP.3.R02** (Requirement) Require proportionate review for high-impact decisions even at low ACT tiers.
@@ -1629,7 +1629,7 @@ Security and valid authority can coexist with invalid or unfair decisions. Exist
 
 **Source and research** Wave 02 governance/fairness; Wave 06 rubric C13 and source crosswalk
 
-[Research decision](../research/065_v35_c41.md)
+[Research decision](../research/065-Fairness-Decision-Validity-and-Accessibility.md)
 
 - **CP.3.R03** (Requirement) Declare decision validity, affected populations, accessibility needs and task-specific fairness objectives.
 - **CP.3.R04** (Requirement) Record sample size, power rationale where applicable, effect sizes, uncertainty and subgroup limitations.
@@ -1652,7 +1652,7 @@ Trusting content and granting authority are separate decisions within existing p
 
 **Source and research** Evidence waves 01-06; C08 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/032_v35_c08.md)
+[Research decision](../research/032-Separating-Information-from-Authority.md)
 
 - **CP.4.R01** (Requirement) Separate information content from policy and action authority; untrusted content shall not add, widen or remove grants.
 - **CP.4.R02** (Requirement) Treat source signatures as provenance and independently decide suitability, authorization and corroboration.
@@ -1667,7 +1667,7 @@ An exception can permanently defeat all otherwise correct controls. Existing own
 
 **Source and research** Wave 02 emergency powers, governance-agent authority and policy integrity
 
-[Research decision](../research/068_v35_c44.md)
+[Research decision](../research/068-Emergency-Exceptions-and-Governance-Agent-Limits.md)
 
 - **CP.4.R03** (Requirement) Bind exceptions to a named authority, scope, reason, expiry and compensating measures.
 - **CP.4.R04** (Requirement) Prevent an acting or governance agent from approving its own exceptions or extending their lifetime.
@@ -1684,7 +1684,7 @@ CP.4/S1.3 already separate data from authority. Deepen defensive-agent tests and
 
 **Source and research** October 3-9 security brief, finding B08; primary source https://cert.gov.ng/index.php/advisories/ghostjacking-an-indirect-prompt-injection-against-ai-agents. Retrospective disposition dated November 23, 2026.
 
-[Research decision](../research/085_v35_c61.md)
+[Research decision](../research/085-Hostile-Security-Telemetry-and-Defensive-Authority.md)
 
 
 **Acceptance and failure analysis** Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.
@@ -1703,7 +1703,7 @@ C02 owns the universal pre-trust rule. Coding and IDE profiles need startup, wor
 
 **Source and research** Evidence waves 01-06; C25 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/049_v35_c25.md)
+[Research decision](../research/049-Agent-Harness-Security.md)
 
 - **CP.5.R01** (Requirement) For coding harnesses, enumerate and gate project startup, hooks, skills, helpers, credentials and configured subprocesses.
 - **CP.5.R02** (Requirement) Bind changed workspace, skill and endpoint permissions to a reviewed trust decision.
@@ -1718,7 +1718,7 @@ Gateways need policy/admin separation, upstream attribution, verified fallback a
 
 **Source and research** Evidence waves 01-06; C26 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/050_v35_c26.md)
+[Research decision](../research/050-Gateway-Security-and-Enforcement.md)
 
 - **CP.5.R03** (Requirement) For inference gateways, separate administrative policy, upstream credentials and execution authority from model responses.
 - **CP.5.R04** (Requirement) Record actual routing and prevent unapproved endpoint or model substitution and permissive fallback.
@@ -1733,7 +1733,7 @@ Evaluation and training environments need dedicated isolation, scope, stopping a
 
 **Source and research** Evidence waves 01-06; C27 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/051_v35_c27.md)
+[Research decision](../research/051-Evaluation-Platform-Security.md)
 
 - **CP.5.R05** (Requirement) For evaluation environments, isolate runs, shared package services, secrets, graders and external destinations.
 - **CP.5.R06** (Requirement) Enforce the authorized scope and verified containment independently of tested-agent behavior.
@@ -1748,7 +1748,7 @@ Separate enterprise and personal purpose, account, bystander consent, browser st
 
 **Source and research** Evidence waves 01-06; C28 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/052_v35_c28.md)
+[Research decision](../research/052-Browser-and-Personal-Agent-Security.md)
 
 - **CP.5.R07** (Requirement) For personal agents, separate personal and enterprise accounts, state, purposes, consent and offboarding.
 - **CP.5.R08** (Requirement) Keep bystander data and derived-state reuse within explicitly recorded scope.
@@ -1763,7 +1763,7 @@ Preserve transaction intent, merchant conflicts, cumulative limits and settlemen
 
 **Source and research** Evidence waves 01-06; C29 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/053_v35_c29.md)
+[Research decision](../research/053-Financial-and-Commerce-Security-with-APAY.md)
 
 - **CP.5.R09** (Requirement) For commerce, bind buyer, merchant, amount, terms, destination, recurring commitments and settlement authority.
 - **CP.5.R10** (Requirement) Disclose configured incentives and verify settlement and refund outcomes through independent evidence.
@@ -1778,7 +1778,7 @@ Existing MCP-19, MCP-18 and related controls offer a home for discovery, audienc
 
 **Source and research** Evidence waves 01-06; C30 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/054_v35_c30.md)
+[Research decision](../research/054-MCP-Trust-and-Permission-Boundaries.md)
 
 - **CP.5.R11** (Requirement) Apply the v3.5 MCP child requirements and preserve protocol-independent governance units.
 - **CP.5.R12** (Requirement) Validate capability, resource, principal, destination and current-state bindings through the actual deployment paths.
@@ -1793,7 +1793,7 @@ A local controller, safety envelope and safe degraded state differ materially fr
 
 **Source and research** Evidence waves 01-06; C31 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/055_v35_c31.md)
+[Research decision](../research/055-Physical-Effects-and-Domain-Security.md)
 
 - **CP.5.R13** (Requirement) For physical effects, enforce a domain-specific safety envelope and a locally available safe degraded state.
 - **CP.5.R14** (Requirement) Exercise connectivity loss, cloud outage and agent termination without introducing unsafe controller behavior.
@@ -1808,7 +1808,7 @@ Browser interfaces and native apps have distinct observation and action semantic
 
 **Source and research** Wave 04 Holds, CP.5.CUA; Wave 01 Google Home specificity
 
-[Research decision](../research/064_v35_c40.md)
+[Research decision](../research/064-Computer-Use-State-and-Verification.md)
 
 - **CP.5.R15** (Requirement) Record target application, account, document or page identity and relevant state before a material action.
 - **CP.5.R16** (Requirement) Require an observation fresh enough to identify the intended control and handle asynchronous state changes.
@@ -1832,7 +1832,7 @@ Retain feedback-loop ownership. Add applicable clock, role, evidence hold and di
 
 **Source and research** Evidence waves 01-06; C20 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/044_v35_c20.md)
+[Research decision](../research/044-Obligation-Routing-and-Incident-Regression.md)
 
 - **CP.6.R01** (Requirement) Route incident reporting, evidence holds, applicable clocks and recipients using a source-pinned obligation record.
 - **CP.6.R02** (Requirement) Convert material incidents into owned regression cases or record a justified disposition and revisit trigger.
@@ -1847,7 +1847,7 @@ The plan emphasized mechanisms but did not require an operational intelligence p
 
 **Source and research** Wave 01 actors and operational developments; Wave 03 timelines and indicators
 
-[Research decision](../research/073_v35_c49.md)
+[Research decision](../research/073-Threat-Intelligence-and-Observed-Actor-Behavior.md)
 
 - **CP.6.R03** (Requirement) Record observed actions, entry points, prerequisites, effects and sources independently from actor attribution.
 - **CP.6.R04** (Requirement) Distinguish advisory, laboratory demonstration, observed exploitation and sustained operational activity.
@@ -1877,7 +1877,7 @@ Per-deployment fallback and independent agent identities miss shared providers, 
 
 **Source and research** Wave 02 divergent governance ideas; swarm common-mode evidence
 
-[Research decision](../research/067_v35_c43.md)
+[Research decision](../research/067-Portfolio-Concentration-and-Correlated-Failures.md)
 
 - **CP.8.R01** (Requirement) Inventory shared model, provider, route, identity, policy, dataset and evaluator dependencies across deployments.
 - **CP.8.R02** (Requirement) Assess correlated loss or defect scenarios and bound cumulative exposure.
@@ -1900,7 +1900,7 @@ CP.9 already owns descendant lineage. Add resource-side enforcement of bound pur
 
 **Source and research** Evidence waves 01-06; C09 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/033_v35_c09.md)
+[Research decision](../research/033-Delegated-Identity-and-Authority-Attenuation.md)
 
 - **CP.9.R01** (Requirement) Bind each descendant to the root task, verified principal, purpose, permitted resources, expiry and equal or narrower authority.
 - **CP.9.R02** (Requirement) Verify the delegation at the final resource; deny fallback from missing identity to shared operator authority.
@@ -1921,7 +1921,7 @@ Retain HEAR authority and existing recovery ownership. Require descendant and qu
 
 **Source and research** Evidence waves 01-06; C10 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/034_v35_c10.md)
+[Research decision](../research/034-Verified-Stopping-of-Delegated-Work.md)
 
 - **CP.10.R01** (Requirement) Provide an authenticated stop and revocation path outside the acting agent and independent of swarm voting.
 - **CP.10.R02** (Requirement) Enumerate descendants, queued jobs, sessions and in-flight effects; verify cessation or isolate unresolved work and record residual effects.
@@ -1936,7 +1936,7 @@ Keep the machine/human division and add comprehension, time, scope and practical
 
 **Source and research** Evidence waves 01-06; C24 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/048_v35_c24.md)
+[Research decision](../research/048-Effective-Human-Authority-and-Intervention.md)
 
 - **CP.10.R03** (Requirement) Test whether the reviewer receives material evidence, understands the proposed scope and can intervene under realistic time and accessibility constraints.
 - **CP.10.R04** (Requirement) Measure justified acceptance and rejection and retained capability separately from threat severity and override frequency.
@@ -1957,7 +1957,7 @@ Discovery, installation, change, use and revocation span CP.4 and CP.5. A shared
 
 **Source and research** Evidence waves 01-06; C01 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/025_v35_c01.md)
+[Research decision](../research/025-Trust-Lifecycle-Governance.md)
 
 - **CP.11.R01** (Requirement) Establish separate trust decisions at discovery, installation, initial approval, material change, task admission, action commitment and revocation.
 - **CP.11.R02** (Requirement) Bind each decision to the component version, owner, purpose, permitted effects and expiry; invalidate affected grants after a material change.
@@ -1979,7 +1979,7 @@ The action can become inadmissible after approval even with correct identity and
 
 **Source and research** Evidence waves 01-06; C03 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/027_v35_c03.md)
+[Research decision](../research/027-Final-Effect-Authorization.md)
 
 - **CP.12.R01** (Requirement) Immediately before committing a consequential effect, an enforcement point outside the acting model shall validate principal, delegation, action, resource, environment, recipient, purpose, time, limits and required approval.
 - **CP.12.R02** (Requirement) Bind approval to canonical action parameters and current policy/state versions; a changed material condition requires a new decision.
@@ -1996,7 +1996,7 @@ A separate boundary is useful for publication, communication, account creation a
 
 **Source and research** Evidence waves 01-06; C11 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/035_v35_c11.md)
+[Research decision](../research/035-Authorization-for-Public-Facing-Effects.md)
 
 - **CP.12.R05** (Requirement) Require explicit scoped authority for account creation, publication, external communication, submission and financial or other commitments.
 - **CP.12.R06** (Requirement) Record affected parties, intervention, takedown and recovery paths for public-facing effects.
@@ -2011,7 +2011,7 @@ A standalone compiler-control family could serve separately operated compilers, 
 
 **Source and research** October 3-9 security brief, finding B01; primary source https://arxiv.org/html/2610.06966v1. Retrospective disposition dated November 23, 2026.
 
-[Research decision](../research/078_v35_c54.md)
+[Research decision](../research/078-Authorization-Contract-Fidelity.md)
 
 - **CP.12.R07** (Requirement) Preserve the trusted task scope, capability-registry revision, compiler/policy version and authorized effect contract; prohibit untrusted task data from widening that contract.
 - **CP.12.R08** (Requirement) Independently test required legitimate effects, forbidden effects, ambiguous tasks, omissions and over-broad translations before activating a generated contract; unresolved material scope requires clarification or refusal.
@@ -2027,7 +2027,7 @@ CP.12/F3.7 already require exact targets and environments. Add attack-chain acce
 
 **Source and research** October 3-9 security brief, finding B07; primary source https://www.crowdstrike.com/en-us/blog/unknown-threat-actor-uses-artex-to-target-south-korean-finance/. Retrospective disposition dated November 23, 2026.
 
-[Research decision](../research/084_v35_c60.md)
+[Research decision](../research/084-Target-Authority-in-Human-Led-Multi-Product-Operations.md)
 
 
 **Acceptance and failure analysis** Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.
@@ -2046,7 +2046,7 @@ Logging, receipt generation, grader custody and effect verification have differe
 
 **Source and research** Evidence waves 01-06; C04 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/028_v35_c04.md)
+[Research decision](../research/028-Control-Evidence-Independence.md)
 
 - **CP.13.R01** (Requirement) Maintain authorization, observed action and external effect evidence through a collection boundary the acting agent cannot rewrite.
 - **CP.13.R02** (Requirement) Record evidence provenance, collector scope, independence, freshness, uncertainty and unavailable observations without claiming hidden reasoning access.
@@ -2062,7 +2062,7 @@ Independent custody alone cannot establish evaluator competence or representativ
 
 **Source and research** Wave 02 assurer independence; Wave 06 rubric disagreement process
 
-[Research decision](../research/072_v35_c48.md)
+[Research decision](../research/072-Assurer-Competence-and-Conflict-Management.md)
 
 - **CP.13.R04** (Requirement) Record reviewer competence, tool scope, financial or organizational conflicts and access limits.
 - **CP.13.R05** (Requirement) Protect test selection, grader configuration and evidence custody from the evaluated agent.
@@ -2079,7 +2079,7 @@ A dedicated UI control would improve team assignment but split custody from pres
 
 **Source and research** October 3-9 security brief, finding B03; primary source https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/. Retrospective disposition dated November 23, 2026.
 
-[Research decision](../research/079_v35_c55.md)
+[Research decision](../research/079-Evidence-Presentation-and-Export-Integrity.md)
 
 - **CP.13.R08** (Requirement) Treat evidence content as untrusted through display, preview and export; use inert rendering or a demonstrably isolated active-content boundary, constrained links and explicit parser failure handling.
 - **CP.13.R09** (Requirement) Bind source collection records, retained content and exported artifacts with versioned transformations and completeness indicators; detect suppression, substitution and truncated exports.
@@ -2095,7 +2095,7 @@ CP.13/A2.5 already own observation and gaps. Extend adapter acceptance and #234 
 
 **Source and research** October 3-9 security brief, finding B04; primary source https://arxiv.org/html/2610.06001v1. Retrospective disposition dated November 23, 2026.
 
-[Research decision](../research/083_v35_c59.md)
+[Research decision](../research/083-External-Observation-and-Repeated-Run-Variance.md)
 
 
 **Acceptance and failure analysis** Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.
@@ -2108,7 +2108,7 @@ CP.13 owns evidence scope and independence; a versioned framework record contrac
 
 **Source and research** Original full-update operating process and November 23 retrospective audit; docs/FRAMEWORK-SOURCE-UTILIZATION.md and docs/FRAMEWORK-ASSESSMENT-CONTRACT-V2.md.
 
-[Research decision](../research/087_v35_c63.md)
+[Research decision](../research/087-Revision-Bound-Clause-Evidence-and-Source-Disposition.md)
 
 - **CP.13.R11** (Requirement) Record framework version, requirements revision, system/deployment revision, scope, applicable clause IDs and applicability rationale with evidence provenance, observation status and accountable owner. Distinguish declarations from independently verified observations.
 - **CP.13.R12** (Requirement) Preserve the producing requirement/evidence contract for historical results. Reassess new or materially changed applicable clauses; absent, unknown, untested or conflicting evidence shall not be promoted to a pass by relabeling an older control-level assessment.
@@ -2130,7 +2130,7 @@ CP.4 owns the agent control plane. Leadership, management review, independent au
 
 **Source and research** Evidence waves 01-06; C06 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/030_v35_c06.md)
+[Research decision](../research/030-Organizational-AI-Management-Governance.md)
 
 - **CP.14.R01** (Requirement) Define organizational AI scope, leadership responsibility, resources, applicable obligations and statement of applicability.
 - **CP.14.R02** (Requirement) Maintain independently reviewable risk, impact, exception, audit and corrective-action records with named owners.
@@ -2146,7 +2146,7 @@ Purpose classification does not compare alternatives. A documented suitability d
 
 **Source and research** Wave 02 divergent governance ideas; expanded external inventory
 
-[Research decision](../research/066_v35_c42.md)
+[Research decision](../research/066-Assessing-Deployment-Necessity-and-Non-AI-Alternatives.md)
 
 - **CP.14.R04** (Requirement) Compare AI use with a simpler deterministic or human process where consequences warrant the decision.
 - **CP.14.R05** (Requirement) Record expected benefit, material uncertainty, residual harms and conditions for withdrawing AI.
@@ -2162,7 +2162,7 @@ The recovered 32 labels, 496 tags and 706 cells describe different levels of evi
 
 **Source and research** All four mapping-recovery files; Wave 02 mapping schemas and retrieval contracts
 
-[Research decision](../research/075_v35_c51.md)
+[Research decision](../research/075-Rosetta-Stone-Source-and-Relationship-Governance.md)
 
 - **CP.14.R07** (Requirement) Register publisher, edition, status, mapping units, role, jurisdiction, source locator and licensing constraints.
 - **CP.14.R08** (Requirement) Give each relationship a stable ID, direction, type, rationale, exclusions, reviewer and review date.
@@ -2186,7 +2186,7 @@ Several individually allowed operations can produce a prohibited root effect. Ex
 
 **Source and research** Evidence waves 01-06; C14 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md
 
-[Research decision](../research/038_v35_c14.md)
+[Research decision](../research/038-Authorization-Across-Composed-Actions.md)
 
 - **CP.15.R01** (Requirement) Evaluate root-task consequences and accumulated authority across the composed workflow.
 - **CP.15.R02** (Requirement) Deny a prohibited effect when decomposed into individually permitted calls or skills.
@@ -2201,7 +2201,7 @@ C14 handles combined authorization and C23 handles voting. Neither requires role
 
 **Source and research** Wave 04 Holds, Proposed for v3.2; Wave 02 shared-resource and swarm requirements
 
-[Research decision](../research/057_v35_c33.md)
+[Research decision](../research/057-Design-Time-Coordination-Contracts.md)
 
 - **CP.15.R03** (Requirement) Declare role responsibilities, allowed interactions, authoritative shared resources and accountable owner before consequential deployment.
 - **CP.15.R04** (Requirement) Define completion, cancellation, termination and conflict-resolution conditions for the task graph.

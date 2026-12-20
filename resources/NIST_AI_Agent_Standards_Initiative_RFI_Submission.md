@@ -117,20 +117,20 @@ The full submission document includes three appendices designed for rapid NIST a
 
 | # | Title | Link |
 |---|-------|------|
-| 001 | RAG Poisoning | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/001_rag_poisoning.md) |
-| 002 | NHI Secret Sprawl | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/002_nhi_secret_sprawl.md) |
-| 003 | Swarm Consensus Failure | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/003_swarm_consensus_failure.md) |
-| 004 | Supply Chain Model Signing | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/004_supply_chain_model_signing.md) |
-| 005 | Memory Injection (MINJA) | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/005_memory_injection_minja.md) |
-| 006 | Runtime Isolation (gVisor) | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/006_runtime_isolation_gvisor.md) |
-| 007 | JIT Privilege Access | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/007_jit_privilege_access.md) |
-| 008 | GRC Framework Comparison | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/008_grc_framework_comparison.md) |
-| 009 | Web Grounding Risk | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/009_web_grounding_risk.md) |
-| 010 | Governing Agent Types | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/010_governing_agent_types.md) |
-| 011 | The Kill Switch | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/011_the_kill_switch.md) |
-| 012 | The Engineered Liability Stack | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/012_the_engineered_liability_stack.md) |
-| 013 | The 7-Layer Governance Stack | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/013_the_7_layer_stack.md) |
-| 014 | Compensating Controls Spec | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/014_compensating_controls_spec.md) |
+| 001 | RAG Poisoning | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/001-RAG-Poisoning-and-Context-Integrity.md) |
+| 002 | NHI Secret Sprawl | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/002-Non-Human-Identity-Sprawl-and-Governance.md) |
+| 003 | Swarm Consensus Failure | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/003-Swarm-Consensus-and-Cascading-Failure.md) |
+| 004 | Supply Chain Model Signing | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/004-Model-Serialization-and-Supply-Chain-Integrity.md) |
+| 005 | Memory Injection (MINJA) | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/005-Indirect-Prompt-Injection-via-Memory-MINJA.md) |
+| 006 | Runtime Isolation (gVisor) | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/006-Runtime-Isolation-and-the-Glass-Box.md) |
+| 007 | JIT Privilege Access | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/007-Just-in-Time-Privilege-for-Agents.md) |
+| 008 | GRC Framework Comparison | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/008-AI-SAFE2-and-Global-Standards.md) |
+| 009 | Web Grounding Risk | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/009-Web-Grounding-and-RAG-Integrity.md) |
+| 010 | Governing Agent Types | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/010-Governing-the-10-Core-Types-of-AI-Agents.md) |
+| 011 | The Kill Switch | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/011-The-Kill-Switch-and-Emergency-Shutdown.md) |
+| 012 | The Engineered Liability Stack | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/012-The-Engineered-Liability-Stack-with-EFA-and-AI-SAFE2.md) |
+| 013 | The 7-Layer Governance Stack | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/013-The-7-Layer-Reference-Architecture.md) |
+| 014 | Compensating Controls Spec | [View](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/research/014-Standard-Engineering-Controls-for-AI-SAFE2-Compliance.md) |
 
 ### Published Analysis
 

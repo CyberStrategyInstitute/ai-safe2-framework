@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize AI SAFE² v3.5 navigation shells for examples and research notes.
+"""Normalize AI SAFE² v3.5 navigation shells for examples. Use research_library.py for research notes.
 
 This script deliberately does not rewrite technical bodies. It adds or refreshes
 bounded UX blocks so historical findings, publication dates, component versions,
@@ -108,39 +108,6 @@ _AI SAFE² v3.5 | Cyber Strategy Institute_
 {BOTTOM_END}"""
 
 
-def research_top() -> str:
-    return f"""{TOP_START}
-[![AI SAFE² v3.5]({BADGE_VERSION})](../README.md)
-[![Surface: Research]({BADGE_RESEARCH})](./README.md)
-[![Context: v3.1 Current]({BADGE_CONTEXT})](../docs/REPOSITORY-UX-STANDARD.md)
-
-[Framework Home](../README.md) | [Research Index](./README.md) | [Cross-Pillar Governance](../00-cross-pillar/README.md) | [AISM](../AISM/) | [NEXUS](../NEXUS/) | [Dashboard](https://cyberstrategyinstitute.github.io/ai-safe2-framework/dashboard/)
-
-> **Current framework context:** AI SAFE² v3.5. This research note preserves its original publication date, evidence, and historical framework references. Use current v3.5 normative control and profile documents for implementation or conformance decisions.
-{TOP_END}"""
-
-
-def research_footer(previous_name: str | None, next_name: str | None) -> str:
-    sequence = []
-    if previous_name:
-        sequence.append(f"[Previous research note](./{previous_name})")
-    sequence.append("[Research Index](./README.md)")
-    if next_name:
-        sequence.append(f"[Next research note](./{next_name})")
-    sequence_line = " | ".join(sequence)
-    return f"""{BOTTOM_START}
----
-
-### Research navigation
-
-{sequence_line}
-
-[Framework Home](../README.md) | [Cross-Pillar Governance](../00-cross-pillar/README.md) | [NEXUS](../NEXUS/) | [Challenge Lab](../challenges/)
-
-_AI SAFE² v3.5 | Cyber Strategy Institute_
-{BOTTOM_END}"""
-
-
 def normalize_examples() -> list[Path]:
     changed: list[Path] = []
     for path in sorted(EXAMPLES.glob("*/README.md")):
@@ -154,95 +121,8 @@ def normalize_examples() -> list[Path]:
     return changed
 
 
-def research_notes() -> list[Path]:
-    return sorted(
-        [p for p in RESEARCH.glob("[0-9][0-9][0-9]_*.md") if p.name != "README.md"],
-        key=lambda p: p.name,
-    )
-
-
-def extract_title(path: Path) -> str:
-    text = read_exact(path)
-    match = re.search(r"^#\s+(.+?)\s*$", text, re.MULTILINE)
-    title = match.group(1).strip() if match else path.stem.replace("_", " ")
-    title = title.replace("|", "-")
-    title = title.replace(chr(0x2014), "-").replace(chr(0x2013), "-")
-    return title
-
-
-def build_research_index(notes: list[Path]) -> str:
-    rows = []
-    for path in notes:
-        number = path.name.split("_", 1)[0]
-        rows.append(f"| {number} | [{extract_title(path)}](./{path.name}) | Original publication context preserved; interpret current implementation guidance through v3.5 |")
-    table = "\n".join(rows)
-    return f"""# AI SAFE² Research Index
-### Evidence, threat analysis, and framework foundations
-
-[![AI SAFE² v3.5]({BADGE_VERSION})](../README.md)
-[![Surface: Research]({BADGE_RESEARCH})](./README.md)
-[![Context: v3.1 Current]({BADGE_CONTEXT})](../docs/REPOSITORY-UX-STANDARD.md)
-
-[Framework Home](../README.md) | [Cross-Pillar Governance](../00-cross-pillar/README.md) | [AISM](../AISM/) | [NEXUS](../NEXUS/) | [Challenge Lab](../challenges/) | [Dashboard](https://cyberstrategyinstitute.github.io/ai-safe2-framework/dashboard/)
-
----
-
-## How to read the research library
-
-The research library records the evidence and reasoning that informed AI SAFE² over time. Individual notes retain their original publication dates, terminology, findings, and historical framework references so the evidence trail remains inspectable.
-
-**Current normative context is AI SAFE² v3.5.** Historical research does not override the current framework, CP.5 profile, MCP specification binding, or current conformance requirements.
-
-For MCP implementation decisions, use the [CP.5.MCP v3.1 profile](../00-cross-pillar/cp5_mcp_server_security.md) and MCP `2026-07-28` semantics.
-
----
-
-## Research notes
-
-| Note | Research article | Current-use guidance |
-|---|---|---|
-{table}
-
----
-
-## Repository navigation
-
-[Framework Home](../README.md) | [Cross-Pillar Governance](../00-cross-pillar/README.md) | [AISM](../AISM/) | [NEXUS](../NEXUS/) | [Examples](../examples/) | [Challenge Lab](../challenges/)
-
-_AI SAFE² v3.5 | Cyber Strategy Institute_
-"""
-
-
-def normalize_research() -> list[Path]:
-    changed: list[Path] = []
-    notes = research_notes()
-    for index, path in enumerate(notes):
-        previous_name = notes[index - 1].name if index > 0 else None
-        next_name = notes[index + 1].name if index + 1 < len(notes) else None
-        original = read_exact(path)
-        text = replace_or_insert(original, TOP_START, TOP_END, research_top(), prepend=True)
-        text = replace_or_insert(
-            text,
-            BOTTOM_START,
-            BOTTOM_END,
-            research_footer(previous_name, next_name),
-            prepend=False,
-        )
-        if text != original:
-            write_exact(path, text)
-            changed.append(path)
-
-    index_path = RESEARCH / "README.md"
-    index_text = build_research_index(notes)
-    previous = read_exact(index_path) if index_path.exists() else ""
-    if index_text != previous:
-        write_exact(index_path, index_text)
-        changed.append(index_path)
-    return changed
-
-
 def main() -> int:
-    changed = normalize_examples() + normalize_research()
+    changed = normalize_examples()
     print(f"Normalized {len(changed)} documentation surface(s).")
     for path in changed:
         print(path.relative_to(ROOT).as_posix())

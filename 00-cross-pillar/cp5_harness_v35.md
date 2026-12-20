@@ -12,7 +12,7 @@ The boundary precedes normal task authorization. A generic sandbox control can m
 
 **Acceptance** Pre-trust execution in harnesses. Verify synthetic untrusted project opening has zero prohibited effects and trusted opening still works.
 
-[Research](../research/026_v35_c02.md)
+[Research](../research/026-Pre-Trust-Initialization-Boundaries.md)
 
 ## CP.5 | C25
 
@@ -23,6 +23,6 @@ C02 owns the universal pre-trust rule. Coding and IDE profiles need startup, wor
 
 **Acceptance** Harness startup and skill composition. Document which launch and update paths are actually covered.
 
-[Research](../research/049_v35_c25.md)
+[Research](../research/049-Agent-Harness-Security.md)
 
 [Cross-Pillar Governance](README.md) | [Framework Home](../README.md) | [Full control contracts](../docs/CONTROLS-V3.5.md)

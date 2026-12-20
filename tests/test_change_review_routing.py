@@ -19,7 +19,7 @@ def test_normative_framework_text_uses_impact_route():
 
 
 def test_research_images_and_editorial_text_use_lightweight_route():
-    value = classify(["research/025_note.md", "assets/diagram.png", "README.md"])
+    value = classify(["research/025-Trust-Lifecycle-Governance.md", "assets/diagram.png", "README.md"])
     assert value["route"] == "content"
     assert value["pr_agent_required"] is False
     assert value["greptile_eligible"] is False

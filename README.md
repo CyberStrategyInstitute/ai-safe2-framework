@@ -90,7 +90,7 @@ Define the applicable requirements, build them at the real action boundary, and 
 
 Version 3.5 contains **173 core controls, 175 child clauses and 63 research decisions/notes**. Two child clauses retain research disposition. MCP retains **19 control IDs** and adds **12 child requirements**. Six deployment profiles and three threat profiles add context without inflating the core count.
 
-**[Read the release note](releases/AI-SAFE2-v3.5.0.md)** · [Research and placement rationale](research/README.md) · [All 63 dispositions](safe2/data/framework-requirements-v3.5.json) · [Migration](MIGRATION.md)
+**[Read the release note](releases/AI-SAFE2-v3.5.0.md)** · [Research by topic](research/README.md#by-topic) · [By control](research/README.md#by-control) · [All 63 dispositions](safe2/data/framework-requirements-v3.5.json) · [Migration](MIGRATION.md)
 
 ## The core architecture
 

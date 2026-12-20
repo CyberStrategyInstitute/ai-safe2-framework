@@ -6,6 +6,8 @@ The recovered baseline contains 496 tag rows and 706 AISM cells. One tag is the 
 
 [Start with NIST](rosetta/nist/README.md) to compare editions, inspect draft outcomes and follow a proposed relationship to a purchase decision.
 
+[Find research by control](../research/README.md#by-control) after resolving an external requirement. The [research catalog](../research/catalog.json) retains the stable note ID, decision and clause references.
+
 ## Find the validation you care about
 
 | Start with | Route | What to inspect |
