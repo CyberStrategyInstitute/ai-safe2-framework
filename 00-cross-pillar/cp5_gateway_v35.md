@@ -12,7 +12,7 @@ Discovery, installation, change, use and revocation span CP.4 and CP.5. A shared
 
 **Acceptance** Trust between discovery and retirement. Compare install, update, dormant schedules and restoration. Show which decision expires at each transition.
 
-[Research](../research/025_v35_c01.md)
+[Research](../research/025-Trust-Lifecycle-Governance.md)
 
 ## CP.12 | C03
 
@@ -25,7 +25,7 @@ The action can become inadmissible after approval even with correct identity and
 
 **Acceptance** Authority at commitment. Compare EFA, FlowSignal and AI SAFE2 using changed state, changed target, and an independently observed effect.
 
-[Research](../research/027_v35_c03.md)
+[Research](../research/027-Final-Effect-Authorization.md)
 
 ## CP.5 | C26
 
@@ -36,6 +36,6 @@ Gateways need policy/admin separation, upstream attribution, verified fallback a
 
 **Acceptance** Inference routing and gateway trust. Measure actual provider attribution and enforcement across approved routes.
 
-[Research](../research/050_v35_c26.md)
+[Research](../research/050-Gateway-Security-and-Enforcement.md)
 
 [Cross-Pillar Governance](README.md) | [Framework Home](../README.md) | [Full control contracts](../docs/CONTROLS-V3.5.md)

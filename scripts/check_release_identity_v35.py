@@ -27,10 +27,12 @@ def main():
     decisions=json.loads((ROOT/'safe2/data/framework-requirements-v3.5.json').read_text(encoding='utf-8'))['decisions']
     errors.extend(decision_label_errors(decisions))
     index=(ROOT/'research/README.md').read_text(encoding='utf-8')
+    notes=json.loads((ROOT/'research/catalog.json').read_bytes())['notes']
+    by_decision={n['decision']:n for n in notes if n['decision']}
     for decision in decisions:
-        for title in re.findall(r'\['+re.escape(decision['review_id'])+r' \| ([^\]]+)\]',index):
-            if title!=decision['title']:
-                errors.append(decision['review_id']+': current research index title disagrees with owner')
+        row=by_decision.get(decision['review_id'])
+        if not row or row['decision_title']!=decision['title'] or row['path']!=decision['research_path'] or row['path'].split('/')[-1] not in index:
+            errors.append(decision['review_id']+': current research index disagrees with owner')
     for name in ['safe2/data/ai-safe2-controls-v3.5.json','skills/mcp/data/ai-safe2-controls-v3.5.json','safe2/data/mcp-profile-v3.5.json','skills/mcp/data/mcp-profile-v3.5.json','dashboard/public/data/mcp-profile-v3.5.json']:
         d=json.loads((ROOT/name).read_text(encoding='utf-8'))
         if d['metadata']['release_status']!='current':errors.append(name+': stale framework status')

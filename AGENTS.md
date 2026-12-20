@@ -272,3 +272,10 @@ Resolve framework version and requirements_revision together. Revision 2026-11-2
 ## Repository quality is a merge requirement
 
 Preserve the v3.5 UX, machine-contract and evidence baseline throughout affected modules, not only the root README. Follow docs/engineering/REPOSITORY-QUALITY-AND-AGENT-READINESS.md and .github/required-checks.json. Keep generated views, schemas, source ownership, agent routes and human navigation synchronized. Required workflow checks must be emitted on every main-targeting PR. Do not treat cancelled/skipped scans, provider availability or schema validation as substantive review or runtime conformance. Ruleset changes need explicit owner authorization and verified before/after evidence.
+
+## Research library
+
+Follow [research contribution guidance](research/contributing.md). Reserve one permanent
+AI-SAFE2-RN number and use the descriptive topic filename from scripts/research_library.py.
+Keep versions and decision codes in metadata. Update owners, links, mirrors and generated
+indexes in the same PR. Do not renumber existing notes or replace historical findings.

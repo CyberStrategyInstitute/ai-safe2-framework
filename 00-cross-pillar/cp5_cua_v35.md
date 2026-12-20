@@ -11,7 +11,7 @@ Separate enterprise and personal purpose, account, bystander consent, browser st
 
 **Acceptance** Personal-agent authority and continuity. Verify account separation and derived-data revocation across session changes.
 
-[Research](../research/052_v35_c28.md)
+[Research](../research/052-Browser-and-Personal-Agent-Security.md)
 
 ## CP.5 | C40
 
@@ -25,6 +25,6 @@ Browser interfaces and native apps have distinct observation and action semantic
 
 **Acceptance** Exercise stale screenshots, delayed page state, changed window focus, modal interception and a click that leaves the postcondition unmet. Preserve the source DOM-settle proposal as browser-specific treatment.
 
-[Research](../research/064_v35_c40.md)
+[Research](../research/064-Computer-Use-State-and-Verification.md)
 
 [Cross-Pillar Governance](README.md) | [Framework Home](../README.md) | [Full control contracts](../docs/CONTROLS-V3.5.md)

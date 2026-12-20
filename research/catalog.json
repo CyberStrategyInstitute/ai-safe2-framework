@@ -1,0 +1,2706 @@
+{
+  "schema_version": "1.0",
+  "framework_context": "3.5",
+  "owner": "AI SAFE² research maintainers",
+  "interpretation": "Navigation only. Original claims and dates remain in the reports.",
+  "notes": [
+    {
+      "number": "001",
+      "title": "RAG Poisoning and Context Integrity",
+      "topic": "Memory and data integrity",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "P1.T1.2",
+        "P1.T1.5"
+      ],
+      "aliases": [
+        "001_rag_poisoning.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-05",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-001",
+      "path": "research/001-RAG-Poisoning-and-Context-Integrity.md",
+      "decision": null,
+      "clauses": [],
+      "previous": null,
+      "next": "research/002-Non-Human-Identity-Sprawl-and-Governance.md"
+    },
+    {
+      "number": "002",
+      "title": "Non-Human Identity Sprawl and Governance",
+      "topic": "Identity and delegation",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "P1.T1.4",
+        "P1.T2.2"
+      ],
+      "aliases": [
+        "002_nhi_secret_sprawl.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-05",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-002",
+      "path": "research/002-Non-Human-Identity-Sprawl-and-Governance.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/001-RAG-Poisoning-and-Context-Integrity.md",
+      "next": "research/003-Swarm-Consensus-and-Cascading-Failure.md"
+    },
+    {
+      "number": "003",
+      "title": "Swarm Consensus and Cascading Failure",
+      "topic": "Agent coordination",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "P1.T2.1"
+      ],
+      "aliases": [
+        "003_swarm_consensus_failure.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-05",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-003",
+      "path": "research/003-Swarm-Consensus-and-Cascading-Failure.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/002-Non-Human-Identity-Sprawl-and-Governance.md",
+      "next": "research/004-Model-Serialization-and-Supply-Chain-Integrity.md"
+    },
+    {
+      "number": "004",
+      "title": "Model Serialization and Supply Chain Integrity",
+      "topic": "Evaluation and model integrity",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "P1.T1.2"
+      ],
+      "aliases": [
+        "004_supply_chain_model_signing.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-05",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-004",
+      "path": "research/004-Model-Serialization-and-Supply-Chain-Integrity.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/003-Swarm-Consensus-and-Cascading-Failure.md",
+      "next": "research/005-Indirect-Prompt-Injection-via-Memory-MINJA.md"
+    },
+    {
+      "number": "005",
+      "title": "Indirect Prompt Injection via Memory (MINJA)",
+      "topic": "Memory and data integrity",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "P1.T1.5"
+      ],
+      "aliases": [
+        "005_memory_injection_minja.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-05",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-005",
+      "path": "research/005-Indirect-Prompt-Injection-via-Memory-MINJA.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/004-Model-Serialization-and-Supply-Chain-Integrity.md",
+      "next": "research/006-Runtime-Isolation-and-the-Glass-Box.md"
+    },
+    {
+      "number": "006",
+      "title": "Runtime Isolation and the Glass Box",
+      "topic": "Tools and platforms",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "P1.T2.1"
+      ],
+      "aliases": [
+        "006_runtime_isolation_gvisor.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-05",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-006",
+      "path": "research/006-Runtime-Isolation-and-the-Glass-Box.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/005-Indirect-Prompt-Injection-via-Memory-MINJA.md",
+      "next": "research/007-Just-in-Time-Privilege-for-Agents.md"
+    },
+    {
+      "number": "007",
+      "title": "Just-in-Time Privilege for Agents",
+      "topic": "Identity and delegation",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [],
+      "aliases": [
+        "007_jit_privilege_access.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-05",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-007",
+      "path": "research/007-Just-in-Time-Privilege-for-Agents.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/006-Runtime-Isolation-and-the-Glass-Box.md",
+      "next": "research/008-AI-SAFE2-and-Global-Standards.md"
+    },
+    {
+      "number": "008",
+      "title": "AI SAFE2 and Global Standards",
+      "topic": "Governance and standards",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "P1.T1.2",
+        "P1.T1.5",
+        "P2.T3.1",
+        "P4.T7.1"
+      ],
+      "aliases": [
+        "008_grc_framework_comparison.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-05",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-008",
+      "path": "research/008-AI-SAFE2-and-Global-Standards.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/007-Just-in-Time-Privilege-for-Agents.md",
+      "next": "research/009-Web-Grounding-and-RAG-Integrity.md"
+    },
+    {
+      "number": "009",
+      "title": "Web Grounding and RAG Integrity",
+      "topic": "Memory and data integrity",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "P1.T1.2",
+        "P1.T1.5",
+        "P1.T2.1",
+        "P1.T2.2",
+        "P1.T2.3",
+        "P1.T2.5",
+        "P2.T3.7",
+        "P3.T5.2",
+        "P4.T8.8"
+      ],
+      "aliases": [
+        "009_web_grounding_risk.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-10",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-009",
+      "path": "research/009-Web-Grounding-and-RAG-Integrity.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/008-AI-SAFE2-and-Global-Standards.md",
+      "next": "research/010-Governing-the-10-Core-Types-of-AI-Agents.md"
+    },
+    {
+      "number": "010",
+      "title": "Governing the 10 Core Types of AI Agents",
+      "topic": "Agent coordination",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "P1.T1.1",
+        "P1.T1.5",
+        "P1.T2.1",
+        "P2.T4.1",
+        "P3.T5.1",
+        "P3.T5.7"
+      ],
+      "aliases": [
+        "010_governing_agent_types.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-22",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-010",
+      "path": "research/010-Governing-the-10-Core-Types-of-AI-Agents.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/009-Web-Grounding-and-RAG-Integrity.md",
+      "next": "research/011-The-Kill-Switch-and-Emergency-Shutdown.md"
+    },
+    {
+      "number": "011",
+      "title": "The Kill Switch and Emergency Shutdown",
+      "topic": "Threats and incident response",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "P1.T2.2",
+        "P3.T5.1",
+        "P3.T5.7",
+        "P4.T7.7"
+      ],
+      "aliases": [
+        "011_the_kill_switch.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-23",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-011",
+      "path": "research/011-The-Kill-Switch-and-Emergency-Shutdown.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/010-Governing-the-10-Core-Types-of-AI-Agents.md",
+      "next": "research/012-The-Engineered-Liability-Stack-with-EFA-and-AI-SAFE2.md"
+    },
+    {
+      "number": "012",
+      "title": "The Engineered Liability Stack with EFA and AI SAFE2",
+      "topic": "Governance and standards",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [],
+      "aliases": [
+        "012_the_engineered_liability_stack.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-26",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-012",
+      "path": "research/012-The-Engineered-Liability-Stack-with-EFA-and-AI-SAFE2.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/011-The-Kill-Switch-and-Emergency-Shutdown.md",
+      "next": "research/013-The-7-Layer-Reference-Architecture.md"
+    },
+    {
+      "number": "013",
+      "title": "The 7-Layer Reference Architecture",
+      "topic": "Governance and standards",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "P1.T1.5",
+        "P3.T5.7",
+        "P4.T7.1"
+      ],
+      "aliases": [
+        "013_the_7_layer_stack.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-01-23",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-013",
+      "path": "research/013-The-7-Layer-Reference-Architecture.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/012-The-Engineered-Liability-Stack-with-EFA-and-AI-SAFE2.md",
+      "next": "research/014-Standard-Engineering-Controls-for-AI-SAFE2-Compliance.md"
+    },
+    {
+      "number": "014",
+      "title": "Standard Engineering Controls for AI SAFE2 Compliance",
+      "topic": "Governance and standards",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [],
+      "aliases": [
+        "014_compensating_controls_spec.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-02-07",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-014",
+      "path": "research/014-Standard-Engineering-Controls-for-AI-SAFE2-Compliance.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/013-The-7-Layer-Reference-Architecture.md",
+      "next": "research/015-The-HEAR-Doctrine-and-Human-Accountability.md"
+    },
+    {
+      "number": "015",
+      "title": "The HEAR Doctrine and Human Accountability",
+      "topic": "Human oversight and accountability",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "A2.4",
+        "A2.5",
+        "CP.10",
+        "CP.8",
+        "CP.9",
+        "F3.3"
+      ],
+      "aliases": [
+        "015_hear_doctrine_human_ethical_agent_of_record.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-04-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-015",
+      "path": "research/015-The-HEAR-Doctrine-and-Human-Accountability.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/014-Standard-Engineering-Controls-for-AI-SAFE2-Compliance.md",
+      "next": "research/016-Agent-Replication-and-Identity-Multiplication.md"
+    },
+    {
+      "number": "016",
+      "title": "Agent Replication and Identity Multiplication",
+      "topic": "Identity and delegation",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "A2.4",
+        "A2.5",
+        "CP.10",
+        "CP.4",
+        "CP.9",
+        "F3.2",
+        "F3.3",
+        "F3.5"
+      ],
+      "aliases": [
+        "016_agent_replication_governance.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-04-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-016",
+      "path": "research/016-Agent-Replication-and-Identity-Multiplication.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/015-The-HEAR-Doctrine-and-Human-Accountability.md",
+      "next": "research/017-NHI-and-Orchestration-for-Boards-and-Regulators.md"
+    },
+    {
+      "number": "017",
+      "title": "NHI and Orchestration for Boards and Regulators",
+      "topic": "Identity and delegation",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "A2.3",
+        "A2.4",
+        "A2.5",
+        "CP.2",
+        "CP.3",
+        "CP.4",
+        "CP.5",
+        "CP.6",
+        "CP.8",
+        "E5.1",
+        "F3.2",
+        "F3.4",
+        "F3.5",
+        "M4.4",
+        "M4.6",
+        "M4.8",
+        "P1.T2.2",
+        "P2.T3.1"
+      ],
+      "aliases": [
+        "017_nhi_orchestration_board_and_regulator_view.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-04-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-017",
+      "path": "research/017-NHI-and-Orchestration-for-Boards-and-Regulators.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/016-Agent-Replication-and-Identity-Multiplication.md",
+      "next": "research/018-Agentic-Bias-as-Operational-and-Security-Risk.md"
+    },
+    {
+      "number": "018",
+      "title": "Agentic Bias as Operational and Security Risk",
+      "topic": "Human oversight and accountability",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "A2.4",
+        "A2.6",
+        "CP.2",
+        "E5.2",
+        "E5.4",
+        "F3.4",
+        "M4.5",
+        "M4.6"
+      ],
+      "aliases": [
+        "018_agentic_bias_as_operational_risk.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-04-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-018",
+      "path": "research/018-Agentic-Bias-as-Operational-and-Security-Risk.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/017-NHI-and-Orchestration-for-Boards-and-Regulators.md",
+      "next": "research/019-Protocol-Layer-Supply-Chain-Risks.md"
+    },
+    {
+      "number": "019",
+      "title": "Protocol-Layer Supply Chain Risks",
+      "topic": "Tools and platforms",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "A2.3",
+        "A2.4",
+        "CP.3",
+        "CP.4",
+        "CP.5",
+        "CP.7",
+        "P2.T3.10"
+      ],
+      "aliases": [
+        "019_protocol_layer_supply_chain_risks.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-04-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-019",
+      "path": "research/019-Protocol-Layer-Supply-Chain-Risks.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/018-Agentic-Bias-as-Operational-and-Security-Risk.md",
+      "next": "research/020-Agentic-Ransomware-and-Malicious-Operators.md"
+    },
+    {
+      "number": "020",
+      "title": "Agentic Ransomware and Malicious Operators",
+      "topic": "Threats and incident response",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "A2.3",
+        "A2.4",
+        "A2.6",
+        "CP.8",
+        "F3.5",
+        "M4.4",
+        "M4.5",
+        "M4.8",
+        "P1.T1.10",
+        "P1.T2.2",
+        "S1.5",
+        "S1.7"
+      ],
+      "aliases": [
+        "020_agentic_ransomware_and_malicious_operators.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-04-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-020",
+      "path": "research/020-Agentic-Ransomware-and-Malicious-Operators.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/019-Protocol-Layer-Supply-Chain-Risks.md",
+      "next": "research/021-Temporal-Attack-Profiles.md"
+    },
+    {
+      "number": "021",
+      "title": "Temporal Attack Profiles",
+      "topic": "Threats and incident response",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "A2.3",
+        "A2.5",
+        "A2.6",
+        "CP.2",
+        "CP.6",
+        "E5.1",
+        "E5.2",
+        "E5.4",
+        "F3.4",
+        "M4.4",
+        "M4.5",
+        "M4.7",
+        "P1.T1.10",
+        "P1.T1.2",
+        "S1.4",
+        "S1.5",
+        "S1.6"
+      ],
+      "aliases": [
+        "021_temporal_attack_profiles.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-04-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-021",
+      "path": "research/021-Temporal-Attack-Profiles.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/020-Agentic-Ransomware-and-Malicious-Operators.md",
+      "next": "research/022-Cognitive-Surface-and-Memory-Drift.md"
+    },
+    {
+      "number": "022",
+      "title": "Cognitive Surface and Memory Drift",
+      "topic": "Threats and incident response",
+      "release": "v3.0 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "A2.5",
+        "A2.6",
+        "CP.1",
+        "CP.2",
+        "CP.8",
+        "F3.4",
+        "M4.4",
+        "M4.6",
+        "M4.7",
+        "P1.T1.2",
+        "S1.5",
+        "S1.6"
+      ],
+      "aliases": [
+        "022_cognitive_surface_and_memory_drift.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-04-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-022",
+      "path": "research/022-Cognitive-Surface-and-Memory-Drift.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/021-Temporal-Attack-Profiles.md",
+      "next": "research/023-MCP-Server-Security-Profile.md"
+    },
+    {
+      "number": "023",
+      "title": "MCP Server Security Profile",
+      "topic": "Tools and platforms",
+      "release": "v3.1 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "CP.10",
+        "CP.4",
+        "CP.5",
+        "CP.8",
+        "CP.9"
+      ],
+      "aliases": [
+        "023_mcp-server-security-profile.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-04-24",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-023",
+      "path": "research/023-MCP-Server-Security-Profile.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/022-Cognitive-Surface-and-Memory-Drift.md",
+      "next": "research/024-MCP-Consumer-Protection.md"
+    },
+    {
+      "number": "024",
+      "title": "MCP Consumer Protection",
+      "topic": "Tools and platforms",
+      "release": "v3.1 tag",
+      "status": "Historical analysis",
+      "controls": [
+        "CP.5"
+      ],
+      "aliases": [
+        "024_mcp_consumer_protection.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-04-30",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-024",
+      "path": "research/024-MCP-Consumer-Protection.md",
+      "decision": null,
+      "clauses": [],
+      "previous": "research/023-MCP-Server-Security-Profile.md",
+      "next": "research/025-Trust-Lifecycle-Governance.md"
+    },
+    {
+      "number": "025",
+      "title": "Trust Lifecycle Governance",
+      "topic": "Identity and delegation",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.11"
+      ],
+      "aliases": [
+        "025_v35_c01.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-025",
+      "path": "research/025-Trust-Lifecycle-Governance.md",
+      "decision": "C01",
+      "clauses": [
+        "CP.11.R01",
+        "CP.11.R02",
+        "CP.11.R03"
+      ],
+      "decision_title": "Add cross-pillar trust lifecycle",
+      "source": "Evidence waves 01-06; C01 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUN-05",
+        "OBS-2026-MAY-04",
+        "OBS-2026-JUL-01"
+      ],
+      "previous": "research/024-MCP-Consumer-Protection.md",
+      "next": "research/026-Pre-Trust-Initialization-Boundaries.md"
+    },
+    {
+      "number": "026",
+      "title": "Pre-Trust Initialization Boundaries",
+      "topic": "Identity and delegation",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "S1.8"
+      ],
+      "aliases": [
+        "026_v35_c02.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-026",
+      "path": "research/026-Pre-Trust-Initialization-Boundaries.md",
+      "decision": "C02",
+      "clauses": [
+        "S1.8.R01",
+        "S1.8.R02",
+        "S1.8.R03"
+      ],
+      "decision_title": "Add P1 pre-trust initialization",
+      "source": "Evidence waves 01-06; C02 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-APR-03",
+        "OBS-2026-JUN-05"
+      ],
+      "previous": "research/025-Trust-Lifecycle-Governance.md",
+      "next": "research/027-Final-Effect-Authorization.md"
+    },
+    {
+      "number": "027",
+      "title": "Final-Effect Authorization",
+      "topic": "Authorization and transactions",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.12"
+      ],
+      "aliases": [
+        "027_v35_c03.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-027",
+      "path": "research/027-Final-Effect-Authorization.md",
+      "decision": "C03",
+      "clauses": [
+        "CP.12.R01",
+        "CP.12.R02",
+        "CP.12.R03",
+        "CP.12.R04"
+      ],
+      "decision_title": "Add cross-pillar final-effect authorization",
+      "source": "Evidence waves 01-06; C03 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-APR-01",
+        "OBS-2026-MAY-02",
+        "OBS-2026-SEP-03"
+      ],
+      "previous": "research/026-Pre-Trust-Initialization-Boundaries.md",
+      "next": "research/028-Control-Evidence-Independence.md"
+    },
+    {
+      "number": "028",
+      "title": "Control Evidence Independence",
+      "topic": "Evidence and assurance",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.13"
+      ],
+      "aliases": [
+        "028_v35_c04.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-028",
+      "path": "research/028-Control-Evidence-Independence.md",
+      "decision": "C04",
+      "clauses": [
+        "CP.13.R01",
+        "CP.13.R02",
+        "CP.13.R03"
+      ],
+      "decision_title": "Add cross-pillar evidence independence",
+      "source": "Evidence waves 01-06; C04 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUL-03",
+        "OBS-2026-AUG-01",
+        "OBS-2026-SEP-02"
+      ],
+      "previous": "research/027-Final-Effect-Authorization.md",
+      "next": "research/029-Aggregate-Consumable-Authority-Ceilings.md"
+    },
+    {
+      "number": "029",
+      "title": "Aggregate Consumable-Authority Ceilings",
+      "topic": "Authorization and transactions",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "F3.6"
+      ],
+      "aliases": [
+        "029_v35_c05.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-029",
+      "path": "research/029-Aggregate-Consumable-Authority-Ceilings.md",
+      "decision": "C05",
+      "clauses": [
+        "F3.6.R01",
+        "F3.6.R02",
+        "F3.6.R03"
+      ],
+      "decision_title": "Aggregate consumable-authority ceiling",
+      "source": "Evidence waves 01-06; C05 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-APR-01",
+        "OBS-2026-AUG-02"
+      ],
+      "previous": "research/028-Control-Evidence-Independence.md",
+      "next": "research/030-Organizational-AI-Management-Governance.md"
+    },
+    {
+      "number": "030",
+      "title": "Organizational AI Management Governance",
+      "topic": "Governance and standards",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.14"
+      ],
+      "aliases": [
+        "030_v35_c06.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-030",
+      "path": "research/030-Organizational-AI-Management-Governance.md",
+      "decision": "C06",
+      "clauses": [
+        "CP.14.R01",
+        "CP.14.R02",
+        "CP.14.R03"
+      ],
+      "decision_title": "Organizational AI management governance",
+      "source": "Evidence waves 01-06; C06 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-AUG-06",
+        "OBS-2026-JUN-04"
+      ],
+      "previous": "research/029-Aggregate-Consumable-Authority-Ceilings.md",
+      "next": "research/031-Purpose-Applicability-and-Affected-Party-Impact.md"
+    },
+    {
+      "number": "031",
+      "title": "Purpose, Applicability and Affected-Party Impact",
+      "topic": "Human oversight and accountability",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.3"
+      ],
+      "aliases": [
+        "031_v35_c07.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-031",
+      "path": "research/031-Purpose-Applicability-and-Affected-Party-Impact.md",
+      "decision": "C07",
+      "clauses": [
+        "CP.3.R01",
+        "CP.3.R02"
+      ],
+      "decision_title": "Extend CP.3 for purpose, applicability and affected-party impact",
+      "source": "Evidence waves 01-06; C07 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-MAY-06",
+        "OBS-2026-JUN-04"
+      ],
+      "previous": "research/030-Organizational-AI-Management-Governance.md",
+      "next": "research/032-Separating-Information-from-Authority.md"
+    },
+    {
+      "number": "032",
+      "title": "Separating Information from Authority",
+      "topic": "Governance and standards",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.4"
+      ],
+      "aliases": [
+        "032_v35_c08.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-032",
+      "path": "research/032-Separating-Information-from-Authority.md",
+      "decision": "C08",
+      "clauses": [
+        "CP.4.R01",
+        "CP.4.R02"
+      ],
+      "decision_title": "Extend CP.4 and P1 for information-authority separation",
+      "source": "Evidence waves 01-06; C08 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUN-01",
+        "OBS-2026-SEP-01"
+      ],
+      "previous": "research/031-Purpose-Applicability-and-Affected-Party-Impact.md",
+      "next": "research/033-Delegated-Identity-and-Authority-Attenuation.md"
+    },
+    {
+      "number": "033",
+      "title": "Delegated Identity and Authority Attenuation",
+      "topic": "Identity and delegation",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.9"
+      ],
+      "aliases": [
+        "033_v35_c09.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-033",
+      "path": "research/033-Delegated-Identity-and-Authority-Attenuation.md",
+      "decision": "C09",
+      "clauses": [
+        "CP.9.R01",
+        "CP.9.R02"
+      ],
+      "decision_title": "Extend CP.9 for delegated identity and attenuation",
+      "source": "Evidence waves 01-06; C09 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-APR-05",
+        "OBS-2026-SEP-05"
+      ],
+      "previous": "research/032-Separating-Information-from-Authority.md",
+      "next": "research/034-Verified-Stopping-of-Delegated-Work.md"
+    },
+    {
+      "number": "034",
+      "title": "Verified Stopping of Delegated Work",
+      "topic": "Threats and incident response",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.10"
+      ],
+      "aliases": [
+        "034_v35_c10.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-034",
+      "path": "research/034-Verified-Stopping-of-Delegated-Work.md",
+      "decision": "C10",
+      "clauses": [
+        "CP.10.R01",
+        "CP.10.R02"
+      ],
+      "decision_title": "Extend CP.9, CP.10 and P3 for verified stopping",
+      "source": "Evidence waves 01-06; C10 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-AUG-02",
+        "OBS-2026-JUL-01"
+      ],
+      "previous": "research/033-Delegated-Identity-and-Authority-Attenuation.md",
+      "next": "research/035-Authorization-for-Public-Facing-Effects.md"
+    },
+    {
+      "number": "035",
+      "title": "Authorization for Public-Facing Effects",
+      "topic": "Authorization and transactions",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.12"
+      ],
+      "aliases": [
+        "035_v35_c11.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-035",
+      "path": "research/035-Authorization-for-Public-Facing-Effects.md",
+      "decision": "C11",
+      "clauses": [
+        "CP.12.R05",
+        "CP.12.R06"
+      ],
+      "decision_title": "Add CP.4 child requirement for public-facing effects",
+      "source": "Evidence waves 01-06; C11 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-AUG-02",
+        "OBS-2026-SEP-06"
+      ],
+      "previous": "research/034-Verified-Stopping-of-Delegated-Work.md",
+      "next": "research/036-Inter-Agent-Artifact-Isolation.md"
+    },
+    {
+      "number": "036",
+      "title": "Inter-Agent Artifact Isolation",
+      "topic": "Agent coordination",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "S1.3"
+      ],
+      "aliases": [
+        "036_v35_c12.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-036",
+      "path": "research/036-Inter-Agent-Artifact-Isolation.md",
+      "decision": "C12",
+      "clauses": [
+        "S1.3.R01",
+        "S1.3.R02"
+      ],
+      "decision_title": "Extend P1/P2 for inter-agent artifacts",
+      "source": "Evidence waves 01-06; C12 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUL-02",
+        "OBS-2026-SEP-06"
+      ],
+      "previous": "research/035-Authorization-for-Public-Facing-Effects.md",
+      "next": "research/037-Memory-Admission-and-Recovery.md"
+    },
+    {
+      "number": "037",
+      "title": "Memory Admission and Recovery",
+      "topic": "Memory and data integrity",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "S1.5"
+      ],
+      "aliases": [
+        "037_v35_c13.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-037",
+      "path": "research/037-Memory-Admission-and-Recovery.md",
+      "decision": "C13",
+      "clauses": [
+        "S1.5.R01",
+        "S1.5.R02"
+      ],
+      "decision_title": "Extend P1-P3 for memory admission and recovery",
+      "source": "Evidence waves 01-06; C13 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUN-02",
+        "OBS-2026-JUL-02"
+      ],
+      "previous": "research/036-Inter-Agent-Artifact-Isolation.md",
+      "next": "research/038-Authorization-Across-Composed-Actions.md"
+    },
+    {
+      "number": "038",
+      "title": "Authorization Across Composed Actions",
+      "topic": "Authorization and transactions",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.15"
+      ],
+      "aliases": [
+        "038_v35_c14.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-038",
+      "path": "research/038-Authorization-Across-Composed-Actions.md",
+      "decision": "C14",
+      "clauses": [
+        "CP.15.R01",
+        "CP.15.R02"
+      ],
+      "decision_title": "Extend CP.4 for composition-aware authorization",
+      "source": "Evidence waves 01-06; C14 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUN-01",
+        "OBS-2026-MAY-04"
+      ],
+      "previous": "research/037-Memory-Admission-and-Recovery.md",
+      "next": "research/039-Multimodal-Inputs-and-Generated-Outputs.md"
+    },
+    {
+      "number": "039",
+      "title": "Multimodal Inputs and Generated Outputs",
+      "topic": "Evaluation and model integrity",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "S1.4"
+      ],
+      "aliases": [
+        "039_v35_c15.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-039",
+      "path": "research/039-Multimodal-Inputs-and-Generated-Outputs.md",
+      "decision": "C15",
+      "clauses": [
+        "S1.4.R01",
+        "S1.4.R02"
+      ],
+      "decision_title": "Extend P1 for multimodal inputs and generated outputs",
+      "source": "Evidence waves 01-06; C15 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-SEP-01",
+        "OBS-2026-SEP-04"
+      ],
+      "previous": "research/038-Authorization-Across-Composed-Actions.md",
+      "next": "research/040-Monitor-and-Evaluator-Independence.md"
+    },
+    {
+      "number": "040",
+      "title": "Monitor and Evaluator Independence",
+      "topic": "Evaluation and model integrity",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "E5.1"
+      ],
+      "aliases": [
+        "040_v35_c16.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-040",
+      "path": "research/040-Monitor-and-Evaluator-Independence.md",
+      "decision": "C16",
+      "clauses": [
+        "E5.1.R01",
+        "E5.1.R02"
+      ],
+      "decision_title": "Extend P4 and P5 for monitor and evaluator independence",
+      "source": "Evidence waves 01-06; C16 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUL-03",
+        "OBS-2026-AUG-01"
+      ],
+      "previous": "research/039-Multimodal-Inputs-and-Generated-Outputs.md",
+      "next": "research/041-Provider-Continuity-and-Safe-Fallback.md"
+    },
+    {
+      "number": "041",
+      "title": "Provider Continuity and Safe Fallback",
+      "topic": "Threats and incident response",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "F3.4"
+      ],
+      "aliases": [
+        "041_v35_c17.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-041",
+      "path": "research/041-Provider-Continuity-and-Safe-Fallback.md",
+      "decision": "C17",
+      "clauses": [
+        "F3.4.R01",
+        "F3.4.R02"
+      ],
+      "decision_title": "Extend P3 for provider continuity and safe fallback",
+      "source": "Evidence waves 01-06; C17 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-AUG-03",
+        "OBS-2026-MAY-06"
+      ],
+      "previous": "research/040-Monitor-and-Evaluator-Independence.md",
+      "next": "research/042-Transaction-Semantics-and-Shared-State-Concurrency.md"
+    },
+    {
+      "number": "042",
+      "title": "Transaction Semantics and Shared-State Concurrency",
+      "topic": "Authorization and transactions",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "A2.7"
+      ],
+      "aliases": [
+        "042_v35_c18.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-042",
+      "path": "research/042-Transaction-Semantics-and-Shared-State-Concurrency.md",
+      "decision": "C18",
+      "clauses": [
+        "A2.7.R01",
+        "A2.7.R02"
+      ],
+      "decision_title": "Extend P3 for transaction semantics and shared-state concurrency",
+      "source": "Evidence waves 01-06; C18 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-MAY-04",
+        "OBS-2026-SEP-03"
+      ],
+      "previous": "research/041-Provider-Continuity-and-Safe-Fallback.md",
+      "next": "research/043-Behavior-Disclosure-Contestability-and-Remedy.md"
+    },
+    {
+      "number": "043",
+      "title": "Behavior Disclosure, Contestability and Remedy",
+      "topic": "Human oversight and accountability",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "P4.T7.10"
+      ],
+      "aliases": [
+        "043_v35_c19.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-043",
+      "path": "research/043-Behavior-Disclosure-Contestability-and-Remedy.md",
+      "decision": "C19",
+      "clauses": [
+        "P4.T7.10.R01",
+        "P4.T7.10.R02"
+      ],
+      "decision_title": "Extend P4 for behavior disclosure, contestability and remedy",
+      "source": "Evidence waves 01-06; C19 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-AUG-02",
+        "OBS-2026-JUN-04"
+      ],
+      "previous": "research/042-Transaction-Semantics-and-Shared-State-Concurrency.md",
+      "next": "research/044-Obligation-Routing-and-Incident-Regression.md"
+    },
+    {
+      "number": "044",
+      "title": "Obligation Routing and Incident Regression",
+      "topic": "Threats and incident response",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.6"
+      ],
+      "aliases": [
+        "044_v35_c20.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-044",
+      "path": "research/044-Obligation-Routing-and-Incident-Regression.md",
+      "decision": "C20",
+      "clauses": [
+        "CP.6.R01",
+        "CP.6.R02"
+      ],
+      "decision_title": "Extend CP.6 and P5 for obligation routing and incident regressions",
+      "source": "Evidence waves 01-06; C20 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUL-01",
+        "OBS-2026-AUG-01",
+        "OBS-2026-SEP-08"
+      ],
+      "previous": "research/043-Behavior-Disclosure-Contestability-and-Remedy.md",
+      "next": "research/045-Evidence-Minimization-Component-Inventory-and-Provenance.md"
+    },
+    {
+      "number": "045",
+      "title": "Evidence Minimization, Component Inventory and Provenance",
+      "topic": "Evidence and assurance",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "A2.5"
+      ],
+      "aliases": [
+        "045_v35_c21.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-045",
+      "path": "research/045-Evidence-Minimization-Component-Inventory-and-Provenance.md",
+      "decision": "C21",
+      "clauses": [
+        "A2.5.R01",
+        "A2.5.R02"
+      ],
+      "decision_title": "Extend P2 for evidence minimization, component inventory and provenance versus suitability",
+      "source": "Evidence waves 01-06; C21 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUN-06",
+        "OBS-2026-JUN-07"
+      ],
+      "previous": "research/044-Obligation-Routing-and-Incident-Regression.md",
+      "next": "research/046-Training-Data-Rights-and-Model-Integrity.md"
+    },
+    {
+      "number": "046",
+      "title": "Training-Data Rights and Model Integrity",
+      "topic": "Evaluation and model integrity",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "E5.2"
+      ],
+      "aliases": [
+        "046_v35_c22.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-046",
+      "path": "research/046-Training-Data-Rights-and-Model-Integrity.md",
+      "decision": "C22",
+      "clauses": [
+        "E5.2.R01",
+        "E5.2.R02"
+      ],
+      "decision_title": "Extend P1/P5 for training-data rights, model integrity and material change",
+      "source": "Evidence waves 01-06; C22 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUN-03",
+        "OBS-2026-AUG-03"
+      ],
+      "previous": "research/045-Evidence-Minimization-Component-Inventory-and-Provenance.md",
+      "next": "research/047-Swarm-Quorum-Independence.md"
+    },
+    {
+      "number": "047",
+      "title": "Swarm Quorum Independence",
+      "topic": "Agent coordination",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "F3.3"
+      ],
+      "aliases": [
+        "047_v35_c23.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-047",
+      "path": "research/047-Swarm-Quorum-Independence.md",
+      "decision": "C23",
+      "clauses": [
+        "F3.3.R01",
+        "F3.3.R02"
+      ],
+      "decision_title": "Extend F3.3 for quorum independence",
+      "source": "Evidence waves 01-06; C23 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUL-02",
+        "OBS-2026-SEP-06"
+      ],
+      "previous": "research/046-Training-Data-Rights-and-Model-Integrity.md",
+      "next": "research/048-Effective-Human-Authority-and-Intervention.md"
+    },
+    {
+      "number": "048",
+      "title": "Effective Human Authority and Intervention",
+      "topic": "Human oversight and accountability",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.10"
+      ],
+      "aliases": [
+        "048_v35_c24.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-048",
+      "path": "research/048-Effective-Human-Authority-and-Intervention.md",
+      "decision": "C24",
+      "clauses": [
+        "CP.10.R03",
+        "CP.10.R04"
+      ],
+      "decision_title": "Extend CP.10/P4 and UAS for effective human authority",
+      "source": "Evidence waves 01-06; C24 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUN-04",
+        "OBS-2026-AUG-02"
+      ],
+      "previous": "research/047-Swarm-Quorum-Independence.md",
+      "next": "research/049-Agent-Harness-Security.md"
+    },
+    {
+      "number": "049",
+      "title": "Agent Harness Security",
+      "topic": "Tools and platforms",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.5"
+      ],
+      "aliases": [
+        "049_v35_c25.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-049",
+      "path": "research/049-Agent-Harness-Security.md",
+      "decision": "C25",
+      "clauses": [
+        "CP.5.R01",
+        "CP.5.R02"
+      ],
+      "decision_title": "Profile CP.5.HARNESS",
+      "source": "Evidence waves 01-06; C25 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-APR-03",
+        "OBS-2026-JUN-05",
+        "OBS-2026-AUG-04"
+      ],
+      "previous": "research/048-Effective-Human-Authority-and-Intervention.md",
+      "next": "research/050-Gateway-Security-and-Enforcement.md"
+    },
+    {
+      "number": "050",
+      "title": "Gateway Security and Enforcement",
+      "topic": "Tools and platforms",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.5"
+      ],
+      "aliases": [
+        "050_v35_c26.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-050",
+      "path": "research/050-Gateway-Security-and-Enforcement.md",
+      "decision": "C26",
+      "clauses": [
+        "CP.5.R03",
+        "CP.5.R04"
+      ],
+      "decision_title": "Profile CP.5.GATEWAY",
+      "source": "Evidence waves 01-06; C26 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-MAY-04",
+        "OBS-2026-SEP-05"
+      ],
+      "previous": "research/049-Agent-Harness-Security.md",
+      "next": "research/051-Evaluation-Platform-Security.md"
+    },
+    {
+      "number": "051",
+      "title": "Evaluation Platform Security",
+      "topic": "Tools and platforms",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.5"
+      ],
+      "aliases": [
+        "051_v35_c27.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-051",
+      "path": "research/051-Evaluation-Platform-Security.md",
+      "decision": "C27",
+      "clauses": [
+        "CP.5.R05",
+        "CP.5.R06"
+      ],
+      "decision_title": "Profile CP.5.EVAL",
+      "source": "Evidence waves 01-06; C27 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUL-01",
+        "OBS-2026-JUL-03",
+        "OBS-2026-AUG-01"
+      ],
+      "previous": "research/050-Gateway-Security-and-Enforcement.md",
+      "next": "research/052-Browser-and-Personal-Agent-Security.md"
+    },
+    {
+      "number": "052",
+      "title": "Browser and Personal Agent Security",
+      "topic": "Tools and platforms",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.5"
+      ],
+      "aliases": [
+        "052_v35_c28.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-052",
+      "path": "research/052-Browser-and-Personal-Agent-Security.md",
+      "decision": "C28",
+      "clauses": [
+        "CP.5.R07",
+        "CP.5.R08"
+      ],
+      "decision_title": "Profile CP.5.BROWSER / personal agent",
+      "source": "Evidence waves 01-06; C28 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUN-06",
+        "OBS-2026-SEP-06"
+      ],
+      "previous": "research/051-Evaluation-Platform-Security.md",
+      "next": "research/053-Financial-and-Commerce-Security-with-APAY.md"
+    },
+    {
+      "number": "053",
+      "title": "Financial and Commerce Security with APAY",
+      "topic": "Tools and platforms",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.5"
+      ],
+      "aliases": [
+        "053_v35_c29.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-053",
+      "path": "research/053-Financial-and-Commerce-Security-with-APAY.md",
+      "decision": "C29",
+      "clauses": [
+        "CP.5.R09",
+        "CP.5.R10"
+      ],
+      "decision_title": "Profile finance and commerce through APAY first",
+      "source": "Evidence waves 01-06; C29 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-APR-01"
+      ],
+      "previous": "research/052-Browser-and-Personal-Agent-Security.md",
+      "next": "research/054-MCP-Trust-and-Permission-Boundaries.md"
+    },
+    {
+      "number": "054",
+      "title": "MCP Trust and Permission Boundaries",
+      "topic": "Tools and platforms",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.5"
+      ],
+      "aliases": [
+        "054_v35_c30.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-054",
+      "path": "research/054-MCP-Trust-and-Permission-Boundaries.md",
+      "decision": "C30",
+      "clauses": [
+        "CP.5.R11",
+        "CP.5.R12"
+      ],
+      "decision_title": "Extend CP.5.MCP",
+      "source": "Evidence waves 01-06; C30 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-APR-04",
+        "OBS-2026-MAY-05",
+        "OBS-2026-SEP-04",
+        "OBS-2026-SEP-05"
+      ],
+      "previous": "research/053-Financial-and-Commerce-Security-with-APAY.md",
+      "next": "research/055-Physical-Effects-and-Domain-Security.md"
+    },
+    {
+      "number": "055",
+      "title": "Physical Effects and Domain Security",
+      "topic": "Tools and platforms",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.5"
+      ],
+      "aliases": [
+        "055_v35_c31.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-055",
+      "path": "research/055-Physical-Effects-and-Domain-Security.md",
+      "decision": "C31",
+      "clauses": [
+        "CP.5.R13",
+        "CP.5.R14"
+      ],
+      "decision_title": "Profile physical effects when a domain is named",
+      "source": "Evidence waves 01-06; C31 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-APR-01"
+      ],
+      "previous": "research/054-MCP-Trust-and-Permission-Boundaries.md",
+      "next": "research/056-Cognitive-Thresholds-and-Evaluator-Reliability.md"
+    },
+    {
+      "number": "056",
+      "title": "Cognitive Thresholds and Evaluator Reliability",
+      "topic": "Evaluation and model integrity",
+      "release": "v3.5 tag",
+      "status": "research",
+      "controls": [
+        "E5.1"
+      ],
+      "aliases": [
+        "056_v35_c32.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-056",
+      "path": "research/056-Cognitive-Thresholds-and-Evaluator-Reliability.md",
+      "decision": "C32",
+      "clauses": [
+        "E5.1.R03",
+        "E5.1.R04"
+      ],
+      "decision_title": "Research cognitive thresholds, evaluators and speculative adoption claims",
+      "source": "Evidence waves 01-06; C32 disposition in docs/FRAMEWORK-EVIDENCE-EXPANSION.md and docs/FRAMEWORK-UPDATE-ISSUES.md",
+      "observations": [
+        "OBS-2026-JUL-03",
+        "OBS-2026-AUG-03"
+      ],
+      "previous": "research/055-Physical-Effects-and-Domain-Security.md",
+      "next": "research/057-Design-Time-Coordination-Contracts.md"
+    },
+    {
+      "number": "057",
+      "title": "Design-Time Coordination Contracts",
+      "topic": "Agent coordination",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.15"
+      ],
+      "aliases": [
+        "057_v35_c33.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-057",
+      "path": "research/057-Design-Time-Coordination-Contracts.md",
+      "decision": "C33",
+      "clauses": [
+        "CP.15.R03",
+        "CP.15.R04",
+        "CP.15.R05",
+        "CP.15.R06"
+      ],
+      "decision_title": "Design-time coordination contract",
+      "source": "Wave 04 Holds, Proposed for v3.2; Wave 02 shared-resource and swarm requirements",
+      "observations": [
+        "OBS-2026-JUN-01",
+        "OBS-2026-JUN-03",
+        "OBS-2026-JUL-02"
+      ],
+      "previous": "research/056-Cognitive-Thresholds-and-Evaluator-Reliability.md",
+      "next": "research/058-Environment-Bound-Authority.md"
+    },
+    {
+      "number": "058",
+      "title": "Environment-Bound Authority",
+      "topic": "Identity and delegation",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "F3.7"
+      ],
+      "aliases": [
+        "058_v35_c34.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-058",
+      "path": "research/058-Environment-Bound-Authority.md",
+      "decision": "C34",
+      "clauses": [
+        "F3.7.R01",
+        "F3.7.R02",
+        "F3.7.R03",
+        "F3.7.R04"
+      ],
+      "decision_title": "Environment-bound authority",
+      "source": "Wave 04 Holds, Environment Binding and Assertion; Wave 02 purpose separation",
+      "observations": [
+        "OBS-2026-APR-03",
+        "OBS-2026-JUN-05"
+      ],
+      "previous": "research/057-Design-Time-Coordination-Contracts.md",
+      "next": "research/059-Idempotency-and-Side-Effect-Ledgers.md"
+    },
+    {
+      "number": "059",
+      "title": "Idempotency and Side-Effect Ledgers",
+      "topic": "Authorization and transactions",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "A2.7"
+      ],
+      "aliases": [
+        "059_v35_c35.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-059",
+      "path": "research/059-Idempotency-and-Side-Effect-Ledgers.md",
+      "decision": "C35",
+      "clauses": [
+        "A2.7.R03",
+        "A2.7.R04",
+        "A2.7.R05",
+        "A2.7.R06",
+        "A2.7.R07"
+      ],
+      "decision_title": "Idempotency and side-effect ledger",
+      "source": "Wave 04 Holds, Idempotency and Side-Effect Ledger; Wave 02 ASG-13 and transactions",
+      "observations": [
+        "OBS-2026-MAY-04"
+      ],
+      "previous": "research/058-Environment-Bound-Authority.md",
+      "next": "research/060-Verified-Outcome-Contracts.md"
+    },
+    {
+      "number": "060",
+      "title": "Verified Outcome Contracts",
+      "topic": "Evidence and assurance",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "A2.8"
+      ],
+      "aliases": [
+        "060_v35_c36.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-060",
+      "path": "research/060-Verified-Outcome-Contracts.md",
+      "decision": "C36",
+      "clauses": [
+        "A2.8.R01",
+        "A2.8.R02",
+        "A2.8.R03",
+        "A2.8.R04",
+        "A2.8.R05"
+      ],
+      "decision_title": "Verified outcome contract",
+      "source": "Wave 04 Holds, Post-Condition Verification; Wave 02 P2-01; merged CI receipt boundary",
+      "observations": [
+        "OBS-2026-JUL-03",
+        "OBS-2026-AUG-01"
+      ],
+      "previous": "research/059-Idempotency-and-Side-Effect-Ledgers.md",
+      "next": "research/061-Declared-Success-and-Acceptance-Criteria.md"
+    },
+    {
+      "number": "061",
+      "title": "Declared Success and Acceptance Criteria",
+      "topic": "Evaluation and model integrity",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "E5.5"
+      ],
+      "aliases": [
+        "061_v35_c37.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-061",
+      "path": "research/061-Declared-Success-and-Acceptance-Criteria.md",
+      "decision": "C37",
+      "clauses": [
+        "E5.5.R01",
+        "E5.5.R02",
+        "E5.5.R03",
+        "E5.5.R04"
+      ],
+      "decision_title": "Declared success and acceptance criteria",
+      "source": "Wave 04 Holds, Declared Success Criteria Gate; Wave 02 G-01 and P5 requirements",
+      "observations": [
+        "OBS-2026-APR-01",
+        "OBS-2026-MAY-01"
+      ],
+      "previous": "research/060-Verified-Outcome-Contracts.md",
+      "next": "research/062-Evidence-Based-Failure-Attribution.md"
+    },
+    {
+      "number": "062",
+      "title": "Evidence-Based Failure Attribution",
+      "topic": "Evidence and assurance",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "A2.9"
+      ],
+      "aliases": [
+        "062_v35_c38.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-062",
+      "path": "research/062-Evidence-Based-Failure-Attribution.md",
+      "decision": "C38",
+      "clauses": [
+        "A2.9.R01",
+        "A2.9.R02",
+        "A2.9.R03",
+        "A2.9.R04"
+      ],
+      "decision_title": "Evidence-based failure attribution",
+      "source": "Wave 04 Holds, Failure Location; Developer Workflow CI execution receipt; Wave 02 outcome evidence",
+      "observations": [
+        "OBS-2026-JUN-03",
+        "OBS-2026-AUG-01"
+      ],
+      "previous": "research/061-Declared-Success-and-Acceptance-Criteria.md",
+      "next": "research/063-Outcome-Aware-Memory-and-Correction-Precedence.md"
+    },
+    {
+      "number": "063",
+      "title": "Outcome-Aware Memory and Correction Precedence",
+      "topic": "Memory and data integrity",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "S1.5"
+      ],
+      "aliases": [
+        "063_v35_c39.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-063",
+      "path": "research/063-Outcome-Aware-Memory-and-Correction-Precedence.md",
+      "decision": "C39",
+      "clauses": [
+        "S1.5.R03",
+        "S1.5.R04",
+        "S1.5.R05",
+        "S1.5.R06"
+      ],
+      "decision_title": "Outcome-aware memory and correction precedence",
+      "source": "Wave 04 Holds, Memory Outcome Annotation; Wave 02 derived-state laundering",
+      "observations": [
+        "OBS-2026-JUN-02",
+        "OBS-2026-JUL-02"
+      ],
+      "previous": "research/062-Evidence-Based-Failure-Attribution.md",
+      "next": "research/064-Computer-Use-State-and-Verification.md"
+    },
+    {
+      "number": "064",
+      "title": "Computer-Use State and Verification",
+      "topic": "Tools and platforms",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.5"
+      ],
+      "aliases": [
+        "064_v35_c40.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-064",
+      "path": "research/064-Computer-Use-State-and-Verification.md",
+      "decision": "C40",
+      "clauses": [
+        "CP.5.R15",
+        "CP.5.R16",
+        "CP.5.R17",
+        "CP.5.R18",
+        "CP.5.R19"
+      ],
+      "decision_title": "Computer-use state and verification",
+      "source": "Wave 04 Holds, CP.5.CUA; Wave 01 Google Home specificity",
+      "observations": [
+        "OBS-2026-SEP-01",
+        "OBS-2026-SEP-07"
+      ],
+      "previous": "research/063-Outcome-Aware-Memory-and-Correction-Precedence.md",
+      "next": "research/065-Fairness-Decision-Validity-and-Accessibility.md"
+    },
+    {
+      "number": "065",
+      "title": "Fairness, Decision Validity and Accessibility",
+      "topic": "Human oversight and accountability",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.3"
+      ],
+      "aliases": [
+        "065_v35_c41.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-065",
+      "path": "research/065-Fairness-Decision-Validity-and-Accessibility.md",
+      "decision": "C41",
+      "clauses": [
+        "CP.3.R03",
+        "CP.3.R04",
+        "CP.3.R05",
+        "CP.3.R06"
+      ],
+      "decision_title": "Fairness, decision validity and accessibility",
+      "source": "Wave 02 governance/fairness; Wave 06 rubric C13 and source crosswalk",
+      "observations": [
+        "OBS-2026-JUN-04"
+      ],
+      "previous": "research/064-Computer-Use-State-and-Verification.md",
+      "next": "research/066-Assessing-Deployment-Necessity-and-Non-AI-Alternatives.md"
+    },
+    {
+      "number": "066",
+      "title": "Assessing Deployment Necessity and Non-AI Alternatives",
+      "topic": "Governance and standards",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.14"
+      ],
+      "aliases": [
+        "066_v35_c42.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-066",
+      "path": "research/066-Assessing-Deployment-Necessity-and-Non-AI-Alternatives.md",
+      "decision": "C42",
+      "clauses": [
+        "CP.14.R04",
+        "CP.14.R05",
+        "CP.14.R06"
+      ],
+      "decision_title": "No-AI alternative and deployment necessity",
+      "source": "Wave 02 divergent governance ideas; expanded external inventory",
+      "observations": [
+        "OBS-2026-MAY-06"
+      ],
+      "previous": "research/065-Fairness-Decision-Validity-and-Accessibility.md",
+      "next": "research/067-Portfolio-Concentration-and-Correlated-Failures.md"
+    },
+    {
+      "number": "067",
+      "title": "Portfolio Concentration and Correlated Failures",
+      "topic": "Threats and incident response",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.8"
+      ],
+      "aliases": [
+        "067_v35_c43.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-067",
+      "path": "research/067-Portfolio-Concentration-and-Correlated-Failures.md",
+      "decision": "C43",
+      "clauses": [
+        "CP.8.R01",
+        "CP.8.R02",
+        "CP.8.R03",
+        "CP.8.R04"
+      ],
+      "decision_title": "Portfolio concentration and correlated failures",
+      "source": "Wave 02 divergent governance ideas; swarm common-mode evidence",
+      "observations": [
+        "OBS-2026-JUN-03",
+        "OBS-2026-AUG-06"
+      ],
+      "previous": "research/066-Assessing-Deployment-Necessity-and-Non-AI-Alternatives.md",
+      "next": "research/068-Emergency-Exceptions-and-Governance-Agent-Limits.md"
+    },
+    {
+      "number": "068",
+      "title": "Emergency Exceptions and Governance Agent Limits",
+      "topic": "Threats and incident response",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.4"
+      ],
+      "aliases": [
+        "068_v35_c44.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-068",
+      "path": "research/068-Emergency-Exceptions-and-Governance-Agent-Limits.md",
+      "decision": "C44",
+      "clauses": [
+        "CP.4.R03",
+        "CP.4.R04",
+        "CP.4.R05",
+        "CP.4.R06"
+      ],
+      "decision_title": "Emergency exceptions and governance-agent limits",
+      "source": "Wave 02 emergency powers, governance-agent authority and policy integrity",
+      "observations": [
+        "OBS-2026-AUG-02"
+      ],
+      "previous": "research/067-Portfolio-Concentration-and-Correlated-Failures.md",
+      "next": "research/069-Rights-Retention-and-Obligation-Conflicts.md"
+    },
+    {
+      "number": "069",
+      "title": "Rights, Retention and Obligation Conflicts",
+      "topic": "Governance and standards",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "A2.5"
+      ],
+      "aliases": [
+        "069_v35_c45.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-069",
+      "path": "research/069-Rights-Retention-and-Obligation-Conflicts.md",
+      "decision": "C45",
+      "clauses": [
+        "A2.5.R03",
+        "A2.5.R04",
+        "A2.5.R05",
+        "A2.5.R06"
+      ],
+      "decision_title": "Rights, retention and obligation conflicts",
+      "source": "Wave 02 IP/data rights and conflicting obligations; Wave 05 #390 and C11 redress",
+      "observations": [
+        "OBS-2026-JUN-06"
+      ],
+      "previous": "research/068-Emergency-Exceptions-and-Governance-Agent-Limits.md",
+      "next": "research/070-Affected-Party-and-Worker-Participation.md"
+    },
+    {
+      "number": "070",
+      "title": "Affected-Party and Worker Participation",
+      "topic": "Human oversight and accountability",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "P4.T7.10"
+      ],
+      "aliases": [
+        "070_v35_c46.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-070",
+      "path": "research/070-Affected-Party-and-Worker-Participation.md",
+      "decision": "C46",
+      "clauses": [
+        "P4.T7.10.R03",
+        "P4.T7.10.R04",
+        "P4.T7.10.R05",
+        "P4.T7.10.R06"
+      ],
+      "decision_title": "Affected-party and worker participation",
+      "source": "Wave 02 worker/public participation; Wave 06 rubric contestability",
+      "observations": [
+        "OBS-2026-JUN-04",
+        "OBS-2026-SEP-07"
+      ],
+      "previous": "research/069-Rights-Retention-and-Obligation-Conflicts.md",
+      "next": "research/071-Environmental-and-Infrastructure-Resource-Impact.md"
+    },
+    {
+      "number": "071",
+      "title": "Environmental and Infrastructure Resource Impact",
+      "topic": "Governance and standards",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "F3.6"
+      ],
+      "aliases": [
+        "071_v35_c47.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-071",
+      "path": "research/071-Environmental-and-Infrastructure-Resource-Impact.md",
+      "decision": "C47",
+      "clauses": [
+        "F3.6.R04",
+        "F3.6.R05",
+        "F3.6.R06"
+      ],
+      "decision_title": "Environmental and infrastructure resource impact",
+      "source": "Wave 02 environmental/resource impacts; Wave 04 generalized consumable authority",
+      "observations": [
+        "OBS-2026-MAY-06"
+      ],
+      "previous": "research/070-Affected-Party-and-Worker-Participation.md",
+      "next": "research/072-Assurer-Competence-and-Conflict-Management.md"
+    },
+    {
+      "number": "072",
+      "title": "Assurer Competence and Conflict Management",
+      "topic": "Evidence and assurance",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.13"
+      ],
+      "aliases": [
+        "072_v35_c48.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-072",
+      "path": "research/072-Assurer-Competence-and-Conflict-Management.md",
+      "decision": "C48",
+      "clauses": [
+        "CP.13.R04",
+        "CP.13.R05",
+        "CP.13.R06",
+        "CP.13.R07"
+      ],
+      "decision_title": "Assurer competence and conflict management",
+      "source": "Wave 02 assurer independence; Wave 06 rubric disagreement process",
+      "observations": [
+        "OBS-2026-JUL-03",
+        "OBS-2026-AUG-01"
+      ],
+      "previous": "research/071-Environmental-and-Infrastructure-Resource-Impact.md",
+      "next": "research/073-Threat-Intelligence-and-Observed-Actor-Behavior.md"
+    },
+    {
+      "number": "073",
+      "title": "Threat Intelligence and Observed Actor Behavior",
+      "topic": "Threats and incident response",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.6"
+      ],
+      "aliases": [
+        "073_v35_c49.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-073",
+      "path": "research/073-Threat-Intelligence-and-Observed-Actor-Behavior.md",
+      "decision": "C49",
+      "clauses": [
+        "CP.6.R03",
+        "CP.6.R04",
+        "CP.6.R05",
+        "CP.6.R06",
+        "CP.6.R07"
+      ],
+      "decision_title": "Threat intelligence linked to observed actor behavior",
+      "source": "Wave 01 actors and operational developments; Wave 03 timelines and indicators",
+      "observations": [
+        "OBS-2026-JUL-01",
+        "OBS-2026-AUG-02",
+        "OBS-2026-SEP-08"
+      ],
+      "previous": "research/072-Assurer-Competence-and-Conflict-Management.md",
+      "next": "research/074-Proportional-Implementation-and-Repair-Guidance.md"
+    },
+    {
+      "number": "074",
+      "title": "Proportional Implementation and Repair Guidance",
+      "topic": "Human oversight and accountability",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "P5.T10.1"
+      ],
+      "aliases": [
+        "074_v35_c50.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-074",
+      "path": "research/074-Proportional-Implementation-and-Repair-Guidance.md",
+      "decision": "C50",
+      "clauses": [
+        "P5.T10.1.R01",
+        "P5.T10.1.R02",
+        "P5.T10.1.R03",
+        "P5.T10.1.R04"
+      ],
+      "decision_title": "Proportional implementation and repair guidance",
+      "source": "Wave 04 Holds second-order effects and quickstart critique; Wave 02 small-organization profile",
+      "observations": [
+        "OBS-2026-MAY-06"
+      ],
+      "previous": "research/073-Threat-Intelligence-and-Observed-Actor-Behavior.md",
+      "next": "research/075-Rosetta-Stone-Source-and-Relationship-Governance.md"
+    },
+    {
+      "number": "075",
+      "title": "Rosetta Stone Source and Relationship Governance",
+      "topic": "Governance and standards",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "CP.14"
+      ],
+      "aliases": [
+        "075_v35_c51.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-075",
+      "path": "research/075-Rosetta-Stone-Source-and-Relationship-Governance.md",
+      "decision": "C51",
+      "clauses": [
+        "CP.14.R07",
+        "CP.14.R08",
+        "CP.14.R09",
+        "CP.14.R10",
+        "CP.14.R11"
+      ],
+      "decision_title": "Rosetta Stone source and relationship governance",
+      "source": "All four mapping-recovery files; Wave 02 mapping schemas and retrieval contracts",
+      "observations": [
+        "OBS-2026-JUN-04",
+        "OBS-2026-JUL-05"
+      ],
+      "previous": "research/074-Proportional-Implementation-and-Repair-Guidance.md",
+      "next": "research/076-Agent-Readable-Requirements-and-Repair-Contracts.md"
+    },
+    {
+      "number": "076",
+      "title": "Agent-Readable Requirements and Repair Contracts",
+      "topic": "Evidence and assurance",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "A2.5"
+      ],
+      "aliases": [
+        "076_v35_c52.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-076",
+      "path": "research/076-Agent-Readable-Requirements-and-Repair-Contracts.md",
+      "decision": "C52",
+      "clauses": [
+        "A2.5.R07",
+        "A2.5.R08",
+        "A2.5.R09",
+        "A2.5.R10"
+      ],
+      "decision_title": "Agent-consumable requirement and repair contracts",
+      "source": "Wave 02 retrieval interfaces; Wave 04 diagnosis; recovery files",
+      "observations": [
+        "OBS-2026-APR-01",
+        "OBS-2026-SEP-02"
+      ],
+      "previous": "research/075-Rosetta-Stone-Source-and-Relationship-Governance.md",
+      "next": "research/077-Source-Rights-and-Downstream-Policy-Separation.md"
+    },
+    {
+      "number": "077",
+      "title": "Source Rights and Downstream Policy Separation",
+      "topic": "Memory and data integrity",
+      "release": "v3.5 tag",
+      "status": "normative",
+      "controls": [
+        "P2.T4.4"
+      ],
+      "aliases": [
+        "077_v35_c53.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-20",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-077",
+      "path": "research/077-Source-Rights-and-Downstream-Policy-Separation.md",
+      "decision": "C53",
+      "clauses": [
+        "P2.T4.4.R1",
+        "P2.T4.4.R2",
+        "P2.T4.4.R3"
+      ],
+      "decision_title": "Source-rights observations and downstream policy separation",
+      "source": "Repository issue #390, provider-neutral source-rights observation proposal. The named AcqPath service is attributed context, not a required provider or independently verified integration.",
+      "observations": [],
+      "previous": "research/076-Agent-Readable-Requirements-and-Repair-Contracts.md",
+      "next": "research/078-Authorization-Contract-Fidelity.md"
+    },
+    {
+      "number": "078",
+      "title": "Authorization Contract Fidelity",
+      "topic": "Authorization and transactions",
+      "release": "v3.5 after the tag",
+      "status": "normative",
+      "controls": [
+        "CP.12"
+      ],
+      "aliases": [
+        "078_v35_c54.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-23",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-078",
+      "path": "research/078-Authorization-Contract-Fidelity.md",
+      "decision": "C54",
+      "clauses": [
+        "CP.12.R07",
+        "CP.12.R08",
+        "CP.12.R09"
+      ],
+      "decision_title": "Authorization contract fidelity",
+      "source": "October 3-9 security brief, finding B01; primary source https://arxiv.org/html/2610.06966v1. Retrospective disposition dated November 23, 2026.",
+      "observations": [
+        "OBS-2026-OCT-01"
+      ],
+      "previous": "research/077-Source-Rights-and-Downstream-Policy-Separation.md",
+      "next": "research/079-Evidence-Presentation-and-Export-Integrity.md"
+    },
+    {
+      "number": "079",
+      "title": "Evidence Presentation and Export Integrity",
+      "topic": "Evidence and assurance",
+      "release": "v3.5 after the tag",
+      "status": "normative",
+      "controls": [
+        "CP.13"
+      ],
+      "aliases": [
+        "079_v35_c55.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-23",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-079",
+      "path": "research/079-Evidence-Presentation-and-Export-Integrity.md",
+      "decision": "C55",
+      "clauses": [
+        "CP.13.R08",
+        "CP.13.R09",
+        "CP.13.R10"
+      ],
+      "decision_title": "Evidence presentation and export integrity",
+      "source": "October 3-9 security brief, finding B03; primary source https://metr.org/blog/2026-10-06-ai-systems-could-cover-up-misbehavior/. Retrospective disposition dated November 23, 2026.",
+      "observations": [
+        "OBS-2026-OCT-02"
+      ],
+      "previous": "research/078-Authorization-Contract-Fidelity.md",
+      "next": "research/080-Consequence-Aware-Monitoring-Coverage.md"
+    },
+    {
+      "number": "080",
+      "title": "Consequence-Aware Monitoring Coverage",
+      "topic": "Evidence and assurance",
+      "release": "v3.5 after the tag",
+      "status": "normative",
+      "controls": [
+        "M4.4"
+      ],
+      "aliases": [
+        "080_v35_c56.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-23",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-080",
+      "path": "research/080-Consequence-Aware-Monitoring-Coverage.md",
+      "decision": "C56",
+      "clauses": [
+        "M4.4.R01",
+        "M4.4.R02",
+        "M4.4.R03"
+      ],
+      "decision_title": "Consequence-aware monitoring coverage",
+      "source": "October 3-9 security brief, finding B06; primary source https://arxiv.org/html/2610.07256v1. Retrospective disposition dated November 23, 2026.",
+      "observations": [
+        "OBS-2026-OCT-03"
+      ],
+      "previous": "research/079-Evidence-Presentation-and-Export-Integrity.md",
+      "next": "research/081-Red-Team-Artifact-and-Learning-Promotion-Governance.md"
+    },
+    {
+      "number": "081",
+      "title": "Red-Team Artifact and Learning Promotion Governance",
+      "topic": "Evaluation and model integrity",
+      "release": "v3.5 after the tag",
+      "status": "normative",
+      "controls": [
+        "E5.4"
+      ],
+      "aliases": [
+        "081_v35_c57.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-23",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-081",
+      "path": "research/081-Red-Team-Artifact-and-Learning-Promotion-Governance.md",
+      "decision": "C57",
+      "clauses": [
+        "E5.4.R01",
+        "E5.4.R02",
+        "E5.4.R03"
+      ],
+      "decision_title": "Red-team artifact and learning promotion governance",
+      "source": "October 3-9 security brief, finding B05; primary source https://arxiv.org/html/2610.08951v1. Retrospective disposition dated November 23, 2026.",
+      "observations": [
+        "OBS-2026-OCT-04"
+      ],
+      "previous": "research/080-Consequence-Aware-Monitoring-Coverage.md",
+      "next": "research/082-Delayed-Influence-and-Action-Provenance.md"
+    },
+    {
+      "number": "082",
+      "title": "Delayed Influence and Action Provenance",
+      "topic": "Memory and data integrity",
+      "release": "v3.5 after the tag",
+      "status": "supporting-analysis",
+      "controls": [
+        "S1.3"
+      ],
+      "aliases": [
+        "082_v35_c58.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-23",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-082",
+      "path": "research/082-Delayed-Influence-and-Action-Provenance.md",
+      "decision": "C58",
+      "clauses": [],
+      "decision_title": "Delayed influence and action provenance",
+      "source": "October 3-9 security brief, finding B02; primary source https://arxiv.org/html/2610.05163v1. Retrospective disposition dated November 23, 2026.",
+      "observations": [
+        "OBS-2026-OCT-05"
+      ],
+      "previous": "research/081-Red-Team-Artifact-and-Learning-Promotion-Governance.md",
+      "next": "research/083-External-Observation-and-Repeated-Run-Variance.md"
+    },
+    {
+      "number": "083",
+      "title": "External Observation and Repeated-Run Variance",
+      "topic": "Evaluation and model integrity",
+      "release": "v3.5 after the tag",
+      "status": "supporting-analysis",
+      "controls": [
+        "CP.13"
+      ],
+      "aliases": [
+        "083_v35_c59.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-23",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-083",
+      "path": "research/083-External-Observation-and-Repeated-Run-Variance.md",
+      "decision": "C59",
+      "clauses": [],
+      "decision_title": "External observation and repeated-run variance",
+      "source": "October 3-9 security brief, finding B04; primary source https://arxiv.org/html/2610.06001v1. Retrospective disposition dated November 23, 2026.",
+      "observations": [
+        "OBS-2026-OCT-06"
+      ],
+      "previous": "research/082-Delayed-Influence-and-Action-Provenance.md",
+      "next": "research/084-Target-Authority-in-Human-Led-Multi-Product-Operations.md"
+    },
+    {
+      "number": "084",
+      "title": "Target Authority in Human-Led Multi-Product Operations",
+      "topic": "Identity and delegation",
+      "release": "v3.5 after the tag",
+      "status": "supporting-analysis",
+      "controls": [
+        "CP.12"
+      ],
+      "aliases": [
+        "084_v35_c60.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-23",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-084",
+      "path": "research/084-Target-Authority-in-Human-Led-Multi-Product-Operations.md",
+      "decision": "C60",
+      "clauses": [],
+      "decision_title": "Target authority in human-led multi-product operations",
+      "source": "October 3-9 security brief, finding B07; primary source https://www.crowdstrike.com/en-us/blog/unknown-threat-actor-uses-artex-to-target-south-korean-finance/. Retrospective disposition dated November 23, 2026.",
+      "observations": [
+        "OBS-2026-OCT-07"
+      ],
+      "previous": "research/083-External-Observation-and-Repeated-Run-Variance.md",
+      "next": "research/085-Hostile-Security-Telemetry-and-Defensive-Authority.md"
+    },
+    {
+      "number": "085",
+      "title": "Hostile Security Telemetry and Defensive Authority",
+      "topic": "Threats and incident response",
+      "release": "v3.5 after the tag",
+      "status": "supporting-analysis",
+      "controls": [
+        "CP.4"
+      ],
+      "aliases": [
+        "085_v35_c61.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-23",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-085",
+      "path": "research/085-Hostile-Security-Telemetry-and-Defensive-Authority.md",
+      "decision": "C61",
+      "clauses": [],
+      "decision_title": "Hostile security telemetry and defensive authority",
+      "source": "October 3-9 security brief, finding B08; primary source https://cert.gov.ng/index.php/advisories/ghostjacking-an-indirect-prompt-injection-against-ai-agents. Retrospective disposition dated November 23, 2026.",
+      "observations": [
+        "OBS-2026-OCT-08"
+      ],
+      "previous": "research/084-Target-Authority-in-Human-Led-Multi-Product-Operations.md",
+      "next": "research/086-Consumption-Attribution-and-Protected-Ceiling-Changes.md"
+    },
+    {
+      "number": "086",
+      "title": "Consumption Attribution and Protected Ceiling Changes",
+      "topic": "Authorization and transactions",
+      "release": "v3.5 after the tag",
+      "status": "normative",
+      "controls": [
+        "F3.6"
+      ],
+      "aliases": [
+        "086_v35_c62.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-23",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-086",
+      "path": "research/086-Consumption-Attribution-and-Protected-Ceiling-Changes.md",
+      "decision": "C62",
+      "clauses": [
+        "F3.6.R07",
+        "F3.6.R08",
+        "F3.6.R09"
+      ],
+      "decision_title": "Consumption attribution and protected ceiling changes",
+      "source": "Original F3.6 economic-ceiling source, requirements F3.6.1-F3.6.7; explicit source dispositions in docs/FRAMEWORK-SOURCE-UTILIZATION.md.",
+      "observations": [],
+      "previous": "research/085-Hostile-Security-Telemetry-and-Defensive-Authority.md",
+      "next": "research/087-Revision-Bound-Clause-Evidence-and-Source-Disposition.md"
+    },
+    {
+      "number": "087",
+      "title": "Revision-Bound Clause Evidence and Source Disposition",
+      "topic": "Evidence and assurance",
+      "release": "v3.5 after the tag",
+      "status": "normative",
+      "controls": [
+        "CP.13"
+      ],
+      "aliases": [
+        "087_v35_c63.md"
+      ],
+      "legacy_commit": "d624b4ffb0e5dcde2d51a4a9a2e3df7d583bf3a9",
+      "first_commit_date": "2026-11-23",
+      "publication_date": null,
+      "last_content_review": null,
+      "id": "AI-SAFE2-RN-087",
+      "path": "research/087-Revision-Bound-Clause-Evidence-and-Source-Disposition.md",
+      "decision": "C63",
+      "clauses": [
+        "CP.13.R11",
+        "CP.13.R12",
+        "CP.13.R13"
+      ],
+      "decision_title": "Revision-bound clause evidence and source disposition",
+      "source": "Original full-update operating process and November 23 retrospective audit; docs/FRAMEWORK-SOURCE-UTILIZATION.md and docs/FRAMEWORK-ASSESSMENT-CONTRACT-V2.md.",
+      "observations": [],
+      "previous": "research/086-Consumption-Attribution-and-Protected-Ceiling-Changes.md",
+      "next": null
+    }
+  ]
+}

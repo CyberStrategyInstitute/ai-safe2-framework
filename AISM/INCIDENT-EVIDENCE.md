@@ -39,7 +39,7 @@ retention, legal hold, privacy, and external notification obligations.
 | Containment and response | P3.T5.1 Circuit Breakers; P3.T5.2 Emergency Shutdown; P3.T5.10 Incident Response | [Circuit Breaker](../03-fail-safe-recovery/README.md) |
 | Detection and records | P4.T8.2 Anomaly Detection; P4.T8.3 Security Logging | [Command Center](../04-engage-monitor/README.md) |
 | Learning | P5.T9.1 Threat Intel Integration; P5.T9.2 Playbook Updates; CP.6 AI Incident Feedback Loop Integration | [Learning Engine](../05-evolve-educate/README.md), [Cross-Pillar Governance](../00-cross-pillar/README.md) |
-| Decision authority | CP.10 HEAR Doctrine (Human Ethical Agent of Record) | [HEAR doctrine](../research/015_hear_doctrine_human_ethical_agent_of_record.md) |
+| Decision authority | CP.10 HEAR Doctrine (Human Ethical Agent of Record) | [HEAR doctrine](../research/015-The-HEAR-Doctrine-and-Human-Accountability.md) |
 
 Use the [Technology Card](./templates/TECHNOLOGY-CARD.md) to distinguish an incident
 source that `evidences` or `challenges` a control from a product that `enforces` it.

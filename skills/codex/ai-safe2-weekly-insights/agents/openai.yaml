@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI SAFE2 Weekly Insights"
+  short_description: "Turn security briefs into repo improvement plans"
+  default_prompt: "Use $ai-safe2-weekly-insights to review this week's brief against current AI SAFE2 sources and draft a prioritized, evidence-bound improvement plan."

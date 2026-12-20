@@ -161,3 +161,9 @@ A conformant implementation must satisfy the applicable control outcomes and pro
 ---
 
 *AI SAFE² v3.5 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com/ai-safe2/)*
+
+## Weekly research intake
+
+[AI SAFE² Weekly Insights](codex/ai-safe2-weekly-insights/SKILL.md) · [Trust card](codex/ai-safe2-weekly-insights/SKILL-CARD.md) · [Research library](../research/README.md)
+
+Use a dated brief to review sources and record decisions. Promote accepted topics through the research register.

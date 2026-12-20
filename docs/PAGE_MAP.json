@@ -2338,351 +2338,351 @@
       "kind": "machine-data"
     },
     {
-      "path": "research/001_rag_poisoning.md",
+      "path": "research/001-RAG-Poisoning-and-Context-Integrity.md",
       "kind": "document"
     },
     {
-      "path": "research/002_nhi_secret_sprawl.md",
+      "path": "research/002-Non-Human-Identity-Sprawl-and-Governance.md",
       "kind": "document"
     },
     {
-      "path": "research/003_swarm_consensus_failure.md",
+      "path": "research/003-Swarm-Consensus-and-Cascading-Failure.md",
       "kind": "document"
     },
     {
-      "path": "research/004_supply_chain_model_signing.md",
+      "path": "research/004-Model-Serialization-and-Supply-Chain-Integrity.md",
       "kind": "document"
     },
     {
-      "path": "research/005_memory_injection_minja.md",
+      "path": "research/005-Indirect-Prompt-Injection-via-Memory-MINJA.md",
       "kind": "document"
     },
     {
-      "path": "research/006_runtime_isolation_gvisor.md",
+      "path": "research/006-Runtime-Isolation-and-the-Glass-Box.md",
       "kind": "document"
     },
     {
-      "path": "research/007_jit_privilege_access.md",
+      "path": "research/007-Just-in-Time-Privilege-for-Agents.md",
       "kind": "document"
     },
     {
-      "path": "research/008_grc_framework_comparison.md",
+      "path": "research/008-AI-SAFE2-and-Global-Standards.md",
       "kind": "document"
     },
     {
-      "path": "research/009_web_grounding_risk.md",
+      "path": "research/009-Web-Grounding-and-RAG-Integrity.md",
       "kind": "document"
     },
     {
-      "path": "research/010_governing_agent_types.md",
+      "path": "research/010-Governing-the-10-Core-Types-of-AI-Agents.md",
       "kind": "document"
     },
     {
-      "path": "research/011_the_kill_switch.md",
+      "path": "research/011-The-Kill-Switch-and-Emergency-Shutdown.md",
       "kind": "document"
     },
     {
-      "path": "research/012_the_engineered_liability_stack.md",
+      "path": "research/012-The-Engineered-Liability-Stack-with-EFA-and-AI-SAFE2.md",
       "kind": "document"
     },
     {
-      "path": "research/013_the_7_layer_stack.md",
+      "path": "research/013-The-7-Layer-Reference-Architecture.md",
       "kind": "document"
     },
     {
-      "path": "research/014_compensating_controls_spec.md",
+      "path": "research/014-Standard-Engineering-Controls-for-AI-SAFE2-Compliance.md",
       "kind": "document"
     },
     {
-      "path": "research/015_hear_doctrine_human_ethical_agent_of_record.md",
+      "path": "research/015-The-HEAR-Doctrine-and-Human-Accountability.md",
       "kind": "document"
     },
     {
-      "path": "research/016_agent_replication_governance.md",
+      "path": "research/016-Agent-Replication-and-Identity-Multiplication.md",
       "kind": "document"
     },
     {
-      "path": "research/017_nhi_orchestration_board_and_regulator_view.md",
+      "path": "research/017-NHI-and-Orchestration-for-Boards-and-Regulators.md",
       "kind": "document"
     },
     {
-      "path": "research/018_agentic_bias_as_operational_risk.md",
+      "path": "research/018-Agentic-Bias-as-Operational-and-Security-Risk.md",
       "kind": "document"
     },
     {
-      "path": "research/019_protocol_layer_supply_chain_risks.md",
+      "path": "research/019-Protocol-Layer-Supply-Chain-Risks.md",
       "kind": "document"
     },
     {
-      "path": "research/020_agentic_ransomware_and_malicious_operators.md",
+      "path": "research/020-Agentic-Ransomware-and-Malicious-Operators.md",
       "kind": "document"
     },
     {
-      "path": "research/021_temporal_attack_profiles.md",
+      "path": "research/021-Temporal-Attack-Profiles.md",
       "kind": "document"
     },
     {
-      "path": "research/022_cognitive_surface_and_memory_drift.md",
+      "path": "research/022-Cognitive-Surface-and-Memory-Drift.md",
       "kind": "document"
     },
     {
-      "path": "research/023_mcp-server-security-profile.md",
+      "path": "research/023-MCP-Server-Security-Profile.md",
       "kind": "document"
     },
     {
-      "path": "research/024_mcp_consumer_protection.md",
+      "path": "research/024-MCP-Consumer-Protection.md",
       "kind": "document"
     },
     {
-      "path": "research/025_v35_c01.md",
+      "path": "research/025-Trust-Lifecycle-Governance.md",
       "kind": "document"
     },
     {
-      "path": "research/026_v35_c02.md",
+      "path": "research/026-Pre-Trust-Initialization-Boundaries.md",
       "kind": "document"
     },
     {
-      "path": "research/027_v35_c03.md",
+      "path": "research/027-Final-Effect-Authorization.md",
       "kind": "document"
     },
     {
-      "path": "research/028_v35_c04.md",
+      "path": "research/028-Control-Evidence-Independence.md",
       "kind": "document"
     },
     {
-      "path": "research/029_v35_c05.md",
+      "path": "research/029-Aggregate-Consumable-Authority-Ceilings.md",
       "kind": "document"
     },
     {
-      "path": "research/030_v35_c06.md",
+      "path": "research/030-Organizational-AI-Management-Governance.md",
       "kind": "document"
     },
     {
-      "path": "research/031_v35_c07.md",
+      "path": "research/031-Purpose-Applicability-and-Affected-Party-Impact.md",
       "kind": "document"
     },
     {
-      "path": "research/032_v35_c08.md",
+      "path": "research/032-Separating-Information-from-Authority.md",
       "kind": "document"
     },
     {
-      "path": "research/033_v35_c09.md",
+      "path": "research/033-Delegated-Identity-and-Authority-Attenuation.md",
       "kind": "document"
     },
     {
-      "path": "research/034_v35_c10.md",
+      "path": "research/034-Verified-Stopping-of-Delegated-Work.md",
       "kind": "document"
     },
     {
-      "path": "research/035_v35_c11.md",
+      "path": "research/035-Authorization-for-Public-Facing-Effects.md",
       "kind": "document"
     },
     {
-      "path": "research/036_v35_c12.md",
+      "path": "research/036-Inter-Agent-Artifact-Isolation.md",
       "kind": "document"
     },
     {
-      "path": "research/037_v35_c13.md",
+      "path": "research/037-Memory-Admission-and-Recovery.md",
       "kind": "document"
     },
     {
-      "path": "research/038_v35_c14.md",
+      "path": "research/038-Authorization-Across-Composed-Actions.md",
       "kind": "document"
     },
     {
-      "path": "research/039_v35_c15.md",
+      "path": "research/039-Multimodal-Inputs-and-Generated-Outputs.md",
       "kind": "document"
     },
     {
-      "path": "research/040_v35_c16.md",
+      "path": "research/040-Monitor-and-Evaluator-Independence.md",
       "kind": "document"
     },
     {
-      "path": "research/041_v35_c17.md",
+      "path": "research/041-Provider-Continuity-and-Safe-Fallback.md",
       "kind": "document"
     },
     {
-      "path": "research/042_v35_c18.md",
+      "path": "research/042-Transaction-Semantics-and-Shared-State-Concurrency.md",
       "kind": "document"
     },
     {
-      "path": "research/043_v35_c19.md",
+      "path": "research/043-Behavior-Disclosure-Contestability-and-Remedy.md",
       "kind": "document"
     },
     {
-      "path": "research/044_v35_c20.md",
+      "path": "research/044-Obligation-Routing-and-Incident-Regression.md",
       "kind": "document"
     },
     {
-      "path": "research/045_v35_c21.md",
+      "path": "research/045-Evidence-Minimization-Component-Inventory-and-Provenance.md",
       "kind": "document"
     },
     {
-      "path": "research/046_v35_c22.md",
+      "path": "research/046-Training-Data-Rights-and-Model-Integrity.md",
       "kind": "document"
     },
     {
-      "path": "research/047_v35_c23.md",
+      "path": "research/047-Swarm-Quorum-Independence.md",
       "kind": "document"
     },
     {
-      "path": "research/048_v35_c24.md",
+      "path": "research/048-Effective-Human-Authority-and-Intervention.md",
       "kind": "document"
     },
     {
-      "path": "research/049_v35_c25.md",
+      "path": "research/049-Agent-Harness-Security.md",
       "kind": "document"
     },
     {
-      "path": "research/050_v35_c26.md",
+      "path": "research/050-Gateway-Security-and-Enforcement.md",
       "kind": "document"
     },
     {
-      "path": "research/051_v35_c27.md",
+      "path": "research/051-Evaluation-Platform-Security.md",
       "kind": "document"
     },
     {
-      "path": "research/052_v35_c28.md",
+      "path": "research/052-Browser-and-Personal-Agent-Security.md",
       "kind": "document"
     },
     {
-      "path": "research/053_v35_c29.md",
+      "path": "research/053-Financial-and-Commerce-Security-with-APAY.md",
       "kind": "document"
     },
     {
-      "path": "research/054_v35_c30.md",
+      "path": "research/054-MCP-Trust-and-Permission-Boundaries.md",
       "kind": "document"
     },
     {
-      "path": "research/055_v35_c31.md",
+      "path": "research/055-Physical-Effects-and-Domain-Security.md",
       "kind": "document"
     },
     {
-      "path": "research/056_v35_c32.md",
+      "path": "research/056-Cognitive-Thresholds-and-Evaluator-Reliability.md",
       "kind": "document"
     },
     {
-      "path": "research/057_v35_c33.md",
+      "path": "research/057-Design-Time-Coordination-Contracts.md",
       "kind": "document"
     },
     {
-      "path": "research/058_v35_c34.md",
+      "path": "research/058-Environment-Bound-Authority.md",
       "kind": "document"
     },
     {
-      "path": "research/059_v35_c35.md",
+      "path": "research/059-Idempotency-and-Side-Effect-Ledgers.md",
       "kind": "document"
     },
     {
-      "path": "research/060_v35_c36.md",
+      "path": "research/060-Verified-Outcome-Contracts.md",
       "kind": "document"
     },
     {
-      "path": "research/061_v35_c37.md",
+      "path": "research/061-Declared-Success-and-Acceptance-Criteria.md",
       "kind": "document"
     },
     {
-      "path": "research/062_v35_c38.md",
+      "path": "research/062-Evidence-Based-Failure-Attribution.md",
       "kind": "document"
     },
     {
-      "path": "research/063_v35_c39.md",
+      "path": "research/063-Outcome-Aware-Memory-and-Correction-Precedence.md",
       "kind": "document"
     },
     {
-      "path": "research/064_v35_c40.md",
+      "path": "research/064-Computer-Use-State-and-Verification.md",
       "kind": "document"
     },
     {
-      "path": "research/065_v35_c41.md",
+      "path": "research/065-Fairness-Decision-Validity-and-Accessibility.md",
       "kind": "document"
     },
     {
-      "path": "research/066_v35_c42.md",
+      "path": "research/066-Assessing-Deployment-Necessity-and-Non-AI-Alternatives.md",
       "kind": "document"
     },
     {
-      "path": "research/067_v35_c43.md",
+      "path": "research/067-Portfolio-Concentration-and-Correlated-Failures.md",
       "kind": "document"
     },
     {
-      "path": "research/068_v35_c44.md",
+      "path": "research/068-Emergency-Exceptions-and-Governance-Agent-Limits.md",
       "kind": "document"
     },
     {
-      "path": "research/069_v35_c45.md",
+      "path": "research/069-Rights-Retention-and-Obligation-Conflicts.md",
       "kind": "document"
     },
     {
-      "path": "research/070_v35_c46.md",
+      "path": "research/070-Affected-Party-and-Worker-Participation.md",
       "kind": "document"
     },
     {
-      "path": "research/071_v35_c47.md",
+      "path": "research/071-Environmental-and-Infrastructure-Resource-Impact.md",
       "kind": "document"
     },
     {
-      "path": "research/072_v35_c48.md",
+      "path": "research/072-Assurer-Competence-and-Conflict-Management.md",
       "kind": "document"
     },
     {
-      "path": "research/073_v35_c49.md",
+      "path": "research/073-Threat-Intelligence-and-Observed-Actor-Behavior.md",
       "kind": "document"
     },
     {
-      "path": "research/074_v35_c50.md",
+      "path": "research/074-Proportional-Implementation-and-Repair-Guidance.md",
       "kind": "document"
     },
     {
-      "path": "research/075_v35_c51.md",
+      "path": "research/075-Rosetta-Stone-Source-and-Relationship-Governance.md",
       "kind": "document"
     },
     {
-      "path": "research/076_v35_c52.md",
+      "path": "research/076-Agent-Readable-Requirements-and-Repair-Contracts.md",
       "kind": "document"
     },
     {
-      "path": "research/077_v35_c53.md",
+      "path": "research/077-Source-Rights-and-Downstream-Policy-Separation.md",
       "kind": "document"
     },
     {
-      "path": "research/078_v35_c54.md",
+      "path": "research/078-Authorization-Contract-Fidelity.md",
       "kind": "document"
     },
     {
-      "path": "research/079_v35_c55.md",
+      "path": "research/079-Evidence-Presentation-and-Export-Integrity.md",
       "kind": "document"
     },
     {
-      "path": "research/080_v35_c56.md",
+      "path": "research/080-Consequence-Aware-Monitoring-Coverage.md",
       "kind": "document"
     },
     {
-      "path": "research/081_v35_c57.md",
+      "path": "research/081-Red-Team-Artifact-and-Learning-Promotion-Governance.md",
       "kind": "document"
     },
     {
-      "path": "research/082_v35_c58.md",
+      "path": "research/082-Delayed-Influence-and-Action-Provenance.md",
       "kind": "document"
     },
     {
-      "path": "research/083_v35_c59.md",
+      "path": "research/083-External-Observation-and-Repeated-Run-Variance.md",
       "kind": "document"
     },
     {
-      "path": "research/084_v35_c60.md",
+      "path": "research/084-Target-Authority-in-Human-Led-Multi-Product-Operations.md",
       "kind": "document"
     },
     {
-      "path": "research/085_v35_c61.md",
+      "path": "research/085-Hostile-Security-Telemetry-and-Defensive-Authority.md",
       "kind": "document"
     },
     {
-      "path": "research/086_v35_c62.md",
+      "path": "research/086-Consumption-Attribution-and-Protected-Ceiling-Changes.md",
       "kind": "document"
     },
     {
-      "path": "research/087_v35_c63.md",
+      "path": "research/087-Revision-Bound-Clause-Evidence-and-Source-Disposition.md",
       "kind": "document"
     },
     {
@@ -2690,7 +2690,27 @@
       "kind": "document"
     },
     {
+      "path": "research/catalog.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "research/contributing.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/legacy-paths.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/notes.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "research/technology-contribution-examples.md",
+      "kind": "document"
+    },
+    {
+      "path": "research/template.md",
       "kind": "document"
     },
     {
@@ -3407,6 +3427,18 @@
     },
     {
       "path": "skills/codex/ai-safe2-secure-build-copilot/references/review-and-mapping.md",
+      "kind": "document"
+    },
+    {
+      "path": "skills/codex/ai-safe2-weekly-insights/SKILL-CARD.md",
+      "kind": "document"
+    },
+    {
+      "path": "skills/codex/ai-safe2-weekly-insights/SKILL.md",
+      "kind": "document"
+    },
+    {
+      "path": "skills/codex/ai-safe2-weekly-insights/references/weekly-record.md",
       "kind": "document"
     },
     {

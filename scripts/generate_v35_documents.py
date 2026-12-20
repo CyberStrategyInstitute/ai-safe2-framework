@@ -14,6 +14,11 @@ def documents() -> dict[str, str]:
     decisions = requirements['decisions']
     controls = catalog['pillar_controls'] + catalog['cross_pillar_controls']
     observations = {o['id']: o for o in json.loads((ROOT/'safe2/data/threat-observations-v3.5.json').read_text(encoding='utf-8'))['observations']}
+    if __package__:
+        from .research_library import records, header
+    else:
+        from research_library import records, header
+    library = records()
     pages = {}
     text = ['# AI SAFE2 v3.5 control contracts', '', 'AI SAFE2 v3.5 normative requirements. Baseline v3.1 contains 161 controls. This revision retains those IDs and adds twelve controls, yielding 173. Existing component implementations retain their separately evidenced status. A requirement is an obligation on applicable deployments; source availability alone establishes no enforcement result.', '', 'Applicability must be recorded for the deployment, effect, actor and consequence. Each applicable child clause requires an identified enforcement or governance owner, test evidence, failure response and recovery procedure. Research-only clauses document unsettled measurements and do not impose a runtime threshold.', '', '| Control | Name | Change |', '| --- | --- | --- |']
     text[2] += f" Requirements revision {requirements['requirements_revision']}: {sum(len(d['clauses']) for d in decisions)} child clauses and {len(decisions)} research records. Earlier evidence retains its original revision."
@@ -54,6 +59,9 @@ def documents() -> dict[str, str]:
         note += ['', '## Adversarial validation and contrary evidence', '', d['validation'], '', 'Include a legitimate-use control case, denied or unsafe conditions, missing evidence, unavailable dependencies, and the observed recovery outcome where applicable. Measure useful completion and false refusals alongside prevented effects. An existing implementation that demonstrably satisfies the same objective is contrary evidence to adding duplicate machinery. Preserve that result and revise the placement without deleting the underlying failure case.', '', '## Evidence and interpretation', '', 'Record actor/origin, entry surface, permitted authority, persistence, affected resource, effect, enforcement point and recovery. Separate disclosed vulnerability, laboratory demonstration, observed exploitation, and incident attribution. Source publication, event and fix dates retain distinct meanings. Deterministic decisions require specified inputs and policy; they do not establish a general safety guarantee.', '', '## Failure and recovery', '', 'The deployment owner records partial and unknown outcomes, contains the affected authority where warranted, preserves minimal reconstruction evidence, and revalidates after correction. Quantitative thresholds need declared units, population, uncertainty and policy ownership. Human-state or legal conclusions require their own validation and applicability review.', '', '<!-- AI-SAFE2-UX-FOOTER:START -->', '[Research Index](./README.md) | [Framework Home](../README.md) | [Cross-Pillar Governance](../00-cross-pillar/README.md) | [AISM](../AISM/README.md)', '<!-- AI-SAFE2-UX-FOOTER:END -->', '']
         if not d['clauses']:
             note=[line.replace('The requirements below define the v3.5 framework.', 'Existing parent requirements apply; this note adds research and acceptance detail only.') for line in note]
+        row = library[Path(d['research_path']).name[:3]]
+        note[7] = "# " + row["title"]
+        note[8:9] = ["", header(row), ""]
         pages[d['research_path']]='\n'.join(note)
     profiles={'HARNESS':['C02','C25'],'GATEWAY':['C01','C03','C26'],'EVAL':['C16','C27','C48'],'CUA':['C28','C40'],'FIN':['C29','C35'],'PHYSICAL':['C31','C34']}
     for name,keys in profiles.items():

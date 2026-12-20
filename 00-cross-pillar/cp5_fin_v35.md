@@ -11,7 +11,7 @@ Preserve transaction intent, merchant conflicts, cumulative limits and settlemen
 
 **Acceptance** Agent commerce, conflicts and obligations. Compare purchase, recurring commitment, refund and settlement cases.
 
-[Research](../research/053_v35_c29.md)
+[Research](../research/053-Financial-and-Commerce-Security-with-APAY.md)
 
 ## A2.7 | C35
 
@@ -25,6 +25,6 @@ C18 compressed ledger semantics into general transaction safety. Reservation, co
 
 **Acceptance** Exercise concurrent duplicate requests, key collision, timeout after commit and ledger outage. Document external services where exact duplicate suppression cannot be established.
 
-[Research](../research/059_v35_c35.md)
+[Research](../research/059-Idempotency-and-Side-Effect-Ledgers.md)
 
 [Cross-Pillar Governance](README.md) | [Framework Home](../README.md) | [Full control contracts](../docs/CONTROLS-V3.5.md)

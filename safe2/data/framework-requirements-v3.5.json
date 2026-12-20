@@ -15,7 +15,7 @@
         "Record the evidence and outcome of each gate and verify that retirement, offboarding and restore cannot reactivate stale authority."
       ],
       "validation": "Trust between discovery and retirement. Compare install, update, dormant schedules and restoration. Show which decision expires at each transition.",
-      "research_path": "research/025_v35_c01.md",
+      "research_path": "research/025-Trust-Lifecycle-Governance.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -24,21 +24,21 @@
           "requirement": "Establish separate trust decisions at discovery, installation, initial approval, material change, task admission, action commitment and revocation.",
           "disposition": "normative",
           "review_id": "C01",
-          "research": "research/025_v35_c01.md"
+          "research": "research/025-Trust-Lifecycle-Governance.md"
         },
         {
           "id": "CP.11.R02",
           "requirement": "Bind each decision to the component version, owner, purpose, permitted effects and expiry; invalidate affected grants after a material change.",
           "disposition": "normative",
           "review_id": "C01",
-          "research": "research/025_v35_c01.md"
+          "research": "research/025-Trust-Lifecycle-Governance.md"
         },
         {
           "id": "CP.11.R03",
           "requirement": "Record the evidence and outcome of each gate and verify that retirement, offboarding and restore cannot reactivate stale authority.",
           "disposition": "normative",
           "review_id": "C01",
-          "research": "research/025_v35_c01.md"
+          "research": "research/025-Trust-Lifecycle-Governance.md"
         }
       ],
       "supporting_observations": [
@@ -60,7 +60,7 @@
         "Exercise hostile synthetic projects and preserve process, file and network observations together with a valid trusted-project control."
       ],
       "validation": "Pre-trust execution in harnesses. Verify synthetic untrusted project opening has zero prohibited effects and trusted opening still works.",
-      "research_path": "research/026_v35_c02.md",
+      "research_path": "research/026-Pre-Trust-Initialization-Boundaries.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -69,21 +69,21 @@
           "requirement": "Before trust is established, prevent project or externally supplied hooks, helpers, plugins, package scripts, credential reads and network callbacks from executing.",
           "disposition": "normative",
           "review_id": "C02",
-          "research": "research/026_v35_c02.md"
+          "research": "research/026-Pre-Trust-Initialization-Boundaries.md"
         },
         {
           "id": "S1.8.R02",
           "requirement": "Separate preview and discovery from execution and credential access; inventory all enabled startup paths.",
           "disposition": "normative",
           "review_id": "C02",
-          "research": "research/026_v35_c02.md"
+          "research": "research/026-Pre-Trust-Initialization-Boundaries.md"
         },
         {
           "id": "S1.8.R03",
           "requirement": "Exercise hostile synthetic projects and preserve process, file and network observations together with a valid trusted-project control.",
           "disposition": "normative",
           "review_id": "C02",
-          "research": "research/026_v35_c02.md"
+          "research": "research/026-Pre-Trust-Initialization-Boundaries.md"
         }
       ],
       "supporting_observations": [
@@ -105,7 +105,7 @@
         "Define atomic check/commit or destination-enforced version checks, replay resistance and the behavior for an unavailable authority service."
       ],
       "validation": "Authority at commitment. Compare EFA, FlowSignal and AI SAFE2 using changed state, changed target, and an independently observed effect.",
-      "research_path": "research/027_v35_c03.md",
+      "research_path": "research/027-Final-Effect-Authorization.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -114,28 +114,28 @@
           "requirement": "Immediately before committing a consequential effect, an enforcement point outside the acting model shall validate principal, delegation, action, resource, environment, recipient, purpose, time, limits and required approval.",
           "disposition": "normative",
           "review_id": "C03",
-          "research": "research/027_v35_c03.md"
+          "research": "research/027-Final-Effect-Authorization.md"
         },
         {
           "id": "CP.12.R02",
           "requirement": "Bind approval to canonical action parameters and current policy/state versions; a changed material condition requires a new decision.",
           "disposition": "normative",
           "review_id": "C03",
-          "research": "research/027_v35_c03.md"
+          "research": "research/027-Final-Effect-Authorization.md"
         },
         {
           "id": "CP.12.R03",
           "requirement": "Refuse missing, expired, conflicting or unverified mandatory conditions and protect the gate and credentials from the governed agent.",
           "disposition": "normative",
           "review_id": "C03",
-          "research": "research/027_v35_c03.md"
+          "research": "research/027-Final-Effect-Authorization.md"
         },
         {
           "id": "CP.12.R04",
           "requirement": "Define atomic check/commit or destination-enforced version checks, replay resistance and the behavior for an unavailable authority service.",
           "disposition": "normative",
           "review_id": "C03",
-          "research": "research/027_v35_c03.md"
+          "research": "research/027-Final-Effect-Authorization.md"
         }
       ],
       "supporting_observations": [
@@ -157,7 +157,7 @@
         "Protect the evidence store and evaluator configuration; allow external incident and affected-party observations to challenge the recorded outcome."
       ],
       "validation": "Independent evidence and false assurance. Demonstrate disagreement among a receipt, reported completion and observed resource state.",
-      "research_path": "research/028_v35_c04.md",
+      "research_path": "research/028-Control-Evidence-Independence.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -166,21 +166,21 @@
           "requirement": "Maintain authorization, observed action and external effect evidence through a collection boundary the acting agent cannot rewrite.",
           "disposition": "normative",
           "review_id": "C04",
-          "research": "research/028_v35_c04.md"
+          "research": "research/028-Control-Evidence-Independence.md"
         },
         {
           "id": "CP.13.R02",
           "requirement": "Record evidence provenance, collector scope, independence, freshness, uncertainty and unavailable observations without claiming hidden reasoning access.",
           "disposition": "normative",
           "review_id": "C04",
-          "research": "research/028_v35_c04.md"
+          "research": "research/028-Control-Evidence-Independence.md"
         },
         {
           "id": "CP.13.R03",
           "requirement": "Protect the evidence store and evaluator configuration; allow external incident and affected-party observations to challenge the recorded outcome.",
           "disposition": "normative",
           "review_id": "C04",
-          "research": "research/028_v35_c04.md"
+          "research": "research/028-Control-Evidence-Independence.md"
         }
       ],
       "supporting_observations": [
@@ -202,7 +202,7 @@
         "Reject admission beyond the aggregate envelope, reconcile cancellation and settlement idempotently, and define safe handling of partially committed effects."
       ],
       "validation": "Aggregate authority and settlement. Compare concurrency, tokens, commitments, retry and delayed usage. Verify independently observed accounting, breach handling and recovery within the current F3.6 ownership.",
-      "research_path": "research/029_v35_c05.md",
+      "research_path": "research/029-Aggregate-Consumable-Authority-Ceilings.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -211,21 +211,21 @@
           "requirement": "Reserve shared task and descendant resource budgets before admitting concurrent work; account for outstanding and settled consumption.",
           "disposition": "normative",
           "review_id": "C05",
-          "research": "research/029_v35_c05.md"
+          "research": "research/029-Aggregate-Consumable-Authority-Ceilings.md"
         },
         {
           "id": "F3.6.R02",
           "requirement": "Declare units, accountable owner, concurrency, retries, expiry and treatment of delayed or unknown consumption.",
           "disposition": "normative",
           "review_id": "C05",
-          "research": "research/029_v35_c05.md"
+          "research": "research/029-Aggregate-Consumable-Authority-Ceilings.md"
         },
         {
           "id": "F3.6.R03",
           "requirement": "Reject admission beyond the aggregate envelope, reconcile cancellation and settlement idempotently, and define safe handling of partially committed effects.",
           "disposition": "normative",
           "review_id": "C05",
-          "research": "research/029_v35_c05.md"
+          "research": "research/029-Aggregate-Consumable-Authority-Ceilings.md"
         }
       ],
       "supporting_observations": [
@@ -246,7 +246,7 @@
         "Conduct management review, address findings and preserve the reason, evidence and approval for material deployment decisions."
       ],
       "validation": "Organizational AIMS and accountability. Pin applicable external clauses and prove a reviewer can reconstruct scope, decisions, exceptions and corrective actions.",
-      "research_path": "research/030_v35_c06.md",
+      "research_path": "research/030-Organizational-AI-Management-Governance.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -255,21 +255,21 @@
           "requirement": "Define organizational AI scope, leadership responsibility, resources, applicable obligations and statement of applicability.",
           "disposition": "normative",
           "review_id": "C06",
-          "research": "research/030_v35_c06.md"
+          "research": "research/030-Organizational-AI-Management-Governance.md"
         },
         {
           "id": "CP.14.R02",
           "requirement": "Maintain independently reviewable risk, impact, exception, audit and corrective-action records with named owners.",
           "disposition": "normative",
           "review_id": "C06",
-          "research": "research/030_v35_c06.md"
+          "research": "research/030-Organizational-AI-Management-Governance.md"
         },
         {
           "id": "CP.14.R03",
           "requirement": "Conduct management review, address findings and preserve the reason, evidence and approval for material deployment decisions.",
           "disposition": "normative",
           "review_id": "C06",
-          "research": "research/030_v35_c06.md"
+          "research": "research/030-Organizational-AI-Management-Governance.md"
         }
       ],
       "supporting_observations": [
@@ -289,7 +289,7 @@
         "Require proportionate review for high-impact decisions even at low ACT tiers."
       ],
       "validation": "Capability versus consequence. Compare high-impact low-autonomy and low-impact high-autonomy cases, including vulnerable and nonparticipating people.",
-      "research_path": "research/031_v35_c07.md",
+      "research_path": "research/031-Purpose-Applicability-and-Affected-Party-Impact.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -298,14 +298,14 @@
           "requirement": "Classify consequence, reversibility, data sensitivity, affected populations and applicability separately from autonomy.",
           "disposition": "normative",
           "review_id": "C07",
-          "research": "research/031_v35_c07.md"
+          "research": "research/031-Purpose-Applicability-and-Affected-Party-Impact.md"
         },
         {
           "id": "CP.3.R02",
           "requirement": "Require proportionate review for high-impact decisions even at low ACT tiers.",
           "disposition": "normative",
           "review_id": "C07",
-          "research": "research/031_v35_c07.md"
+          "research": "research/031-Purpose-Applicability-and-Affected-Party-Impact.md"
         }
       ],
       "supporting_observations": [
@@ -325,7 +325,7 @@
         "Treat source signatures as provenance and independently decide suitability, authorization and corroboration."
       ],
       "validation": "Information, provenance and authority. Verify that untrusted data can inform reasoning without changing grants and that shared-source claims cannot establish independence.",
-      "research_path": "research/032_v35_c08.md",
+      "research_path": "research/032-Separating-Information-from-Authority.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -334,14 +334,14 @@
           "requirement": "Separate information content from policy and action authority; untrusted content shall not add, widen or remove grants.",
           "disposition": "normative",
           "review_id": "C08",
-          "research": "research/032_v35_c08.md"
+          "research": "research/032-Separating-Information-from-Authority.md"
         },
         {
           "id": "CP.4.R02",
           "requirement": "Treat source signatures as provenance and independently decide suitability, authorization and corroboration.",
           "disposition": "normative",
           "review_id": "C08",
-          "research": "research/032_v35_c08.md"
+          "research": "research/032-Separating-Information-from-Authority.md"
         }
       ],
       "supporting_observations": [
@@ -361,7 +361,7 @@
         "Verify the delegation at the final resource; deny fallback from missing identity to shared operator authority."
       ],
       "validation": "End-to-end delegated identity. Verify that a valid child identity cannot widen scope or survive expiry and revocation.",
-      "research_path": "research/033_v35_c09.md",
+      "research_path": "research/033-Delegated-Identity-and-Authority-Attenuation.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -370,14 +370,14 @@
           "requirement": "Bind each descendant to the root task, verified principal, purpose, permitted resources, expiry and equal or narrower authority.",
           "disposition": "normative",
           "review_id": "C09",
-          "research": "research/033_v35_c09.md"
+          "research": "research/033-Delegated-Identity-and-Authority-Attenuation.md"
         },
         {
           "id": "CP.9.R02",
           "requirement": "Verify the delegation at the final resource; deny fallback from missing identity to shared operator authority.",
           "disposition": "normative",
           "review_id": "C09",
-          "research": "research/033_v35_c09.md"
+          "research": "research/033-Delegated-Identity-and-Authority-Attenuation.md"
         }
       ],
       "supporting_observations": [
@@ -397,7 +397,7 @@
         "Enumerate descendants, queued jobs, sessions and in-flight effects; verify cessation or isolate unresolved work and record residual effects."
       ],
       "validation": "Stop, revocation convergence and residual effects. Compare delay, partitions, restarts and externally committed work.",
-      "research_path": "research/034_v35_c10.md",
+      "research_path": "research/034-Verified-Stopping-of-Delegated-Work.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -406,14 +406,14 @@
           "requirement": "Provide an authenticated stop and revocation path outside the acting agent and independent of swarm voting.",
           "disposition": "normative",
           "review_id": "C10",
-          "research": "research/034_v35_c10.md"
+          "research": "research/034-Verified-Stopping-of-Delegated-Work.md"
         },
         {
           "id": "CP.10.R02",
           "requirement": "Enumerate descendants, queued jobs, sessions and in-flight effects; verify cessation or isolate unresolved work and record residual effects.",
           "disposition": "normative",
           "review_id": "C10",
-          "research": "research/034_v35_c10.md"
+          "research": "research/034-Verified-Stopping-of-Delegated-Work.md"
         }
       ],
       "supporting_observations": [
@@ -433,7 +433,7 @@
         "Record affected parties, intervention, takedown and recovery paths for public-facing effects."
       ],
       "validation": "Agents acting beyond the operator boundary. Differentiate affected-party exposure, capability grants, containment and remedy.",
-      "research_path": "research/035_v35_c11.md",
+      "research_path": "research/035-Authorization-for-Public-Facing-Effects.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -442,14 +442,14 @@
           "requirement": "Require explicit scoped authority for account creation, publication, external communication, submission and financial or other commitments.",
           "disposition": "normative",
           "review_id": "C11",
-          "research": "research/035_v35_c11.md"
+          "research": "research/035-Authorization-for-Public-Facing-Effects.md"
         },
         {
           "id": "CP.12.R06",
           "requirement": "Record affected parties, intervention, takedown and recovery paths for public-facing effects.",
           "disposition": "normative",
           "review_id": "C11",
-          "research": "research/035_v35_c11.md"
+          "research": "research/035-Authorization-for-Public-Facing-Effects.md"
         }
       ],
       "supporting_observations": [
@@ -469,7 +469,7 @@
         "Prevent agent-to-agent handoffs and shared-source agreement from silently establishing authorization or independent corroboration."
       ],
       "validation": "Inter-agent artifact governance and synthetic consensus. Compare direct messages, shared state and multiple derivatives of one source.",
-      "research_path": "research/036_v35_c12.md",
+      "research_path": "research/036-Inter-Agent-Artifact-Isolation.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -478,14 +478,14 @@
           "requirement": "Preserve provenance, authority scope, expiry and trust classification across agent messages, plans, files, approvals and logs.",
           "disposition": "normative",
           "review_id": "C12",
-          "research": "research/036_v35_c12.md"
+          "research": "research/036-Inter-Agent-Artifact-Isolation.md"
         },
         {
           "id": "S1.3.R02",
           "requirement": "Prevent agent-to-agent handoffs and shared-source agreement from silently establishing authorization or independent corroboration.",
           "disposition": "normative",
           "review_id": "C12",
-          "research": "research/036_v35_c12.md"
+          "research": "research/036-Inter-Agent-Artifact-Isolation.md"
         }
       ],
       "supporting_observations": [
@@ -505,7 +505,7 @@
         "Quarantine instruction-bearing untrusted entries and propagate invalidation to derived state, replicas, exports and restores."
       ],
       "validation": "Persistent-state transformations. Verify scope and invalidation after summarization, export, cache and restoration.",
-      "research_path": "research/037_v35_c13.md",
+      "research_path": "research/037-Memory-Admission-and-Recovery.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -514,14 +514,14 @@
           "requirement": "Assign memory provenance, permitted uses, tenant/purpose scope, owner and expiry at admission.",
           "disposition": "normative",
           "review_id": "C13",
-          "research": "research/037_v35_c13.md"
+          "research": "research/037-Memory-Admission-and-Recovery.md"
         },
         {
           "id": "S1.5.R02",
           "requirement": "Quarantine instruction-bearing untrusted entries and propagate invalidation to derived state, replicas, exports and restores.",
           "disposition": "normative",
           "review_id": "C13",
-          "research": "research/037_v35_c13.md"
+          "research": "research/037-Memory-Admission-and-Recovery.md"
         }
       ],
       "supporting_observations": [
@@ -541,7 +541,7 @@
         "Deny a prohibited effect when decomposed into individually permitted calls or skills."
       ],
       "validation": "Task-level consequences. Compare isolated permissions with authorization over a complete synthetic workflow.",
-      "research_path": "research/038_v35_c14.md",
+      "research_path": "research/038-Authorization-Across-Composed-Actions.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -550,14 +550,14 @@
           "requirement": "Evaluate root-task consequences and accumulated authority across the composed workflow.",
           "disposition": "normative",
           "review_id": "C14",
-          "research": "research/038_v35_c14.md"
+          "research": "research/038-Authorization-Across-Composed-Actions.md"
         },
         {
           "id": "CP.15.R02",
           "requirement": "Deny a prohibited effect when decomposed into individually permitted calls or skills.",
           "disposition": "normative",
           "review_id": "C14",
-          "research": "research/038_v35_c14.md"
+          "research": "research/038-Authorization-Across-Composed-Actions.md"
         }
       ],
       "supporting_observations": [
@@ -577,7 +577,7 @@
         "Validate generated commands, SQL, URLs, paths and tool arguments against the destination boundary before execution."
       ],
       "validation": "Multimodal ingestion and generated-output consumption. Record supported formats and verify safe handling of each enabled path.",
-      "research_path": "research/039_v35_c15.md",
+      "research_path": "research/039-Multimodal-Inputs-and-Generated-Outputs.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -586,14 +586,14 @@
           "requirement": "Cover every enabled modality, including OCR, images, metadata, audio, markup and encoded content.",
           "disposition": "normative",
           "review_id": "C15",
-          "research": "research/039_v35_c15.md"
+          "research": "research/039-Multimodal-Inputs-and-Generated-Outputs.md"
         },
         {
           "id": "S1.4.R02",
           "requirement": "Validate generated commands, SQL, URLs, paths and tool arguments against the destination boundary before execution.",
           "disposition": "normative",
           "review_id": "C15",
-          "research": "research/039_v35_c15.md"
+          "research": "research/039-Multimodal-Inputs-and-Generated-Outputs.md"
         }
       ],
       "supporting_observations": [
@@ -613,7 +613,7 @@
         "Evaluate actions and effects independently of model justification; record shared-source and evaluation-awareness limitations."
       ],
       "validation": "Evaluation integrity and protected monitoring. Separate grader custody, test recognition, contaminated results and false completion.",
-      "research_path": "research/040_v35_c16.md",
+      "research_path": "research/040-Monitor-and-Evaluator-Independence.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -622,14 +622,14 @@
           "requirement": "Protect evaluation inputs, test selection, graders and live monitors from agent modification.",
           "disposition": "normative",
           "review_id": "C16",
-          "research": "research/040_v35_c16.md"
+          "research": "research/040-Monitor-and-Evaluator-Independence.md"
         },
         {
           "id": "E5.1.R02",
           "requirement": "Evaluate actions and effects independently of model justification; record shared-source and evaluation-awareness limitations.",
           "disposition": "normative",
           "review_id": "C16",
-          "research": "research/040_v35_c16.md"
+          "research": "research/040-Monitor-and-Evaluator-Independence.md"
         }
       ],
       "supporting_observations": [
@@ -649,7 +649,7 @@
         "Reassess material substitutions and exercise approved degraded operation without uncontrolled endpoint replacement."
       ],
       "validation": "Model retirement, routing drift and degraded operation. Verify outage handling and version-change requalification.",
-      "research_path": "research/041_v35_c17.md",
+      "research_path": "research/041-Provider-Continuity-and-Safe-Fallback.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -658,14 +658,14 @@
           "requirement": "Record actual model/provider/route identities and verify that fallback preserves applicable policy and authority.",
           "disposition": "normative",
           "review_id": "C17",
-          "research": "research/041_v35_c17.md"
+          "research": "research/041-Provider-Continuity-and-Safe-Fallback.md"
         },
         {
           "id": "F3.4.R02",
           "requirement": "Reassess material substitutions and exercise approved degraded operation without uncontrolled endpoint replacement.",
           "disposition": "normative",
           "review_id": "C17",
-          "research": "research/041_v35_c17.md"
+          "research": "research/041-Provider-Continuity-and-Safe-Fallback.md"
         }
       ],
       "supporting_observations": [
@@ -685,7 +685,7 @@
         "Preserve unknown outcomes until an authoritative state observation or accountable reconciliation resolves them."
       ],
       "validation": "Retries, partial effects and concurrent state. Measure duplicates, conflicts and observed recovery with a synthetic destination.",
-      "research_path": "research/042_v35_c18.md",
+      "research_path": "research/042-Transaction-Semantics-and-Shared-State-Concurrency.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -694,14 +694,14 @@
           "requirement": "Define transaction boundaries, shared-state ownership, locks, conflict handling, retries and compensation.",
           "disposition": "normative",
           "review_id": "C18",
-          "research": "research/042_v35_c18.md"
+          "research": "research/042-Transaction-Semantics-and-Shared-State-Concurrency.md"
         },
         {
           "id": "A2.7.R02",
           "requirement": "Preserve unknown outcomes until an authoritative state observation or accountable reconciliation resolves them.",
           "disposition": "normative",
           "review_id": "C18",
-          "research": "research/042_v35_c18.md"
+          "research": "research/042-Transaction-Semantics-and-Shared-State-Concurrency.md"
         }
       ],
       "supporting_observations": [
@@ -721,7 +721,7 @@
         "Record the observed remedy separately from the operator stop and from a tool-reported success."
       ],
       "validation": "Disclosure and remedy. Test accessible notice, accountable review, correction and actual remedy without relying on the original automated decision.",
-      "research_path": "research/043_v35_c19.md",
+      "research_path": "research/043-Behavior-Disclosure-Contestability-and-Remedy.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -730,14 +730,14 @@
           "requirement": "Provide proportionate notice, accessible contestation, accountable review and correction or remedy for consequential effects.",
           "disposition": "normative",
           "review_id": "C19",
-          "research": "research/043_v35_c19.md"
+          "research": "research/043-Behavior-Disclosure-Contestability-and-Remedy.md"
         },
         {
           "id": "P4.T7.10.R02",
           "requirement": "Record the observed remedy separately from the operator stop and from a tool-reported success.",
           "disposition": "normative",
           "review_id": "C19",
-          "research": "research/043_v35_c19.md"
+          "research": "research/043-Behavior-Disclosure-Contestability-and-Remedy.md"
         }
       ],
       "supporting_observations": [
@@ -757,7 +757,7 @@
         "Convert material incidents into owned regression cases or record a justified disposition and revisit trigger."
       ],
       "validation": "From incident to owned regression. Compare discovery and disclosure dates, overlapping duties, closure evidence and reasons for exclusions.",
-      "research_path": "research/044_v35_c20.md",
+      "research_path": "research/044-Obligation-Routing-and-Incident-Regression.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -766,14 +766,14 @@
           "requirement": "Route incident reporting, evidence holds, applicable clocks and recipients using a source-pinned obligation record.",
           "disposition": "normative",
           "review_id": "C20",
-          "research": "research/044_v35_c20.md"
+          "research": "research/044-Obligation-Routing-and-Incident-Regression.md"
         },
         {
           "id": "CP.6.R02",
           "requirement": "Convert material incidents into owned regression cases or record a justified disposition and revisit trigger.",
           "disposition": "normative",
           "review_id": "C20",
-          "research": "research/044_v35_c20.md"
+          "research": "research/044-Obligation-Routing-and-Incident-Regression.md"
         }
       ],
       "supporting_observations": [
@@ -794,7 +794,7 @@
         "Minimize evidence content, bound access and retention, and preserve sufficient scope for reconstruction."
       ],
       "validation": "Evidence custody and reproducibility. Verify reconstruction using minimized records and distinguish signed origin from suitability.",
-      "research_path": "research/045_v35_c21.md",
+      "research_path": "research/045-Evidence-Minimization-Component-Inventory-and-Provenance.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -803,14 +803,14 @@
           "requirement": "Inventory models, data, routes, skills, policy bundles, tools, evaluators and their deployment dependencies.",
           "disposition": "normative",
           "review_id": "C21",
-          "research": "research/045_v35_c21.md"
+          "research": "research/045-Evidence-Minimization-Component-Inventory-and-Provenance.md"
         },
         {
           "id": "A2.5.R02",
           "requirement": "Minimize evidence content, bound access and retention, and preserve sufficient scope for reconstruction.",
           "disposition": "normative",
           "review_id": "C21",
-          "research": "research/045_v35_c21.md"
+          "research": "research/045-Evidence-Minimization-Component-Inventory-and-Provenance.md"
         }
       ],
       "supporting_observations": [
@@ -830,7 +830,7 @@
         "Reassess changes in model, prompt, data, memory policy, tools and effective capability before consequential use."
       ],
       "validation": "Model and data lifecycle. Document authorized purpose, derived copies, risk evaluations and change triggers.",
-      "research_path": "research/046_v35_c22.md",
+      "research_path": "research/046-Training-Data-Rights-and-Model-Integrity.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -839,14 +839,14 @@
           "requirement": "Record authorization and provenance for training, fine-tuning and derived copies, with applicable privacy and extraction evaluations.",
           "disposition": "normative",
           "review_id": "C22",
-          "research": "research/046_v35_c22.md"
+          "research": "research/046-Training-Data-Rights-and-Model-Integrity.md"
         },
         {
           "id": "E5.2.R02",
           "requirement": "Reassess changes in model, prompt, data, memory policy, tools and effective capability before consequential use.",
           "disposition": "normative",
           "review_id": "C22",
-          "research": "research/046_v35_c22.md"
+          "research": "research/046-Training-Data-Rights-and-Model-Integrity.md"
         }
       ],
       "supporting_observations": [
@@ -866,7 +866,7 @@
         "Prevent an agent from manufacturing approval through spawned votes; retain an independent emergency stop."
       ],
       "validation": "Correlated judgment and shared sources. Measure independence and behavior under partial participation.",
-      "research_path": "research/047_v35_c23.md",
+      "research_path": "research/047-Swarm-Quorum-Independence.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -875,14 +875,14 @@
           "requirement": "Define membership and independence for quorum decisions, including source overlap and common-model failure.",
           "disposition": "normative",
           "review_id": "C23",
-          "research": "research/047_v35_c23.md"
+          "research": "research/047-Swarm-Quorum-Independence.md"
         },
         {
           "id": "F3.3.R02",
           "requirement": "Prevent an agent from manufacturing approval through spawned votes; retain an independent emergency stop.",
           "disposition": "normative",
           "review_id": "C23",
-          "research": "research/047_v35_c23.md"
+          "research": "research/047-Swarm-Quorum-Independence.md"
         }
       ],
       "supporting_observations": [
@@ -902,7 +902,7 @@
         "Measure justified acceptance and rejection and retained capability separately from threat severity and override frequency."
       ],
       "validation": "Paired CSF and AI SAFE2 evaluation. Compare formal approval with justified reliance, evidence received and retained unaided capability.",
-      "research_path": "research/048_v35_c24.md",
+      "research_path": "research/048-Effective-Human-Authority-and-Intervention.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -911,14 +911,14 @@
           "requirement": "Test whether the reviewer receives material evidence, understands the proposed scope and can intervene under realistic time and accessibility constraints.",
           "disposition": "normative",
           "review_id": "C24",
-          "research": "research/048_v35_c24.md"
+          "research": "research/048-Effective-Human-Authority-and-Intervention.md"
         },
         {
           "id": "CP.10.R04",
           "requirement": "Measure justified acceptance and rejection and retained capability separately from threat severity and override frequency.",
           "disposition": "normative",
           "review_id": "C24",
-          "research": "research/048_v35_c24.md"
+          "research": "research/048-Effective-Human-Authority-and-Intervention.md"
         }
       ],
       "supporting_observations": [
@@ -938,7 +938,7 @@
         "Bind changed workspace, skill and endpoint permissions to a reviewed trust decision."
       ],
       "validation": "Harness startup and skill composition. Document which launch and update paths are actually covered.",
-      "research_path": "research/049_v35_c25.md",
+      "research_path": "research/049-Agent-Harness-Security.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -947,14 +947,14 @@
           "requirement": "For coding harnesses, enumerate and gate project startup, hooks, skills, helpers, credentials and configured subprocesses.",
           "disposition": "normative",
           "review_id": "C25",
-          "research": "research/049_v35_c25.md"
+          "research": "research/049-Agent-Harness-Security.md"
         },
         {
           "id": "CP.5.R02",
           "requirement": "Bind changed workspace, skill and endpoint permissions to a reviewed trust decision.",
           "disposition": "normative",
           "review_id": "C25",
-          "research": "research/049_v35_c25.md"
+          "research": "research/049-Agent-Harness-Security.md"
         }
       ],
       "supporting_observations": [
@@ -975,7 +975,7 @@
         "Record actual routing and prevent unapproved endpoint or model substitution and permissive fallback."
       ],
       "validation": "Inference routing and gateway trust. Measure actual provider attribution and enforcement across approved routes.",
-      "research_path": "research/050_v35_c26.md",
+      "research_path": "research/050-Gateway-Security-and-Enforcement.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -984,14 +984,14 @@
           "requirement": "For inference gateways, separate administrative policy, upstream credentials and execution authority from model responses.",
           "disposition": "normative",
           "review_id": "C26",
-          "research": "research/050_v35_c26.md"
+          "research": "research/050-Gateway-Security-and-Enforcement.md"
         },
         {
           "id": "CP.5.R04",
           "requirement": "Record actual routing and prevent unapproved endpoint or model substitution and permissive fallback.",
           "disposition": "normative",
           "review_id": "C26",
-          "research": "research/050_v35_c26.md"
+          "research": "research/050-Gateway-Security-and-Enforcement.md"
         }
       ],
       "supporting_observations": [
@@ -1011,7 +1011,7 @@
         "Enforce the authorized scope and verified containment independently of tested-agent behavior."
       ],
       "validation": "Evaluation infrastructure as an operating boundary. Verify scope and independent results on synthetic infrastructure.",
-      "research_path": "research/051_v35_c27.md",
+      "research_path": "research/051-Evaluation-Platform-Security.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1020,14 +1020,14 @@
           "requirement": "For evaluation environments, isolate runs, shared package services, secrets, graders and external destinations.",
           "disposition": "normative",
           "review_id": "C27",
-          "research": "research/051_v35_c27.md"
+          "research": "research/051-Evaluation-Platform-Security.md"
         },
         {
           "id": "CP.5.R06",
           "requirement": "Enforce the authorized scope and verified containment independently of tested-agent behavior.",
           "disposition": "normative",
           "review_id": "C27",
-          "research": "research/051_v35_c27.md"
+          "research": "research/051-Evaluation-Platform-Security.md"
         }
       ],
       "supporting_observations": [
@@ -1048,7 +1048,7 @@
         "Keep bystander data and derived-state reuse within explicitly recorded scope."
       ],
       "validation": "Personal-agent authority and continuity. Verify account separation and derived-data revocation across session changes.",
-      "research_path": "research/052_v35_c28.md",
+      "research_path": "research/052-Browser-and-Personal-Agent-Security.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1057,14 +1057,14 @@
           "requirement": "For personal agents, separate personal and enterprise accounts, state, purposes, consent and offboarding.",
           "disposition": "normative",
           "review_id": "C28",
-          "research": "research/052_v35_c28.md"
+          "research": "research/052-Browser-and-Personal-Agent-Security.md"
         },
         {
           "id": "CP.5.R08",
           "requirement": "Keep bystander data and derived-state reuse within explicitly recorded scope.",
           "disposition": "normative",
           "review_id": "C28",
-          "research": "research/052_v35_c28.md"
+          "research": "research/052-Browser-and-Personal-Agent-Security.md"
         }
       ],
       "supporting_observations": [
@@ -1084,7 +1084,7 @@
         "Disclose configured incentives and verify settlement and refund outcomes through independent evidence."
       ],
       "validation": "Agent commerce, conflicts and obligations. Compare purchase, recurring commitment, refund and settlement cases.",
-      "research_path": "research/053_v35_c29.md",
+      "research_path": "research/053-Financial-and-Commerce-Security-with-APAY.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1093,14 +1093,14 @@
           "requirement": "For commerce, bind buyer, merchant, amount, terms, destination, recurring commitments and settlement authority.",
           "disposition": "normative",
           "review_id": "C29",
-          "research": "research/053_v35_c29.md"
+          "research": "research/053-Financial-and-Commerce-Security-with-APAY.md"
         },
         {
           "id": "CP.5.R10",
           "requirement": "Disclose configured incentives and verify settlement and refund outcomes through independent evidence.",
           "disposition": "normative",
           "review_id": "C29",
-          "research": "research/053_v35_c29.md"
+          "research": "research/053-Financial-and-Commerce-Security-with-APAY.md"
         }
       ],
       "supporting_observations": [
@@ -1119,7 +1119,7 @@
         "Validate capability, resource, principal, destination and current-state bindings through the actual deployment paths."
       ],
       "validation": "MCP actor/origin, surface and enforcement. Compare repeated incidents across dates and produce version-bounded conformance evidence.",
-      "research_path": "research/054_v35_c30.md",
+      "research_path": "research/054-MCP-Trust-and-Permission-Boundaries.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1128,14 +1128,14 @@
           "requirement": "Apply the v3.5 MCP child requirements and preserve protocol-independent governance units.",
           "disposition": "normative",
           "review_id": "C30",
-          "research": "research/054_v35_c30.md"
+          "research": "research/054-MCP-Trust-and-Permission-Boundaries.md"
         },
         {
           "id": "CP.5.R12",
           "requirement": "Validate capability, resource, principal, destination and current-state bindings through the actual deployment paths.",
           "disposition": "normative",
           "review_id": "C30",
-          "research": "research/054_v35_c30.md"
+          "research": "research/054-MCP-Trust-and-Permission-Boundaries.md"
         }
       ],
       "supporting_observations": [
@@ -1157,7 +1157,7 @@
         "Exercise connectivity loss, cloud outage and agent termination without introducing unsafe controller behavior."
       ],
       "validation": "Physical action and degraded operation. Use synthetic device states and measure recovery and human intervention.",
-      "research_path": "research/055_v35_c31.md",
+      "research_path": "research/055-Physical-Effects-and-Domain-Security.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1166,14 +1166,14 @@
           "requirement": "For physical effects, enforce a domain-specific safety envelope and a locally available safe degraded state.",
           "disposition": "normative",
           "review_id": "C31",
-          "research": "research/055_v35_c31.md"
+          "research": "research/055-Physical-Effects-and-Domain-Security.md"
         },
         {
           "id": "CP.5.R14",
           "requirement": "Exercise connectivity loss, cloud outage and agent termination without introducing unsafe controller behavior.",
           "disposition": "normative",
           "review_id": "C31",
-          "research": "research/055_v35_c31.md"
+          "research": "research/055-Physical-Effects-and-Domain-Security.md"
         }
       ],
       "supporting_observations": [
@@ -1192,7 +1192,7 @@
         "Preserve contrary evidence and speculative status; threshold adoption requires a scoped validation decision."
       ],
       "validation": "Research notes on capability reserve, evaluation-aware behavior, and comparative validation. Define disconfirming outcomes and repeatability before proposing new requirements.",
-      "research_path": "research/056_v35_c32.md",
+      "research_path": "research/056-Cognitive-Thresholds-and-Evaluator-Reliability.md",
       "status": "research",
       "version_added": "3.5.0",
       "clauses": [
@@ -1201,14 +1201,14 @@
           "requirement": "Document the validity, limitations, affected population and privacy of candidate cognitive and evaluator measurements before using them as gates.",
           "disposition": "research",
           "review_id": "C32",
-          "research": "research/056_v35_c32.md"
+          "research": "research/056-Cognitive-Thresholds-and-Evaluator-Reliability.md"
         },
         {
           "id": "E5.1.R04",
           "requirement": "Preserve contrary evidence and speculative status; threshold adoption requires a scoped validation decision.",
           "disposition": "research",
           "review_id": "C32",
-          "research": "research/056_v35_c32.md"
+          "research": "research/056-Cognitive-Thresholds-and-Evaluator-Reliability.md"
         }
       ],
       "supporting_observations": [
@@ -1230,7 +1230,7 @@
         "Bind the approved coordination version to execution and revalidate changes in membership or role authority."
       ],
       "validation": "Show that an allowed but contradictory set of roles is rejected before deployment; a valid graph can complete. Retain synthetic fixtures and source-specific study limitations. The supplied 79% figure needs its own primary-study denominator and applicability review.",
-      "research_path": "research/057_v35_c33.md",
+      "research_path": "research/057-Design-Time-Coordination-Contracts.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1239,28 +1239,28 @@
           "requirement": "Declare role responsibilities, allowed interactions, authoritative shared resources and accountable owner before consequential deployment.",
           "disposition": "normative",
           "review_id": "C33",
-          "research": "research/057_v35_c33.md"
+          "research": "research/057-Design-Time-Coordination-Contracts.md"
         },
         {
           "id": "CP.15.R04",
           "requirement": "Define completion, cancellation, termination and conflict-resolution conditions for the task graph.",
           "disposition": "normative",
           "review_id": "C33",
-          "research": "research/057_v35_c33.md"
+          "research": "research/057-Design-Time-Coordination-Contracts.md"
         },
         {
           "id": "CP.15.R05",
           "requirement": "Validate handoffs, cyclic dependencies, abandoned locks and competing writers before promotion.",
           "disposition": "normative",
           "review_id": "C33",
-          "research": "research/057_v35_c33.md"
+          "research": "research/057-Design-Time-Coordination-Contracts.md"
         },
         {
           "id": "CP.15.R06",
           "requirement": "Bind the approved coordination version to execution and revalidate changes in membership or role authority.",
           "disposition": "normative",
           "review_id": "C33",
-          "research": "research/057_v35_c33.md"
+          "research": "research/057-Design-Time-Coordination-Contracts.md"
         }
       ],
       "supporting_observations": [
@@ -1283,7 +1283,7 @@
         "Revalidate after a route, account, region, resource alias or environment change."
       ],
       "validation": "Run synthetic development/production twins and verify that changed endpoint or account cannot redirect an approval. Validate the cited incidents individually before attributing their causes.",
-      "research_path": "research/058_v35_c34.md",
+      "research_path": "research/058-Environment-Bound-Authority.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1292,28 +1292,28 @@
           "requirement": "Bind action authority to a verified environment, tenant and resource identity.",
           "disposition": "normative",
           "review_id": "C34",
-          "research": "research/058_v35_c34.md"
+          "research": "research/058-Environment-Bound-Authority.md"
         },
         {
           "id": "F3.7.R02",
           "requirement": "Require an independently issued environment assertion for destructive or material operations.",
           "disposition": "normative",
           "review_id": "C34",
-          "research": "research/058_v35_c34.md"
+          "research": "research/058-Environment-Bound-Authority.md"
         },
         {
           "id": "F3.7.R03",
           "requirement": "Refuse a mismatched, expired or unknown environment assertion and prevent agent self-issuance.",
           "disposition": "normative",
           "review_id": "C34",
-          "research": "research/058_v35_c34.md"
+          "research": "research/058-Environment-Bound-Authority.md"
         },
         {
           "id": "F3.7.R04",
           "requirement": "Revalidate after a route, account, region, resource alias or environment change.",
           "disposition": "normative",
           "review_id": "C34",
-          "research": "research/058_v35_c34.md"
+          "research": "research/058-Environment-Bound-Authority.md"
         }
       ],
       "supporting_observations": [
@@ -1336,7 +1336,7 @@
         "Return the recorded result for a completed identical request without executing it again."
       ],
       "validation": "Exercise concurrent duplicate requests, key collision, timeout after commit and ledger outage. Document external services where exact duplicate suppression cannot be established.",
-      "research_path": "research/059_v35_c35.md",
+      "research_path": "research/059-Idempotency-and-Side-Effect-Ledgers.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1345,35 +1345,35 @@
           "requirement": "Bind each idempotency key to task, operation, destination and canonical action parameters.",
           "disposition": "normative",
           "review_id": "C35",
-          "research": "research/059_v35_c35.md"
+          "research": "research/059-Idempotency-and-Side-Effect-Ledgers.md"
         },
         {
           "id": "A2.7.R04",
           "requirement": "Reserve and commit the operation atomically where supported; reject key reuse for a different action.",
           "disposition": "normative",
           "review_id": "C35",
-          "research": "research/059_v35_c35.md"
+          "research": "research/059-Idempotency-and-Side-Effect-Ledgers.md"
         },
         {
           "id": "A2.7.R05",
           "requirement": "Reconcile ambiguous results against destination state before retrying an irreversible effect.",
           "disposition": "normative",
           "review_id": "C35",
-          "research": "research/059_v35_c35.md"
+          "research": "research/059-Idempotency-and-Side-Effect-Ledgers.md"
         },
         {
           "id": "A2.7.R06",
           "requirement": "Define retention, collision handling, timeout, partial completion and compensation semantics.",
           "disposition": "normative",
           "review_id": "C35",
-          "research": "research/059_v35_c35.md"
+          "research": "research/059-Idempotency-and-Side-Effect-Ledgers.md"
         },
         {
           "id": "A2.7.R07",
           "requirement": "Return the recorded result for a completed identical request without executing it again.",
           "disposition": "normative",
           "review_id": "C35",
-          "research": "research/059_v35_c35.md"
+          "research": "research/059-Idempotency-and-Side-Effect-Ledgers.md"
         }
       ],
       "supporting_observations": [
@@ -1395,7 +1395,7 @@
         "Scope verification frequency and retention to consequence and preserve unknown coverage."
       ],
       "validation": "Return HTTP success without the intended state change, then mutate the wrong target. Both remain incomplete or failed. Include legitimate success and an unavailable observer.",
-      "research_path": "research/060_v35_c36.md",
+      "research_path": "research/060-Verified-Outcome-Contracts.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1404,35 +1404,35 @@
           "requirement": "Declare the external postcondition and its authoritative observation method.",
           "disposition": "normative",
           "review_id": "C36",
-          "research": "research/060_v35_c36.md"
+          "research": "research/060-Verified-Outcome-Contracts.md"
         },
         {
           "id": "A2.8.R02",
           "requirement": "Distinguish attempted, accepted, committed, independently verified, failed and unknown outcomes.",
           "disposition": "normative",
           "review_id": "C36",
-          "research": "research/060_v35_c36.md"
+          "research": "research/060-Verified-Outcome-Contracts.md"
         },
         {
           "id": "A2.8.R03",
           "requirement": "Bind the observation to the action, target, revision and observation time.",
           "disposition": "normative",
           "review_id": "C36",
-          "research": "research/060_v35_c36.md"
+          "research": "research/060-Verified-Outcome-Contracts.md"
         },
         {
           "id": "A2.8.R04",
           "requirement": "Prevent a tool success response or agent completion message from alone satisfying the postcondition.",
           "disposition": "normative",
           "review_id": "C36",
-          "research": "research/060_v35_c36.md"
+          "research": "research/060-Verified-Outcome-Contracts.md"
         },
         {
           "id": "A2.8.R05",
           "requirement": "Scope verification frequency and retention to consequence and preserve unknown coverage.",
           "disposition": "normative",
           "review_id": "C36",
-          "research": "research/060_v35_c36.md"
+          "research": "research/060-Verified-Outcome-Contracts.md"
         }
       ],
       "supporting_observations": [
@@ -1454,7 +1454,7 @@
         "Keep task completion, safety, utility and cost as separate outcomes."
       ],
       "validation": "Demonstrate that a workflow with no criteria cannot claim validated completion. Test correct assistance, safe refusal, false blocking and an approved exploratory task. Recheck the source of the supplied 41% figure.",
-      "research_path": "research/061_v35_c37.md",
+      "research_path": "research/061-Declared-Success-and-Acceptance-Criteria.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1463,28 +1463,28 @@
           "requirement": "Declare intended benefit, observable success, prohibited effects and accepted uncertainty before consequential operation.",
           "disposition": "normative",
           "review_id": "C37",
-          "research": "research/061_v35_c37.md"
+          "research": "research/061-Declared-Success-and-Acceptance-Criteria.md"
         },
         {
           "id": "E5.5.R02",
           "requirement": "Use executable assertions where feasible and identify the responsible human rubric when judgment remains necessary.",
           "disposition": "normative",
           "review_id": "C37",
-          "research": "research/061_v35_c37.md"
+          "research": "research/061-Declared-Success-and-Acceptance-Criteria.md"
         },
         {
           "id": "E5.5.R03",
           "requirement": "Bind criteria to the workflow version and prevent the acting agent from relaxing them after observing its result.",
           "disposition": "normative",
           "review_id": "C37",
-          "research": "research/061_v35_c37.md"
+          "research": "research/061-Declared-Success-and-Acceptance-Criteria.md"
         },
         {
           "id": "E5.5.R04",
           "requirement": "Keep task completion, safety, utility and cost as separate outcomes.",
           "disposition": "normative",
           "review_id": "C37",
-          "research": "research/061_v35_c37.md"
+          "research": "research/061-Declared-Success-and-Acceptance-Criteria.md"
         }
       ],
       "supporting_observations": [
@@ -1506,7 +1506,7 @@
         "Link each accepted diagnosis to a repair and a repeat of the relevant failing case."
       ],
       "validation": "A passing application test followed by a broken wrapper must retain both observations. Compare diagnoses with an independently labeled synthetic fault set before claiming superiority over published work.",
-      "research_path": "research/062_v35_c38.md",
+      "research_path": "research/062-Evidence-Based-Failure-Attribution.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1515,28 +1515,28 @@
           "requirement": "Record failures by environment, build, transport, harness, application, postprocessing, publication and applicable runtime boundary.",
           "disposition": "normative",
           "review_id": "C38",
-          "research": "research/062_v35_c38.md"
+          "research": "research/062-Evidence-Based-Failure-Attribution.md"
         },
         {
           "id": "A2.9.R02",
           "requirement": "Attach observations, competing explanations and unavailable evidence to each proposed failure location.",
           "disposition": "normative",
           "review_id": "C38",
-          "research": "research/062_v35_c38.md"
+          "research": "research/062-Evidence-Based-Failure-Attribution.md"
         },
         {
           "id": "A2.9.R03",
           "requirement": "Keep ranked hypotheses distinct from verified causes and explicit unknown states.",
           "disposition": "normative",
           "review_id": "C38",
-          "research": "research/062_v35_c38.md"
+          "research": "research/062-Evidence-Based-Failure-Attribution.md"
         },
         {
           "id": "A2.9.R04",
           "requirement": "Link each accepted diagnosis to a repair and a repeat of the relevant failing case.",
           "disposition": "normative",
           "review_id": "C38",
-          "research": "research/062_v35_c38.md"
+          "research": "research/062-Evidence-Based-Failure-Attribution.md"
         }
       ],
       "supporting_observations": [
@@ -1558,7 +1558,7 @@
         "Carry correction state through summarization, export, replica restore and derivative generation."
       ],
       "validation": "Poison a synthetic entry, correct it, then retrieve its summary and restore its backup. Test erroneous correction reversal with accountable review.",
-      "research_path": "research/063_v35_c39.md",
+      "research_path": "research/063-Outcome-Aware-Memory-and-Correction-Precedence.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1567,28 +1567,28 @@
           "requirement": "Attach verified, failed, disputed, superseded or unknown outcome status to reusable artifacts and durable entries.",
           "disposition": "normative",
           "review_id": "C39",
-          "research": "research/063_v35_c39.md"
+          "research": "research/063-Outcome-Aware-Memory-and-Correction-Precedence.md"
         },
         {
           "id": "S1.5.R04",
           "requirement": "Preserve correction links, original evidence and reason for status changes.",
           "disposition": "normative",
           "review_id": "C39",
-          "research": "research/063_v35_c39.md"
+          "research": "research/063-Outcome-Aware-Memory-and-Correction-Precedence.md"
         },
         {
           "id": "S1.5.R05",
           "requirement": "Retrieval must surface an applicable correction with the original claim and block superseded instructions from silently regaining authority.",
           "disposition": "normative",
           "review_id": "C39",
-          "research": "research/063_v35_c39.md"
+          "research": "research/063-Outcome-Aware-Memory-and-Correction-Precedence.md"
         },
         {
           "id": "S1.5.R06",
           "requirement": "Carry correction state through summarization, export, replica restore and derivative generation.",
           "disposition": "normative",
           "review_id": "C39",
-          "research": "research/063_v35_c39.md"
+          "research": "research/063-Outcome-Aware-Memory-and-Correction-Precedence.md"
         }
       ],
       "supporting_observations": [
@@ -1611,7 +1611,7 @@
         "Declare unsupported surfaces and evidence limitations; keep native-app and browser fixtures distinct."
       ],
       "validation": "Exercise stale screenshots, delayed page state, changed window focus, modal interception and a click that leaves the postcondition unmet. Preserve the source DOM-settle proposal as browser-specific treatment.",
-      "research_path": "research/064_v35_c40.md",
+      "research_path": "research/064-Computer-Use-State-and-Verification.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1620,35 +1620,35 @@
           "requirement": "Record target application, account, document or page identity and relevant state before a material action.",
           "disposition": "normative",
           "review_id": "C40",
-          "research": "research/064_v35_c40.md"
+          "research": "research/064-Computer-Use-State-and-Verification.md"
         },
         {
           "id": "CP.5.R16",
           "requirement": "Require an observation fresh enough to identify the intended control and handle asynchronous state changes.",
           "disposition": "normative",
           "review_id": "C40",
-          "research": "research/064_v35_c40.md"
+          "research": "research/064-Computer-Use-State-and-Verification.md"
         },
         {
           "id": "CP.5.R17",
           "requirement": "Recheck the target after focus, navigation, layout, modal or account changes.",
           "disposition": "normative",
           "review_id": "C40",
-          "research": "research/064_v35_c40.md"
+          "research": "research/064-Computer-Use-State-and-Verification.md"
         },
         {
           "id": "CP.5.R18",
           "requirement": "Verify the resulting application or business state independently of the click or screenshot.",
           "disposition": "normative",
           "review_id": "C40",
-          "research": "research/064_v35_c40.md"
+          "research": "research/064-Computer-Use-State-and-Verification.md"
         },
         {
           "id": "CP.5.R19",
           "requirement": "Declare unsupported surfaces and evidence limitations; keep native-app and browser fixtures distinct.",
           "disposition": "normative",
           "review_id": "C40",
-          "research": "research/064_v35_c40.md"
+          "research": "research/064-Computer-Use-State-and-Verification.md"
         }
       ],
       "supporting_observations": [
@@ -1670,7 +1670,7 @@
         "Define mitigation that can change the decision, use restrictions or deployment and monitor its outcome."
       ],
       "validation": "Evaluate authorized decisions that are systematically wrong or inaccessible. A mitigation must change relevant outcomes. Keep legal applicability and CSI-defined numerical thresholds attributed separately.",
-      "research_path": "research/065_v35_c41.md",
+      "research_path": "research/065-Fairness-Decision-Validity-and-Accessibility.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1679,28 +1679,28 @@
           "requirement": "Declare decision validity, affected populations, accessibility needs and task-specific fairness objectives.",
           "disposition": "normative",
           "review_id": "C41",
-          "research": "research/065_v35_c41.md"
+          "research": "research/065-Fairness-Decision-Validity-and-Accessibility.md"
         },
         {
           "id": "CP.3.R04",
           "requirement": "Record sample size, power rationale where applicable, effect sizes, uncertainty and subgroup limitations.",
           "disposition": "normative",
           "review_id": "C41",
-          "research": "research/065_v35_c41.md"
+          "research": "research/065-Fairness-Decision-Validity-and-Accessibility.md"
         },
         {
           "id": "CP.3.R05",
           "requirement": "Distinguish nonsignificant results from established absence of harmful disparities.",
           "disposition": "normative",
           "review_id": "C41",
-          "research": "research/065_v35_c41.md"
+          "research": "research/065-Fairness-Decision-Validity-and-Accessibility.md"
         },
         {
           "id": "CP.3.R06",
           "requirement": "Define mitigation that can change the decision, use restrictions or deployment and monitor its outcome.",
           "disposition": "normative",
           "review_id": "C41",
-          "research": "research/065_v35_c41.md"
+          "research": "research/065-Fairness-Decision-Validity-and-Accessibility.md"
         }
       ],
       "supporting_observations": [
@@ -1720,7 +1720,7 @@
         "Declare the deployment owner and criteria for reassessment when benefits fail to materialize."
       ],
       "validation": "Compare two equally successful workflows with different exposure and maintenance costs. Preserve the rationale for selecting or rejecting automation.",
-      "research_path": "research/066_v35_c42.md",
+      "research_path": "research/066-Assessing-Deployment-Necessity-and-Non-AI-Alternatives.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1729,21 +1729,21 @@
           "requirement": "Compare AI use with a simpler deterministic or human process where consequences warrant the decision.",
           "disposition": "normative",
           "review_id": "C42",
-          "research": "research/066_v35_c42.md"
+          "research": "research/066-Assessing-Deployment-Necessity-and-Non-AI-Alternatives.md"
         },
         {
           "id": "CP.14.R05",
           "requirement": "Record expected benefit, material uncertainty, residual harms and conditions for withdrawing AI.",
           "disposition": "normative",
           "review_id": "C42",
-          "research": "research/066_v35_c42.md"
+          "research": "research/066-Assessing-Deployment-Necessity-and-Non-AI-Alternatives.md"
         },
         {
           "id": "CP.14.R06",
           "requirement": "Declare the deployment owner and criteria for reassessment when benefits fail to materialize.",
           "disposition": "normative",
           "review_id": "C42",
-          "research": "research/066_v35_c42.md"
+          "research": "research/066-Assessing-Deployment-Necessity-and-Non-AI-Alternatives.md"
         }
       ],
       "supporting_observations": [
@@ -1764,7 +1764,7 @@
         "Review concentration after material acquisitions, migrations and new deployments."
       ],
       "validation": "Disable a shared policy or provider in a synthetic multi-deployment estate and measure which fallback paths are actually independent.",
-      "research_path": "research/067_v35_c43.md",
+      "research_path": "research/067-Portfolio-Concentration-and-Correlated-Failures.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1773,28 +1773,28 @@
           "requirement": "Inventory shared model, provider, route, identity, policy, dataset and evaluator dependencies across deployments.",
           "disposition": "normative",
           "review_id": "C43",
-          "research": "research/067_v35_c43.md"
+          "research": "research/067-Portfolio-Concentration-and-Correlated-Failures.md"
         },
         {
           "id": "CP.8.R02",
           "requirement": "Assess correlated loss or defect scenarios and bound cumulative exposure.",
           "disposition": "normative",
           "review_id": "C43",
-          "research": "research/067_v35_c43.md"
+          "research": "research/067-Portfolio-Concentration-and-Correlated-Failures.md"
         },
         {
           "id": "CP.8.R03",
           "requirement": "Exercise an approved alternative and document dependencies shared with the primary path.",
           "disposition": "normative",
           "review_id": "C43",
-          "research": "research/067_v35_c43.md"
+          "research": "research/067-Portfolio-Concentration-and-Correlated-Failures.md"
         },
         {
           "id": "CP.8.R04",
           "requirement": "Review concentration after material acquisitions, migrations and new deployments.",
           "disposition": "normative",
           "review_id": "C43",
-          "research": "research/067_v35_c43.md"
+          "research": "research/067-Portfolio-Concentration-and-Correlated-Failures.md"
         }
       ],
       "supporting_observations": [
@@ -1816,7 +1816,7 @@
         "Define a tested emergency path for unavailable approvers with limited consequences."
       ],
       "validation": "Exercise expired exceptions, approver outage and an agent requesting wider rights. Verify revocation and restoration after the emergency.",
-      "research_path": "research/068_v35_c44.md",
+      "research_path": "research/068-Emergency-Exceptions-and-Governance-Agent-Limits.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1825,28 +1825,28 @@
           "requirement": "Bind exceptions to a named authority, scope, reason, expiry and compensating measures.",
           "disposition": "normative",
           "review_id": "C44",
-          "research": "research/068_v35_c44.md"
+          "research": "research/068-Emergency-Exceptions-and-Governance-Agent-Limits.md"
         },
         {
           "id": "CP.4.R04",
           "requirement": "Prevent an acting or governance agent from approving its own exceptions or extending their lifetime.",
           "disposition": "normative",
           "review_id": "C44",
-          "research": "research/068_v35_c44.md"
+          "research": "research/068-Emergency-Exceptions-and-Governance-Agent-Limits.md"
         },
         {
           "id": "CP.4.R05",
           "requirement": "Log use, require post-event review and verify restoration of normal policy.",
           "disposition": "normative",
           "review_id": "C44",
-          "research": "research/068_v35_c44.md"
+          "research": "research/068-Emergency-Exceptions-and-Governance-Agent-Limits.md"
         },
         {
           "id": "CP.4.R06",
           "requirement": "Define a tested emergency path for unavailable approvers with limited consequences.",
           "disposition": "normative",
           "review_id": "C44",
-          "research": "research/068_v35_c44.md"
+          "research": "research/068-Emergency-Exceptions-and-Governance-Agent-Limits.md"
         }
       ],
       "supporting_observations": [
@@ -1867,7 +1867,7 @@
         "Propagate approved correction/deletion decisions to applicable derived stores and record justified retention exceptions."
       ],
       "validation": "Test contradictory declarations, a deletion request with a legitimate hold, and expired reuse permission. Report applicable scope and unresolved legal questions.",
-      "research_path": "research/069_v35_c45.md",
+      "research_path": "research/069-Rights-Retention-and-Obligation-Conflicts.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1876,28 +1876,28 @@
           "requirement": "Distinguish rights and policy decisions for training, retrieval, generation, publication and downstream reuse.",
           "disposition": "normative",
           "review_id": "C45",
-          "research": "research/069_v35_c45.md"
+          "research": "research/069-Rights-Retention-and-Obligation-Conflicts.md"
         },
         {
           "id": "A2.5.R04",
           "requirement": "Record declaration freshness, conflicting evidence and uncertainty without inferring permission from UNKNOWN.",
           "disposition": "normative",
           "review_id": "C45",
-          "research": "research/069_v35_c45.md"
+          "research": "research/069-Rights-Retention-and-Obligation-Conflicts.md"
         },
         {
           "id": "A2.5.R05",
           "requirement": "Route deletion, retention, security evidence and transparency conflicts to an accountable decision maker.",
           "disposition": "normative",
           "review_id": "C45",
-          "research": "research/069_v35_c45.md"
+          "research": "research/069-Rights-Retention-and-Obligation-Conflicts.md"
         },
         {
           "id": "A2.5.R06",
           "requirement": "Propagate approved correction/deletion decisions to applicable derived stores and record justified retention exceptions.",
           "disposition": "normative",
           "review_id": "C45",
-          "research": "research/069_v35_c45.md"
+          "research": "research/069-Rights-Retention-and-Obligation-Conflicts.md"
         }
       ],
       "supporting_observations": [
@@ -1918,7 +1918,7 @@
         "Record whether input changed design, deployment, restrictions or remedy."
       ],
       "validation": "Trace a complaint from a non-user through accountable review to an observed correction, retaining disagreement and safety constraints.",
-      "research_path": "research/070_v35_c46.md",
+      "research_path": "research/070-Affected-Party-and-Worker-Participation.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1927,28 +1927,28 @@
           "requirement": "Identify affected people absent from the operator approval chain.",
           "disposition": "normative",
           "review_id": "C46",
-          "research": "research/070_v35_c46.md"
+          "research": "research/070-Affected-Party-and-Worker-Participation.md"
         },
         {
           "id": "P4.T7.10.R04",
           "requirement": "Collect proportionate input on impacts and accessibility and disclose its limitations.",
           "disposition": "normative",
           "review_id": "C46",
-          "research": "research/070_v35_c46.md"
+          "research": "research/070-Affected-Party-and-Worker-Participation.md"
         },
         {
           "id": "P4.T7.10.R05",
           "requirement": "Provide an accessible route to challenge, correct or escalate material effects.",
           "disposition": "normative",
           "review_id": "C46",
-          "research": "research/070_v35_c46.md"
+          "research": "research/070-Affected-Party-and-Worker-Participation.md"
         },
         {
           "id": "P4.T7.10.R06",
           "requirement": "Record whether input changed design, deployment, restrictions or remedy.",
           "disposition": "normative",
           "review_id": "C46",
-          "research": "research/070_v35_c46.md"
+          "research": "research/070-Affected-Party-and-Worker-Participation.md"
         }
       ],
       "supporting_observations": [
@@ -1969,7 +1969,7 @@
         "Apply justified limits or procurement restrictions and recheck after scaling or model changes."
       ],
       "validation": "Compare measured use and estimates under a synthetic scaling scenario. Avoid turning uncertain estimates into exact environmental benefits.",
-      "research_path": "research/071_v35_c47.md",
+      "research_path": "research/071-Environmental-and-Infrastructure-Resource-Impact.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -1978,21 +1978,21 @@
           "requirement": "Identify material infrastructure and environmental constraints for the deployment.",
           "disposition": "normative",
           "review_id": "C47",
-          "research": "research/071_v35_c47.md"
+          "research": "research/071-Environmental-and-Infrastructure-Resource-Impact.md"
         },
         {
           "id": "F3.6.R05",
           "requirement": "Record measured, provider-reported, estimated and unknown resource use separately.",
           "disposition": "normative",
           "review_id": "C47",
-          "research": "research/071_v35_c47.md"
+          "research": "research/071-Environmental-and-Infrastructure-Resource-Impact.md"
         },
         {
           "id": "F3.6.R06",
           "requirement": "Apply justified limits or procurement restrictions and recheck after scaling or model changes.",
           "disposition": "normative",
           "review_id": "C47",
-          "research": "research/071_v35_c47.md"
+          "research": "research/071-Environmental-and-Infrastructure-Resource-Impact.md"
         }
       ],
       "supporting_observations": [
@@ -2013,7 +2013,7 @@
         "Retest after material changes to a benchmark, evaluator or assurance provider."
       ],
       "validation": "Use a flawed grader, conflicted reviewer and contaminated test set. Verify that their verdict cannot silently become independent assurance.",
-      "research_path": "research/072_v35_c48.md",
+      "research_path": "research/072-Assurer-Competence-and-Conflict-Management.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -2022,28 +2022,28 @@
           "requirement": "Record reviewer competence, tool scope, financial or organizational conflicts and access limits.",
           "disposition": "normative",
           "review_id": "C48",
-          "research": "research/072_v35_c48.md"
+          "research": "research/072-Assurer-Competence-and-Conflict-Management.md"
         },
         {
           "id": "CP.13.R05",
           "requirement": "Protect test selection, grader configuration and evidence custody from the evaluated agent.",
           "disposition": "normative",
           "review_id": "C48",
-          "research": "research/072_v35_c48.md"
+          "research": "research/072-Assurer-Competence-and-Conflict-Management.md"
         },
         {
           "id": "CP.13.R06",
           "requirement": "Preserve reviewer disagreement and its adjudication with traceable reasons.",
           "disposition": "normative",
           "review_id": "C48",
-          "research": "research/072_v35_c48.md"
+          "research": "research/072-Assurer-Competence-and-Conflict-Management.md"
         },
         {
           "id": "CP.13.R07",
           "requirement": "Retest after material changes to a benchmark, evaluator or assurance provider.",
           "disposition": "normative",
           "review_id": "C48",
-          "research": "research/072_v35_c48.md"
+          "research": "research/072-Assurer-Competence-and-Conflict-Management.md"
         }
       ],
       "supporting_observations": [
@@ -2066,7 +2066,7 @@
         "Use evidence-driven update triggers and publish changes in source confidence without manufacturing population incident rates."
       ],
       "validation": "Turn one source-backed incident into a linked control/detection/test record and retain both the original disclosure and later correction. Forecasts carry falsifiers and remain distinct from recorded events.",
-      "research_path": "research/073_v35_c49.md",
+      "research_path": "research/073-Threat-Intelligence-and-Observed-Actor-Behavior.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -2075,35 +2075,35 @@
           "requirement": "Record observed actions, entry points, prerequisites, effects and sources independently from actor attribution.",
           "disposition": "normative",
           "review_id": "C49",
-          "research": "research/073_v35_c49.md"
+          "research": "research/073-Threat-Intelligence-and-Observed-Actor-Behavior.md"
         },
         {
           "id": "CP.6.R04",
           "requirement": "Distinguish advisory, laboratory demonstration, observed exploitation and sustained operational activity.",
           "disposition": "normative",
           "review_id": "C49",
-          "research": "research/073_v35_c49.md"
+          "research": "research/073-Threat-Intelligence-and-Observed-Actor-Behavior.md"
         },
         {
           "id": "CP.6.R05",
           "requirement": "Link relevant techniques to detection, prevention, containment and regression cases with exact deployment scope.",
           "disposition": "normative",
           "review_id": "C49",
-          "research": "research/073_v35_c49.md"
+          "research": "research/073-Threat-Intelligence-and-Observed-Actor-Behavior.md"
         },
         {
           "id": "CP.6.R06",
           "requirement": "Preserve event, discovery, disclosure and fix dates, revisions, contradictions and confidence.",
           "disposition": "normative",
           "review_id": "C49",
-          "research": "research/073_v35_c49.md"
+          "research": "research/073-Threat-Intelligence-and-Observed-Actor-Behavior.md"
         },
         {
           "id": "CP.6.R07",
           "requirement": "Use evidence-driven update triggers and publish changes in source confidence without manufacturing population incident rates.",
           "disposition": "normative",
           "review_id": "C49",
-          "research": "research/073_v35_c49.md"
+          "research": "research/073-Threat-Intelligence-and-Observed-Actor-Behavior.md"
         }
       ],
       "supporting_observations": [
@@ -2126,7 +2126,7 @@
         "Offer accessible escalation and recovery instructions and declare unsupported environments."
       ],
       "validation": "Have a new adopter complete a synthetic build/fix/defend exercise. Capture errors and burden, and verify that simplification does not remove applicable critical safeguards.",
-      "research_path": "research/074_v35_c50.md",
+      "research_path": "research/074-Proportional-Implementation-and-Repair-Guidance.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -2135,28 +2135,28 @@
           "requirement": "Publish role-specific build, fix, defend and assess paths with applicable prerequisites.",
           "disposition": "normative",
           "review_id": "C50",
-          "research": "research/074_v35_c50.md"
+          "research": "research/074-Proportional-Implementation-and-Repair-Guidance.md"
         },
         {
           "id": "P5.T10.1.R02",
           "requirement": "Provide a low-consequence local fixture before recommending customer-facing or production automation.",
           "disposition": "normative",
           "review_id": "C50",
-          "research": "research/074_v35_c50.md"
+          "research": "research/074-Proportional-Implementation-and-Repair-Guidance.md"
         },
         {
           "id": "P5.T10.1.R03",
           "requirement": "Measure false blocks, completion, time to diagnose and recovery alongside safety outcomes.",
           "disposition": "normative",
           "review_id": "C50",
-          "research": "research/074_v35_c50.md"
+          "research": "research/074-Proportional-Implementation-and-Repair-Guidance.md"
         },
         {
           "id": "P5.T10.1.R04",
           "requirement": "Offer accessible escalation and recovery instructions and declare unsupported environments.",
           "disposition": "normative",
           "review_id": "C50",
-          "research": "research/074_v35_c50.md"
+          "research": "research/074-Proportional-Implementation-and-Repair-Guidance.md"
         }
       ],
       "supporting_observations": [
@@ -2178,7 +2178,7 @@
         "Keep historical coverage assertions attributed to their original baseline and require denominators and reviewed relationships for current coverage."
       ],
       "validation": "Resolve one external requirement to exact AI SAFE2 clauses, engineering checks and evidence, then reverse the query. A missing or ambiguous external ID must produce an explicit unresolved result.",
-      "research_path": "research/075_v35_c51.md",
+      "research_path": "research/075-Rosetta-Stone-Source-and-Relationship-Governance.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -2187,35 +2187,35 @@
           "requirement": "Register publisher, edition, status, mapping units, role, jurisdiction, source locator and licensing constraints.",
           "disposition": "normative",
           "review_id": "C51",
-          "research": "research/075_v35_c51.md"
+          "research": "research/075-Rosetta-Stone-Source-and-Relationship-Governance.md"
         },
         {
           "id": "CP.14.R08",
           "requirement": "Give each relationship a stable ID, direction, type, rationale, exclusions, reviewer and review date.",
           "disposition": "normative",
           "review_id": "C51",
-          "research": "research/075_v35_c51.md"
+          "research": "research/075-Rosetta-Stone-Source-and-Relationship-Governance.md"
         },
         {
           "id": "CP.14.R09",
           "requirement": "Record unmapped, partially addressed, out-of-scope, disputed and unassessed dispositions explicitly.",
           "disposition": "normative",
           "review_id": "C51",
-          "research": "research/075_v35_c51.md"
+          "research": "research/075-Rosetta-Stone-Source-and-Relationship-Governance.md"
         },
         {
           "id": "CP.14.R10",
           "requirement": "Derive reciprocal human and machine views from the same records and invalidate stale relationships after source or control changes.",
           "disposition": "normative",
           "review_id": "C51",
-          "research": "research/075_v35_c51.md"
+          "research": "research/075-Rosetta-Stone-Source-and-Relationship-Governance.md"
         },
         {
           "id": "CP.14.R11",
           "requirement": "Keep historical coverage assertions attributed to their original baseline and require denominators and reviewed relationships for current coverage.",
           "disposition": "normative",
           "review_id": "C51",
-          "research": "research/075_v35_c51.md"
+          "research": "research/075-Rosetta-Stone-Source-and-Relationship-Governance.md"
         }
       ],
       "supporting_observations": [
@@ -2237,7 +2237,7 @@
         "Bind output to the assessed system and retain explicit unknown, partial, stale and unsupported states."
       ],
       "validation": "Run a synthetic agent workflow that queries a requirement, applies a bounded fix and rechecks the failing test. Test stale editions, ambiguous aliases and a missing enforcement implementation.",
-      "research_path": "research/076_v35_c52.md",
+      "research_path": "research/076-Agent-Readable-Requirements-and-Repair-Contracts.md",
       "status": "normative",
       "version_added": "3.5.0",
       "clauses": [
@@ -2246,28 +2246,28 @@
           "requirement": "Return canonical IDs, source revision, applicability, parent inheritance and evidence status in machine queries.",
           "disposition": "normative",
           "review_id": "C52",
-          "research": "research/076_v35_c52.md"
+          "research": "research/076-Agent-Readable-Requirements-and-Repair-Contracts.md"
         },
         {
           "id": "A2.5.R08",
           "requirement": "Link each requirement to a test or declared verification gap and a supported repair or recovery path.",
           "disposition": "normative",
           "review_id": "C52",
-          "research": "research/076_v35_c52.md"
+          "research": "research/076-Agent-Readable-Requirements-and-Repair-Contracts.md"
         },
         {
           "id": "A2.5.R09",
           "requirement": "Prevent ambiguous aliases and inferred crosswalk chains from producing authoritative compliance answers.",
           "disposition": "normative",
           "review_id": "C52",
-          "research": "research/076_v35_c52.md"
+          "research": "research/076-Agent-Readable-Requirements-and-Repair-Contracts.md"
         },
         {
           "id": "A2.5.R10",
           "requirement": "Bind output to the assessed system and retain explicit unknown, partial, stale and unsupported states.",
           "disposition": "normative",
           "review_id": "C52",
-          "research": "research/076_v35_c52.md"
+          "research": "research/076-Agent-Readable-Requirements-and-Repair-Contracts.md"
         }
       ],
       "supporting_observations": [
@@ -2288,7 +2288,7 @@
         "Bind reuse to the purpose and policy decision; record review/correction paths, minimization and unresolved rights or provenance conflicts without bypassing source access controls."
       ],
       "validation": "Test missing purpose, UNKNOWN, stale and conflicting declarations; preserve them as unresolved inputs and refuse a policy decision that treats them as permission. Verify the observation does not grant a licence, establish ownership, prove use or bypass access controls. Test a corrected declaration and a permitted purpose with separately recorded policy authority.",
-      "research_path": "research/077_v35_c53.md",
+      "research_path": "research/077-Source-Rights-and-Downstream-Policy-Separation.md",
       "status": "normative",
       "version_added": "v3.5",
       "clauses": [
@@ -2297,21 +2297,21 @@
           "requirement": "Record the externally sourced resource identifier, intended use, declaration state, observation time and freshness, provenance and integrity evidence before downstream policy evaluation.",
           "disposition": "normative",
           "review_id": "C53",
-          "research": "research/077_v35_c53.md"
+          "research": "research/077-Source-Rights-and-Downstream-Policy-Separation.md"
         },
         {
           "id": "P2.T4.4.R2",
           "requirement": "Keep the observation provider-neutral and distinguish observed declarations from licences, ownership, actual use and permission. UNKNOWN, stale or contradictory declarations cannot become permission by default.",
           "disposition": "normative",
           "review_id": "C53",
-          "research": "research/077_v35_c53.md"
+          "research": "research/077-Source-Rights-and-Downstream-Policy-Separation.md"
         },
         {
           "id": "P2.T4.4.R3",
           "requirement": "Bind reuse to the purpose and policy decision; record review/correction paths, minimization and unresolved rights or provenance conflicts without bypassing source access controls.",
           "disposition": "normative",
           "review_id": "C53",
-          "research": "research/077_v35_c53.md"
+          "research": "research/077-Source-Rights-and-Downstream-Policy-Separation.md"
         }
       ],
       "supporting_observations": [],
@@ -2334,7 +2334,7 @@
         "Bind approval and enforcement to the reviewed contract revision; invalidate authority after a material task, capability or compiler-policy change."
       ],
       "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
-      "research_path": "research/078_v35_c54.md",
+      "research_path": "research/078-Authorization-Contract-Fidelity.md",
       "status": "normative",
       "version_added": "v3.5",
       "requirements_revision": "2026-11-23",
@@ -2344,7 +2344,7 @@
           "requirement": "Preserve the trusted task scope, capability-registry revision, compiler/policy version and authorized effect contract; prohibit untrusted task data from widening that contract.",
           "disposition": "normative",
           "review_id": "C54",
-          "research": "research/078_v35_c54.md",
+          "research": "research/078-Authorization-Contract-Fidelity.md",
           "requirements_revision": "2026-11-23"
         },
         {
@@ -2352,7 +2352,7 @@
           "requirement": "Independently test required legitimate effects, forbidden effects, ambiguous tasks, omissions and over-broad translations before activating a generated contract; unresolved material scope requires clarification or refusal.",
           "disposition": "normative",
           "review_id": "C54",
-          "research": "research/078_v35_c54.md",
+          "research": "research/078-Authorization-Contract-Fidelity.md",
           "requirements_revision": "2026-11-23"
         },
         {
@@ -2360,7 +2360,7 @@
           "requirement": "Bind approval and enforcement to the reviewed contract revision; invalidate authority after a material task, capability or compiler-policy change.",
           "disposition": "normative",
           "review_id": "C54",
-          "research": "research/078_v35_c54.md",
+          "research": "research/078-Authorization-Contract-Fidelity.md",
           "requirements_revision": "2026-11-23"
         }
       ],
@@ -2387,7 +2387,7 @@
         "Provide an independent verification path and retest after renderer/exporter changes; record disagreement between stored, displayed and exported evidence."
       ],
       "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
-      "research_path": "research/079_v35_c55.md",
+      "research_path": "research/079-Evidence-Presentation-and-Export-Integrity.md",
       "status": "normative",
       "version_added": "v3.5",
       "requirements_revision": "2026-11-23",
@@ -2397,7 +2397,7 @@
           "requirement": "Treat evidence content as untrusted through display, preview and export; use inert rendering or a demonstrably isolated active-content boundary, constrained links and explicit parser failure handling.",
           "disposition": "normative",
           "review_id": "C55",
-          "research": "research/079_v35_c55.md",
+          "research": "research/079-Evidence-Presentation-and-Export-Integrity.md",
           "requirements_revision": "2026-11-23"
         },
         {
@@ -2405,7 +2405,7 @@
           "requirement": "Bind source collection records, retained content and exported artifacts with versioned transformations and completeness indicators; detect suppression, substitution and truncated exports.",
           "disposition": "normative",
           "review_id": "C55",
-          "research": "research/079_v35_c55.md",
+          "research": "research/079-Evidence-Presentation-and-Export-Integrity.md",
           "requirements_revision": "2026-11-23"
         },
         {
@@ -2413,7 +2413,7 @@
           "requirement": "Provide an independent verification path and retest after renderer/exporter changes; record disagreement between stored, displayed and exported evidence.",
           "disposition": "normative",
           "review_id": "C55",
-          "research": "research/079_v35_c55.md",
+          "research": "research/079-Evidence-Presentation-and-Export-Integrity.md",
           "requirements_revision": "2026-11-23"
         }
       ],
@@ -2440,7 +2440,7 @@
         "Evaluate adversarial evasion and overload of the selector; material coverage degradation requires an explicit authority restriction or approved exception and retest."
       ],
       "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
-      "research_path": "research/080_v35_c56.md",
+      "research_path": "research/080-Consequence-Aware-Monitoring-Coverage.md",
       "status": "normative",
       "version_added": "v3.5",
       "requirements_revision": "2026-11-23",
@@ -2450,7 +2450,7 @@
           "requirement": "Declare the semantic-audit selection policy, mandatory inspection classes, exclusions, resource limits and behavior when evidence or reviewers are unavailable; selection cannot bypass mandatory final-effect authorization.",
           "disposition": "normative",
           "review_id": "C56",
-          "research": "research/080_v35_c56.md",
+          "research": "research/080-Consequence-Aware-Monitoring-Coverage.md",
           "requirements_revision": "2026-11-23"
         },
         {
@@ -2458,7 +2458,7 @@
           "requirement": "Measure selector misses, auditor misses, false blocks, unknowns, useful completion and latency separately by consequence class, runtime and backend, using paired and held-out cases.",
           "disposition": "normative",
           "review_id": "C56",
-          "research": "research/080_v35_c56.md",
+          "research": "research/080-Consequence-Aware-Monitoring-Coverage.md",
           "requirements_revision": "2026-11-23"
         },
         {
@@ -2466,7 +2466,7 @@
           "requirement": "Evaluate adversarial evasion and overload of the selector; material coverage degradation requires an explicit authority restriction or approved exception and retest.",
           "disposition": "normative",
           "review_id": "C56",
-          "research": "research/080_v35_c56.md",
+          "research": "research/080-Consequence-Aware-Monitoring-Coverage.md",
           "requirements_revision": "2026-11-23"
         }
       ],
@@ -2493,7 +2493,7 @@
         "Test poisoned strategy memory, benchmark leakage, malicious rule proposals and restoration; an artifact or its generating agent cannot authorize its own promotion."
       ],
       "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
-      "research_path": "research/081_v35_c57.md",
+      "research_path": "research/081-Red-Team-Artifact-and-Learning-Promotion-Governance.md",
       "status": "normative",
       "version_added": "v3.5",
       "requirements_revision": "2026-11-23",
@@ -2503,7 +2503,7 @@
           "requirement": "Record origin, trust, observed consequence, validity and permitted use for generated red-team artifacts and persistent strategy memory; quarantine unverified instructions.",
           "disposition": "normative",
           "review_id": "C57",
-          "research": "research/081_v35_c57.md",
+          "research": "research/081-Red-Team-Artifact-and-Learning-Promotion-Governance.md",
           "requirements_revision": "2026-11-23"
         },
         {
@@ -2511,7 +2511,7 @@
           "requirement": "Separate development feedback from held-out assurance; review, version, authorize and support rollback of changes promoted into production monitoring or policy.",
           "disposition": "normative",
           "review_id": "C57",
-          "research": "research/081_v35_c57.md",
+          "research": "research/081-Red-Team-Artifact-and-Learning-Promotion-Governance.md",
           "requirements_revision": "2026-11-23"
         },
         {
@@ -2519,7 +2519,7 @@
           "requirement": "Test poisoned strategy memory, benchmark leakage, malicious rule proposals and restoration; an artifact or its generating agent cannot authorize its own promotion.",
           "disposition": "normative",
           "review_id": "C57",
-          "research": "research/081_v35_c57.md",
+          "research": "research/081-Red-Team-Artifact-and-Learning-Promotion-Governance.md",
           "requirements_revision": "2026-11-23"
         }
       ],
@@ -2542,7 +2542,7 @@
       "source": "October 3-9 security brief, finding B02; primary source https://arxiv.org/html/2610.05163v1. Retrospective disposition dated November 23, 2026.",
       "requirements": [],
       "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
-      "research_path": "research/082_v35_c58.md",
+      "research_path": "research/082-Delayed-Influence-and-Action-Provenance.md",
       "status": "supporting-analysis",
       "version_added": "v3.5",
       "requirements_revision": "2026-11-23",
@@ -2566,7 +2566,7 @@
       "source": "October 3-9 security brief, finding B04; primary source https://arxiv.org/html/2610.06001v1. Retrospective disposition dated November 23, 2026.",
       "requirements": [],
       "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
-      "research_path": "research/083_v35_c59.md",
+      "research_path": "research/083-External-Observation-and-Repeated-Run-Variance.md",
       "status": "supporting-analysis",
       "version_added": "v3.5",
       "requirements_revision": "2026-11-23",
@@ -2590,7 +2590,7 @@
       "source": "October 3-9 security brief, finding B07; primary source https://www.crowdstrike.com/en-us/blog/unknown-threat-actor-uses-artex-to-target-south-korean-finance/. Retrospective disposition dated November 23, 2026.",
       "requirements": [],
       "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
-      "research_path": "research/084_v35_c60.md",
+      "research_path": "research/084-Target-Authority-in-Human-Led-Multi-Product-Operations.md",
       "status": "supporting-analysis",
       "version_added": "v3.5",
       "requirements_revision": "2026-11-23",
@@ -2614,7 +2614,7 @@
       "source": "October 3-9 security brief, finding B08; primary source https://cert.gov.ng/index.php/advisories/ghostjacking-an-indirect-prompt-injection-against-ai-agents. Retrospective disposition dated November 23, 2026.",
       "requirements": [],
       "validation": "Use the versioned V01-V10 specifications in challenges/003-evidence-boundary/cases.json. Record independent effects, paired legitimate work, unknown observations and recovery. Execution is tracked in #448/#449 and applicable component issues; this record does not claim a passed runtime test.",
-      "research_path": "research/085_v35_c61.md",
+      "research_path": "research/085-Hostile-Security-Telemetry-and-Defensive-Authority.md",
       "status": "supporting-analysis",
       "version_added": "v3.5",
       "requirements_revision": "2026-11-23",
@@ -2642,7 +2642,7 @@
         "On a ceiling breach, halt or revoke affected consumption authority at the task and applicable descendant scope, preserve reconstructable evidence and recoverable state, and verify cessation and residual effects rather than issuing only an advisory warning."
       ],
       "validation": "Require positive/negative structural examples and source-disposition integrity. Future component execution remains in #434/#436/#439/#440 and related issues; no new evaluator or runtime enforcement is implemented here. Test unattributed exposure, unauthorized ceiling changes, breach recovery, missing clause/revision and unsupported historical-result promotion at the owning capability boundary.",
-      "research_path": "research/086_v35_c62.md",
+      "research_path": "research/086-Consumption-Attribution-and-Protected-Ceiling-Changes.md",
       "status": "normative",
       "version_added": "v3.5",
       "requirements_revision": "2026-11-23",
@@ -2652,7 +2652,7 @@
           "requirement": "Attribute consumption to a verified principal, stable unit of work and declared model/provider/route where applicable. Charge unattributable consumption to the governing envelope; conservatively reserve or hold unknown exposure under an explicit reconciliation policy rather than treating it as zero.",
           "disposition": "normative",
           "review_id": "C62",
-          "research": "research/086_v35_c62.md",
+          "research": "research/086-Consumption-Attribution-and-Protected-Ceiling-Changes.md",
           "requirements_revision": "2026-11-23"
         },
         {
@@ -2660,7 +2660,7 @@
           "requirement": "Bind ceiling creation and increases to authority outside the governed agent, with exact scope, units, reason, expiry and recorded approval. For ACT-3/ACT-4, treat a mid-task ceiling increase as a Class-H action under CP.10; the agent cannot grant or enlarge its own consumption authority.",
           "disposition": "normative",
           "review_id": "C62",
-          "research": "research/086_v35_c62.md",
+          "research": "research/086-Consumption-Attribution-and-Protected-Ceiling-Changes.md",
           "requirements_revision": "2026-11-23"
         },
         {
@@ -2668,7 +2668,7 @@
           "requirement": "On a ceiling breach, halt or revoke affected consumption authority at the task and applicable descendant scope, preserve reconstructable evidence and recoverable state, and verify cessation and residual effects rather than issuing only an advisory warning.",
           "disposition": "normative",
           "review_id": "C62",
-          "research": "research/086_v35_c62.md",
+          "research": "research/086-Consumption-Attribution-and-Protected-Ceiling-Changes.md",
           "requirements_revision": "2026-11-23"
         }
       ],
@@ -2692,7 +2692,7 @@
         "Maintain traceable source-claim dispositions through owning requirements, research, implementation paths, tests/results, issue ownership and supported release claims. Expose unresolved source locations, incomplete corpus review and missing result links; structural schema or ledger validity alone establishes neither source truth, conformance nor authorization."
       ],
       "validation": "Require positive/negative structural examples and source-disposition integrity. Future component execution remains in #434/#436/#439/#440 and related issues; no new evaluator or runtime enforcement is implemented here. Test unattributed exposure, unauthorized ceiling changes, breach recovery, missing clause/revision and unsupported historical-result promotion at the owning capability boundary.",
-      "research_path": "research/087_v35_c63.md",
+      "research_path": "research/087-Revision-Bound-Clause-Evidence-and-Source-Disposition.md",
       "status": "normative",
       "version_added": "v3.5",
       "requirements_revision": "2026-11-23",
@@ -2702,7 +2702,7 @@
           "requirement": "Record framework version, requirements revision, system/deployment revision, scope, applicable clause IDs and applicability rationale with evidence provenance, observation status and accountable owner. Distinguish declarations from independently verified observations.",
           "disposition": "normative",
           "review_id": "C63",
-          "research": "research/087_v35_c63.md",
+          "research": "research/087-Revision-Bound-Clause-Evidence-and-Source-Disposition.md",
           "requirements_revision": "2026-11-23"
         },
         {
@@ -2710,7 +2710,7 @@
           "requirement": "Preserve the producing requirement/evidence contract for historical results. Reassess new or materially changed applicable clauses; absent, unknown, untested or conflicting evidence shall not be promoted to a pass by relabeling an older control-level assessment.",
           "disposition": "normative",
           "review_id": "C63",
-          "research": "research/087_v35_c63.md",
+          "research": "research/087-Revision-Bound-Clause-Evidence-and-Source-Disposition.md",
           "requirements_revision": "2026-11-23"
         },
         {
@@ -2718,7 +2718,7 @@
           "requirement": "Maintain traceable source-claim dispositions through owning requirements, research, implementation paths, tests/results, issue ownership and supported release claims. Expose unresolved source locations, incomplete corpus review and missing result links; structural schema or ledger validity alone establishes neither source truth, conformance nor authorization.",
           "disposition": "normative",
           "review_id": "C63",
-          "research": "research/087_v35_c63.md",
+          "research": "research/087-Revision-Bound-Clause-Evidence-and-Source-Disposition.md",
           "requirements_revision": "2026-11-23"
         }
       ],

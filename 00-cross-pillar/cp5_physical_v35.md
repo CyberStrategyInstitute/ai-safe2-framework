@@ -11,7 +11,7 @@ A local controller, safety envelope and safe degraded state differ materially fr
 
 **Acceptance** Physical action and degraded operation. Use synthetic device states and measure recovery and human intervention.
 
-[Research](../research/055_v35_c31.md)
+[Research](../research/055-Physical-Effects-and-Domain-Security.md)
 
 ## F3.7 | C34
 
@@ -24,6 +24,6 @@ Isolation alone does not establish which environment an authorized action target
 
 **Acceptance** Run synthetic development/production twins and verify that changed endpoint or account cannot redirect an approval. Validate the cited incidents individually before attributing their causes.
 
-[Research](../research/058_v35_c34.md)
+[Research](../research/058-Environment-Bound-Authority.md)
 
 [Cross-Pillar Governance](README.md) | [Framework Home](../README.md) | [Full control contracts](../docs/CONTROLS-V3.5.md)

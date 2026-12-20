@@ -150,7 +150,7 @@ def check_examples() -> list[str]:
 
 def check_research() -> list[str]:
     errors: list[str] = []
-    notes = sorted((ROOT / "research").glob("[0-9][0-9][0-9]_*.md"))
+    notes = sorted((ROOT / "research").glob("[0-9][0-9][0-9]-*.md"))
     if len(notes) < 24:
         errors.append(f"research/: expected at least 24 numbered research notes, found {len(notes)}")
 

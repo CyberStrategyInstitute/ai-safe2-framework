@@ -40,6 +40,7 @@ Source ownership: `repository-topics.manifest.json`. Complete paths: `PAGE_MAP.m
 - [NIST edition comparison](docs/rosetta/nist/README.md) and [draft outcome inventory](docs/rosetta/nist/outcomes.csv) contain proposed relationships pending review.
 - [Rosetta registry](safe2/data/rosetta-v3.5.json): attributed mappings, not verified compliance.
 - [Ecosystem adoption](docs/data/v35-ecosystem-adoption.json): source status and required implementation work.
+- [Research catalog](research/catalog.json) · [Legacy filename lookup](research/legacy-paths.md)
 - [Research](research/README.md): mechanism, attribution, rationale and limitations.
 - [Machine page map](docs/PAGE_MAP.json): indexed document and data paths.
 
