@@ -104,11 +104,13 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/CODE_OF_CONDUCT.md](NEXUS/CODE_OF_CONDUCT.md) | document |
 | [NEXUS/CONTRIBUTING.md](NEXUS/CONTRIBUTING.md) | document |
 | [NEXUS/DOCUMENTATION.md](NEXUS/DOCUMENTATION.md) | document |
+| [NEXUS/EFFECT-REVIEW.md](NEXUS/EFFECT-REVIEW.md) | document |
 | [NEXUS/POST-QUANTUM-A2A.md](NEXUS/POST-QUANTUM-A2A.md) | document |
 | [NEXUS/README.md](NEXUS/README.md) | document |
 | [NEXUS/RELEASE-NOTES-v0.5.0.md](NEXUS/RELEASE-NOTES-v0.5.0.md) | document |
 | [NEXUS/RELEASE-NOTES-v0.6.0.md](NEXUS/RELEASE-NOTES-v0.6.0.md) | document |
 | [NEXUS/RELEASE-NOTES-v0.6.1.md](NEXUS/RELEASE-NOTES-v0.6.1.md) | document |
+| [NEXUS/RELEASE-NOTES-v0.6.2.md](NEXUS/RELEASE-NOTES-v0.6.2.md) | document |
 | [NEXUS/RELEASE-PLAN-v0.6.1.md](NEXUS/RELEASE-PLAN-v0.6.1.md) | document |
 | [NEXUS/SECURITY.md](NEXUS/SECURITY.md) | document |
 | [NEXUS/TOOL-MANDATE.md](NEXUS/TOOL-MANDATE.md) | document |
@@ -138,6 +140,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/payments/THREAT-MODEL.md](NEXUS/payments/THREAT-MODEL.md) | document |
 | [NEXUS/releases/0.6.0.json](NEXUS/releases/0.6.0.json) | machine-data |
 | [NEXUS/releases/0.6.1.json](NEXUS/releases/0.6.1.json) | machine-data |
+| [NEXUS/releases/0.6.2.json](NEXUS/releases/0.6.2.json) | machine-data |
 | [NEXUS/schemas/agbom-v0.3.schema.json](NEXUS/schemas/agbom-v0.3.schema.json) | machine-data |
 | [NEXUS/schemas/aim-v0.2.schema.json](NEXUS/schemas/aim-v0.2.schema.json) | machine-data |
 | [NEXUS/schemas/aim-v0.3.schema.json](NEXUS/schemas/aim-v0.3.schema.json) | machine-data |

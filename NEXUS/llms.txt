@@ -1,4 +1,4 @@
-# NEXUS v0.6.1
+# NEXUS v0.6.2
 
 > Deterministic governance for agent-to-agent, agent-to-tool, and agent-to-payment execution. NEXUS is an optional AI SAFE² reference implementation; it is not required for framework conformance and is not production-assured by default.
 
@@ -72,3 +72,5 @@ integrations/          Integration and legacy-reference documentation
 ```
 
 Read `../docs/V35-ECOSYSTEM-ADOPTION.md` and `../docs/data/v35-ecosystem-adoption.json` for framework v3.5 gaps. Preserve the v0.6.1 source identity and pinned schema versions. Use `../llms.txt` for the full repository map.
+
+[Independent effect review](EFFECT-REVIEW.md) covers the SDK 0.6.2 reconciliation interface, collector responsibilities and limits. Deployment binding remains required.

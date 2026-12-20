@@ -4,7 +4,7 @@
 
 **Technical name:** `NEXUSPaymentExecutionPlane`
 
-**Status:** NEXUS v0.6.1 source reference contract. No production assurance claim.
+**Status:** NEXUS v0.6.2 source reference contract. No production assurance claim.
 
 The Sovereign Payment Gateway is the protected execution boundary around the
 NEXUS Payment Integrity Gateway. Its objective is simple: compromising an agent

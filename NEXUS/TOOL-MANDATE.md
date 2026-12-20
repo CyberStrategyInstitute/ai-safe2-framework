@@ -1,7 +1,7 @@
 # Tool Mandate and Durable Tool Budgets
 
 **Status: Experimental (contract) and Reference (stores). Not production-assured.**
-Plane: agent-to-tool. Unreleased source change; see the [changelog](CHANGELOG.md#unreleased).
+Plane: agent-to-tool. Included in the [0.6.2 source release](RELEASE-NOTES-v0.6.2.md).
 
 An agent that calls metered tools through a tool broker spends money on every
 call. This page describes four pieces that let a deployment decide each

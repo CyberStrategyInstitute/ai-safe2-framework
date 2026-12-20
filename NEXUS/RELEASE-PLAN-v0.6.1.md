@@ -1,8 +1,8 @@
-# NEXUS v0.6.1 release plan
+# Historical NEXUS v0.6.1 release plan
 
 [NEXUS documentation](DOCUMENTATION.md) · [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md) · [SDK release procedure](CONTRIBUTING.md#publish-an-sdk-release)
 
-**Target:** NEXUS v0.6.1. **Status:** In development. **Owner decision:** December 4, 2026. Use one feature and release PR for this wave after the existing NEXUS release-record and APAY PRs are resolved.
+**Original target:** NEXUS v0.6.1. **Status:** [Released](RELEASE-NOTES-v0.6.1.md). **Owner decision:** December 4, 2026. Use one feature and release PR for this wave after the existing NEXUS release-record and APAY PRs are resolved.
 
 NEXUS carries agent requests and responses and correlates evidence of admission, delegated work, actions, and outcomes. The execution gateway applies policy where an action takes effect. The system that performs or settles an action provides outcome evidence. SAFE2 CLI and the core scanner assess controls. A task response is evidence of what the remote application reported. Confirmation of an external effect requires a separate observation from a trusted source.
 

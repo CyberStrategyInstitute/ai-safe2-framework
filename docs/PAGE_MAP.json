@@ -402,6 +402,10 @@
       "kind": "document"
     },
     {
+      "path": "NEXUS/EFFECT-REVIEW.md",
+      "kind": "document"
+    },
+    {
       "path": "NEXUS/POST-QUANTUM-A2A.md",
       "kind": "document"
     },
@@ -419,6 +423,10 @@
     },
     {
       "path": "NEXUS/RELEASE-NOTES-v0.6.1.md",
+      "kind": "document"
+    },
+    {
+      "path": "NEXUS/RELEASE-NOTES-v0.6.2.md",
       "kind": "document"
     },
     {
@@ -535,6 +543,10 @@
     },
     {
       "path": "NEXUS/releases/0.6.1.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/releases/0.6.2.json",
       "kind": "machine-data"
     },
     {
