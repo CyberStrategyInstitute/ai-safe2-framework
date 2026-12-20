@@ -17,27 +17,27 @@ Use an isolated Python 3.11 through 3.14 environment.
 Complete feature set:
 
 ```console
-python -m pip install --upgrade "ai-safe2[all]==1.2.0"
+python -m pip install --upgrade "ai-safe2[all]==1.2.1"
 safe2 self-check --strict
 ```
 
 Core commands only:
 
 ```console
-python -m pip install --upgrade "ai-safe2==1.2.0"
+python -m pip install --upgrade "ai-safe2==1.2.1"
 ```
 
 Skill admission only:
 
 ```console
-python -m pip install --upgrade "ai-safe2[admission]==1.2.0"
+python -m pip install --upgrade "ai-safe2[admission]==1.2.1"
 safe2 admission --help
 ```
 
 Dependency audit only:
 
 ```console
-python -m pip install --upgrade "ai-safe2[audit]==1.2.0"
+python -m pip install --upgrade "ai-safe2[audit]==1.2.1"
 safe2 dependencies audit . --output dependency-audit.json
 ```
 

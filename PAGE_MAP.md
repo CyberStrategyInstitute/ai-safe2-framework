@@ -674,6 +674,8 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [research/087_v35_c63.md](research/087_v35_c63.md) | document |
 | [research/README.md](research/README.md) | document |
 | [research/technology-contribution-examples.md](research/technology-contribution-examples.md) | document |
+| [research/weekly/2026-12-18/review.md](research/weekly/2026-12-18/review.md) | document |
+| [research/weekly/2026-12-18/source-ledger.json](research/weekly/2026-12-18/source-ledger.json) | machine-data |
 | [resources/NIST_AI_Agent_Standards_Initiative_RFI_Submission.md](resources/NIST_AI_Agent_Standards_Initiative_RFI_Submission.md) | document |
 | [resources/openclaw_security_resource_map.md](resources/openclaw_security_resource_map.md) | document |
 | [resources/pillar1_checklist_lite.md](resources/pillar1_checklist_lite.md) | document |
@@ -685,6 +687,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/RELEASE-NOTES-v1.1.0.md](safe2/RELEASE-NOTES-v1.1.0.md) | document |
 | [safe2/RELEASE-NOTES-v1.1.1.md](safe2/RELEASE-NOTES-v1.1.1.md) | document |
 | [safe2/RELEASE-NOTES-v1.2.0.md](safe2/RELEASE-NOTES-v1.2.0.md) | document |
+| [safe2/RELEASE-NOTES-v1.2.1.md](safe2/RELEASE-NOTES-v1.2.1.md) | document |
 | [safe2/challenge/README.md](safe2/challenge/README.md) | document |
 | [safe2/data/acceptance-report-v1.schema.json](safe2/data/acceptance-report-v1.schema.json) | machine-data |
 | [safe2/data/adapter-conformance-v1.schema.json](safe2/data/adapter-conformance-v1.schema.json) | machine-data |
@@ -833,6 +836,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [safe2/releases/1.1.0.json](safe2/releases/1.1.0.json) | machine-data |
 | [safe2/releases/1.1.1.json](safe2/releases/1.1.1.json) | machine-data |
 | [safe2/releases/1.2.0.json](safe2/releases/1.2.0.json) | machine-data |
+| [safe2/releases/1.2.1.json](safe2/releases/1.2.1.json) | machine-data |
 | [safe2/safe2-docs.manifest.json](safe2/safe2-docs.manifest.json) | machine-data |
 | [scanner/README.md](scanner/README.md) | document |
 | [skill.md](skill.md) | document |
