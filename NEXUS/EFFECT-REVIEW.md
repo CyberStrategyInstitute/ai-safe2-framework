@@ -20,7 +20,7 @@ The operator selects the expected collector, adapter, trusted clock and freshnes
 
 ## Disposition
 
-For CP.13.R01–03 and A2.8.R01–05, retain the scoped result, raw receipts under restricted custody, collector identity, observation time, missing boundaries and reviewing owner. Keep secrets and customer data out of exported references. A report made after the window must cover the requested interval. Partial negative observations leave the outcome unknown. Conflicting receipts require adjudication. An observed effect can itself violate the original instruction.
+For CP.13.R01–03 and A2.8.R01–05, retain the scoped result, raw receipts under restricted custody, collector identity, observation time, missing boundaries and reviewing owner. Keep secrets and customer data out of exported references. A report made after the window must cover the requested interval. Partial negative observations leave the outcome unknown. Invalid rows leave the outcome unknown while retaining valid observations. Conflicts among valid records take precedence and require adjudication. An observed effect can itself violate the original instruction.
 
 For CP.12 and CP.15, the enforcement owner holds risky retries on unknown or conflicting outcomes, reconciles queued work and assigns recovery for prohibited effects. An absence finding covers only the named source and interval. No review result grants permission, confirms successful task completion or proves that a transaction occurred exactly once.
 

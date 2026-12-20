@@ -75,6 +75,7 @@ def reconcile(
             or not all(type(v) is int and v >= 0 for v in times)
             or not scope.start_utc_s <= scope.end_utc_s <= now_utc_s):
         return Review(scope, "unknown", "invalid scope or time bounds")
+
     def result(finding: Finding, reason: str, records: tuple[Observation, ...] = ()) -> Review:
         return Review(scope, finding, reason, tuple(dict.fromkeys(r.receipt_ref for r in records)),
                       expected_collector, now_utc_s, max_age_s, records)
@@ -87,6 +88,8 @@ def reconcile(
         return result("unknown", "no verified records")
 
     receipts: dict[str, Observation] = {}
+    valid: list[Observation] = []
+    invalid = reused = False
     for record in records:
         if (not isinstance(record, Observation) or record.scope != scope
                 or record.collector_id != expected_collector
@@ -95,16 +98,25 @@ def reconcile(
                 or type(record.observed_utc_s) is not int
                 or not scope.end_utc_s <= record.observed_utc_s <= now_utc_s
                 or now_utc_s - record.observed_utc_s > max_age_s):
-            return result("unknown", "invalid binding, custody or freshness")
-        prior = receipts.setdefault(record.receipt_ref, record)
-        if prior != record:
-            return result("conflict", "receipt identity reused", (*receipts.values(), record))
+            invalid = True
+            continue
+        prior = receipts.get(record.receipt_ref)
+        if prior == record:
+            continue
+        if prior is not None:
+            reused = True
+        receipts[record.receipt_ref] = record
+        valid.append(record)
 
-    retained = tuple(receipts.values())
+    retained = tuple(valid)
+    if reused:
+        return result("conflict", "receipt identity reused", retained)
     positive = any(r.occurred for r in receipts.values())
     negative = any(r.complete_window and not r.occurred for r in receipts.values())
     if positive and negative:
         return result("conflict", "contradictory observations", retained)
+    if invalid:
+        return result("unknown", "invalid binding, custody or freshness", retained)
     if positive:
         return result("observed", "effect observed within scope", retained)
     if negative:

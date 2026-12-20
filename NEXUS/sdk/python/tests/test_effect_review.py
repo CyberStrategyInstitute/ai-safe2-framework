@@ -61,3 +61,23 @@ def test_unavailable_collector():
     result = reconcile(SCOPE, Offline(), expected_collector="ledger", now_utc_s=30, max_age_s=2)
     assert result.finding == "unknown"
     assert "private" not in repr(result)
+
+def test_untrusted_rows_cannot_erase_evidence_or_mask_conflict():
+    other = replace(NO, collector_id="actor")
+    for rows in ((other, YES), (YES, other)):
+        review = check(*rows)
+        assert review.finding == "unknown"
+        assert review.observations == (YES,)
+    for rows in ((other, YES, NO), (YES, NO, other)):
+        review = check(*rows)
+        assert review.finding == "conflict"
+        assert review.observations == (YES, NO)
+
+
+def test_duplicate_identity_preserves_later_observations():
+    conflicting = replace(NO, receipt_ref=YES.receipt_ref)
+    later = replace(YES, receipt_ref="later")
+    review = check(YES, conflicting, later)
+    assert review.finding == "conflict"
+    assert review.observations == (YES, conflicting, later)
+    assert review.receipts == ("receipt", "later")
