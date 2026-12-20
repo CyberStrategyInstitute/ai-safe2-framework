@@ -15,7 +15,7 @@ The Python SDK for [NEXUS](https://github.com/CyberStrategyInstitute/ai-safe2-fr
 
 ## Install
 
-This source tree contains SDK 0.6.1. Check the [PyPI release history](https://pypi.org/project/nexus-a2a-sdk/#history) for available versions. To evaluate this source revision, use `pip install ./NEXUS` from a reviewed repository checkout. See [component versions](../../../docs/COMPONENT-VERSIONS.md) for the repository’s release status.
+This source tree contains SDK 0.6.2. Check the [PyPI release history](https://pypi.org/project/nexus-a2a-sdk/#history) for available versions. To evaluate this source revision, use `pip install ./NEXUS` from a reviewed repository checkout. See [component versions](../../../docs/COMPONENT-VERSIONS.md) for the repository’s release status.
 
 | What you need | Start here |
 | --- | --- |
@@ -101,3 +101,5 @@ Full documentation, reference deployment, OPA policies, JSON schemas, and the IE
 ## License
 
 Apache 2.0. See [LICENSE](https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/NEXUS/LICENSE).
+
+[Independent effect review](../../EFFECT-REVIEW.md) covers the SDK 0.6.2 reconciliation interface, collector responsibilities and limits. Deployment binding remains required.

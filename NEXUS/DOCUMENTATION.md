@@ -89,3 +89,5 @@ Challenge-local NEXUS treatment material may remain beside the challenge that
 executes it because its path is part of the challenge evidence boundary. Those
 exceptions must link back to this documentation map and must not become a second
 general-purpose NEXUS documentation tree.
+
+[Independent effect review](EFFECT-REVIEW.md) covers the SDK 0.6.2 reconciliation interface, collector responsibilities and limits. Deployment binding remains required.

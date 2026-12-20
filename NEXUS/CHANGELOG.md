@@ -9,8 +9,11 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Source changes after 0.6.1. Not published; no version bump is applied. A
-release decision, version and publication remain with the maintainers.
+## [0.6.2]
+
+- Added a reference review of independently observed effects with explicit unknown and conflict outcomes.
+
+See the [0.6.2 release notes](RELEASE-NOTES-v0.6.2.md).
 
 ### Added
 
