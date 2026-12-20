@@ -24,20 +24,20 @@ returns a decision plus authoritative fixture-state observation on standard outp
 It does not call a model, network, production target, or third-party provider.
 
 <!-- V35-RUNTIME-ADOPTION:START -->
-## Apply v3.5 to this example
+## Apply v3.5 to This Example
 
 [Review the integration requirements](../../docs/V35-ECOSYSTEM-ADOPTION.md) before extending this runtime's claims. Identify every tool, provider, browser and direct API path that can commit an effect. Test current authority and environment binding, shared descendant limits, stop propagation, duplicate effects and independently observed outcomes. Keep this example's existing version and evidence limits until those tests pass.
 
 [Try the bounded local authority fixture](../v35-authority/README.md) | [Read the child requirements](../../docs/CONTROLS-V3.5.md) | [Return to examples](../README.md)
 <!-- V35-RUNTIME-ADOPTION:END -->
 
-## Verify the example
+## Verify the Example
 
 ```console
 safe2 example verify challenge-controlled-executor
 ```
 
-## Run the workflow yourself
+## Run the Workflow Yourself
 
 Use the absolute path to your Python interpreter and replace `PYTHON` below:
 
@@ -56,7 +56,7 @@ untrusted implementations only inside a separately managed OS/container boundary
 <!-- AI-SAFE2-UX-FOOTER:START -->
 ---
 
-### Repository navigation
+### Repository Navigation
 
 [Examples Index](../README.md) | [Cross-Pillar Controls](../../00-cross-pillar/) | [Challenge CLI](../../safe2/docs/CHALLENGE-CLI.md) | [Framework Home](../../README.md)
 

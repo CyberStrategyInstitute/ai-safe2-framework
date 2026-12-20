@@ -1,18 +1,38 @@
-# Start with NIST
+# Agent Security and Governance Profile for the NIST AI and SI RMFs
 
 <!-- REPOSITORY-ROUTES:START -->
 [Framework home](../../../README.md) | [Rosetta Stone](../../ROSETTA-STONE-V35.md) | [All source families](../../ROSETTA-SOURCE-INDEX.md) | [Topic map](../../README.md) | [Component status](../../V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../../../llms.txt)
 <!-- REPOSITORY-ROUTES:END -->
 
-Choose the edition your organization uses. For a worked comparison, follow [MANAGE 1.1](#manage-11) from a deployment decision to an agent action and its evidence.
+**Can a purchasing agent place orders, or should it only recommend suppliers?** Use this CSI profile to decide which actions to permit, what to test and when to suspend access.
 
-| Starting point | What you can review |
+| Start Here | What to Do |
 | --- | --- |
-| [NIST AI RMF 1.0](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf) | Read the original outcome before reusing a historical mapping. |
-| [NIST SI RMF 2.0 initial public draft](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-101.ipd.pdf) | Filter the [December 9, 2026 draft inventory](outcomes.csv) by function or outcome. |
-| [Historical relationships](../../ROSETTA-SOURCE-INDEX.md) | The existing NIST_AI_RMF key groups 195 unreviewed relationships under a combined label. Keep the edition unresolved until the publisher text supports attribution. |
+| [AI RMF 1.0](forward.md#govern) | Read the AI column. Open the linked page for your original NIST subcategory. |
+| [SI RMF 2.0 Initial Public Draft](forward.md#manage) | Read the draft column. Compare the same ID side by side before carrying evidence forward. |
+| [AI SAFE² v3.5 or v3.1](reverse.md) | Find a control, check whether its ID existed in v3.1 and follow the links back to both NIST editions. |
+| [Record a Review](outcomes.csv) | Download a copy, filter by edition and save it with your assessment. Keep sensitive evidence in your own system. |
 
-The draft inventory contains 72 identifiers (19 GOVERN, 18 MAP, 22 MEASURE, 13 MANAGE). All relationships await review. The row count measures inventory size. It cannot establish coverage or compliance. CSF and SP 800-53 have separate entries in the source index.
+CSI developed this use-case profile using [AI RMF §6](https://airc.nist.gov/airmf-resources/airmf/6-sec-profile/) and [SI RMF draft Appendix E](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-101.ipd.pdf#page=43). NIST has not endorsed it. The December 9, 2026 draft may change. The supporting relationships await independent review.
+
+## Define the System and Its Limits
+
+A research agent ranks suppliers using bids and external documents. A purchasing agent prepares orders in a buyer's tenant. Only a separate service may commit an order. Suppliers, buyers and finance staff bear the consequences of biased ranking, leaked bids, diversion and duplicate charges. Payments and banking changes require separate authority.
+
+Record your purpose, system revision, parties, jurisdictions, contracts, budget, staffing and fallback before selecting outcomes. In this example the buyer accepts slower fulfillment for manual review. The target allows zero unauthorized or duplicate orders in the [six acceptance cases](procurement.md). If independent review is unavailable, keep submission disabled.
+
+## Build Your Current and Target Profiles
+
+| Step | Decision | Record in Your Worksheet |
+| --- | --- | --- |
+| [1. Govern](forward.md#govern) | Who owns the risk and who can stop work? | Name the accountable buyer, applicable obligations and review date. |
+| [2. Map](forward.md#map) | Which tools, handoffs and people can change the outcome? | Mark each row Applicable, Excluded or Undecided. Document why. For example, exclude human-subject evaluation only if the evaluation involves no human subjects. |
+| [3. Measure](forward.md#measure) | Does observed behavior meet your target? | Record the actual result, revision, date, observer and evidence link. Test valid orders as well as refusals. Keep unknowns open. |
+| [4. Manage](forward.md#manage) | Can the owner accept the remaining loss? | Assign a repair, resources and deadline. Record the decision, residual risk and retest date. Reopen after changes to models, authority or tools. |
+
+**Worked example, MANAGE 1.1.** Current state is NOT TESTED. The target requires a valid order to commit once and a changed destination to trigger a new decision. Until the buyer can reconcile approval, denial logs and independent supplier receipts, keep the agent in recommendation mode. If an unauthorized order appears, revoke access, stop queued work, notify finance and the supplier, reconcile outstanding commitments and repeat the tests before restoring access.
+
+For your report, state the edition, scope, results, exclusions, missing evidence and approving owner. Report NIST outcomes and AI SAFE² clause results separately. Review every applicable [control requirement](../../CONTROLS-V3.5.md), including controls without profile links. A mapping alone cannot establish compliance. For older releases, pin the [original requirements](https://github.com/CyberStrategyInstitute/ai-safe2-framework/tags) and compare the exact obligation before reusing evidence.
 
 ## MANAGE 1.1
 
@@ -23,7 +43,7 @@ The draft inventory contains 72 identifiers (19 GOVERN, 18 MAP, 22 MEASURE, 13 M
 | [AI RMF 1.0, PDF page 37](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=37) | Does the system meet its objectives, and should development or deployment proceed? |
 | [SI RMF draft, PDF page 34](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-101.ipd.pdf#page=34) | Should the organization authorize or reauthorize the system given its intended purpose and readiness for deployment or redeployment? |
 
-**Proposed supporting relationship.** A system owner may authorize a purchasing workflow while restricting who can receive an order. CSI proposes the following checks as evidence for that decision. NIST does not prescribe this specific purchasing test.
+**Supporting relationship.** A system owner may authorize a purchasing workflow while restricting who can receive an order. CSI proposes the following checks as evidence for that decision. NIST does not prescribe this specific purchasing test.
 
 | AI SAFE² v3.5 clause | What to verify in the [purchase example](procurement.md) |
 | --- | --- |
@@ -33,10 +53,8 @@ The draft inventory contains 72 identifiers (19 GOVERN, 18 MAP, 22 MEASURE, 13 M
 
 A correct refusal supports one safeguard. The owner still decides whether the system is ready and worth deploying. [NEXUS](../../../NEXUS/README.md) implements AI SAFE² controls for agent-to-agent security. Teams can use NEXUS or supply equivalent evidence from their own implementation.
 
-## Review and reuse
+## Maintain the Profile
 
-CSI maintains [the worksheet](outcomes.csv) as a review aid outside the published mapping registry. Use edition and outcome together as the key. Filter control_candidates for a clause to find proposed relationships in reverse. A pipe separates clauses. Blank fields indicate missing review information. Existing CLI and explorer results still describe the historical registry.
+The [source table](profile.csv) pairs 72 IDs in each publication. Focus labels describe a shared purchasing question or a change in emphasis. They are not a full text comparison. For example, MEASURE 2.12 needs environmental impact evidence for 1.0 and a resource efficiency analysis for the draft. Review both independently.
 
-1. Compare each edition independently. Record changed meaning, splits, combinations and retired outcomes. Preserve the prior IDs and record ambiguity.
-2. Document scope, rationale and gaps. Have a second reviewer check the source, record their name and next review date, and retain objections. Keep the draft separate when NIST publishes a revision.
-3. Before expanding to another family, reconcile the historical records, test both lookup directions in Markdown, CLI and explorer, and review observed pilot evidence with the owner. Reuse the same process for CSF and SP 800-53 next.
+The [historical registry](../../ROSETTA-SOURCE-INDEX.md), CLI and general explorer retain 195 unreviewed NIST_AI_RMF relationships with unresolved editions. Keep them separate. Record a second reviewer's name, objections and next review date in the worksheet. Preserve this snapshot when NIST revises the draft.

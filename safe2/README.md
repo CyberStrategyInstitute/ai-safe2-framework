@@ -10,7 +10,7 @@
 <!-- REPOSITORY-ROUTES:END -->
 
 [![Area: CLI](https://img.shields.io/badge/Area-CLI-005696?style=flat-square)](README.md)
-### Agent-facing assessment, evidence, decision support, and enforcement for AI SAFE² v3.5
+### Agent-Facing Assessment, Evidence, Decision Support, and Enforcement for AI SAFE² v3.5
 
 [![CLI](https://img.shields.io/badge/CLI-1.2.1-F6921E?style=flat-square)](../README.md)
 [![Framework](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-820F1A?style=flat-square)](../README.md)
@@ -48,7 +48,7 @@ Plans, reviews and receipts support decisions. They do not authorize deployment.
 [Review the adoption requirements](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../docs/CONTROLS-V3.5.md) | [Research rationale](../research/README.md) | [Source and published versions](../docs/COMPONENT-VERSIONS.md)
 <!-- V35-ADOPTION:END -->
 
-## Start with the outcome
+## Start with the Outcome
 
 | If you need to... | Start here | What you receive |
 |---|---|---|
@@ -69,7 +69,7 @@ If you are evaluating the CLI itself, begin with the offline
 the installed package can reproduce its fixed acceptance controls; it is not an
 independent security certification.
 
-## Give this to your agent
+## Give This to Your Agent
 
 Paste this into Codex, Claude Code, Hermes, OpenClaw, Antigravity, or another
 agent that can run local commands and read files:
@@ -92,7 +92,7 @@ acceptance and ask me to decide.
 The agent should follow the complete [CLI 1.0 operator workflow](docs/CLI-1.0-WORKFLOW.md).
 That workflow deliberately separates machine evidence from human authority.
 
-## Choose a workflow
+## Choose a Workflow
 
 | Situation | Workflow | Guide |
 |---|---|---|
@@ -106,7 +106,7 @@ That workflow deliberately separates machine evidence from human authority.
 | Organization-level maturity decision | Ingest evidence conservatively, confirm mappings, score, and plan remediation | [AISM guide](../AISM/ASSESSMENT-GUIDE.md) · [AISM remediation](docs/AISM-REMEDIATION.md) |
 | Independent falsification or Challenge Lab participation | Run or import a bounded challenge and retain raw provider evidence | [Challenge CLI](docs/CHALLENGE-CLI.md) |
 
-## Harness compatibility
+## Harness Compatibility
 
 The CLI is **harness-neutral by default**. Any agent or automation that can call
 a local executable, inspect JSON, and preserve files can use the core workflow.
@@ -127,7 +127,7 @@ Named products change quickly; adapters must preserve provider version, scope,
 raw evidence, missing coverage, and the distinction between evidence and an
 AI SAFE² decision.
 
-## What it does not do
+## What It Does Not Do
 
 - It does not read private prompts, credentials, environment-variable values,
   or arbitrary configuration contents by default.
@@ -147,7 +147,7 @@ AI SAFE² decision.
   merged. Where repository settings cannot enforce that rule, make the clean
   revision-bound receipt an explicit maintainer merge condition.
 
-## Reference library
+## Reference Library
 
 - [Security advisories](../docs/advisories/README.md) · [Python compatibility](docs/PYTHON-COMPATIBILITY.md) · [Stability policy](docs/CLI-STABILITY.md)
 - [System identity](docs/SYSTEM-IDENTITY.md) · [Assessment scope](../docs/ASSESSMENT-SCOPE.md) · [Failure localization](docs/FAILURE-LOCALIZATION.md)
@@ -161,7 +161,7 @@ teams, and CI systems. JSON is the canonical agent exchange format. Human
 decisions remain human-owned and can be rendered as Markdown or HTML Decision
 Cards.
 
-## Technology profiles and current CLI compatibility
+## Technology Profiles and Current CLI Compatibility
 
 The [Technology Contribution Profile](../AISM/TECHNOLOGY-CONTRIBUTION-PROFILE.md)
 and [Technology Card](../AISM/templates/TECHNOLOGY-CARD.md) are separate Markdown
@@ -323,7 +323,7 @@ pytest tests/ scanner/tests/
 | `safe2 schema validate NAME FILE` | Validate an evidence artifact | Exit 0 valid, 1 contract violation, 2 unreadable input |
 | `safe2 challenge ...` | Run inert fixtures or explicitly authorized bounded evaluators; import, compare, verify, sign, and report evidence | [Challenge CLI guide](docs/CHALLENGE-CLI.md); bounded execution is not sandboxing or independent replication |
 
-### Project scanner configuration
+### Project Scanner Configuration
 
 `scan project`, `score project`, and `gate project` share the same scanner
 configuration and exclusion behavior:
@@ -356,7 +356,7 @@ penalties mark coverage as reduced and fail the gate by default. A high score
 does not erase a blocking finding. `--allow-reduced-coverage` acknowledges a
 known coverage gap; it does not disable score or severity enforcement.
 
-### Dependency advisory evidence
+### Dependency Advisory Evidence
 
 Install the audit provider and run the bounded project audit:
 
@@ -744,7 +744,7 @@ scope, freshness, provenance, and independence of supplied evidence.
 Probability ranges are attributed assessment inputs, not predictions invented
 by the CLI.
 
-## Continue from your result
+## Continue from Your Result
 
 1. If installation evidence is incomplete, run the
    [stranger-acceptance workflow](docs/STRANGER-ACCEPTANCE.md).
@@ -771,11 +771,11 @@ by the CLI.
 
 *AI SAFE² v3.5 · Cyber Strategy Institute*
 
-## v3.5 framework contracts
+## v3.5 Framework Contracts
 
 Use `safe2 framework query --control CP.12`, `safe2 framework query --source NIST_AI_RMF`, `safe2 framework audit`, and `safe2 framework readiness evidence.json`. The [current contracts](../docs/CONTROLS-V3.5.md) define 173 controls and their child clauses. The commands expose recorded scope and evidence limits.
 
-## Catalog admission in the MCP wrappers (1.2.1)
+## Catalog Admission in the MCP Wrappers (1.2.1)
 
 For `safe2 mcp wrap-stdio` and `safe2 mcp wrap-proxy`, the
 `--approved-catalog` option takes a lowercase SHA-256 digest from the operator.

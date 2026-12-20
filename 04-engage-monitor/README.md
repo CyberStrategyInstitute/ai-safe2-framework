@@ -22,7 +22,7 @@
 
 ---
 
-## Authorization, oversight, and accountability evidence
+## Authorization, Oversight, and Accountability Evidence
 
 Apply the [Technology Contribution Profile](../AISM/TECHNOLOGY-CONTRIBUTION-PROFILE.md)
 to separate deterministic interception, probabilistic authorization judgment, and
@@ -143,6 +143,6 @@ without treating a notice or subpoena as proof of a breach.
 
 *AI SAFE² v3.5 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com/ai-safe2/)*
 
-## v3.5 normative detail
+## v3.5 Normative Detail
 
 The [control contracts](../docs/CONTROLS-V3.5.md) define the current core IDs and child requirements, with [research decisions](../research/README.md), enforcement/evidence expectations, failure responses and acceptance cases. Implementation and deployment evidence must be scoped to the actual path.

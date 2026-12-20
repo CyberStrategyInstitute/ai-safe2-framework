@@ -15,7 +15,7 @@
 [Framework home](../README.md) | [Topic map](../docs/README.md) | [Mapping validation](../docs/ROSETTA-STONE-V35.md) | [Component status](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../llms.txt)
 <!-- REPOSITORY-ROUTES:END -->
 
-### The maturity and operating model for deterministic governance of probabilistic AI
+### The Maturity and Operating Model for Deterministic Governance of Probabilistic AI
 
 **Documentation updated:** 2026-10-13. AISM now houses the full Sovereignty Score,
 Technology Contribution Profile (TCP), and Evidence Assurance v1.0 methods,
@@ -55,7 +55,7 @@ A recorded mapping is a reviewable relationship. It does not establish complianc
 [Review the adoption requirements](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../docs/CONTROLS-V3.5.md) | [Research rationale](../research/README.md) | [Source and published versions](../docs/COMPONENT-VERSIONS.md)
 <!-- V35-ADOPTION:END -->
 
-## Choose your assessment
+## Choose Your Assessment
 
 Use AISM to assess organizational maturity or evaluate what a product, solution,
 or technique contributes to specific controls. The full methods and review
@@ -68,7 +68,7 @@ records live here in `/AISM`.
 | Evaluate the evidence behind a claim | [Evidence Assurance Level v1.0](./EVIDENCE-ASSURANCE.md) | Claim-level E0-E5 assessment with provenance, independence, and limits |
 | Collect evidence from a provider or internal owner | [Technology evidence request](./TECHNOLOGY-EVIDENCE-REQUEST.md) and [Technology Card](./templates/TECHNOLOGY-CARD.md) | A reviewable evidence record and explicit gaps |
 
-## Evaluate a technology in four steps
+## Evaluate a Technology in Four Steps
 
 1. **Define the gap and subject:** identify required controls, exact version,
    intended deployment, and excluded paths using the [TCP workflow](./TECHNOLOGY-CONTRIBUTION-PROFILE.md#assessment-workflow).
@@ -85,7 +85,7 @@ Use the [assessment guide](./ASSESSMENT-GUIDE.md) for a worked example,
 [incident evidence guide](./INCIDENT-EVIDENCE.md) for reconstruction and follow-up.
 The output supports a human decision; it does not authorize deployment or certify a product.
 
-## Organizational maturity and technology contribution
+## Organizational Maturity and Technology Contribution
 
 The Sovereignty Score assesses an organization across five pillars and six
 dimensions. Use the [Technology Contribution Profile](TECHNOLOGY-CONTRIBUTION-PROFILE.md)
@@ -337,6 +337,6 @@ AISM v3.1 uses the same repository-wide distinctions as the framework:
 
 *AI SAFE² v3.5 · © 2026 [Cyber Strategy Institute](https://cyberstrategyinstitute.com/ai-safe2/)*
 
-## v3.5 scoped deployment evidence
+## v3.5 Scoped Deployment Evidence
 
 Use [deployment readiness and threat profiles](DEPLOYMENT-READINESS-V35.md) for the separate readiness result, five distinct assessment outputs and three deeper threat profiles. Organizational scoring formulas retain their baseline meanings. External tiers are informative comparisons. A maturity-derived CVSS multiplier is a CSI heuristic pending scoped calibration.

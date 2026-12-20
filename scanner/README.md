@@ -9,7 +9,7 @@
 [Framework home](../README.md) | [Topic map](../docs/README.md) | [Mapping validation](../docs/ROSETTA-STONE-V35.md) | [Component status](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../llms.txt)
 <!-- REPOSITORY-ROUTES:END -->
 
-### Pre-commit and CI analysis for agentic AI codebases
+### Pre-Commit and CI Analysis for Agentic AI Codebases
 
 [![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../README.md)
 [![Surface](https://img.shields.io/badge/Surface-Scanner-820F1A?style=flat-square)](./README.md)
@@ -26,7 +26,7 @@
 
 A recorded mapping is a reviewable relationship. It does not establish compliance.
 
-## Use Scanner and MCP toolkit with v3.5
+## Use Scanner and MCP Toolkit with v3.5
 
 **Source status: implemented-bounded.** The current catalog is available; static detection coverage remains the implemented rule set.
 
@@ -35,7 +35,7 @@ A recorded mapping is a reviewable relationship. It does not establish complianc
 [Review the adoption requirements](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../docs/CONTROLS-V3.5.md) | [Research rationale](../research/README.md) | [Source and published versions](../docs/COMPONENT-VERSIONS.md)
 <!-- V35-ADOPTION:END -->
 
-## Static findings and evidence assurance
+## Static Findings and Evidence Assurance
 
 A static scan score is not organizational maturity or a technology contribution
 score. Pattern matches and source availability do not prove runtime enforcement.
@@ -45,7 +45,7 @@ records static evidence as `evidences` or `addresses` where justified, with
 Independent validation requires an identified evaluator and material results;
 a clean scan or translated report supplies neither automatically.
 
-## Role in the v3.5 stack
+## Role in the v3.5 Stack
 
 | Surface | Tool | When |
 |---|---|---|
@@ -57,7 +57,7 @@ The scanner evaluates code and configuration against AI SAFE² patterns. It is a
 
 ---
 
-## Current catalog and retained rule model
+## Current Catalog and Retained Rule Model
 
 AI SAFE² v3.5 loads the **173-control core framework taxonomy** and adds a machine-readable **CP.5.MCP profile with MCP-1 through MCP-19**.
 
@@ -72,7 +72,7 @@ Static checks do not yet establish MCP-13 or MCP-14 enforcement. Keyword
 presence is not accepted as proof of revocation propagation or extension
 authorization. Use deployment evidence and adversarial tests for those controls.
 
-### Retained protocol rules
+### Retained Protocol Rules
 
 - `server/discover` is optional under MCP `2026-07-28`; the scanner does **not** require it.
 - Legacy `Mcp-Session-Id` must not be treated as identity or the authorization boundary.

@@ -10,7 +10,7 @@
 <!-- REPOSITORY-ROUTES:END -->
 
 [![Area: MCP Knowledge Server](https://img.shields.io/badge/Area-MCP_Knowledge_Server-6842A6?style=flat-square)](README.md)
-### Live framework and CP.5.MCP profile access at the agent-to-tool boundary
+### Live Framework and CP.5.MCP Profile Access at the Agent-to-Tool Boundary
 
 [![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../../README.md)
 [![Surface](https://img.shields.io/badge/Surface-MCP_Server-820F1A?style=flat-square)](./README.md)
@@ -25,7 +25,7 @@
 
 A recorded mapping is a reviewable relationship. It does not establish compliance.
 
-## Use MCP knowledge server with v3.5
+## Use MCP Knowledge Server with v3.5
 
 **Source status: implemented-bounded.** Serves 173 core controls and the 19-control MCP profile with twelve child requirements from packaged source data.
 
@@ -34,7 +34,7 @@ A recorded mapping is a reviewable relationship. It does not establish complianc
 [Review the adoption requirements](../../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../../docs/CONTROLS-V3.5.md) | [Research rationale](../../research/README.md) | [Source and published versions](../../docs/COMPONENT-VERSIONS.md)
 <!-- V35-ADOPTION:END -->
 
-## Profile discovery and technology review
+## Profile Discovery and Technology Review
 
 The server implementation is MIT licensed. Framework methodology and taxonomy
 content retain their framework/documentation designation, CC BY-SA 4.0 where
@@ -58,7 +58,7 @@ AI SAFE² v3.5 separates two counts deliberately:
 
 The server loads the stable 173-control core taxonomy and overlays the v3.1 MCP profile so MCP-1 through MCP-19 are directly queryable.
 
-## Security model
+## Security Model
 
 AI SAFE² v3.5 is aligned to MCP `2026-07-28` and does not use protocol-owned session state as the governance identity or authorization boundary.
 
@@ -116,7 +116,7 @@ Use `MCP_AUTH_AUDIENCE` for deployments that add JWT/OAuth audience validation.
 
 ## Quick Start
 
-### Local stdio
+### Local Stdio
 
 Local stdio runs without a remote bearer token and is scoped to the local process boundary.
 
@@ -152,7 +152,7 @@ args = ["-m", "mcp_server.app"]
 env = { MCP_TRANSPORT = "stdio", PYTHONPATH = "/absolute/path/to/ai-safe2-framework/skills/mcp/src" }
 ```
 
-### Remote streamable HTTP
+### Remote Streamable HTTP
 
 For remote deployment, terminate TLS in front of the service and configure authentication appropriate to the environment.
 
@@ -166,7 +166,7 @@ MCP_AUTH_AUDIENCE=https://mcp.example.com/
 
 Treat `TOKENS` as a legacy entitlement mechanism. Do not describe it as MCP-19-complete authorization.
 
-### Operational settings
+### Operational Settings
 
 | Variable | Default | Effect |
 |---|---|---|

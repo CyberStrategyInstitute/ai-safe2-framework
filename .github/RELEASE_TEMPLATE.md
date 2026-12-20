@@ -29,7 +29,7 @@ Copy this file into the GitHub release editor and replace every uppercase
 placeholder or REPLACE_WITH value. Delete comments and sections that do not
 apply. Use HTML markup for navigation, external links and release tables: it
 survives copy paths that collapse Markdown row breaks or duplicate rich links.
-Use ordinary Markdown paragraphs for body text. Do not wrap body sections in
+Write each Markdown paragraph on one continuous line so GitHub can wrap it. Do not wrap body sections in
 HTML tables, centered containers, blockquotes or fixed-width elements. GitHub
 controls the maximum release-body width; the template should use the complete
 available content column. Add width="100%" to release tables.
@@ -62,7 +62,7 @@ has not been independently confirmed.
 -->
 
 <a id="why-this-matters"></a>
-## 💡 Why should I care—and use this now?
+## 💡 Why Use This Release?
 
 [Describe the user's problem in plain language.]
 
@@ -90,7 +90,7 @@ than implementation details.]
 </table>
 
 <a id="whats-new"></a>
-## 🧰 What’s new?
+## 🧰 What’s New?
 
 <table width="100%">
   <thead>
@@ -105,22 +105,22 @@ than implementation details.]
 [Summarize compatibility and whether existing commands or workflows remain available.]
 
 <a id="quick-start"></a>
-## 🚀 Quick start
+## 🚀 Quick Start
 
-### 1. Install or upgrade
+### 1. Install or Upgrade
 
 ```console
 [copyable installation command]
 [copyable version-check command]
 ```
 
-### 2. Run the smallest useful example
+### 2. Run the Smallest Useful Example
 
 ```console
 [copyable command using included, non-sensitive example data]
 ```
 
-### 3. Inspect or verify the result
+### 3. Inspect or Verify the Result
 
 ```console
 [copyable verification or reporting command]
@@ -132,7 +132,7 @@ than implementation details.]
 <a href="REPLACE_WITH_QUICKSTART_EXAMPLE_URL">Open the example or template used above</a>.
 
 <a id="understand-the-result"></a>
-## 🚦 Understand the result
+## 🚦 Understand the Result
 
 <table width="100%">
   <thead>
@@ -150,7 +150,7 @@ than implementation details.]
 <a href="REPLACE_WITH_RESULT_GUIDE_URL">Read the result interpretation and limits</a>.
 
 <a id="security-boundaries"></a>
-## 🛡️ Security and evidence boundaries
+## 🛡️ Security and Evidence Boundaries
 
 [Summarize the protections delivered in this release.]
 
@@ -163,7 +163,7 @@ Important limits:
 <a href="REPLACE_WITH_BOUNDARY_GUIDE_URL">Review the documented boundary and prerequisites</a>.
 
 <a id="release-assurance"></a>
-## 🔎 Release assurance
+## 🔎 Release Assurance
 
 <!--
 Report evidence, not a generic quality claim. Bind every result to the exact
@@ -190,7 +190,7 @@ review into a framework-conformance score.
 [State why the recorded result supports release and what it does not prove.]
 
 <a id="findings-and-residual-risk"></a>
-## 📋 Findings and residual risk
+## 📋 Findings and Residual Risk
 
 <!--
 If any review reports findings, list them here or link directly to a durable,
@@ -219,7 +219,7 @@ version and release record, only rebuilds a candidate distribution for
 qualification, or changes documentation without publishing to a package index.]
 
 <a id="validation"></a>
-## 🧪 Validation and compatibility
+## 🧪 Validation and Compatibility
 
 - [Final hosted test result at the exact assessed revision.]
 - [Supported runtime or platform matrix.]
@@ -229,11 +229,11 @@ qualification, or changes documentation without publishing to a package index.]
 <a href="REPLACE_WITH_HOSTED_CHECKS_URL">Hosted checks for the assessed revision</a> ·
 <a href="REPLACE_WITH_VALIDATION_RECORD_URL">Validation record or reproducible test instructions</a>.
 
-## 🧭 What stays the same?
+## 🧭 What Stays the Same?
 
 [Identify framework, control-count, profile, API, or compatibility invariants.]
 
-## ➡️ What comes next?
+## ➡️ What Comes Next?
 
 - [Future priority.]
 - [Future priority.]

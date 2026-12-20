@@ -1,4 +1,4 @@
-# ⚒ Freedom Open-source Research and Growth Engine (FORGE) Act — Citizen Campaign Kit
+# ⚒ Freedom Open-Source Research and Growth Engine (FORGE) Act — Citizen Campaign Kit
 
 <!-- REPOSITORY-ROUTES:START -->
 [![Framework context: v3.5](https://img.shields.io/badge/Framework_Context-v3.5-F6921E?style=flat-square)](../README.md)
@@ -18,16 +18,16 @@ This folder contains the complete public-facing campaign kit for the FORGE Act �
 
 You don't need to be a tech expert, a lobbyist, or a policy wonk. Every action below takes under 15 minutes and genuinely moves the needle.
 
-### If you have 5 minutes right now
+### If You Have 5 Minutes Right Now
 - **Call or email your representative** and ask them to co-sponsor the FORGE Act. The District Action Plan below has a pre-written script — just fill in your name and district. Staffers track every contact. Volume matters.
 - **Share this page** with one person in your network who cares about American innovation, rural economic opportunity, or keeping AI out of the hands of a few mega-corporations.
 
-### If you have 30 minutes this week
+### If You Have 30 Minutes This Week
 - **Print the general 1-pager** and bring it to your next community meeting, PTA, veterans group, church, or workplace conversation.
 - **Post on social media** using one of the ready-made scripts in the Campaign Toolkit. Tag your representative and use `#FORGEAct`.
 - **Host a house meeting** — invite 5–10 people, use the opening script in the District Action Plan, and collect commitments to contact your rep.
 
-### If you want to go deeper
+### If You Want to Go Deeper
 - **Start a local guild conversation** — find 4 other builders, makers, or technologists in your district. Five people qualifies for a Guild Formation Grant ($50K–$200K) once the act passes.
 - **Create content** — use the video outlines, TikTok scripts, or podcast talking points in the Campaign Toolkit to make something for your audience.
 - **Contribute to this kit** — if you adapt any of these materials for your region, community, or language, submit a pull request so others can use it too.
@@ -56,18 +56,18 @@ All files are **print-ready HTML** (8.5×11 inches). Open in any browser → `Ct
 
 | File | Best For |
 |------|----------|
-| [FORGE-Act_Overview](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_Overview.html) | **Start here.** A complete, general-audience introduction to the FORGE Act — the problem it solves, how it works, and what you can do today. Good for anyone, any age. |
-| [FORGE-Act_Marshall-Plan-For-AI](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_Marshall-Plan-For-AI.html) | Built around the historical parallels that resonate most with people who lived through the Cold War, built institutions, and remember what American investment in citizens actually looked like. |
-| [FORGE-Act_Build-It-Yourself](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_Build-It-Yourself.html) | Written for the builders, skeptics, and self-reliant people in your life — the ones who've always known no one was coming to save them and have been solving problems on their own ever since. |
-| [FORGE-Act_Real-Purpose-Zero-Grift](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_Real-Purpose-Zero-Grift.html) | Speaks directly to people who have been burned by institutions claiming to do good — and who are hungry for something that actually measures impact in outcomes, not intentions. |
-| [FORGE-Act_Sovereignty-Is-The-Flex](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_Sovereignty-Is-The-Flex.html) | For the generation that grew up entirely online, sees through manufactured narratives faster than any other, and wants documented evidence before they trust anything. Receipts included. |
-| [FORGE-Act_What-They-Inherit](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_What-They-Inherit.html) | Written for parents thinking about what kind of AI future their children will grow up in — and whether that future is owned by corporations or by the communities raising those kids. |
-| [FORGE-Act_District-Action-Plan](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_District-Action-Plan.html) | **The how-to guide.** A plain-language, step-by-step 8-week plan for making FORGE a reality in your district. Pre-written scripts for calling your rep, emailing, hosting a house meeting, and posting on social media. No jargon. Anyone can use this. |
-| [FORGE-Act_Campaign-Toolkit](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_Campaign-Toolkit.html) | **For organizers, creators, and media.** The complete brand guide, message house, social media scripts by platform, video outlines, meme templates, influencer briefs, and hashtag strategy. |
+| [FORGE-Act_Overview](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_Overview.html.html) | **Start here.** A complete, general-audience introduction to the FORGE Act — the problem it solves, how it works, and what you can do today. Good for anyone, any age. |
+| [FORGE-Act_Marshall-Plan-For-AI](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_Marshall-Plan-For-AI.html.html) | Built around the historical parallels that resonate most with people who lived through the Cold War, built institutions, and remember what American investment in citizens actually looked like. |
+| [FORGE-Act_Build-It-Yourself](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_Build-It-Yourself.html.html) | Written for the builders, skeptics, and self-reliant people in your life — the ones who've always known no one was coming to save them and have been solving problems on their own ever since. |
+| [FORGE-Act_Real-Purpose-Zero-Grift](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_Real-Purpose-Zero-Grift.html.html) | Speaks directly to people who have been burned by institutions claiming to do good — and who are hungry for something that actually measures impact in outcomes, not intentions. |
+| [FORGE-Act_Sovereignty-Is-The-Flex](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_Sovereignty-Is-The-Flex.html.html) | For the generation that grew up entirely online, sees through manufactured narratives faster than any other, and wants documented evidence before they trust anything. Receipts included. |
+| [FORGE-Act_What-They-Inherit](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_What-They-Inherit.html.html) | Written for parents thinking about what kind of AI future their children will grow up in — and whether that future is owned by corporations or by the communities raising those kids. |
+| [FORGE-Act_District-Action-Plan](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_District-Action-Plan.html.html) | **The how-to guide.** A plain-language, step-by-step 8-week plan for making FORGE a reality in your district. Pre-written scripts for calling your rep, emailing, hosting a house meeting, and posting on social media. No jargon. Anyone can use this. |
+| [FORGE-Act_Campaign-Toolkit](https://cyberstrategyinstitute.github.io/ai-safe2-framework/FORGE-Act/FORGE-Act_Campaign-Toolkit.html.html) | **For organizers, creators, and media.** The complete brand guide, message house, social media scripts by platform, video outlines, meme templates, influencer briefs, and hashtag strategy. |
 
 ---
 
-## 🗣️ Sharing These With People You Know
+## 🗣️ Sharing These with People You Know
 
 You know your people better than any campaign does. These materials are starting points — adapt the message to fit how you actually talk.
 

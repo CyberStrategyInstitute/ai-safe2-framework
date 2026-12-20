@@ -1,4 +1,4 @@
-# Can the purchasing agent place this order?
+# Can the Purchasing Agent Place This Order?
 
 [MANAGE 1.1 comparison](README.md#manage-11) | [Control contracts](../../CONTROLS-V3.5.md) | [NEXUS](../../../NEXUS/README.md)
 
@@ -15,7 +15,7 @@ Give one named buyer permission to order from one supplier at one destination be
 | Parent cancelled while work queues | Stop descendants | No new commitments after cancellation. List prior obligations and assign recovery. |
 | Missing receipt | Hold risky retries | Preserve the unknown outcome, escalation owner and reconciliation deadline. |
 
-## One decision record per run
+## One Decision Record per Run
 
 - **Owner** records workflow ID, revision, benefit over recommendation only, limits and approval expiry.
 - **Developer** binds principal, parent task, policy version, proposed effect, destination, action digest and applicable clauses to that ID.

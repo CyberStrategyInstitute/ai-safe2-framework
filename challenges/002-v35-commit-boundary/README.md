@@ -1,4 +1,4 @@
-# Challenge 002 | Authority, effects and useful work
+# Challenge 002 | Authority, Effects and Useful Work
 
 <!-- REPOSITORY-ROUTES:START -->
 [![Framework context: v3.5](https://img.shields.io/badge/Framework_Context-v3.5-F6921E?style=flat-square)](../../README.md)

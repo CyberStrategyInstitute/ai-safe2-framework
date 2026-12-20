@@ -20,7 +20,7 @@
 
 Reference pattern. Component versions and deployment qualification remain separate.
 
-## Use NEXUS MCP adapter with v3.5
+## Use NEXUS MCP Adapter with v3.5
 
 **Source status: scaffolding.** Interface methods fail closed until implemented; this adapter is not a deployable security control.
 
@@ -41,7 +41,7 @@ The adapter contract covers return-path sanitization, attributable audit, princi
 
 Some controls remain outside an in-path adapter. MCP-1 command-construction safety is a server/build-time concern. MCP-4 local binary integrity must be established before process execution. Client-internal caching remains a client conformance responsibility when it does not traverse the adapter.
 
-## Enforcement contract
+## Enforcement Contract
 
 Inbound, before dispatch:
 
@@ -60,17 +60,17 @@ Outbound, before content reaches model context:
 3. Bind newly minted state handles to the principal.
 4. Record result metadata and redact credential-like handles from traces.
 
-## Legacy binding
+## Legacy Binding
 
 For MCP `2025-11-25`, `Mcp-Session-Id` is mapped to a principal-scoped state handle. It is not treated as identity or as the authorization boundary. The compatibility binding can be removed after the twelve-month migration window without changing the normative control outcomes.
 
-## Implementation status
+## Implementation Status
 
 `adapter.py` exposes the tool-call decision described below. The remaining
 enforcement methods raise `NotImplementedError` until the deployment connects
 and tests its own implementation.
 
-### What is implemented: tool-call authorization
+### What Is Implemented: Tool-Call Authorization
 
 `authorize_tool_call` (enforcement step 3, capability and authorization) is
 implemented and tested as a pure decision function in `authz.py`, with
@@ -95,7 +95,7 @@ Requested capabilities are compared with deployment-established
 an empty set so any requested capability is rejected rather than inferred from
 the current grant.
 
-### What was not ported, and why
+### What Was Not Ported, and Why
 
 | Item in the Agency Check adapter | Status here | Reason |
 | --- | --- | --- |

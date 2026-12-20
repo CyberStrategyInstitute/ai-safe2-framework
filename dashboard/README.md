@@ -9,7 +9,7 @@
 [Framework home](../README.md) | [Topic map](../docs/README.md) | [Mapping validation](../docs/ROSETTA-STONE-V35.md) | [Component status](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../llms.txt)
 <!-- REPOSITORY-ROUTES:END -->
 
-### Interactive explorer for the core framework and profile overlays
+### Interactive Explorer for the Core Framework and Profile Overlays
 
 [![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../README.md)
 [![Surface](https://img.shields.io/badge/Surface-Dashboard-820F1A?style=flat-square)](./README.md)
@@ -31,7 +31,7 @@
 [Review the adoption requirements](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../docs/CONTROLS-V3.5.md) | [Research rationale](../research/README.md) | [Source and published versions](../docs/COMPONENT-VERSIONS.md)
 <!-- V35-ADOPTION:END -->
 
-## Technology contribution presentation boundary
+## Technology Contribution Presentation Boundary
 
 The [Technology Contribution Profile](../AISM/TECHNOLOGY-CONTRIBUTION-PROFILE.md)
 and [Evidence Assurance rubric](../AISM/EVIDENCE-ASSURANCE.md) are documentation
@@ -70,11 +70,11 @@ The dashboard is an exploration and decision-support surface. Canonical normativ
 
 ## v3.1 Data Model
 
-### Core controls
+### Core Controls
 
 [`public/data/controls.json`](./public/data/controls.json) remains the generated/core dataset for the 161-control taxonomy.
 
-### MCP profile
+### MCP Profile
 
 [`public/data/mcp-profile-v3.1.json`](./public/data/mcp-profile-v3.1.json) mirrors the v3.1 MCP profile data maintained with the MCP server.
 
@@ -92,7 +92,7 @@ Keeping these datasets separate prevents the dashboard from reporting 180 framew
 
 ## Quick Start
 
-### Framework users
+### Framework Users
 
 1. Open the [live dashboard](https://cyberstrategyinstitute.github.io/ai-safe2-framework/dashboard/).
 2. Select the view that matches your role.
@@ -166,4 +166,4 @@ Profile overlays should remain separately identifiable in both source and UI so 
 
 *AI SAFE² v3.5 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com/ai-safe2/)*
 
-[Mapping validation by source family](../docs/ROSETTA-SOURCE-INDEX.md) | [Rosetta explorer source](rosetta.html)
+[Mapping validation by source family](../docs/ROSETTA-SOURCE-INDEX.md) | [Open the Rosetta Explorer](https://cyberstrategyinstitute.github.io/ai-safe2-framework/dashboard/rosetta.html)

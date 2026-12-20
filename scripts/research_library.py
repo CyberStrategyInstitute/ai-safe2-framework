@@ -85,14 +85,14 @@ def header(row):
 
 def library(rows):
     current = (LIB / "README.md").read_text(encoding="utf8")
-    intro = current.split("## How to read the research library")[0]
-    sections = [intro.rstrip(), "", "## How to read the research library", "",
+    intro = current.split("## How to Read the Research Library")[0]
+    sections = [intro.rstrip(), "", "## How to Read the Research Library", "",
         f"Browse {len(rows)} notes by [topic](#by-topic), [release](#by-release) or [control](#by-control). "
         "[Find a former filename](legacy-paths.md) · [Machine catalog](catalog.json) · [Contribute](contributing.md)", "",
         "Use the [v3.5 control contracts](../docs/CONTROLS-V3.5.md) and [MCP profile](../00-cross-pillar/cp5_mcp_v35.md) "
         "for current requirements. Original dates, IDs and claims remain in the notes. "
         "Historical mentions do not establish current coverage. Decision records describe requirements or supporting analysis, not deployment results.",
-        "", "## By topic", ""]
+        "", "## By Topic", ""]
     topics, releases, controls = defaultdict(list), defaultdict(list), defaultdict(list)
     for n, row in rows.items():
         link = f"[{n}](./{Path(row['path']).name})"
@@ -102,21 +102,21 @@ def library(rows):
             controls[c].append(link)
     sections += [" · ".join(f"[{k}](#{k.lower().replace(' ', '-')})" for k in sorted(topics)), ""]
     for key in sorted(topics):
-        sections += ["### " + key, ""]
+        sections += ["### " + " ".join(w if w in {"and", "of", "to", "in"} else w.capitalize() for w in key.split()), ""]
         for row in topics[key]:
             n = row["number"]
             suffix = f" · {row['decision']} · {row['status']}" if row["decision"] else ""
             sections.append(f'- <a id="rn-{n}"></a>[{n} · {row["title"]}](./{Path(row["path"]).name}){suffix}')
         sections.append("")
-    sections += ["## By release", "", "Release groups use the earliest matching repository snapshot among the reviewed framework tags. "
+    sections += ["## By Release", "", "Release groups use the earliest matching repository snapshot among the reviewed framework tags. "
                  "The tag date may differ from publication. The last group includes later v3.5 changes.", ""]
     for k, links in releases.items():
         sections += [f"**{k}**", "", " · ".join(links), ""]
-    sections += ["## By control", "", "Decision notes link to their primary owner. Older notes use explicit references to current IDs. "
+    sections += ["## By Control", "", "Decision notes link to their primary owner. Older notes use explicit references to current IDs. "
                  "Check the original meaning before reusing a historical citation.", "", "| Control | Notes |", "| --- | --- |"]
     for c, links in sorted(controls.items()):
         sections.append(f"| {control_link(c)} | {' · '.join(links)} |")
-    sections += ["", "## Repository navigation", "", "[Framework Home](../README.md) | [Cross-Pillar Governance](../00-cross-pillar/README.md) | [AISM](../AISM/) | [NEXUS](../NEXUS/) | [Examples](../examples/) | [Challenge Lab](../challenges/)", ""]
+    sections += ["", "## Repository Navigation", "", "[Framework Home](../README.md) | [Cross-Pillar Governance](../00-cross-pillar/README.md) | [AISM](../AISM/) | [NEXUS](../NEXUS/) | [Examples](../examples/) | [Challenge Lab](../challenges/)", ""]
     return "\n".join(sections)
 
 

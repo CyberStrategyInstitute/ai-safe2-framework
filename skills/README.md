@@ -10,7 +10,7 @@
 <!-- REPOSITORY-ROUTES:END -->
 
 [![Area: Skills](https://img.shields.io/badge/Area-Skills-6842A6?style=flat-square)](README.md)
-### Model-facing framework guidance and live MCP control access
+### Model-Facing Framework Guidance and Live MCP Control Access
 
 [![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../README.md)
 [![Surface](https://img.shields.io/badge/Surface-Skills-820F1A?style=flat-square)](./README.md)
@@ -30,7 +30,7 @@
 ---
 
 <!-- V35-ADOPTION:START -->
-## Use Skills and provider guidance with v3.5
+## Use Skills and Provider Guidance with v3.5
 
 **Source status: guidance.** Current source guidance must load v3.5 clauses, cite exact IDs and preserve unverified evidence states.
 
@@ -39,7 +39,7 @@
 [Review the adoption requirements](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../docs/CONTROLS-V3.5.md) | [Research rationale](../research/README.md) | [Source and published versions](../docs/COMPONENT-VERSIONS.md)
 <!-- V35-ADOPTION:END -->
 
-## Technology review and evidence boundaries
+## Technology Review and Evidence Boundaries
 
 Use the [Technology Contribution Profile](../AISM/TECHNOLOGY-CONTRIBUTION-PROFILE.md)
 and [Technology Card](../AISM/templates/TECHNOLOGY-CARD.md) for tool/skill reviews.
@@ -48,7 +48,7 @@ The [validation guide](../AISM/TECHNOLOGY-VALIDATION.md) covers poisoned skills,
 forged process evidence, and probabilistic authorization. Skill trust verdicts
 and screening scores are not organizational AISM levels or assurance ratings.
 
-## License scope
+## License Scope
 
 The MCP server implementation and executable helpers use the applicable code
 license, currently MIT unless explicitly designated otherwise. Framework
@@ -97,19 +97,19 @@ skills/
 
 ## Quick Start by Use Case
 
-### AI project or knowledge context
+### AI Project or Knowledge Context
 
 Use [`ai-safe2-secure-build-copilot/SKILL.md`](./ai-safe2-secure-build-copilot/SKILL.md) as the primary framework context and follow the target product's supported method for project or system instructions.
 
-### Live control lookup and MCP workflows
+### Live Control Lookup and MCP Workflows
 
 Use the [AI SAFE² MCP Server](./mcp/README.md). It exposes core-control lookup plus the separate v3.1 MCP profile.
 
-### ChatGPT-facing instructions
+### ChatGPT-Facing Instructions
 
 Use [`chatgpt/gpt-instructions.md`](./chatgpt/gpt-instructions.md) and provide the core taxonomy/profile artifacts required for the use case.
 
-### Gemini-facing instructions
+### Gemini-Facing Instructions
 
 Use [`gemini/gem-instructions.md`](./gemini/gem-instructions.md) together with the relevant framework data artifacts.
 
@@ -130,7 +130,7 @@ See [skills/mcp/README.md](./mcp/README.md) for current transport, authenticatio
 
 ---
 
-## Framework and component version model
+## Framework and Component Version Model
 
 | Item | v3.1 state |
 |---|---|
@@ -162,7 +162,7 @@ A conformant implementation must satisfy the applicable control outcomes and pro
 
 *AI SAFE² v3.5 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com/ai-safe2/)*
 
-## Weekly research intake
+## Weekly Research Intake
 
 [AI SAFE² Weekly Insights](codex/ai-safe2-weekly-insights/SKILL.md) · [Trust card](codex/ai-safe2-weekly-insights/SKILL-CARD.md) · [Research library](../research/README.md)
 

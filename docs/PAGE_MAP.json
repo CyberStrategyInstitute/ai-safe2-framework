@@ -1586,11 +1586,23 @@
       "kind": "document"
     },
     {
+      "path": "docs/rosetta/nist/forward.md",
+      "kind": "document"
+    },
+    {
       "path": "docs/rosetta/nist/outcomes.csv",
       "kind": "machine-data"
     },
     {
       "path": "docs/rosetta/nist/procurement.md",
+      "kind": "document"
+    },
+    {
+      "path": "docs/rosetta/nist/profile.csv",
+      "kind": "machine-data"
+    },
+    {
+      "path": "docs/rosetta/nist/reverse.md",
       "kind": "document"
     },
     {

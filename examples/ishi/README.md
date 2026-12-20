@@ -23,7 +23,7 @@
 ---
 
 <!-- V35-RUNTIME-ADOPTION:START -->
-## Apply v3.5 to this example
+## Apply v3.5 to This Example
 
 [Review the integration requirements](../../docs/V35-ECOSYSTEM-ADOPTION.md) before extending this runtime's claims. Identify every tool, provider, browser and direct API path that can commit an effect. Test current authority and environment binding, shared descendant limits, stop propagation, duplicate effects and independently observed outcomes. Keep this example's existing version and evidence limits until those tests pass.
 
@@ -52,7 +52,7 @@
 
 ## What's Included
 
-### 1. Memory Protocol (5 minutes)
+### 1. Memory Protocol (5 Minutes)
 **File:** [`ishi_memory.md`](./ishi_memory.md)
 
 **What it does:** Persistent safety controls embedded in Ishi's context memory.
@@ -81,7 +81,7 @@ curl -O https://raw.githubusercontent.com/CyberStrategyInstitute/ai-safe2-framew
 
 ---
 
-### 2. Security Scanner (2 minutes)
+### 2. Security Scanner (2 Minutes)
 **File:** `ishi-scanner.py` (`./ishi-scanner.py`, reference unavailable in this checkout)
 
 **What it does:** Audits your Ishi installation for 10 security risks.
@@ -203,7 +203,7 @@ ai-safe2-framework/
 
 ## Common Issues
 
-### Memory protocol not loading
+### Memory Protocol Not Loading
 **Fix:**
 ```powershell
 # Windows
@@ -215,13 +215,13 @@ cd $env:APPDATA\ishi\memories\
 Invoke-WebRequest -Uri "https://raw.githubusercontent.com/CyberStrategyInstitute/ai-safe2-framework/main/examples/ishi/ishi_memory.md" -OutFile "ishi_memory.md"
 ```
 
-### Scanner not finding Ishi
+### Scanner Not Finding Ishi
 **Fix:**
 ```powershell
 python ishi-scanner.py --path "$env:APPDATA\ishi"
 ```
 
-### Ghost files auto-committing
+### Ghost Files Auto-Committing
 **Fix:**
 ```
 In Ishi: /config ghost_files
@@ -259,7 +259,7 @@ Set: Auto-commit = DISABLED
 <!-- AI-SAFE2-UX-FOOTER:START -->
 ---
 
-### Repository navigation
+### Repository Navigation
 
 [Examples Index](../README.md) | [Framework Home](../../README.md) | [Cross-Pillar Governance](../../00-cross-pillar/README.md) | [NEXUS](../../NEXUS/) | [Scanner](../../scanner/README.md) | [MCP Profile](../../00-cross-pillar/cp5_mcp_server_security.md)
 

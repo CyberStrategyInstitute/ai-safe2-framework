@@ -8,7 +8,7 @@
 [Framework Home](../../README.md) | [Examples Index](../README.md) | [Cross-Pillar Governance](../../00-cross-pillar/README.md) | [AISM](../../AISM/README.md)
 <!-- AI-SAFE2-UX:END -->
 
-# v3.5 local authority and effect fixture
+# v3.5 Local Authority and Effect Fixture
 
 <!-- REPOSITORY-ROUTES:START -->
 [![Framework context: v3.5](https://img.shields.io/badge/Framework_Context-v3.5-F6921E?style=flat-square)](../../README.md)

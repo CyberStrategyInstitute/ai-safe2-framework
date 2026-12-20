@@ -1,24 +1,28 @@
 # AI SAFE2 Rosetta Stone
 
+[Agent Security and Governance Profile](rosetta/nist/README.md) · [NIST AI RMF 1.0 and SI RMF 2.0 Draft → AI SAFE²](rosetta/nist/forward.md) · [AI SAFE² → Both Editions](rosetta/nist/reverse.md) · [Assessment Worksheet](rosetta/nist/outcomes.csv)
+
+Start with [MANAGE 1.1](rosetta/nist/forward.md#manage-1-1) to decide whether a purchasing agent can submit orders. Compare editions, check authority at commitment and record the evidence behind your decision.
+
+## Other Frameworks and Historical Records
+
 Translate an external requirement into applicable AI SAFE2 controls and child clauses, the implementation boundary, an acceptance test, scoped evidence and a supported repair path. Reverse queries must resolve the same relationship records. Evidence can be reused when role, revision, scope, freshness and obligation permit it.
 
 The recovered baseline contains 496 tag rows and 706 AISM cells. One tag is the internal dependency E5.1_linked. The 33 external source-family records reconcile the original register with the CSA AICM crosswalk family. These historical relationships retain unreviewed status. Exact publisher clauses, editions and legal applicability require direct review. None of the recovered percentages is a verified current coverage denominator.
 
-[Start with NIST](rosetta/nist/README.md) to compare editions, inspect draft outcomes and follow a proposed relationship to a purchase decision.
-
 [Find research by control](../research/README.md#by-control) after resolving an external requirement. The [research catalog](../research/catalog.json) retains the stable note ID, decision and clause references.
 
-## Find the validation you care about
+## Find the Validation You Care About
 
 | Start with | Route | What to inspect |
 | --- | --- | --- |
 | Your framework or standard | [Source-family index](ROSETTA-SOURCE-INDEX.md) | Exact edition, external clause, recorded status and missing review fields |
 | An AI SAFE2 control | [Control contracts](CONTROLS-V3.5.md) or `safe2 framework query --control CP.12` | Child clauses, research rationale and implementation acceptance |
-| A requirement keyword | [Offline mapping explorer](../dashboard/rosetta.html) | Filter source, control, status and text together; expand a relationship's evidence |
+| A requirement keyword | [Open the Mapping Explorer](https://cyberstrategyinstitute.github.io/ai-safe2-framework/dashboard/rosetta.html) | Filter source, control, status and text together; expand a relationship's evidence |
 | A deployment or product | [Ecosystem adoption](V35-ECOSYSTEM-ADOPTION.md) and [Technology Card](../AISM/templates/TECHNOLOGY-CARD.md) | Actual boundary, scope, observer, results, uncertainty and retained authority |
 | Review gaps | `safe2 framework audit --strict` | Failures, unassessed fields, missing distribution evidence and source limits |
 
-GitHub shows the explorer's HTML source. To use its interactive view, serve a reviewed checkout locally:
+For offline use, serve a reviewed checkout locally.
 
 ```bash
 python -m http.server 8765 --bind 127.0.0.1
@@ -26,7 +30,7 @@ python -m http.server 8765 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8765/dashboard/rosetta.html`. Filter by a source family, choose a control, then expand **Inspect validation evidence and missing review fields**. The URL fragment preserves the filters. Download matching JSON for review. This page uses embedded canonical records and makes no remote requests. A Pages deployment is separate from this source version.
 
-## Follow one relationship end to end
+## Follow One Relationship End to End
 
 ```mermaid
 flowchart LR
@@ -41,7 +45,7 @@ flowchart LR
 
 Example: choose `NIST_AI_RMF`, inspect a recovered relationship, resolve its control ID, read its clauses and research, then assess the intended deployment through the Technology Card. If an exact clause, edition or independent result is missing, retain **unassessed**. A new control such as CP.12 can have no recovered source relationship; the explorer exposes that gap instead of inventing a mapping.
 
-## CLI and source records
+## CLI and Source Records
 
 Use `safe2 framework query --control CP.12`, `safe2 framework query --source NIST_AI_RMF`, and `safe2 framework audit`. The audit provides bounded structural/review-field checks for the sixteen rule classes described in [the expansion review](FRAMEWORK-EVIDENCE-EXPANSION.md). `--strict` holds incomplete review status. Repository CI checks packaged and generated parity. The CLI cannot establish the content of an inaccessible external standard.
 
@@ -56,7 +60,7 @@ The 64 discovery-source entries preserve the broader research inventory. Admit p
 
 A recorded mapping is a reviewable relationship. It does not establish compliance.
 
-## What the checks establish
+## What the Checks Establish
 
 | Rule class | Current automated check or route | Review still needed |
 | --- | --- | --- |

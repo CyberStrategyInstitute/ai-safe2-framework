@@ -9,7 +9,7 @@
 [Framework home](../README.md) | [Topic map](../docs/README.md) | [Mapping validation](../docs/ROSETTA-STONE-V35.md) | [Component status](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../llms.txt)
 <!-- REPOSITORY-ROUTES:END -->
 
-### Falsification before claims
+### Falsification Before Claims
 
 [![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../README.md)
 [![Surface](https://img.shields.io/badge/Surface-Challenge_Lab-820F1A?style=flat-square)](./README.md)
@@ -29,7 +29,7 @@
 [Review the adoption requirements](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../docs/CONTROLS-V3.5.md) | [Research rationale](../research/README.md) | [Source and published versions](../docs/COMPONENT-VERSIONS.md)
 <!-- V35-ADOPTION:END -->
 
-## Technology profiles and new validation candidates
+## Technology Profiles and New Validation Candidates
 
 Record challenge results in the [Technology Contribution Profile](../AISM/TECHNOLOGY-CONTRIBUTION-PROFILE.md)
 with [claim-level assurance](../AISM/EVIDENCE-ASSURANCE.md). Keep C0-C5 claim
@@ -168,10 +168,10 @@ AI SAFE² principle: **If governance is not enforced at runtime, it is not gover
 
 *AI SAFE² v3.5 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com/ai-safe2/)*
 
-## v3.5 commit-boundary study
+## v3.5 Commit-Boundary Study
 
 [Challenge 002 prospective preregistration](002-v35-commit-boundary/README.md) defines episode-level exposure and separate safety/utility outcomes. Engineering fixtures do not establish confirmatory study results.
 
-## Evidence boundary specifications
+## Evidence Boundary Specifications
 
 [Ten case families](003-evidence-boundary/README.md), revision 2026-11-23, are NOT_EXECUTED specifications tracked in #449. They do not replace older challenge protocols.

@@ -37,7 +37,7 @@
 ---
 
 <!-- V35-RUNTIME-ADOPTION:START -->
-## Apply v3.5 to this example
+## Apply v3.5 to This Example
 
 [Review the integration requirements](../../docs/V35-ECOSYSTEM-ADOPTION.md) before extending this runtime's claims. Identify every tool, provider, browser and direct API path that can commit an effect. Test current authority and environment binding, shared descendant limits, stop propagation, duplicate effects and independently observed outcomes. Keep this example's existing version and evidence limits until those tests pass.
 
@@ -298,7 +298,7 @@ These surfaces exist but are not yet enforced by this package (documented for tr
 
 ## Field Deployments
 
-### Production-adjacent validation · July 8, 2026
+### Production-Adjacent Validation · July 8, 2026
 **Operator:** Daniel J. Comp · Intelligent Netware / Scotomaville  
 **Platform:** Lenovo IdeaPad (Windows/PowerShell) · Grok Build  
 **Artifact:** USB memory sync hook — `SessionStart` pull / `SessionEnd` push via robocopy  
@@ -335,7 +335,7 @@ Full report → `field-reports/2026-07-08-grok-usb-memory-sync.md` (`./field-rep
 <!-- AI-SAFE2-UX-FOOTER:START -->
 ---
 
-### Repository navigation
+### Repository Navigation
 
 [Examples Index](../README.md) | [Framework Home](../../README.md) | [Cross-Pillar Governance](../../00-cross-pillar/README.md) | [NEXUS](../../NEXUS/) | [Scanner](../../scanner/README.md) | [MCP Profile](../../00-cross-pillar/cp5_mcp_server_security.md)
 

@@ -47,7 +47,7 @@ Reference pattern. Component versions and deployment qualification remain separa
 [Review the adoption requirements](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../docs/CONTROLS-V3.5.md) | [Research rationale](../research/README.md) | [Source and published versions](../docs/COMPONENT-VERSIONS.md)
 <!-- V35-ADOPTION:END -->
 
-## Scoped technology contribution claims
+## Scoped Technology Contribution Claims
 
 NEXUS implementation evidence is assessed under the same [Technology Contribution Profile](../AISM/TECHNOLOGY-CONTRIBUTION-PROFILE.md)
 as third-party candidates. Pin component versions, separate tested planes and
@@ -69,7 +69,7 @@ NEXUS demonstrates one way to enforce AI SAFE² requirements across:
 
 Organizations do not have to deploy NEXUS to claim AI SAFE² conformance. They must demonstrably satisfy the applicable AI SAFE² controls and produce the required independently reconstructable evidence.
 
-## Standards contributions
+## Standards Contributions
 
 The [standards package](standards/README.md) contains a proposed IETF
 Internet-Draft on execution-time authority, an ETA-1 through ETA-20 NEXUS
@@ -79,7 +79,7 @@ NEXUS satisfies every proposed requirement.
 
 ---
 
-## What changed in v0.5
+## What Changed in v0.5
 
 v0.5 turns the payment integrity profile into a composed **Sovereign Payment
 Gateway** reference implementation. The agent can propose a payment, but it
@@ -96,7 +96,7 @@ authenticated rail integrations, and independently controlled trust roots.
 Start with the [Sovereign Payment Gateway](payments/SOVEREIGN-GATEWAY.md) and
 [Deployment Proof & Readiness](payments/DEPLOYMENT-READINESS.md) guides.
 
-### Compatibility boundary
+### Compatibility Boundary
 
 The Python distribution is `nexus-a2a-sdk`; applications import it as
 `nexus_sdk`. Package release 0.6.0 retains the `CP.5.APAY/0.4` profile,
@@ -105,7 +105,7 @@ The new gateway composes and hardens those contracts; it does not silently
 revise them. A future profile revision will use new, explicitly versioned
 identifiers and migration guidance.
 
-## Payment foundation introduced in v0.4
+## Payment Foundation Introduced in v0.4
 
 v0.4 adds the **agent-to-payment enforcement plane** as [CP.5.APAY](payments/README.md), the Agentic Payments Integrity Profile.
 
@@ -173,7 +173,7 @@ NEXUS wraps the user's stack. It does not replace the model, agent framework, to
 | **Agent-to-payment: value**     | CP.5.APAY plus Sovereign Payment Gateway controls  | **v0.5 reference implementation; production bindings still required**   |
 | **North-south: model/provider** | Integrates with AI SAFE² gateway/runtime controls  | Reference integration path                                              |
 
-### MCP status is intentionally explicit
+### MCP Status Is Intentionally Explicit
 
 The `NEXUS/adapters/mcp/adapter.py` file added for AI SAFE² v3.5 is a **fail-closed interface skeleton**. Unimplemented methods raise rather than silently permit traffic.
 
@@ -181,7 +181,7 @@ It must not be described as production-ready until the authorization, provenance
 
 See [NEXUS MCP adapter](adapters/mcp) and [CP.5.MCP](../00-cross-pillar/cp5_mcp_server_security.md).
 
-### Payment status is intentionally explicit
+### Payment Status Is Intentionally Explicit
 
 The CP.5.APAY **core** and its narrow reference adapters are implemented and tested. See the [adapter guide](payments/ADAPTER-GUIDE.md) for supported profiles, integration boundaries, and verification commands.
 
@@ -218,7 +218,7 @@ The PyPI distribution is `nexus-a2a-sdk`; the Python import is `nexus_sdk`.
 
 ## Quick Start
 
-### Guardian: enforce before execution
+### Guardian: Enforce Before Execution
 
 ```python
 from nexus_sdk.guardian import GuardianPolicy, NEXUSGuardianClient, build_tool_call_step
@@ -248,7 +248,7 @@ omitted tier is treated as ACT-4, so HEAR applies (`ACT_TIER_UNDECLARED`), and
 ACT-3/4 reasoning must be substantive enough to review. See the
 [CHANGELOG](CHANGELOG.md) for the opt-outs.
 
-### Registry-bound ACT tiers (AIM v0.3)
+### Registry-Bound ACT Tiers (AIM v0.3)
 
 The tier an agent operates at belongs to its identity, not its request. Register the agent's
 AIM (owner of record sets `actTier`), then give the registry to Guardian and its export to OPA:
@@ -265,7 +265,7 @@ opa_data = {"nexus": {"aim": registry.to_opa_data()}}       # data.nexus.aim for
 A request-supplied `act_tier` is a claim. Above the registered tier it is denied; below it, it is
 ignored. Unregistered agents are denied. Raising a tier means registering a new AIM version.
 
-### Payments: authority that narrows and cannot be widened
+### Payments: Authority That Narrows and Cannot Be Widened
 
 ```python
 from nexus_sdk.payments import AuthorityGraph, MandateCompiler, Money
@@ -297,7 +297,7 @@ compiler.compile("spend whatever we need on infrastructure").unresolved
 
 See [payments/README.md](payments/README.md) for the full sequence.
 
-### NOR: produce attributable evidence
+### NOR: Produce Attributable Evidence
 
 ```python
 from nexus_sdk.otel import build_tool_call_nor, nor_to_otel_attributes
@@ -312,7 +312,7 @@ nor = build_tool_call_nor(
 attrs = nor_to_otel_attributes(nor)
 ```
 
-### Memory Vaccine: govern persistence
+### Memory Vaccine: Govern Persistence
 
 AI SAFE² v3.5 uses the canonical governance vocabulary: `request`, `handle_scoped`, `durable`.
 
@@ -328,7 +328,7 @@ mv = MemoryVaccine(
 )
 ```
 
-### AgBOM: track the agent supply chain
+### AgBOM: Track the Agent Supply Chain
 
 ```python
 from nexus_sdk.agbom import AgBOMManager

@@ -73,7 +73,7 @@ def main() -> int:
                     if unquote(parsed.fragment) not in cache[dest]:
                         errors.append(f'{name}: unresolved anchor {target}')
     home = (ROOT / 'README.md').read_text(encoding='utf-8')
-    for marker in ('# AI SAFE² Framework v3.5', 'assets/v35-adoption-map.svg', 'AGENTS.md', 'llms.txt', 'ai-safe2.manifest.json', '## Star History', '## Help improve the framework'):
+    for marker in ('# AI SAFE² Framework v3.5', 'assets/v35-adoption-map.svg', 'AGENTS.md', 'llms.txt', 'ai-safe2.manifest.json', '## Star History', '## Help Improve the Framework'):
         if marker not in home:
             errors.append('README.md: missing ' + marker)
     for error in sorted(set(errors)):

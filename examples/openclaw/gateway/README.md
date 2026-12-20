@@ -25,7 +25,7 @@ The `gateway/` subfolder contains the AI SAFE² v3.0 enforcement proxy for OpenC
 
 This is the production-ready gateway component — not a demo, not a stub. It intercepts every request before it reaches the Anthropic API and enforces the full AI SAFE² v3.0 control stack.
 
-### What the gateway enforces
+### What the Gateway Enforces
 
 | Control | Implementation |
 |---------|---------------|
@@ -49,7 +49,7 @@ examples/openclaw/gateway/
 ```
 Note: provider_adapters.py must be in the same directory as gateway.py. The gateway imports from it at startup and falls back to Anthropic-only mode with a warning if it's absent.
 
-### Quick start
+### Quick Start
 
 ```bash
 # 1. Set environment variables
@@ -118,7 +118,7 @@ All enforcement controls — heartbeat validation, risk scoring, HITL tiers, imm
 
 **Provider adapter file:** `provider_adapters.py` must be placed in the same directory as `gateway.py`. If it is absent the gateway falls back to Anthropic-only mode and logs a warning at startup.
 
-### Ollama (local models)
+### Ollama (Local Models)
 
 ```bash
 # Pull a model first
@@ -179,7 +179,7 @@ hitl_thresholds:
 
 If you are carrying a v2.1 `config.yaml` forward, add the `hitl_thresholds` block and remove `risk_threshold`. Requests will not be gated correctly until this is done.
 
-### Feature status from v2.1
+### Feature Status from v2.1
 
 | Feature | Status in v3.0 |
 |---------|---------------|

@@ -13,7 +13,7 @@
 [Framework home](../README.md) | [Topic map](../docs/README.md) | [Mapping validation](../docs/ROSETTA-STONE-V35.md) | [Component status](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../llms.txt)
 <!-- REPOSITORY-ROUTES:END -->
 
-### Replayable evidence and human-owned decisions for software delivery
+### Replayable Evidence and Human-Owned Decisions for Software Delivery
 
 [![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../README.md)
 [![Developer Workflow](https://img.shields.io/badge/Developer_Workflow-v0.1.0-820F1A?style=flat-square)](docs/RELEASE-PLAN.md)
@@ -59,7 +59,7 @@ Plans, reviews and receipts support decisions. They do not authorize deployment.
 [Review the adoption requirements](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../docs/CONTROLS-V3.5.md) | [Research rationale](../research/README.md) | [Source and published versions](../docs/COMPONENT-VERSIONS.md)
 <!-- V35-ADOPTION:END -->
 
-## What changes after installation
+## What Changes After Installation
 
 | Before | With the contract preview installed |
 |---|---|
@@ -83,7 +83,7 @@ observation into the decision record for the exact tested commit. Use the
 [product evidence steps](docs/ADOPTION-GUIDE.md#attach-product-validation) to
 configure the bounded capability mapping.
 
-### Scope CI to the change
+### Scope CI to the Change
 
 The framework repository includes a reference implementation for editorial,
 static-web, framework, and solution changes. Its CI verdict shows the detected
@@ -96,7 +96,7 @@ adopting repository's jobs, map those tiers and the changes in that project to
 its checks using the [adoption and deployment steps](docs/ADOPTION-GUIDE.md#deploy-scoped-pull-request-checks).
 For an existing install, follow the [upgrade and rollback steps](docs/UPGRADE-BASELINE-AND-ACCEPTANCE.md#upgrade-an-existing-installation).
 
-## The workflow at a glance
+## The Workflow at a Glance
 
 ```mermaid
 flowchart LR
@@ -116,7 +116,7 @@ flowchart LR
 
 The workflow may prepare a decision. It cannot authorize one.
 
-## What you receive
+## What You Receive
 
 - stable adapter, evidence-envelope, decision-record, and workflow contracts;
 - a candidate portable CI execution receipt that separates environment, build, test,
@@ -182,7 +182,7 @@ before a named human makes the release decision.
 Installing this pack does not call an external model, add credentials, or
 change Claude or Codex settings.
 
-## Choose the rigor your repository needs
+## Choose the Rigor Your Repository Needs
 
 The base package is intentionally small. Add modules according to the outcome
 and risk boundary, not because every tool exists.
@@ -201,7 +201,7 @@ and risk boundary, not because every tool exists.
 The table is a decision menu, not a claim that every integration executes in
 this preview. See [Adoption and capability guide](docs/ADOPTION-GUIDE.md).
 
-## Repository structure
+## Repository Structure
 
 ```text
 developer-workflow/
@@ -229,7 +229,7 @@ An adopting repository should vendor only the files it needs, record the
 upstream commit and local adaptations, and update through reviewed pull
 requests. It does not need to copy the AI SAFE2 framework content.
 
-## Five-minute game-developer setup
+## Five-Minute Game-Developer Setup
 
 1. Install and verify AI SAFE2 in an isolated environment:
 
@@ -269,7 +269,7 @@ requests. It does not need to copy the AI SAFE2 framework content.
 See [Game Developer Quickstart](docs/GAME-DEVELOPER-QUICKSTART.md) and
 [Tool Setup and Capability Selection](docs/TOOL-SETUP-GUIDE.md).
 
-## Decision and provider states
+## Decision and Provider States
 
 The workflow never converts silence into success:
 
@@ -286,7 +286,7 @@ CI receipts additionally distinguish `environment_preflight`, `build`,
 `evidence_publication`, and `unknown` failure classes. These classifications
 explain the evidence boundary; they do not authorize a decision.
 
-## Product boundary
+## Product Boundary
 
 ```text
 AI SAFE2 Core
@@ -305,7 +305,7 @@ Replaceable modules
 The CLI is the supported operator and CI interface to AI SAFE2 Core. It is not
 the architectural core. See [Architecture](docs/ARCHITECTURE.md).
 
-## Benefits and tradeoffs
+## Benefits and Tradeoffs
 
 **Benefits:** proportionate review, truthful provider states, reduced provider
 lock-in, revision-bound evidence, inspectable authority, and a clearer path to
@@ -316,7 +316,7 @@ checks to capabilities, and keep a human decision owner. More rigorous routes
 can add time and cost. The preview does not automatically make a repository
 secure, compliant, or release-ready.
 
-## Release status
+## Release Status
 
 Version 0.1.0 is a stable contract preview for controlled adoption. It does not
 claim automatic provider execution, automatic certification, or independent

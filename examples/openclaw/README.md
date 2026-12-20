@@ -45,7 +45,7 @@ A governed, secure, and auditable OpenClaw agent workspace — from identity thr
 ---
 
 <!-- V35-RUNTIME-ADOPTION:START -->
-## Apply v3.5 to this example
+## Apply v3.5 to This Example
 
 [Review the integration requirements](../../docs/V35-ECOSYSTEM-ADOPTION.md) before extending this runtime's claims. Identify every tool, provider, browser and direct API path that can commit an effect. Test current authority and environment binding, shared descendant limits, stop propagation, duplicate effects and independently observed outcomes. Keep this example's existing version and evidence limits until those tests pass.
 
@@ -198,7 +198,7 @@ These are planned for the AI SAFE² Toolkit (paid tier). The core tier is delibe
 
 **Upgrading the gateway from v2.1 to v3.0:**
 
-See the [v3.0 Gateway Release Note](./gateway-release-v3.0.html) for the full migration checklist. Key breaks: `config.yaml` is not forward-compatible; audit logs must be archived and restarted; `provider_adapters.py` must be placed alongside `gateway.py`.
+See the [v3.0 Gateway Release Note](https://cyberstrategyinstitute.github.io/ai-safe2-framework/examples/openclaw/gateway-release-v3.0.html) for the full migration checklist. Key breaks: `config.yaml` is not forward-compatible; audit logs must be archived and restarted; `provider_adapters.py` must be placed alongside `gateway.py`.
 
 ---
 
@@ -228,7 +228,7 @@ The AI SAFE² framework is an open standard. It is designed to be forked, extend
 <!-- AI-SAFE2-UX-FOOTER:START -->
 ---
 
-### Repository navigation
+### Repository Navigation
 
 [Examples Index](../README.md) | [Framework Home](../../README.md) | [Cross-Pillar Governance](../../00-cross-pillar/README.md) | [NEXUS](../../NEXUS/) | [Scanner](../../scanner/README.md) | [MCP Profile](../../00-cross-pillar/cp5_mcp_server_security.md)
 

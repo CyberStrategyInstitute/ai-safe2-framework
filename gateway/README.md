@@ -10,7 +10,7 @@
 <!-- REPOSITORY-ROUTES:END -->
 
 [![Area: Core Gateway](https://img.shields.io/badge/Area-Core_Gateway-B45309?style=flat-square)](README.md)
-### North-south runtime enforcement for the AI SAFE² v3.5 framework
+### North-South Runtime Enforcement for the AI SAFE² v3.5 Framework
 
 [![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../README.md)
 [![Component](https://img.shields.io/badge/Gateway-v3.0-820F1A?style=flat-square)](./main.py)
@@ -36,7 +36,7 @@ Reference pattern. Component versions and deployment qualification remain separa
 [Review the adoption requirements](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../docs/CONTROLS-V3.5.md) | [Research rationale](../research/README.md) | [Source and published versions](../docs/COMPONENT-VERSIONS.md)
 <!-- V35-ADOPTION:END -->
 
-## Gateway evidence and technology contribution
+## Gateway Evidence and Technology Contribution
 
 Gateway action-risk routing scores are separate from organizational AISM
 maturity and the [Technology Contribution Profile](../AISM/TECHNOLOGY-CONTRIBUTION-PROFILE.md).
@@ -107,7 +107,7 @@ Client Response
 
 ---
 
-## Enforcement-plane model
+## Enforcement-Plane Model
 
 | Plane | Primary component/path | Gateway role |
 |---|---|---|
@@ -127,7 +127,7 @@ The gateway therefore should not be used as evidence that MCP-14 through MCP-19 
 python3 -m pip install fastapi uvicorn httpx pyyaml requests
 ```
 
-### Required secrets
+### Required Secrets
 
 ```bash
 export AUDIT_CHAIN_KEY="$(openssl rand -hex 32)"

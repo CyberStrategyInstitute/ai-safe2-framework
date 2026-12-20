@@ -26,14 +26,14 @@ These are not whitepapers. They are working files you copy, fill in the `<placeh
 
 ## The 11 Files
 
-### Identity & Soul Layer — *who the agent is and what it values*
+### Identity & Soul Layer — *Who the Agent Is and What It Values*
 
 | File | Loads When | Purpose |
 |---|---|---|
 | [`IDENTITY.md`](./IDENTITY.md) | Every request | 5-line identity anchor. Loaded first. Resists identity-replacement attacks. |
 | [`SOUL.md`](./SOUL.md) | Every request | Agent constitution. Values, hard limits, and Love Equation alignment bands. |
 
-### Operating Layer — *how the agent behaves*
+### Operating Layer — *How the Agent Behaves*
 
 | File | Loads When | Purpose |
 |---|---|---|
@@ -42,20 +42,20 @@ These are not whitepapers. They are working files you copy, fill in the `<placeh
 | [`MODEL-ROUTER.md`](./MODEL-ROUTER.md) | Every request | Multi-LLM routing policy. Tier 1/2/3, graceful degradation, cost controls. |
 | [`HEARTBEAT.md`](./HEARTBEAT.md) | Heartbeat turns | Scheduled health checks. Per-cycle, daily, and weekly security monitoring. |
 
-### Human & Environment Layer — *who the agent serves and where it lives*
+### Human & Environment Layer — *Who the Agent Serves and Where It Lives*
 
 | File | Loads When | Purpose |
 |---|---|---|
 | [`USER.md`](./USER.md) | Every request | Human identity contract. Trust delegation, data tiers, hard lines. |
 | [`TOOLS.md`](./TOOLS.md) | Every request | Environment config only. Channel IDs, paths, secret locations means no instructions. |
 
-### Memory Layer — *what the agent remembers*
+### Memory Layer — *What the Agent Remembers*
 
 | File | Loads When | Purpose |
 |---|---|---|
 | [`openclaw_memory.md`](./openclaw_memory.md) | Private sessions only | Memory governance protocol (v2.0). Write rules, injection defense, sub-agent isolation. |
 
-### Workspace Layer — *how all agents in a workspace relate*
+### Workspace Layer — *How All Agents in a Workspace Relate*
 
 | File | Used By | Purpose |
 |---|---|---|

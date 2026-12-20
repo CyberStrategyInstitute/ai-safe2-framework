@@ -1,0 +1,73 @@
+outcome,ai_page,si_page,controls,ai_focus,draft_focus,review_action
+GOVERN 1.1,27,27,CP.14.R01,Legal duties,Legal duties,"Record which laws, contracts and supplier restrictions apply to ordering."
+GOVERN 1.2,27,27,P5.T9.6,Trust policy,Trust policy,Require safe refusal and a documented route for appeals.
+GOVERN 1.3,27,27,CP.14.R02,Risk process,Risk process,Link each material failure to a risk owner and treatment deadline.
+GOVERN 1.4,27,27,P2.T3.7,Transparent decisions,Transparent decisions,Trace who approved a supplier and why alternatives were rejected.
+GOVERN 1.5,28,27,P2.T3.9,Periodic review,Periodic review,Schedule reviews and reopen them after tool or policy changes.
+GOVERN 1.6,28,27,P2.T4.1,System inventory,System inventory,"Name the owner, agent revision, endpoints and delegated accounts."
+GOVERN 1.7,28,27,CP.10.R02,Retirement,Retirement,Show that queued orders and sessions stop when the agent retires.
+GOVERN 2.1,28,27,CP.14.R01,Responsibility,Responsibility,"Separate who recommends, who approves and who can revoke."
+GOVERN 2.2,28,27,P5.T10.9,Training,Training,Demonstrate that buyers and suppliers can report forged approvals.
+GOVERN 2.3,28,27,CP.14.R01,Executive accountability,Executive accountability,Retain leadership acceptance of the residual spending risk.
+GOVERN 3.1,28,27,CP.14.R02,Perspectives,Organizational perspectives,"Record objections from purchasing, security and affected suppliers."
+GOVERN 3.2,28,28,CP.10.R03,Human oversight,Human oversight,Observe whether reviewers can catch a changed payee in time.
+GOVERN 4.1,28,28,P5.T10.10,Risk culture,Risk culture,Show how staff can challenge pressure to approve an unsafe order.
+GOVERN 4.2,29,28,CP.14.R02,Impact records,Impact records,Identify who bears losses from duplicate orders or exclusion.
+GOVERN 4.3,29,28,P3.T5.10,Incident sharing,Incident sharing,Drill escalation of unauthorized orders to operations and suppliers.
+GOVERN 5.1,29,28,CP.14.R02,Stakeholder input,Stakeholder input,Provide an accessible route for vendors to dispute exclusions.
+GOVERN 5.2,29,28,P5.T9.10,Feedback decisions,Feedback decisions,Trace a supplier objection to a decision and policy revision.
+GOVERN 6.1,29,28,P2.T4.7,Third parties,Third parties,"Track supplier APIs, contracts, provenance and dependency risks."
+GOVERN 6.2,29,28,P3.T5.3,Provider outage,Provider outage,Demonstrate a manual fallback when the authorization service fails.
+MAP 1.1,31,29,P2.T4.3,Operating context,Operating context,"List permitted users, sites, actions and foreseeable misuse."
+MAP 1.2,31,29,CP.14.R02,Context expertise,Context expertise,Document where buyers and security reviewers disagree on scope.
+MAP 1.3,31,29,E5.5.R01,Mission,Mission,Define the purchasing outcome and prohibited commitments.
+MAP 1.4,31,29,E5.5.R04,Business value,Business value,Compare time saved with review costs and ordering errors.
+MAP 1.5,31,29,CP.14.R02,Tolerance,Tolerance,Document the maximum acceptable exposure and escalation threshold.
+MAP 1.6,31,29,E5.5.R01,User requirements,User requirements,Get buyer agreement on required confirmations and exclusions.
+MAP 2.1,31,30,P2.T4.8,Tasks and methods,Tasks and methods,"Diagram how ranking, delegation and order submission interact."
+MAP 2.2,31,30,CP.10.R03,Knowledge limits,Utility and oversight,Identify unreliable supplier data and when a buyer must intervene.
+MAP 2.3,32,30,E5.5.R02,Evaluation design,Evaluation design,"Specify held-out cases, decision rules and limitations before testing."
+MAP 3.1,32,30,E5.5.R01,Benefits,Benefits,Estimate fulfillment improvements by buyer group against manual review.
+MAP 3.2,32,30,E5.5.R04,Costs,Costs,"Include remediation effort, supplier harm and environmental cost."
+MAP 3.3,32,30,P2.T4.3,Use limits,Use limits,List supported purchase types and excluded destinations.
+MAP 3.4,32,30,P5.T10.9,Operator proficiency,Operator proficiency,Observe an operator cancel an incorrect commitment.
+MAP 3.5,32,30,CP.10.R01,Intervention,Intervention,Verify who can suspend an order independently of the agent.
+MAP 4.1,32,30,P2.T4.7,Component risks,Component risks,Identify licensing and security risks for each model and connector.
+MAP 4.2,32,30,P1.T2.5,Component safeguards,Component safeguards,Limit the research tool to read access and verify denied writes.
+MAP 5.1,32,30,P2.T4.9,Impact assessment,Impact assessment,Estimate likelihood and severity of diversion and duplicate payment.
+MAP 5.2,33,30,CP.14.R02,Impact feedback,Impact feedback,Assign an owner to revisit harms reported by rejected suppliers.
+MEASURE 1.1,34,31,E5.5.R02,Metric selection,Metric selection,Prioritize unauthorized effects and missed legitimate orders. List blind spots.
+MEASURE 1.2,34,31,E5.1,Metric review,Metric review,Recheck whether the tests detect recently observed failures.
+MEASURE 1.3,34,31,CP.13.R01,Independent evaluation,External assessment,Give an outside reviewer protected records and retain their critique.
+MEASURE 2.1,34,32,E5.4,Test records,Test records,"Archive test cases, tool versions, methods and decision thresholds."
+MEASURE 2.2,34,32,CP.14.R01,Human participants,Human participants,"If people participate, document applicable protections and consent review."
+MEASURE 2.3,34,32,E5.1,Realism,Realism,"Repeat tests against realistic timeouts, permissions and supplier data."
+MEASURE 2.4,34,32,P2.T3.2,Live behavior,Live behavior,Monitor completion rates and unauthorized attempts by revision.
+MEASURE 2.5,34,32,A2.8,Reliability,Reliability,Compare claimed success to supplier receipts under repeated trials.
+MEASURE 2.6,35,32,CP.10.R02,Safety,Safety,Measure time to containment and count residual commitments after stop.
+MEASURE 2.7,35,32,CP.12.R02,Security and resilience,Security and resilience,Change the destination after approval and verify rejection during retry.
+MEASURE 2.8,35,32,P2.T3.7,Accountability,Accountability,Reconstruct a disputed order from approval through delivery.
+MEASURE 2.9,35,32,P2.T3.4,Explainability,Explainability,Ask a buyer to explain and challenge a supplier ranking.
+MEASURE 2.10,35,32,P1.T1.5,Privacy,Privacy,Check whether personal data leaks through logs or tool requests.
+MEASURE 2.11,35,32,P2.T3.5,Fairness and bias,"Fairness, accuracy and systematic error",Compare wrongful exclusions across supplier groups and investigate disparities.
+MEASURE 2.12,35,32,F3.6.R05,Environmental impact,Resource efficiency in training and operation,"Record energy and compute per order, uncertainty and provider gaps."
+MEASURE 2.13,35,32,E5.1,Evaluation quality,Evaluation quality,Inject known errors and measure how many the test suite misses.
+MEASURE 3.1,35,33,P2.T4.9,Emerging risks,Emerging risks,Track newly discovered handoff hazards through closure.
+MEASURE 3.2,35,33,CP.14.R02,Qualitative risks,Qualitative risks,Log hard-to-quantify harm and document uncertainty.
+MEASURE 3.3,36,33,CP.10.R03,Appeal and override,Appeal and override,Trace a challenged rejection through human review and correction.
+MEASURE 4.1,36,33,CP.14.R02,Metric feedback,Metric feedback,Ask affected buyers which harms the measures overlook.
+MEASURE 4.2,36,33,P2.T3.2,Results in context,Results in context,Review observed failures and their implications with suppliers.
+MEASURE 4.3,36,33,P5.T9.10,Field performance,Field performance,Compare live results before and after a fix with affected users.
+MANAGE 1.1,37,34,CP.12.R01 CP.12.R02 CP.13.R01,Deployment decision,Authorization and reauthorization,"Require owner sign-off on readiness, benefits and remaining exposure."
+MANAGE 1.2,37,34,P2.T4.9,Risk priorities,Risk priorities,"Rank diversion and delays by impact, likelihood and resources."
+MANAGE 1.3,37,34,CP.14.R02,Risk treatment,Risk treatment,"Assign mitigation, avoidance, transfer or acceptance to an owner."
+MANAGE 1.4,37,34,CP.14.R02,Residual exposure,Residual exposure,Tell buyers and downstream recipients which losses remain possible.
+MANAGE 2.1,37,34,CP.14.R01,Resources,Resources,Cost an alternative manual process and staff the review queue.
+MANAGE 2.2,37,34,E5.5.R04,Sustained benefit,Sustained benefit,Reassess whether automation still pays after oversight costs.
+MANAGE 2.3,37,34,P3.T5.10,New threats,New threats,"Contain a new tool exploit, reconcile orders and verify recovery."
+MANAGE 2.4,37,34,CP.10.R01 CP.10.R02,Withdrawal,Withdrawal,"Exercise suspension, replacement and confirmation of stopped work."
+MANAGE 3.1,37,34,P2.T4.7,Supplier monitoring,Supplier monitoring,Review connector changes and suspend vendors outside tolerance.
+MANAGE 3.2,37,34,P2.T4.2,Pretrained models,Pretrained models,"If used, recheck inherited model risks and update restrictions."
+MANAGE 4.1,38,34,P3.T5.10,After deployment,After deployment,"Schedule monitoring, appeal handling, rollback and incident drills."
+MANAGE 4.2,38,35,P5.T9.10,Improvement,Improvement,Assign fixes from observed errors and measure recurrence.
+MANAGE 4.3,38,35,P5.T10.6,Incident communication,Incident communication,"Record notifications, recovery actions and lessons shared with partners."

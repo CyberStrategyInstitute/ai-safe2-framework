@@ -2,15 +2,36 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI SAFE2 Rosetta Stone | Mapping review explorer</title>
 <style>
 :root{color-scheme:dark;--bg:#10131c;--panel:#1c2230;--text:#edf2f7;--muted:#c1ccdc;--accent:#f6921e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:24px}a{color:#8bc9ff}h1,h2{line-height:1.2}h1{font-size:clamp(2rem,5vw,3rem)}nav{display:flex;gap:20px;flex-wrap:wrap}.tag{border:1px solid var(--accent);padding:4px 10px;border-radius:20px;display:inline-block}section,.card{background:var(--panel);padding:22px;border-radius:12px;margin:20px 0}label{display:block;font-weight:600}select,input,button{font:inherit;padding:10px;border:1px solid #8291a7;border-radius:6px;background:#10131c;color:var(--text);max-width:100%}select,input{width:100%}.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}button{cursor:pointer;margin:8px 10px 8px 0}button:disabled{opacity:.5}.muted{color:var(--muted)}details{border-top:1px solid #5a6576;padding-top:12px;margin-top:12px}summary{cursor:pointer;font-weight:600}dt{font-weight:bold;margin-top:10px}dd{margin-left:0;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #5a6576;vertical-align:top}.scroll{overflow-x:auto}code{overflow-wrap:anywhere}.links{display:flex;flex-wrap:wrap;gap:15px}:focus-visible{outline:3px solid #f6921e;outline-offset:3px}
+#profile-list{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+#profile-list article{background:var(--bg);padding:1rem;border-radius:.6rem}
+#profile-list article[hidden]{display:none}
+#profile-list h3{color:var(--accent);margin:0}
 </style></head><body><main>
 <nav aria-label="Repository navigation"><a href="../README.md">Framework home</a><a href="index.html">Control dashboard</a><a href="../docs/ROSETTA-STONE-V35.md">Mapping guide</a><a href="../docs/ROSETTA-SOURCE-INDEX.md">All source families</a><a href="../safe2/data/rosetta-v3.5.json">Canonical registry</a></nav>
-<header><p class="tag">AI SAFE2 v3.5</p><h1>Find the mapping. Inspect the evidence.</h1><p>Start with your framework, a control ID or a requirement keyword. Follow the same relationship record from source to control, child clause, research and implementation boundary.</p><p><strong>Recovered records are not verified compliance.</strong> An approved label requires source, applicability and review evidence. This explorer displays recorded evidence and missing fields; it grants no authority.</p></header>
+<header><p class="tag">AI SAFE2 v3.5</p><h1>Find the mapping. Inspect the evidence.</h1><p><a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/tree/main/docs/rosetta/nist">NIST Agent Security and Governance Profile · Compare Editions and Controls</a></p><section aria-label="NIST purchasing profile">
+<h2>Review an Agent Purchase</h2>
+<p>Search by NIST outcome, risk or AI SAFE² control. CSI lists supporting evidence for each edition. Independent review is pending.</p>
+<label for="profile-search">Find an Outcome or Control</label>
+<input type="search" id="profile-search" placeholder="Try CP.12, privacy or MANAGE 1.1">
+<details id="profile-results"><summary id="profile-count" aria-live="polite">Browse 72 NIST outcomes</summary>
+<div id="profile-list">__PROFILE__</div></details>
+</section><h2>Historical Registry</h2><p>Start with your framework, a control ID or a requirement keyword. Follow the same relationship record from source to control, child clause, research and implementation boundary.</p><p><strong>Recovered records are not verified compliance.</strong> An approved label requires source, applicability and review evidence. This explorer displays recorded evidence and missing fields; it grants no authority.</p></header>
 <section aria-labelledby="filters-title"><h2 id="filters-title">Choose what you need to validate</h2><div class="filters"><div><label for="source">External source family</label><select id="source"><option value="">All source families</option></select></div><div><label for="control">AI SAFE2 control</label><select id="control"><option value="">All controls</option></select></div><div><label for="status">Recorded review status</label><select id="status"><option value="">All statuses</option></select></div><div><label for="search">Search records and control text</label><input id="search" type="search" placeholder="e.g. memory, authority, ISO, CP.12"></div></div><button id="reset">Reset filters</button><button id="download">Download matching JSON</button><p id="count" role="status" aria-live="polite"></p><p class="muted">Filters are preserved in the URL fragment for direct links. No telemetry, account, network request or remote execution is required by this page.</p></section>
 <section id="source-info" aria-label="Source and control context"></section>
 <div id="records" aria-label="Matching relationship records"></div><p id="empty" hidden>No recorded relationship matches these filters. This does not prove that a requirement is covered or absent. Select a control to read its current clauses, or record an explicit unmapped/unassessed disposition.</p><button id="more" hidden>Show next 50 records</button>
 <section><h2>How to validate a relationship</h2><ol><li>Pin the publisher, edition and exact external clause. Check rights and applicability.</li><li>Read the AI SAFE2 control and child clauses. Record supports, partial, addresses, contradicts or not-applicable with rationale.</li><li>Identify actor, role, deployment scope, exclusions and the actual enforcement boundary.</li><li>Attach appropriate independent evidence, reviewer, source revision, review date, expiry and revisit trigger.</li><li>Run <code>safe2 framework audit</code>. A structural pass does not establish source meaning or legal compliance.</li></ol><p><a href="../docs/V35-ECOSYSTEM-ADOPTION.md">Implementation and acceptance paths</a> · <a href="../AISM/templates/TECHNOLOGY-CARD.md">Technology Card</a> · <a href="../docs/ROSETTA-STONE-V35.md">Sixteen audit checks and review limits</a></p><details><summary>Snapshot audit results</summary><pre id="audit"></pre></details></section>
 <noscript><p>JavaScript is disabled. Use the <a href="../docs/ROSETTA-SOURCE-INDEX.md">source-family index</a>, <a href="../docs/CONTROLS-V3.5.md">control contracts</a> and <a href="../safe2/data/rosetta-v3.5.json">canonical JSON registry</a>.</p></noscript>
 </main><script id="mapping-data" type="application/json">__DATA__</script><script>
+document.getElementById('profile-search').addEventListener('input', event => {
+  const query = event.target.value.trim().toLowerCase();
+  let count = 0;
+  for (const card of document.querySelectorAll('#profile-list article')) {
+    card.hidden = !card.textContent.toLowerCase().includes(query);
+    if (!card.hidden) count++;
+  }
+  document.getElementById('profile-count').textContent = count ? 'Browse matching outcomes (' + count + ')' : 'No profile match. Check the reverse index for unmapped controls.';
+  document.getElementById('profile-results').open = Boolean(query);
+});
 'use strict';
 const data=JSON.parse(document.getElementById('mapping-data').textContent);
 const byId=Object.fromEntries(data.controls.map(c=>[c.id,c]));

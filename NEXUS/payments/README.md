@@ -49,7 +49,7 @@ Nothing in this profile should be described as production-assured until a deploy
 
 ---
 
-## The claim
+## The Claim
 
 > Identity proves which agent arrived.
 > Mandates prove what authority was granted.
@@ -57,7 +57,7 @@ Nothing in this profile should be described as production-assured until a deploy
 
 ---
 
-## Why this profile exists
+## Why This Profile Exists
 
 The agentic payments ecosystem is standardizing quickly, and it is standardizing around two questions:
 
@@ -70,7 +70,7 @@ The unanswered question is **integrity of the executing workload between authori
 
 That is not a gap in any one protocol. It is a layer none of them claim.
 
-### Four kinds of integrity, and who covers which
+### Four Kinds of Integrity, and Who Covers Which
 
 | Integrity | What it establishes | Covered today by |
 | --------- | ------------------- | ---------------- |
@@ -81,7 +81,7 @@ That is not a gap in any one protocol. It is a layer none of them claim.
 
 CP.5.APAY is the profile for the bottom two rows, and it binds them to the top two rather than duplicating them.
 
-### What this profile does not claim
+### What This Profile Does Not Claim
 
 Stating these plainly matters more than the control list, because a profile that overclaims gets deployed as though the overclaim were true.
 
@@ -92,7 +92,7 @@ Stating these plainly matters more than the control list, because a profile that
 
 ---
 
-## Position in the stack
+## Position in the Stack
 
 CP.5.APAY is the **fourth enforcement plane**. It is not a wallet, an identity provider, a payment processor or a rail.
 
@@ -128,7 +128,7 @@ The gateway is deployable by the spend-side enterprise **alone**. That is the po
 
 ---
 
-## Protocol independence
+## Protocol Independence
 
 Controls bind to framework-owned constructs, never to protocol-owned sessions or vendor tokens. Seven canonical identifiers:
 
@@ -146,7 +146,7 @@ AP2 mandates, x402 payloads, Visa TAP signatures, Mastercard Agentic Tokens and 
 
 ---
 
-## Standards landscape
+## Standards Landscape
 
 What each system contributes, and what it does not establish. This table is the reason the profile targets the layer it does.
 
@@ -166,7 +166,7 @@ What each system contributes, and what it does not establish. This table is the 
 
 ---
 
-## The control set
+## The Control Set
 
 Twenty controls. Full text, AI SAFE² mapping and test references in [CONTROLS.md](CONTROLS.md).
 
@@ -193,7 +193,7 @@ Twenty controls. Full text, AI SAFE² mapping and test references in [CONTROLS.m
 | APAY-19 | Dispute-grade evidence | An independently reconstructable package links intent, authority, runtime, delegation, execution and settlement |
 | APAY-20 | Continuous adversarial validation | Changes to agents, models, prompts, policies, adapters, signers or rails trigger payment-integrity tests |
 
-### New AISM invariants
+### New AISM Invariants
 
 Two architectural invariants are added alongside the existing six ([`opa/nexus-aism-invariants.rego`](../opa/nexus-aism-invariants.rego)):
 
@@ -202,7 +202,7 @@ Two architectural invariants are added alongside the existing six ([`opa/nexus-a
 
 ---
 
-## Execution sequence
+## Execution Sequence
 
 1. The principal states an objective and an explicit authority envelope.
 2. The **mandate compiler** derives deterministic constraints and records what the instruction did not determine. Open-ended spend language becomes a recorded ambiguity, never an inferred number.
@@ -216,7 +216,7 @@ Two architectural invariants are added alongside the existing six ([`opa/nexus-a
 
 ---
 
-## Quick start
+## Quick Start
 
 ```python
 from nexus_sdk.payments import (
@@ -283,7 +283,7 @@ graph.delegate(grant.authority_grant_id, max_transaction=Money.parse("5000.00"))
 
 ---
 
-## Required metrics
+## Required Metrics
 
 Identity match rates and fraud losses measure outcomes after the fact. These measure whether the controls were load-bearing. `GatewayMetrics` emits them directly.
 
@@ -306,7 +306,7 @@ False-block cost is on this list deliberately. A control set measured only on wh
 
 ---
 
-## MVP acceptance gates
+## MVP Acceptance Gates
 
 A release does not claim production assurance unless it demonstrates **all** of the following:
 
@@ -351,7 +351,7 @@ mode.
 
 ---
 
-## Buyer position
+## Buyer Position
 
 The beachhead is **enterprises deploying agents that spend money**, not merchant acquirers.
 
@@ -361,7 +361,7 @@ The merchant and acquirer product follows as a verification service that validat
 
 ---
 
-## Standards engagement
+## Standards Engagement
 
 CSI participates as the **execution-integrity and assurance profile** contributor, not as another identity issuer. That market is contested by Visa, Mastercard, Microsoft and DIF, and winning it is neither necessary nor likely.
 

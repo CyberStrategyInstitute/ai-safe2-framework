@@ -1,4 +1,4 @@
-# External canary for a guarded product
+# External Canary for a Guarded Product
 
 <!-- REPOSITORY-ROUTES:START -->
 [Framework home](../../../README.md) | [Topic map](../../../docs/README.md) | [Mapping validation](../../../docs/ROSETTA-STONE-V35.md) | [Component status](../../../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../../../llms.txt)

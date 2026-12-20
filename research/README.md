@@ -6,7 +6,7 @@
 <!-- REPOSITORY-ROUTES:END -->
 
 [Weekly review, December 12-18, 2026](weekly/2026-12-18/review.md) · [Source and decision ledger](weekly/2026-12-18/source-ledger.json)
-## Explore the library
+## Explore the Library
 
 [Topics](#by-topic) · [Releases](#by-release) · [Controls](#by-control) · [Previous filenames](legacy-paths.md)
 
@@ -20,7 +20,7 @@ The three-digit number stays with the report. Use the library ID for citations. 
 
 ---
 
-## Technology contribution reviews
+## Technology Contribution Reviews
 
 The [Technology Contribution Profile](../AISM/TECHNOLOGY-CONTRIBUTION-PROFILE.md)
 separates conceptual/design evidence, implementation, validation, and enforcement.
@@ -31,17 +31,17 @@ captures the supplied recommendations with primary source pointers, corrected
 control mappings, pending verification, and acceptance work. Its candidates
 are not certified technologies or scored organizations.
 
-## How to read the research library
+## How to Read the Research Library
 
 Browse 87 notes by [topic](#by-topic), [release](#by-release) or [control](#by-control). [Find a former filename](legacy-paths.md) · [Machine catalog](catalog.json) · [Contribute](contributing.md)
 
 Use the [v3.5 control contracts](../docs/CONTROLS-V3.5.md) and [MCP profile](../00-cross-pillar/cp5_mcp_v35.md) for current requirements. Original dates, IDs and claims remain in the notes. Historical mentions do not establish current coverage. Decision records describe requirements or supporting analysis, not deployment results.
 
-## By topic
+## By Topic
 
 [Agent coordination](#agent-coordination) · [Authorization and transactions](#authorization-and-transactions) · [Evaluation and model integrity](#evaluation-and-model-integrity) · [Evidence and assurance](#evidence-and-assurance) · [Governance and standards](#governance-and-standards) · [Human oversight and accountability](#human-oversight-and-accountability) · [Identity and delegation](#identity-and-delegation) · [Memory and data integrity](#memory-and-data-integrity) · [Threats and incident response](#threats-and-incident-response) · [Tools and platforms](#tools-and-platforms)
 
-### Agent coordination
+### Agent Coordination
 
 - <a id="rn-003"></a>[003 · Swarm Consensus and Cascading Failure](./003-Swarm-Consensus-and-Cascading-Failure.md)
 - <a id="rn-010"></a>[010 · Governing the 10 Core Types of AI Agents](./010-Governing-the-10-Core-Types-of-AI-Agents.md)
@@ -49,7 +49,7 @@ Use the [v3.5 control contracts](../docs/CONTROLS-V3.5.md) and [MCP profile](../
 - <a id="rn-047"></a>[047 · Swarm Quorum Independence](./047-Swarm-Quorum-Independence.md) · C23 · normative
 - <a id="rn-057"></a>[057 · Design-Time Coordination Contracts](./057-Design-Time-Coordination-Contracts.md) · C33 · normative
 
-### Authorization and transactions
+### Authorization and Transactions
 
 - <a id="rn-027"></a>[027 · Final-Effect Authorization](./027-Final-Effect-Authorization.md) · C03 · normative
 - <a id="rn-029"></a>[029 · Aggregate Consumable-Authority Ceilings](./029-Aggregate-Consumable-Authority-Ceilings.md) · C05 · normative
@@ -60,7 +60,7 @@ Use the [v3.5 control contracts](../docs/CONTROLS-V3.5.md) and [MCP profile](../
 - <a id="rn-078"></a>[078 · Authorization Contract Fidelity](./078-Authorization-Contract-Fidelity.md) · C54 · normative
 - <a id="rn-086"></a>[086 · Consumption Attribution and Protected Ceiling Changes](./086-Consumption-Attribution-and-Protected-Ceiling-Changes.md) · C62 · normative
 
-### Evaluation and model integrity
+### Evaluation and Model Integrity
 
 - <a id="rn-004"></a>[004 · Model Serialization and Supply Chain Integrity](./004-Model-Serialization-and-Supply-Chain-Integrity.md)
 - <a id="rn-039"></a>[039 · Multimodal Inputs and Generated Outputs](./039-Multimodal-Inputs-and-Generated-Outputs.md) · C15 · normative
@@ -71,7 +71,7 @@ Use the [v3.5 control contracts](../docs/CONTROLS-V3.5.md) and [MCP profile](../
 - <a id="rn-081"></a>[081 · Red-Team Artifact and Learning Promotion Governance](./081-Red-Team-Artifact-and-Learning-Promotion-Governance.md) · C57 · normative
 - <a id="rn-083"></a>[083 · External Observation and Repeated-Run Variance](./083-External-Observation-and-Repeated-Run-Variance.md) · C59 · supporting-analysis
 
-### Evidence and assurance
+### Evidence and Assurance
 
 - <a id="rn-028"></a>[028 · Control Evidence Independence](./028-Control-Evidence-Independence.md) · C04 · normative
 - <a id="rn-045"></a>[045 · Evidence Minimization, Component Inventory and Provenance](./045-Evidence-Minimization-Component-Inventory-and-Provenance.md) · C21 · normative
@@ -83,7 +83,7 @@ Use the [v3.5 control contracts](../docs/CONTROLS-V3.5.md) and [MCP profile](../
 - <a id="rn-080"></a>[080 · Consequence-Aware Monitoring Coverage](./080-Consequence-Aware-Monitoring-Coverage.md) · C56 · normative
 - <a id="rn-087"></a>[087 · Revision-Bound Clause Evidence and Source Disposition](./087-Revision-Bound-Clause-Evidence-and-Source-Disposition.md) · C63 · normative
 
-### Governance and standards
+### Governance and Standards
 
 - <a id="rn-008"></a>[008 · AI SAFE2 and Global Standards](./008-AI-SAFE2-and-Global-Standards.md)
 - <a id="rn-012"></a>[012 · The Engineered Liability Stack with EFA and AI SAFE2](./012-The-Engineered-Liability-Stack-with-EFA-and-AI-SAFE2.md)
@@ -96,7 +96,7 @@ Use the [v3.5 control contracts](../docs/CONTROLS-V3.5.md) and [MCP profile](../
 - <a id="rn-071"></a>[071 · Environmental and Infrastructure Resource Impact](./071-Environmental-and-Infrastructure-Resource-Impact.md) · C47 · normative
 - <a id="rn-075"></a>[075 · Rosetta Stone Source and Relationship Governance](./075-Rosetta-Stone-Source-and-Relationship-Governance.md) · C51 · normative
 
-### Human oversight and accountability
+### Human Oversight and Accountability
 
 - <a id="rn-015"></a>[015 · The HEAR Doctrine and Human Accountability](./015-The-HEAR-Doctrine-and-Human-Accountability.md)
 - <a id="rn-018"></a>[018 · Agentic Bias as Operational and Security Risk](./018-Agentic-Bias-as-Operational-and-Security-Risk.md)
@@ -107,7 +107,7 @@ Use the [v3.5 control contracts](../docs/CONTROLS-V3.5.md) and [MCP profile](../
 - <a id="rn-070"></a>[070 · Affected-Party and Worker Participation](./070-Affected-Party-and-Worker-Participation.md) · C46 · normative
 - <a id="rn-074"></a>[074 · Proportional Implementation and Repair Guidance](./074-Proportional-Implementation-and-Repair-Guidance.md) · C50 · normative
 
-### Identity and delegation
+### Identity and Delegation
 
 - <a id="rn-002"></a>[002 · Non-Human Identity Sprawl and Governance](./002-Non-Human-Identity-Sprawl-and-Governance.md)
 - <a id="rn-007"></a>[007 · Just-in-Time Privilege for Agents](./007-Just-in-Time-Privilege-for-Agents.md)
@@ -119,7 +119,7 @@ Use the [v3.5 control contracts](../docs/CONTROLS-V3.5.md) and [MCP profile](../
 - <a id="rn-058"></a>[058 · Environment-Bound Authority](./058-Environment-Bound-Authority.md) · C34 · normative
 - <a id="rn-084"></a>[084 · Target Authority in Human-Led Multi-Product Operations](./084-Target-Authority-in-Human-Led-Multi-Product-Operations.md) · C60 · supporting-analysis
 
-### Memory and data integrity
+### Memory and Data Integrity
 
 - <a id="rn-001"></a>[001 · RAG Poisoning and Context Integrity](./001-RAG-Poisoning-and-Context-Integrity.md)
 - <a id="rn-005"></a>[005 · Indirect Prompt Injection via Memory (MINJA)](./005-Indirect-Prompt-Injection-via-Memory-MINJA.md)
@@ -129,7 +129,7 @@ Use the [v3.5 control contracts](../docs/CONTROLS-V3.5.md) and [MCP profile](../
 - <a id="rn-077"></a>[077 · Source Rights and Downstream Policy Separation](./077-Source-Rights-and-Downstream-Policy-Separation.md) · C53 · normative
 - <a id="rn-082"></a>[082 · Delayed Influence and Action Provenance](./082-Delayed-Influence-and-Action-Provenance.md) · C58 · supporting-analysis
 
-### Threats and incident response
+### Threats and Incident Response
 
 - <a id="rn-011"></a>[011 · The Kill Switch and Emergency Shutdown](./011-The-Kill-Switch-and-Emergency-Shutdown.md)
 - <a id="rn-020"></a>[020 · Agentic Ransomware and Malicious Operators](./020-Agentic-Ransomware-and-Malicious-Operators.md)
@@ -143,7 +143,7 @@ Use the [v3.5 control contracts](../docs/CONTROLS-V3.5.md) and [MCP profile](../
 - <a id="rn-073"></a>[073 · Threat Intelligence and Observed Actor Behavior](./073-Threat-Intelligence-and-Observed-Actor-Behavior.md) · C49 · normative
 - <a id="rn-085"></a>[085 · Hostile Security Telemetry and Defensive Authority](./085-Hostile-Security-Telemetry-and-Defensive-Authority.md) · C61 · supporting-analysis
 
-### Tools and platforms
+### Tools and Platforms
 
 - <a id="rn-006"></a>[006 · Runtime Isolation and the Glass Box](./006-Runtime-Isolation-and-the-Glass-Box.md)
 - <a id="rn-019"></a>[019 · Protocol-Layer Supply Chain Risks](./019-Protocol-Layer-Supply-Chain-Risks.md)
@@ -158,7 +158,7 @@ Use the [v3.5 control contracts](../docs/CONTROLS-V3.5.md) and [MCP profile](../
 - <a id="rn-055"></a>[055 · Physical Effects and Domain Security](./055-Physical-Effects-and-Domain-Security.md) · C31 · normative
 - <a id="rn-064"></a>[064 · Computer-Use State and Verification](./064-Computer-Use-State-and-Verification.md) · C40 · normative
 
-## By release
+## By Release
 
 Release groups use the earliest matching repository snapshot among the reviewed framework tags. The tag date may differ from publication. The last group includes later v3.5 changes.
 
@@ -178,7 +178,7 @@ Release groups use the earliest matching repository snapshot among the reviewed 
 
 [078](./078-Authorization-Contract-Fidelity.md) · [079](./079-Evidence-Presentation-and-Export-Integrity.md) · [080](./080-Consequence-Aware-Monitoring-Coverage.md) · [081](./081-Red-Team-Artifact-and-Learning-Promotion-Governance.md) · [082](./082-Delayed-Influence-and-Action-Provenance.md) · [083](./083-External-Observation-and-Repeated-Run-Variance.md) · [084](./084-Target-Authority-in-Human-Led-Multi-Product-Operations.md) · [085](./085-Hostile-Security-Telemetry-and-Defensive-Authority.md) · [086](./086-Consumption-Attribution-and-Protected-Ceiling-Changes.md) · [087](./087-Revision-Bound-Clause-Evidence-and-Source-Disposition.md)
 
-## By control
+## By Control
 
 Decision notes link to their primary owner. Older notes use explicit references to current IDs. Check the original meaning before reusing a historical citation.
 
@@ -250,6 +250,6 @@ Decision notes link to their primary owner. Older notes use explicit references 
 | [S1.7](../docs/CONTROLS-V3.5.md#s1-7) | [020](./020-Agentic-Ransomware-and-Malicious-Operators.md) |
 | [S1.8](../docs/CONTROLS-V3.5.md#s1-8) | [026](./026-Pre-Trust-Initialization-Boundaries.md) |
 
-## Repository navigation
+## Repository Navigation
 
 [Framework Home](../README.md) | [Cross-Pillar Governance](../00-cross-pillar/README.md) | [AISM](../AISM/) | [NEXUS](../NEXUS/) | [Examples](../examples/) | [Challenge Lab](../challenges/)
