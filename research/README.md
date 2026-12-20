@@ -5,7 +5,7 @@
 [Framework home](../README.md) | [Topic map](../docs/README.md) | [Mapping validation](../docs/ROSETTA-STONE-V35.md) | [Component status](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../llms.txt)
 <!-- REPOSITORY-ROUTES:END -->
 
-[Weekly review, December 12–18, 2026](weekly/2026-12-18/review.md) · [Source and decision ledger](weekly/2026-12-18/source-ledger.json)
+[Weekly review, December 12-18, 2026](weekly/2026-12-18/review.md) · [Source and decision ledger](weekly/2026-12-18/source-ledger.json)
 ### Evidence, threat analysis, and framework foundations
 
 [![AI SAFE² v3.1](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../README.md)
