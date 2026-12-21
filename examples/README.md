@@ -10,7 +10,7 @@
 <!-- REPOSITORY-ROUTES:END -->
 
 [![Area: Runtime Examples](https://img.shields.io/badge/Area-Runtime_Examples-0F766E?style=flat-square)](README.md)
-### Governed runtime patterns across agent stacks
+### Governed Runtime Patterns Across Agent Stacks
 
 [![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.5-F6921E?style=flat-square)](../README.md)
 [![Surface](https://img.shields.io/badge/Surface-Examples-820F1A?style=flat-square)](./README.md)
@@ -25,7 +25,7 @@
 
 Reference pattern. Component versions and deployment qualification remain separate.
 
-## Use Sovereign runtime examples with v3.5
+## Use Sovereign Runtime Examples with v3.5
 
 **Source status: mixed-reference.** The v3.5 authority example demonstrates synthetic local transactions. Existing runtime examples retain individual limits.
 
@@ -34,7 +34,7 @@ Reference pattern. Component versions and deployment qualification remain separa
 [Review the adoption requirements](../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../docs/CONTROLS-V3.5.md) | [Research rationale](../research/README.md) | [Source and published versions](../docs/COMPONENT-VERSIONS.md)
 <!-- V35-ADOPTION:END -->
 
-## Reviewing technology contributions
+## Reviewing Technology Contributions
 
 Use the [Technology Card](../AISM/templates/TECHNOLOGY-CARD.md) to
 document each example's actual implemented, enforced, validated, and evidenced
@@ -87,7 +87,7 @@ Examples demonstrate implementation patterns. They do not create framework confo
 
 ---
 
-## Protocol compatibility notes
+## Protocol Compatibility Notes
 
 - The overall framework remains **161 core controls**.
 - MCP implementations should use the [CP.5.MCP v3.1 profile](../00-cross-pillar/cp5_mcp_v35.md).
@@ -118,6 +118,6 @@ The generator validates those tags and updates the table above. The Lovable exam
 
 *AI SAFE² v3.5 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com/ai-safe2/)*
 
-## v3.5 synthetic authority fixture
+## v3.5 Synthetic Authority Fixture
 
 [Local authority, budget, retry and stop example](v35-authority/README.md) is a bounded executable fixture with explicit production binding limits.

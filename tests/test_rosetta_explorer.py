@@ -52,3 +52,32 @@ def test_explorer_uses_only_literal_element_names():
     assert "target.protocol==='https:'" in template
     assert "target.protocol==='http:'" in template
     assert "target.protocol==='file:'&&url.startsWith('../')" in template
+
+
+def test_nist_profile_round_trip():
+    import csv
+    import io
+
+    files = load_script("nist_profile").render()
+    rows = list(csv.DictReader(io.StringIO(files["outcomes.csv"])))
+    assert len({(row["edition"], row["outcome"]) for row in rows}) == 144
+    cards = load_script("generate_rosetta_explorer").profile_cards()
+    assert cards.count("<article>") == 72
+    for row in rows:
+        key = row["outcome"]
+        slug = key.lower().replace(" ", "-").replace(".", "-")
+        assert f'id="{slug}"' in files["forward.md"]
+        assert row["source"] in files["forward.md"]
+        assert row["result"] == "NOT TESTED"
+        card = cards.split(f"<h3>{key}</h3>")[1].split("</article>")[0]
+        for cid in row["control_candidates"].split("|"):
+            parent = cid.split(".R")[0]
+            reverse = files["reverse.md"].split(f"| [{parent}]")[1].splitlines()[0]
+            assert f"[{key}](forward.md#{slug})" in reverse
+            assert f">{cid}</a>" in card
+
+
+def test_topic_labels_preserve_code_and_minor_words():
+    style = load_script("document_style")
+    assert style.title("## Help improve the framework") == "## Help Improve the Framework"
+    assert style.title("## Use `safe2 check` with NEXUS") == "## Use `safe2 check` with NEXUS"

@@ -51,18 +51,18 @@ STALE_CURRENT_PATTERNS = (
 
 OUTCOME_FIRST_REQUIREMENTS = {
     "README.md": (
-        "## Use AI SAFE² with an agent",
-        "### The shortest safe start",
-        "### Prefer to delegate setup?",
+        "## Use AI SAFE² with an Agent",
+        "### The Shortest Safe Start",
+        "### Prefer to Delegate Setup?",
         "| What you want | Start here |",
     ),
     "safe2/README.md": (
-        "## Start with the outcome",
-        "## Give this to your agent",
-        "## Choose a workflow",
-        "## Harness compatibility",
-        "## What it does not do",
-        "## Reference library",
+        "## Start with the Outcome",
+        "## Give This to Your Agent",
+        "## Choose a Workflow",
+        "## Harness Compatibility",
+        "## What It Does Not Do",
+        "## Reference Library",
     ),
 }
 
@@ -195,7 +195,7 @@ def check_release_template() -> list[str]:
             errors.append(f".github/RELEASE_TEMPLATE.md: missing stable navigation anchor {anchor}")
     if len(re.findall(r"<table(?:\s+[^>]*)?>", text)) < 3 or text.count("</table>") < 3:
         errors.append(".github/RELEASE_TEMPLATE.md: expected copy-safe HTML release tables")
-    for heading in ("## 🔄 Before → After", "## 🧰 What’s new?", "## 🚦 Understand the result"):
+    for heading in ("## 🔄 Before → After", "## 🧰 What’s New?", "## 🚦 Understand the Result"):
         if heading not in text:
             errors.append(f".github/RELEASE_TEMPLATE.md: missing required section {heading}")
     return errors

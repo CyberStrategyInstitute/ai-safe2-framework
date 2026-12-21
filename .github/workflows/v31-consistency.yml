@@ -118,7 +118,9 @@ jobs:
       - run: python scripts/generate_v35_documents.py --check
       - name: Check research IDs, topic paths, projections and links
         run: python scripts/research_library.py --check
-      - run: python -m pytest tests/test_research_library.py tests/test_framework_v35.py tests/test_v35_evidence_followthrough.py tests/test_framework_assessment_contract.py -q
+      - run: python -m pytest tests/test_rosetta_explorer.py tests/test_research_library.py tests/test_framework_v35.py tests/test_v35_evidence_followthrough.py tests/test_framework_assessment_contract.py -q
+      - run: python scripts/nist_profile.py --check
+      - run: python scripts/document_style.py
       - run: python scripts/generate_page_map.py --check
       - run: python scripts/check_local_links.py
       - run: python scripts/check_navigation.py

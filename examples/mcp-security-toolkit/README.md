@@ -11,7 +11,7 @@
 <!-- stack: MCP (protocol security) -->
 <!-- description: Moved. Use safe2 scan mcp, safe2 score mcp, safe2 gate mcp and safe2 mcp wrap-stdio / wrap-proxy (CP.5.MCP v3.1). -->
 
-# MCP Security Toolkit: moved into the `safe2` CLI
+# MCP Security Toolkit: Moved into the `safe2` CLI
 
 <!-- REPOSITORY-ROUTES:START -->
 [![Framework context: v3.5](https://img.shields.io/badge/Framework_Context-v3.5-F6921E?style=flat-square)](../../README.md)
@@ -42,7 +42,7 @@ installed by `pip install ai-safe2`. Findings and checks cite the
 <!-- AI-SAFE2-UX-FOOTER:START -->
 ---
 
-### Repository navigation
+### Repository Navigation
 
 [Examples Index](../README.md) | [Framework Home](../../README.md) | [Cross-Pillar Governance](../../00-cross-pillar/README.md) | [NEXUS](../../NEXUS/) | [Scanner](../../scanner/README.md) | [MCP Profile](../../00-cross-pillar/cp5_mcp_server_security.md)
 
@@ -50,7 +50,7 @@ installed by `pip install ai-safe2`. Findings and checks cite the
 <!-- AI-SAFE2-UX-FOOTER:END -->
 
 <!-- V35-RUNTIME-ADOPTION:START -->
-## Apply v3.5 to this example
+## Apply v3.5 to This Example
 
 [Review the integration requirements](../../docs/V35-ECOSYSTEM-ADOPTION.md) before extending this runtime's claims. Identify every tool, provider, browser and direct API path that can commit an effect. Test current authority and environment binding, shared descendant limits, stop propagation, duplicate effects and independently observed outcomes. Keep this example's existing version and evidence limits until those tests pass.
 

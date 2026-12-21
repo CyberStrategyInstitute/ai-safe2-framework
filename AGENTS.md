@@ -279,3 +279,7 @@ Follow [research contribution guidance](research/contributing.md). Reserve one p
 AI-SAFE2-RN number and use the descriptive topic filename from scripts/research_library.py.
 Keep versions and decision codes in metadata. Update owners, links, mirrors and generated
 indexes in the same PR. Do not renumber existing notes or replace historical findings.
+
+## Documentation and Release Navigation
+
+Use title case for README topic headings. Preserve minor connecting words, code, names and versions. Link HTML pages through GitHub Pages. Run `python scripts/document_style.py` before submitting. Write release paragraphs as continuous lines and use the repository template with absolute URLs. Generate both NIST directions and the blank assessment worksheet with `python scripts/nist_profile.py` after editing the source CSV. Keep deployment findings out of the blank worksheet.

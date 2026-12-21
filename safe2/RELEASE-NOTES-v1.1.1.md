@@ -1,85 +1,88 @@
-# 🟠 AI SAFE² CLI 1.1.1: Public Skill Admission Package Repair
+# 🟠 AI SAFE² CLI 1.1.1 | Public Skill Admission Package Repair
 
-**ADMISSION EXTRA • EXACT-BYTE RECEIPTS • WHEEL QUALIFICATION • VERIFIED PUBLICATION**
+<p> <a href="#why-this-matters">Why It Matters</a> · <a href="#before-and-after">Before and After</a> · <a href="#whats-new">What's New</a> · <a href="#quick-start">Quick Start</a> · <a href="#understand-the-result">Results</a> · <a href="#security-boundaries">Security</a> · <a href="#release-assurance">Release Assurance</a> · <a href="#findings-and-residual-risk">Findings</a> · <a href="#validation">Validation</a> · <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/pull/477">Release PR</a> </p>
 
-<p>
-  <a href="#why-this-release">Why This Release</a> ·
-  <a href="#before-and-after">Before and After</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#validation">Validation</a> ·
-  <a href="#boundaries">Boundaries</a>
-</p>
+<a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/7d087c6d700c16ea42e8ce6b5250828ccadb6238/safe2/README.md">Start Here</a> · <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/7d087c6d700c16ea42e8ce6b5250828ccadb6238/safe2/docs/SKILL-ADMISSION.md">Guide</a> · <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/commit/7d087c6d700c16ea42e8ce6b5250828ccadb6238">Reviewed Changes</a>
 
 <a id="why-this-release"></a>
 
-## Why this release
+<a id="why-this-matters"></a>
 
-AI SAFE² CLI 1.1.0 was published before the skill-admission package landed in
-the source tree. Its public wheel therefore lacks both `safe2.admission` and the
-`admission` optional dependency group. Source-pinned Developer Workflow tests
-could exercise admission, while a normal PyPI installation could not.
+## 💡 Why Use This Release?
 
-Version 1.1.1 repairs that package boundary. It also makes the installed-wheel
-qualification fail if a future wheel omits the module, extra, or command.
+The 1.1.0 wheel shipped without the admission module and optional dependency group. Developer Workflow could exercise the source checkout while PyPI users could not.
 
 <a id="before-and-after"></a>
 
-## Before and After
+## 🔄 Before → After
 
-<table>
-  <thead>
-    <tr><th>CLI 1.1.0</th><th>CLI 1.1.1</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>The public wheel does not contain <code>safe2.admission</code>.</td><td>The installed wheel must import <code>safe2.admission</code>.</td></tr>
-    <tr><td><code>ai-safe2[admission]</code> is not advertised by package metadata.</td><td>The wheel advertises the <code>admission</code> extra and installs its cryptographic dependency.</td></tr>
-    <tr><td>Developer Workflow admission canaries require a source-pinned CLI.</td><td>Developer Workflow pins the separately qualified public 1.1.1 package.</td></tr>
-    <tr><td>The post-publication smoke test disabled dependency lookup and failed after upload.</td><td>The smoke test installs the retrieved wheel with bounded dependency resolution and reruns installed-package qualification.</td></tr>
-  </tbody>
-</table>
+<table width="100%"><thead><tr><th>Before</th><th>After</th></tr></thead><tbody><tr><td>Skill admission required a source pin. The post-upload smoke check disabled dependency resolution.</td><td>Operators can install the reviewed admission package directly from PyPI.</td></tr></tbody></table>
+
+<a id="whats-new"></a>
+
+## 🧰 What’s New?
+
+The wheel advertises the admission extra. Installed-package checks exercise the module and command outside the source tree. The smoke check resolves dependencies and compares the downloaded wheel with the reviewed build.
 
 <a id="quick-start"></a>
 
-## Quick start
+## 🚀 Quick Start
+
+### 1. Install or Upgrade
 
 ```console
 python -m pip install --upgrade "ai-safe2[admission]==1.1.1"
+```
+
+### 2. Run the Smallest Useful Example
+
+```console
 safe2 --version
 safe2 admission --help
 ```
 
-Use the complete optional feature set when running Developer Workflow:
+### 3. Inspect the Result
 
-```console
-python -m pip install --upgrade "ai-safe2[all]==1.1.1"
-safe2 self-check --strict
-```
+Look for 1.1.1 and admission help. For Developer Workflow, install <code>ai-safe2[all]==1.1.1</code> and run <code>safe2 self-check --strict</code>.
 
-<a id="validation"></a>
+<a id="understand-the-result"></a>
 
-## Validation
+## 🚦 Understand the Result
 
-- The candidate wheel installs with `ai-safe2[admission]` in a fresh environment.
-- Distribution metadata must advertise the `admission` extra.
-- Installed-package qualification must import `safe2.admission` outside the source tree.
-- The installed `safe2 admission --help` command must succeed.
-- The release workflow retrieves the exact PyPI wheel, compares its bytes with the reviewed build, resolves runtime dependencies, and repeats installed-package qualification.
+A successful check does not install or authorize a skill.
 
 <a id="boundaries"></a>
 
-## Security and authority boundaries
+<a id="security-boundaries"></a>
 
-Skill admission binds reviewed bytes, signer trust, policy, validity,
-revocation, invocation conditions, and a maximum capability envelope. It does
-not install, load, invoke, or authorize a skill. Each agent host still needs an
-enforcement point at its real pre-install, pre-load, update, or invocation
-boundary.
+## 🛡️ Security and Evidence Boundaries
 
-Version 1.1.1 does not replace or mutate PyPI 1.1.0. PyPI releases are
-immutable, so the repair is published as a new patch version.
+Admission evaluates reviewed bytes, signer trust, policy, validity, revocation and capability limits. The host must enforce the result before installation, loading, updating or invocation.
 
-<p>
-  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/safe2/docs/SKILL-ADMISSION.md">Skill Admission Guide</a> ·
-  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/main/safe2/docs/CLI-RELEASE-WORKFLOW.md">Release Workflow</a> ·
-  <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/issues">Report an Issue</a>
-</p>
+<a id="release-assurance"></a>
+
+## 🔎 Release Assurance
+
+Assessed revision <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/commit/7d087c6d700c16ea42e8ce6b5250828ccadb6238">7d087c6d700c16ea42e8ce6b5250828ccadb6238</a>. <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/47136267527">PyPI publication passed</a>. <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/actions/runs/47136267297">CLI Release Qualification failed</a>. No independent security verdict or AI SAFE² score is asserted here.
+
+<a id="findings-and-residual-risk"></a>
+
+## 📋 Findings and Residual Risk
+
+CLI Release Qualification failed at “Verify the expected wheel result”. Publication succeeded separately. Retain the failure in any assurance review and inspect that check before relying on it.
+
+<a id="validation"></a>
+
+## 🧪 Validation and Compatibility
+
+See <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/commit/7d087c6d700c16ea42e8ce6b5250828ccadb6238/checks">checks for this commit</a> for hosted validation. The installation example checks package availability. Live deployment behavior requires separate evidence.
+
+## 🧭 What Stays the Same?
+
+The patch leaves the original 1.1.0 distribution intact.
+
+## ➡️ What Comes Next?
+
+Check host enforcement independently of the installation smoke test.
+
+<a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/blob/7d087c6d700c16ea42e8ce6b5250828ccadb6238/safe2/docs/SKILL-ADMISSION.md">Read the Guide</a> · <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework/issues">Report an Issue</a> · <a href="https://github.com/CyberStrategyInstitute/ai-safe2-framework">Framework Home</a>

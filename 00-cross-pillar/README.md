@@ -23,7 +23,7 @@
 
 ---
 
-## Technology contribution, evidence, and authority
+## Technology Contribution, Evidence, and Authority
 
 The [AISM Technology Contribution Profile](../AISM/TECHNOLOGY-CONTRIBUTION-PROFILE.md)
 records how an artifact addresses, implements, enforces, validates, evidences,
@@ -47,7 +47,7 @@ owned regression candidate. This update adds no core control or profile requirem
 
 ## v3.1 Governance Model
 
-### Three enforcement planes
+### Three Enforcement Planes
 
 | Plane | Traffic | Primary governance question | Reference path |
 |---|---|---|---|
@@ -55,7 +55,7 @@ owned regression candidate. This update adds no core control or profile requirem
 | **East-west** | Agent to agent | Who delegated what authority, to whom, for how long, and with what lineage? | NEXUS A2A reference implementation |
 | **Agent-to-tool** | Agent to MCP/tool server | Which verified principal may invoke which capability, and how is returned content trusted? | CP.5.MCP + NEXUS MCP adapter contract |
 
-### Protocol-independence rule
+### Protocol-Independence Rule
 
 > **A CP.5 profile MUST NOT bind a control to a construct owned by the protocol it profiles.**
 
@@ -90,7 +90,7 @@ See the full module: [Unbiased AI Standard](./unbiased-ai/README.md).
 
 Every material agentic incident should be classified in a way that points to the correct remediation layer.
 
-### Canonical v3.1 persistence vocabulary
+### Canonical v3.1 Persistence Vocabulary
 
 Use:
 
@@ -305,11 +305,11 @@ Current implementation resources: [AI SAFE² Toolkit](https://cyberstrategyinsti
 
 *AI SAFE² v3.5 · [Cyber Strategy Institute](https://cyberstrategyinstitute.com/ai-safe2/)*
 
-## v3.5 normative detail
+## v3.5 Normative Detail
 
 The [control contracts](../docs/CONTROLS-V3.5.md) define the current core IDs and child requirements, with [research decisions](../research/README.md), enforcement/evidence expectations, failure responses and acceptance cases. Implementation and deployment evidence must be scoped to the actual path.
 
-### New cross-pillar controls
+### New Cross-Pillar Controls
 
 | ID | Objective |
 | --- | --- |
@@ -319,6 +319,6 @@ The [control contracts](../docs/CONTROLS-V3.5.md) define the current core IDs an
 | CP.14 | Organizational AI management |
 | CP.15 | Design-time coordination |
 
-### Deployment profiles
+### Deployment Profiles
 
 [Current MCP](cp5_mcp_v35.md) | [Harness](cp5_harness_v35.md) | [Gateway](cp5_gateway_v35.md) | [Evaluation](cp5_eval_v35.md) | [Computer use and browser](cp5_cua_v35.md) | [Finance](cp5_fin_v35.md) | [Physical](cp5_physical_v35.md)

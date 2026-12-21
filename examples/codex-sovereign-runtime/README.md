@@ -29,7 +29,7 @@
 ---
 
 <!-- V35-RUNTIME-ADOPTION:START -->
-## Apply v3.5 to this example
+## Apply v3.5 to This Example
 
 [Review the integration requirements](../../docs/V35-ECOSYSTEM-ADOPTION.md) before extending this runtime's claims. Identify every tool, provider, browser and direct API path that can commit an effect. Test current authority and environment binding, shared descendant limits, stop propagation, duplicate effects and independently observed outcomes. Keep this example's existing version and evidence limits until those tests pass.
 
@@ -53,7 +53,7 @@ This package implements that pattern.
 
 ---
 
-## Evaluation Of The Claude Example
+## Evaluation of the Claude Example
 
 The upstream `claude-code-sovereign-runtime` example is strong on architecture and clear in its trust-boundary design.
 
@@ -90,7 +90,7 @@ This is the same design lesson the OpenClaw example encodes at a higher maturity
 
 ## What This Package Implements
 
-### The Five AI SAFE2 Pillars Applied To Codex
+### The Five AI SAFE2 Pillars Applied to Codex
 
 ```text
 Pillar 1: Sanitize & Isolate    -> scripts/codex-jit-wrapper.ps1 + IDENTITY.md + TOOLS.md
@@ -208,7 +208,7 @@ This is deliberately smaller than the OpenClaw 11-file standard because Codex do
 <!-- AI-SAFE2-UX-FOOTER:START -->
 ---
 
-### Repository navigation
+### Repository Navigation
 
 [Examples Index](../README.md) | [Framework Home](../../README.md) | [Cross-Pillar Governance](../../00-cross-pillar/README.md) | [NEXUS](../../NEXUS/) | [Scanner](../../scanner/README.md) | [MCP Profile](../../00-cross-pillar/cp5_mcp_server_security.md)
 

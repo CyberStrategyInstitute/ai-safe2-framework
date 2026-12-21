@@ -37,7 +37,7 @@
 ---
 
 <!-- V35-RUNTIME-ADOPTION:START -->
-## Apply v3.5 to this example
+## Apply v3.5 to This Example
 
 [Review the integration requirements](../../docs/V35-ECOSYSTEM-ADOPTION.md) before extending this runtime's claims. Identify every tool, provider, browser and direct API path that can commit an effect. Test current authority and environment binding, shared descendant limits, stop propagation, duplicate effects and independently observed outcomes. Keep this example's existing version and evidence limits until those tests pass.
 
@@ -56,7 +56,7 @@ The AI SAFE2 Langflow Sovereign Runtime implements two enforcement layers:
 
 ---
 
-## Eight Surfaces. All Confirmed From Live Docs.
+## Eight Surfaces. All Confirmed from Live Docs.
 
 | Surface | Confirmed From | Risk | Method |
 |---|---|---|---|
@@ -71,7 +71,7 @@ The AI SAFE2 Langflow Sovereign Runtime implements two enforcement layers:
 
 ---
 
-## The Most Critical Surface: LF-MCP (Default-On)
+## The Most Critical Surface: LF-MCP (Default-on)
 
 Confirmed verbatim from Langflow's documentation (June 2026):
 
@@ -202,7 +202,7 @@ examples/
 <!-- AI-SAFE2-UX-FOOTER:START -->
 ---
 
-### Repository navigation
+### Repository Navigation
 
 [Examples Index](../README.md) | [Framework Home](../../README.md) | [Cross-Pillar Governance](../../00-cross-pillar/README.md) | [NEXUS](../../NEXUS/) | [Scanner](../../scanner/README.md) | [MCP Profile](../../00-cross-pillar/cp5_mcp_server_security.md)
 

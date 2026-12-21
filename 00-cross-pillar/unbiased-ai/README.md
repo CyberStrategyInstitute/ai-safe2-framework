@@ -7,7 +7,7 @@
 [Framework home](../../README.md) | [Topic map](../../docs/README.md) | [Mapping validation](../../docs/ROSETTA-STONE-V35.md) | [Component status](../../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../../llms.txt)
 <!-- REPOSITORY-ROUTES:END -->
 
-### Cross-pillar compliance overlay for truthfulness, neutrality, and continuous improvement
+### Cross-Pillar Compliance Overlay for Truthfulness, Neutrality, and Continuous Improvement
 
 [![AI SAFE²](https://img.shields.io/badge/AI_SAFE%C2%B2-v3.1-F6921E?style=flat-square)](../../README.md)
 [![Profile](https://img.shields.io/badge/Profile-UAS_1.0-820F1A?style=flat-square)](./STANDARD.md)

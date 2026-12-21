@@ -18,7 +18,7 @@
 [Framework home](../../README.md) | [Topic map](../../docs/README.md) | [Mapping validation](../../docs/ROSETTA-STONE-V35.md) | [Component status](../../docs/V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../../llms.txt)
 <!-- REPOSITORY-ROUTES:END -->
 
-### AI SAFE² v3.5 Defense Package for NousResearch/hermes-agent
+### AI SAFE² v3.5 Defense Package for `NousResearch/hermes-agent`
 
 **Cyber Strategy Institute** · MIT License · Framework: AI SAFE² v3.5
 
@@ -32,7 +32,7 @@
 ---
 
 <!-- V35-RUNTIME-ADOPTION:START -->
-## Apply v3.5 to this example
+## Apply v3.5 to This Example
 
 [Review the integration requirements](../../docs/V35-ECOSYSTEM-ADOPTION.md) before extending this runtime's claims. Identify every tool, provider, browser and direct API path that can commit an effect. Test current authority and environment binding, shared descendant limits, stop propagation, duplicate effects and independently observed outcomes. Keep this example's existing version and evidence limits until those tests pass.
 
@@ -251,7 +251,7 @@ See [`docs/COMPLIANCE-MAPPING.md`](docs/COMPLIANCE-MAPPING.md) for the full cont
 
 ---
 
-## Who This Is For
+## Who This Is for
 
 | Persona | Primary Risk | HSR Value |
 |---|---|---|
@@ -278,7 +278,7 @@ Hermes Agent's self-improving skill loop and multi-platform gateway require cont
 
 ---
 
-## Built On
+## Built on
 
 - **AI SAFE² Framework v3.1** — Cyber Strategy Institute
 - **Hermes Agent** — NousResearch (MIT License)
@@ -302,7 +302,7 @@ MIT (code) + CC-BY-SA 4.0 (documentation)
 <!-- AI-SAFE2-UX-FOOTER:START -->
 ---
 
-### Repository navigation
+### Repository Navigation
 
 [Examples Index](../README.md) | [Framework Home](../../README.md) | [Cross-Pillar Governance](../../00-cross-pillar/README.md) | [NEXUS](../../NEXUS/) | [Scanner](../../scanner/README.md) | [MCP Profile](../../00-cross-pillar/cp5_mcp_server_security.md)
 

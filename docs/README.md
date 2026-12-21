@@ -1,5 +1,7 @@
 # Shared Repository Documentation
 
+[Agent Security and Governance Profile](rosetta/nist/README.md) · [NIST AI RMF 1.0 and SI RMF 2.0 Draft → AI SAFE²](rosetta/nist/forward.md) · [AI SAFE² → Both Editions](rosetta/nist/reverse.md) · [Assessment Worksheet](rosetta/nist/outcomes.csv)
+
 <!-- REPOSITORY-ROUTES:START -->
 [![Framework context: v3.5](https://img.shields.io/badge/Framework_Context-v3.5-F6921E?style=flat-square)](../README.md)
 [Framework home](../README.md) | [Topic map](README.md) | [Mapping validation](ROSETTA-STONE-V35.md) | [Component status](V35-ECOSYSTEM-ADOPTION.md) | [Agent routes](../llms.txt)
@@ -17,7 +19,7 @@ evaluation, and Evidence Assurance methods are in [AISM](../AISM/README.md).
 
 **[Open mapping validation by source family](ROSETTA-SOURCE-INDEX.md)**
 
-## Find documentation by purpose
+## Find Documentation by Purpose
 
 | Need | Canonical location |
 | --- | --- |
@@ -41,7 +43,7 @@ evaluation, and Evidence Assurance methods are in [AISM](../AISM/README.md).
 The canonical ownership registry is
 [`repository-topics.manifest.json`](../repository-topics.manifest.json).
 
-## v3.5 framework
+## v3.5 Framework
 
 [Start with NIST](rosetta/nist/README.md) | [173 control contracts](CONTROLS-V3.5.md) | [Rosetta Stone](ROSETTA-STONE-V35.md) | [Deployment readiness](../AISM/DEPLOYMENT-READINESS-V35.md) | [Research](../research/README.md)
 
@@ -49,12 +51,12 @@ The canonical ownership registry is
 
 [Dedicated component updates after v3.5](POST-V35-COMPONENT-UPDATES.md) | [Release qualification](assessments/2026-11-20-v35-release/README.md)
 
-## Evidence boundary follow-through
+## Evidence Boundary Follow-Through
 
 [Requirements revision and work packages](V35-EVIDENCE-BOUNDARY-FOLLOWTHROUGH.md) | [Case specifications](../challenges/003-evidence-boundary/README.md).
 
 [Clause-level evidence contract](FRAMEWORK-ASSESSMENT-CONTRACT-V2.md) | [Source-disposition ledger and original-corpus limits](FRAMEWORK-SOURCE-UTILIZATION.md).
 
-## Quality enforcement
+## Quality Enforcement
 
 [Repository quality, tests and agent readiness](engineering/REPOSITORY-QUALITY-AND-AGENT-READINESS.md) | [Required merge checks](../.github/required-checks.json).

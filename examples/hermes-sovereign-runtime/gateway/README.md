@@ -11,7 +11,7 @@
 
 ## What This Does
 
-### Routing and diagnostic boundaries
+### Routing and Diagnostic Boundaries
 
 Only `/v1/messages` and `/v1/chat/completions` are routed. Operator-configured
 HTTP(S) base URLs can still point to local Ollama or a self-hosted provider, but
@@ -70,7 +70,7 @@ export ANTHROPIC_BASE_URL="http://127.0.0.1:8000/v1"
 python3 gateway.py
 ```
 
-### Verify it's working
+### Verify it's Working
 
 ```bash
 # Health check

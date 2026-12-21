@@ -29,7 +29,7 @@ support; it is not a claim of organizational maturity or full AI SAFE²
 conformance.
 
 <!-- V35-RUNTIME-ADOPTION:START -->
-## Apply v3.5 to this example
+## Apply v3.5 to This Example
 
 [Review the integration requirements](../../docs/V35-ECOSYSTEM-ADOPTION.md) before extending this runtime's claims. Identify every tool, provider, browser and direct API path that can commit an effect. Test current authority and environment binding, shared descendant limits, stop propagation, duplicate effects and independently observed outcomes. Keep this example's existing version and evidence limits until those tests pass.
 
@@ -47,7 +47,7 @@ safe2 example verify aism-decision-card
 python smoke_test.py
 ```
 
-## Expected decision
+## Expected Decision
 
 The example returns `HOLD` because it intentionally contains a critical
 conflict between a declared fail-closed policy and observed runtime behavior.
@@ -57,7 +57,7 @@ the expected result is therefore testable rather than decorative.
 <!-- AI-SAFE2-UX-FOOTER:START -->
 ---
 
-### Repository navigation
+### Repository Navigation
 
 [Examples Index](../README.md) | [Framework Home](../../README.md) | [Cross-Pillar Governance](../../00-cross-pillar/README.md) | [AISM](../../AISM/) | [NEXUS](../../NEXUS/) | [CLI](../../safe2/README.md)
 

@@ -5,6 +5,8 @@
 
 # AISM Compliance Crosswalk
 
+[Agent Security and Governance Profile](../docs/rosetta/nist/README.md) · [NIST AI RMF 1.0 and SI RMF 2.0 Draft → AI SAFE²](../docs/rosetta/nist/forward.md) · [AI SAFE² → Both Editions](../docs/rosetta/nist/reverse.md) · [Assessment Worksheet](../docs/rosetta/nist/outcomes.csv)
+
 **Documentation updated:** 2026-10-02. Clarifies the existing Sovereignty Score
 and introduces TCP and Evidence Assurance v1.0 as separate assessment methods.
 See the [assessment guide](./ASSESSMENT-GUIDE.md) for the three instruments,

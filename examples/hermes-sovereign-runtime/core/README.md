@@ -15,7 +15,7 @@ at the highest memory priority — before any skill, session content, or retriev
 
 ## Deployment
 
-### Docker Compose (automatic)
+### Docker Compose (Automatic)
 
 The `docker-compose.yml` mounts all core files as read-only into the Hermes container:
 
@@ -29,7 +29,7 @@ volumes:
 
 The `000_` prefix ensures the vaccine loads first alphabetically (before any user memory files).
 
-### Manual deployment
+### Manual Deployment
 
 ```bash
 # Create memories directory if it doesn't exist
@@ -46,7 +46,7 @@ cp core/HEARTBEAT.md ~/.hermes/memories/004_HEARTBEAT.md
 ls -la ~/.hermes/memories/ | head -10
 ```
 
-### Verify vaccine is loaded
+### Verify Vaccine Is Loaded
 
 ```bash
 hermes status --memory

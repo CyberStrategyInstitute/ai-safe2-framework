@@ -30,7 +30,7 @@ Added guides: [v3.5 adoption and validation](../guides/V35-ADOPTION-AND-VALIDATI
 
 ## Review passes and path checks
 
-1. Inventory all tracked/current README, HTML and root surfaces; classify historical, fixture, policy, generator and owning-source exceptions.
+1. Inventory all tracked README, HTML and root surfaces; classify historical, fixture, policy, generator and owning-source exceptions.
 2. Inspect current framework counts, catalog selection, guide/index routes, component boundaries and visual entry points.
 3. Validate local Markdown files, primary anchors, HTML file/anchor links, source/control/child-clause projections and generated freshness.
 4. Exercise human and agent journeys through source mapping, current control requirements, research, implementation acceptance and version boundaries. Browser observations and executed test results are recorded in the PR description for the reviewed head.
