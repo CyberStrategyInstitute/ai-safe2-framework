@@ -86,10 +86,14 @@ def print_project_findings(result, max_findings: int = 50, *, echo=click.echo) -
         return
 
     sev_order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
-    sorted_v = sorted(result.violations, key=lambda v: sev_order.get(v.severity, 4))
+    sorted_v = sorted(
+        result.violations,
+        key=lambda v: (getattr(v, "advisory", False), sev_order.get(v.severity, 4)),
+    )
     echo(f"\n{BOLD}Findings ({len(result.violations)} total):{RESET}")
     for v in sorted_v[:max_findings]:
-        echo(f"\n  {color('[' + v.severity + ']', v.severity)} {BOLD}{v.control_id}{RESET} "
+        label = " [ADVISORY, not scored]" if getattr(v, "advisory", False) else ""
+        echo(f"\n  {color('[' + v.severity + ']', v.severity)}{label} {BOLD}{v.control_id}{RESET} "
              f"{_console_text(v.control_name or v.control_id)}")
         echo(f"    File: {_console_text(v.file_path)}:{v.line_number}")
         echo(f"    Evidence: {_console_text(v.evidence[:80])}")
@@ -119,7 +123,10 @@ def project_result_to_markdown(result, target: str) -> str:
         f"- Score: {result.score}/100",
         f"- Verdict: {result.verdict}",
         f"- Controls failed: {len(result.controls_failed)}",
-        f"- Findings: {len(result.violations)}",
+        (
+            f"- Findings: {len(result.violations)} "
+            f"({sum(1 for v in result.violations if getattr(v, 'advisory', False))} advisory, not scored)"
+        ),
         "",
         "## Pillar Scores",
         "",
@@ -130,8 +137,9 @@ def project_result_to_markdown(result, target: str) -> str:
     lines += ["", "## Findings", ""]
     if result.violations:
         for v in result.violations:
+            advisory = " (advisory, not scored)" if getattr(v, "advisory", False) else ""
             lines.append(
-                f"- **{v.severity}** `{v.control_id}` {v.file_path}:{v.line_number} — "
+                f"- **{v.severity}**{advisory} `{v.control_id}` {v.file_path}:{v.line_number} — "
                 f"{v.evidence[:100]} (fix: {v.remediation[:120]})"
             )
     else:

@@ -27,6 +27,12 @@ class Rule:
         file_exts: Extensions this rule applies to, or None for all supported types.
         skip_comments: Whether to skip comment lines.
         min_length: Minimum line/token length to trigger.
+        advisory: True when the rule infers a gap from keyword presence or absence rather
+            than observing a vulnerable construct. Advisory findings are reported but carry
+            no score penalty and do not mark a control as failed, so a keyword hit never
+            counts as a conformance result in either direction.
+        static_limit: What this rule cannot prove from source alone (runtime behaviour,
+            deployment configuration). Empty when the rule's claim is fully static.
     """
 
     control_id: str
@@ -38,6 +44,8 @@ class Rule:
     file_exts: tuple[str, ...] | None = None
     skip_comments: bool = True
     min_length: int = 0
+    advisory: bool = False
+    static_limit: str = ""
 
     def __post_init__(self) -> None:
         if self.pattern is None and self.check_fn is None:
@@ -62,6 +70,7 @@ class Finding:
     compliance_frameworks: list[str] = field(default_factory=list)
     act_minimum: list[str] = field(default_factory=list)
     builder_problem: str = ""
+    advisory: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -77,6 +86,7 @@ class Finding:
             "compliance_frameworks": self.compliance_frameworks,
             "act_minimum": self.act_minimum,
             "builder_problem": self.builder_problem,
+            "advisory": self.advisory,
         }
 
 

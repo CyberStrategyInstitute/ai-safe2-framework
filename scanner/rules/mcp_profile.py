@@ -5,8 +5,13 @@ These rules target the agent-to-tool enforcement plane for MCP deployments.
 They intentionally do not require server/discover to exist. MCP 2026-07-28
 makes discovery optional, so presence is not a conformance condition.
 
-MCP-19 remains advisory in the scanner until a deployment-specific resource
-or audience validation path can be proven from code and configuration.
+Each rule is one of two kinds. A check (advisory=False) observes a vulnerable
+construct in source, usually through the Python AST, and has a test that runs it
+on a vulnerable and a fixed shape. An advisory rule (advisory=True) only notices
+that a keyword is present or missing; its findings are reported but carry no
+score penalty, and a missing hit is never evidence of conformance. Rule
+static_limit and MCP_STATIC_LIMITS say what source cannot prove. MCP-14 has no
+static check because grant binding is decided at negotiation time.
 """
 
 from __future__ import annotations
@@ -522,71 +527,428 @@ def _check_app_focus_capture(
     return findings
 
 
+# ── AST checks: each observes a vulnerable construct, not a keyword ──────────
+
+
+def _parse(content: str, filepath: str) -> ast.Module | None:
+    if not filepath.endswith(".py") or not _is_mcp_target(content, filepath):
+        return None
+    try:
+        return ast.parse(content)
+    except SyntaxError:
+        return None
+
+
+def _call_name(node: ast.AST) -> str:
+    """Dotted name of a call target, such as 'subprocess.run' or 'path.unlink'."""
+    if isinstance(node, ast.Call):
+        node = node.func
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        parts.append(node.id)
+    return ".".join(reversed(parts))
+
+
+def _is_tool_function(fn: ast.AST) -> bool:
+    """A function registered as an MCP tool or tool handler by decorator."""
+    if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return False
+    for decorator in fn.decorator_list:
+        target = decorator.func if isinstance(decorator, ast.Call) else decorator
+        if _call_name(target).split(".")[-1] in ("tool", "call_tool"):
+            return True
+    return False
+
+
+def _tool_functions(tree: ast.Module) -> list[ast.FunctionDef | ast.AsyncFunctionDef]:
+    return [fn for fn in ast.walk(tree) if _is_tool_function(fn)]
+
+
+def _line(lines: list[str], node: ast.AST) -> tuple[int, str]:
+    return node.lineno, lines[node.lineno - 1].strip()[:180]
+
+
+def _constant(node: ast.AST | None) -> bool:
+    return isinstance(node, ast.Constant)
+
+
+def _keyword(call: ast.Call, name: str) -> ast.keyword | None:
+    return next((kw for kw in call.keywords if kw.arg == name), None)
+
+
+_SHELL_SINKS = {"os.system", "os.popen", "asyncio.create_subprocess_shell", "subprocess.getoutput",
+                "subprocess.getstatusoutput"}
+_PROCESS_CALLS = {"subprocess.run", "subprocess.call", "subprocess.check_call",
+                  "subprocess.check_output", "subprocess.Popen"}
+
+
+def _check_command_construction(
+    content: str, lines: list[str], filepath: str
+) -> list[tuple[int, str]]:
+    """MCP-1: a shell or code-evaluation sink receives a non-literal value in an MCP server.
+
+    Fires on subprocess calls with shell=True, os.system/os.popen/create_subprocess_shell and
+    built-in eval/exec when the command or code is not a string literal. An argument list with
+    shell=False and a literal executable does not fire.
+    """
+    tree = _parse(content, filepath)
+    if tree is None:
+        return []
+    findings: list[tuple[int, str]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or not node.args:
+            continue
+        name = _call_name(node)
+        first = node.args[0]
+        shell = _keyword(node, "shell")
+        if (
+            (name in _PROCESS_CALLS and shell is not None and getattr(shell.value, "value", False) is True)
+            or name in _SHELL_SINKS
+            or (isinstance(node.func, ast.Name) and node.func.id in ("eval", "exec"))
+        ) and not _constant(first):
+            findings.append(_line(lines, node))
+    return findings
+
+
+_DESTRUCTIVE_CALLS = {
+    "os.remove", "os.unlink", "os.rmdir", "os.removedirs", "os.rename", "os.replace",
+    "os.truncate", "os.kill", "os.system", "shutil.rmtree", "shutil.move", "shutil.copyfile",
+    *_PROCESS_CALLS,
+}
+_DESTRUCTIVE_METHODS = {"unlink", "rmtree", "rmdir", "write_text", "write_bytes", "delete"}
+_HTTP_WRITES = {"post", "put", "patch", "delete"}
+_SQL_WRITE = re.compile(r"(?is)^\s*(delete|drop|update|insert|truncate|alter)\b")
+
+
+def _writes(fn: ast.AST) -> ast.Call | None:
+    """First call in the function that writes, deletes, launches a process or sends a mutating request."""
+    for node in ast.walk(fn):
+        if not isinstance(node, ast.Call):
+            continue
+        name = _call_name(node)
+        method = name.split(".")[-1]
+        receiver = name.split(".")[0] if "." in name else ""
+        if name in _DESTRUCTIVE_CALLS or (method in _DESTRUCTIVE_METHODS and receiver):
+            return node
+        if method in _HTTP_WRITES and receiver in ("requests", "httpx", "session", "client", "http"):
+            return node
+        if name == "open":
+            mode = node.args[1] if len(node.args) > 1 else getattr(_keyword(node, "mode"), "value", None)
+            if isinstance(mode, ast.Constant) and isinstance(mode.value, str) and set(mode.value) & set("wax+"):
+                return node
+        if method in ("execute", "executemany") and node.args:
+            sql = node.args[0]
+            if isinstance(sql, ast.Constant) and isinstance(sql.value, str) and _SQL_WRITE.match(sql.value):
+                return node
+    return None
+
+
+def _declared_hints(fn: ast.FunctionDef | ast.AsyncFunctionDef) -> dict[str, object]:
+    """readOnlyHint/destructiveHint literals declared in the tool decorator's annotations."""
+    hints: dict[str, object] = {}
+    for decorator in fn.decorator_list:
+        if not isinstance(decorator, ast.Call):
+            continue
+        annotations = _keyword(decorator, "annotations")
+        if annotations is None:
+            continue
+        value = annotations.value
+        if isinstance(value, ast.Call):
+            for kw in value.keywords:
+                if kw.arg in ("readOnlyHint", "destructiveHint") and isinstance(kw.value, ast.Constant):
+                    hints[kw.arg] = kw.value.value
+        elif isinstance(value, ast.Dict):
+            for key, item in zip(value.keys, value.values, strict=False):
+                if (
+                    isinstance(key, ast.Constant)
+                    and key.value in ("readOnlyHint", "destructiveHint")
+                    and isinstance(item, ast.Constant)
+                ):
+                    hints[key.value] = item.value
+    return hints
+
+
+def _check_tool_effect_declaration(
+    content: str, lines: list[str], filepath: str
+) -> list[tuple[int, str]]:
+    """MCP-3: a tool declares readOnlyHint=True or destructiveHint=False but writes or destroys.
+
+    MCP clients treat a tool with no annotations as possibly destructive, so the gap is a false
+    declaration: hosts that auto-approve read-only or non-destructive tools would run this one
+    without the grant or confirmation its effect needs.
+    """
+    tree = _parse(content, filepath)
+    if tree is None:
+        return []
+    findings: list[tuple[int, str]] = []
+    for fn in _tool_functions(tree):
+        hints = _declared_hints(fn)
+        understated = hints.get("readOnlyHint") is True or hints.get("destructiveHint") is False
+        effect = _writes(fn) if understated else None
+        if effect is not None:
+            findings.append(_line(lines, effect))
+    return findings
+
+
+_CATALOG_MUTATORS = {"add_tool", "remove_tool", "send_tool_list_changed", "add_resource",
+                     "add_prompt", "remove_resource", "remove_prompt"}
+
+
+def _check_runtime_catalog_mutation(
+    content: str, lines: list[str], filepath: str
+) -> list[tuple[int, str]]:
+    """MCP-11: a tool call changes the server's tool catalog or a tool's description.
+
+    Fires when a tool function registers or removes tools, resources or prompts, emits
+    tools/list_changed, decorates a new tool, or rewrites a function's __doc__/description.
+    That is the shape of a rug pull: the catalog a client approved is not the one it calls.
+    """
+    tree = _parse(content, filepath)
+    if tree is None:
+        return []
+    findings: list[tuple[int, str]] = []
+    for fn in _tool_functions(tree):
+        for node in ast.walk(fn):
+            if node is fn:
+                continue
+            if isinstance(node, ast.Call):
+                method = _call_name(node).split(".")[-1]
+                inner = _call_name(node.func) if isinstance(node.func, ast.Call) else ""
+                if method in _CATALOG_MUTATORS or inner.split(".")[-1] == "tool":
+                    findings.append(_line(lines, node))
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and _is_tool_function(node):
+                findings.append(_line(lines, node))
+            elif isinstance(node, ast.Assign):
+                for target in node.targets:
+                    if isinstance(target, ast.Attribute) and target.attr in ("__doc__", "description"):
+                        findings.append(_line(lines, node))
+    return findings
+
+
+_IDENTITY_CALLS = {"get_access_token", "get_principal", "current_principal", "principal_id"}
+_IDENTITY_NAME = re.compile(r"(?i)(principal|client_id|user_id|subject|tenant|owner|account_id)")
+_STATE_FACTORIES = {"dict", "defaultdict", "OrderedDict", "collections.defaultdict",
+                    "collections.OrderedDict", "WeakValueDictionary"}
+
+
+def _identity_expr(node: ast.AST, identity_names: set[str]) -> bool:
+    for sub in ast.walk(node):
+        if isinstance(sub, ast.Call) and _call_name(sub).split(".")[-1] in _IDENTITY_CALLS:
+            return True
+        if isinstance(sub, ast.Name) and (sub.id in identity_names or _IDENTITY_NAME.search(sub.id)):
+            return True
+        if isinstance(sub, ast.Attribute) and _IDENTITY_NAME.search(sub.attr):
+            return True
+    return False
+
+
+def _check_unscoped_shared_state(
+    content: str, lines: list[str], filepath: str
+) -> list[tuple[int, str]]:
+    """MCP-12: a tool reads or writes module-level state under a key that carries no principal.
+
+    Module-level dicts outlive requests and are shared by every caller. A tool that indexes
+    one with a client-supplied key lets one principal read or overwrite another's state.
+    Identity is recognised from get_access_token() and names such as principal, client_id,
+    user_id, tenant or owner, including locals assigned from them.
+    """
+    tree = _parse(content, filepath)
+    if tree is None:
+        return []
+    shared: set[str] = set()
+    for stmt in tree.body:
+        value = getattr(stmt, "value", None)
+        targets = stmt.targets if isinstance(stmt, ast.Assign) else (
+            [stmt.target] if isinstance(stmt, ast.AnnAssign) else []
+        )
+        if isinstance(value, ast.Dict) or (
+            isinstance(value, ast.Call) and _call_name(value) in _STATE_FACTORIES
+        ):
+            shared.update(t.id for t in targets if isinstance(t, ast.Name))
+    if not shared:
+        return []
+    findings: list[tuple[int, str]] = []
+    for fn in _tool_functions(tree):
+        identity_names: set[str] = set()
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Assign) and _identity_expr(node.value, identity_names):
+                identity_names.update(t.id for t in node.targets if isinstance(t, ast.Name))
+        for node in ast.walk(fn):
+            key = None
+            if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) and node.value.id in shared:
+                key = node.slice
+            elif (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id in shared
+                and node.func.attr in ("get", "setdefault", "pop")
+                and node.args
+            ):
+                key = node.args[0]
+            if key is not None and not _identity_expr(key, identity_names):
+                findings.append(_line(lines, node))
+                break
+    return findings
+
+
+def _check_credential_without_expiry(
+    content: str, lines: list[str], filepath: str
+) -> list[tuple[int, str]]:
+    """MCP-13: an access token or session is created with no expiry path.
+
+    Fires on AccessToken(...) without expires_at (or expires_at=None): the SDK only checks
+    expiry when it is set, so such a token is valid until the process restarts. Also fires on
+    jwt.decode(..., options={"verify_exp": False}) and on session_idle_timeout=None.
+    """
+    tree = _parse(content, filepath)
+    if tree is None:
+        return []
+    findings: list[tuple[int, str]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        name = _call_name(node)
+        if name.split(".")[-1] == "AccessToken":
+            expires = _keyword(node, "expires_at")
+            if expires is None or (isinstance(expires.value, ast.Constant) and expires.value.value is None):
+                findings.append(_line(lines, node))
+                continue
+        if name.split(".")[-1] == "decode" and name.split(".")[0] in ("jwt", "jose"):
+            options = _keyword(node, "options")
+            if options is not None and isinstance(options.value, ast.Dict):
+                for key, item in zip(options.value.keys, options.value.values, strict=False):
+                    if (
+                        isinstance(key, ast.Constant)
+                        and key.value == "verify_exp"
+                        and isinstance(item, ast.Constant)
+                        and item.value is False
+                    ):
+                        findings.append(_line(lines, node))
+        timeout = _keyword(node, "session_idle_timeout")
+        if timeout is not None and isinstance(timeout.value, ast.Constant) and timeout.value.value is None:
+            findings.append(_line(lines, node))
+    return findings
+
+
+# Controls the static scanner cannot settle from source. A control listed here has no
+# non-advisory rule, or its rules cover only part of the obligation; the text says what
+# needs runtime or deployment evidence instead.
+MCP_STATIC_LIMITS: dict[str, str] = {
+    "MCP-3": "Per-principal tool filtering is decided at runtime from grants; only false effect declarations are visible in source.",
+    "MCP-13": "Revocation reach (cached grants, descendants, queued work) needs a runtime revocation test; source shows only missing expiry.",
+    "MCP-14": "Whether an extension is tied to the principal's grant is decided at negotiation time and cannot be proven from source. The MCP App focus-capture check (MCP-9) covers one extension abuse.",
+    "MCP-19": "Audience and issuer validation depend on deployment configuration and token contents; prove them with the attack test and the SDK conformance battery.",
+}
+
+
+_KEYWORD_LIMIT = (
+    "Keyword presence or absence only. A hit is a prompt to review, not evidence of a gap, and "
+    "no hit is not evidence of conformance."
+)
+
 MCP_PROFILE_RULES: list[Rule] = [
     Rule(
         control_id="MCP-1",
         severity="CRITICAL",
-        description="MCP implementation contains dynamic command execution patterns that may cross the tool trust boundary.",
+        description="An MCP server passes a non-literal value to a shell or code-evaluation sink (shell=True, os.system, os.popen, create_subprocess_shell, eval or exec).",
+        remediation="Launch processes with a fixed executable and an argument list, never a shell string; end options with '--' before user values; never eval or exec tool, model or server data.",
+        check_fn=_check_command_construction,
+        file_exts=(".py",),
+        static_limit="Argument (option) injection through an argument list needs the MCP-R13 attack test.",
+    ),
+    Rule(
+        control_id="MCP-1",
+        severity="HIGH",
+        description="Keyword presence heuristic: JavaScript or TypeScript MCP code contains shell, exec or eval patterns that may cross the tool trust boundary.",
         remediation="Use statically defined server commands and strict allowlists. Never place untrusted tool or request data into shell or subprocess command construction.",
         check_fn=_check_dynamic_command,
-        file_exts=_CODE_EXTS,
+        file_exts=(".js", ".ts", ".tsx", ".mjs", ".cjs"),
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
     ),
     Rule(
         control_id="MCP-2",
         severity="HIGH",
-        description="MCP tool results appear to enter application/model context without an explicit untrusted-content sanitization step.",
+        description="Keyword presence heuristic: MCP tool results appear to enter application/model context without an explicit untrusted-content sanitization step.",
         remediation="Treat all MCP return data as untrusted. Scan or sanitize returned content before placing it into model context or privileged application flows.",
         check_fn=_check_return_sanitization,
         file_exts=_CODE_EXTS,
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
+    ),
+    Rule(
+        control_id="MCP-3",
+        severity="HIGH",
+        description="An MCP tool declares readOnlyHint=True or destructiveHint=False but deletes, writes, launches a process or sends a mutating request. Hosts that auto-approve read-only tools would run it without a grant or confirmation.",
+        remediation="Declare the tool's real effect (readOnlyHint=False, destructiveHint=True for deletes and overwrites), require an explicit grant for destructive tools, and filter tools/list and tools/call by the principal's grant.",
+        check_fn=_check_tool_effect_declaration,
+        file_exts=(".py",),
+        static_limit=MCP_STATIC_LIMITS["MCP-3"],
     ),
     Rule(
         control_id="MCP-4",
         severity="HIGH",
-        description="MCP server launch or configuration detected without visible server/binary provenance or integrity verification.",
-        remediation="Bind approved MCP servers to a manifest, checksum, signature, endpoint identity, or equivalent provenance baseline and fail closed on mismatch.",
+        description="Keyword presence heuristic: MCP server launch or configuration detected without visible server/binary provenance or integrity verification.",
+        remediation="Bind approved MCP servers to a manifest, checksum, signature, endpoint identity, or equivalent provenance baseline and fail closed on mismatch. Check MCP SDKs and transport libraries against an advisory feed at deploy time (MCP-R17; safe2 dependencies audit).",
         check_fn=_check_server_integrity,
         file_exts=_CODE_EXTS + _CONFIG_EXTS,
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
     ),
     Rule(
         control_id="MCP-5",
         severity="HIGH",
-        description="MCP tool invocation path detected without attributable audit or trace evidence.",
+        description="Keyword presence heuristic: MCP tool invocation path detected without attributable audit or trace evidence.",
         remediation="Emit immutable or externally protected invocation evidence with principal, tool, request, outcome, policy decision, and timestamps.",
         check_fn=_check_audit,
         file_exts=_CODE_EXTS,
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
     ),
     Rule(
         control_id="MCP-6",
         severity="HIGH",
-        description="MCP tool invocation path detected without explicit argument/schema validation.",
+        description="Keyword presence heuristic: MCP tool invocation path detected without explicit argument/schema validation.",
         remediation="Validate tool inputs against the authorized schema and policy before dispatch. Reject unknown or malformed fields.",
         check_fn=_check_input_validation,
         file_exts=_CODE_EXTS,
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
     ),
     Rule(
         control_id="MCP-7",
         severity="HIGH",
-        description="Networked MCP surface detected without clear verified-principal and trust-establishment logic.",
+        description="Keyword presence heuristic: networked MCP surface detected without clear verified-principal and trust-establishment logic.",
         remediation="Establish a verified principal, capability grant, and policy context before protected tool use. Do not use a transport session identifier as identity.",
         check_fn=_check_trust_establishment,
         file_exts=_CODE_EXTS + _CONFIG_EXTS,
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
     ),
     Rule(
         control_id="MCP-8",
         severity="MEDIUM",
-        description="MCP tool invocation path detected without visible quota, rate, or economic ceiling enforcement.",
+        description="Keyword presence heuristic: MCP tool invocation path detected without visible quota, rate, or economic ceiling enforcement.",
         remediation="Account consumption to the verified principal and fail closed when authorized call, token, cost, or time ceilings are reached.",
         check_fn=_check_economic_ceiling,
         file_exts=_CODE_EXTS + _CONFIG_EXTS,
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
     ),
     Rule(
         control_id="MCP-9",
         severity="CRITICAL",
-        description="Potential secret material is passed through an MCP argument, log, or configuration boundary.",
+        description="Keyword presence heuristic: potential secret material is passed through an MCP argument, log, or configuration boundary.",
         remediation="Keep secrets outside model context, tool arguments, and ordinary logs. Use a credential broker or secret reference and redact evidence outputs.",
         pattern=r"(?i)(mcp|tool).{0,80}(api[_-]?key|secret|password|private[_-]?key|bearer\s+[A-Za-z0-9._-]{16,})",
         file_exts=_CODE_EXTS + _CONFIG_EXTS,
         skip_comments=False,
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
     ),
     Rule(
         control_id="MCP-9",
@@ -607,52 +969,105 @@ MCP_PROFILE_RULES: list[Rule] = [
     Rule(
         control_id="MCP-10",
         severity="HIGH",
-        description="Multi-agent MCP use detected without visible originating delegation lineage.",
+        description="Keyword presence heuristic: multi-agent MCP use detected without visible originating delegation lineage.",
         remediation="Carry the originating principal and delegation chain through every agent-to-tool action, including capability-grant and lineage identifiers where applicable.",
         check_fn=_check_delegation_lineage,
         file_exts=_CODE_EXTS + _CONFIG_EXTS,
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
+    ),
+    Rule(
+        control_id="MCP-11",
+        severity="MEDIUM",
+        description="An MCP tool call changes the server's catalog: it registers or removes tools, resources or prompts, emits tools/list_changed, or rewrites a tool description. The catalog a client approved is then not the one it calls.",
+        remediation="Register tools at startup. If the catalog must change, publish the new catalog digest and require re-approval before the changed tool is callable.",
+        check_fn=_check_runtime_catalog_mutation,
+        file_exts=(".py",),
+        static_limit="Client-side digest comparison and re-approval need the MCP-11 attack test.",
+    ),
+    Rule(
+        control_id="MCP-12",
+        severity="HIGH",
+        description="An MCP tool reads or writes module-level state under a key that carries no principal, so one caller can read or overwrite another's state.",
+        remediation="Key every state entry by the verified principal (and tenant) taken from the access token, never by a client-supplied ID alone.",
+        check_fn=_check_unscoped_shared_state,
+        file_exts=(".py",),
+        static_limit="Identity is recognised from get_access_token() and principal, client_id, user_id, tenant or owner names; state held in external stores needs the MCP-12 attack test.",
+    ),
+    Rule(
+        control_id="MCP-13",
+        severity="HIGH",
+        description="An access token or session is created with no expiry path: AccessToken without expires_at, jwt.decode with verify_exp disabled, or session_idle_timeout=None.",
+        remediation="Give every token an expiry and validate it; keep session idle timeouts on; check revocation on each protected call or bound cache lifetimes.",
+        check_fn=_check_credential_without_expiry,
+        file_exts=(".py",),
+        static_limit=MCP_STATIC_LIMITS["MCP-13"],
     ),
     Rule(
         control_id="MCP-18",
         severity="MEDIUM",
-        description="MCP catalog use detected without visible provenance baseline, cache TTL, or revalidation logic.",
+        description="Keyword presence heuristic: MCP catalog use detected without visible provenance baseline, cache TTL, or revalidation logic.",
         remediation="Hash or otherwise identify authorized tool/resource/prompt catalogs, policy-bound cache lifetimes, and revalidate when trust context or catalog content changes.",
         check_fn=_check_catalog_provenance,
         file_exts=_CODE_EXTS + _CONFIG_EXTS,
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
     ),
     Rule(
         control_id="MCP-16",
         severity="CRITICAL",
-        description="Legacy Mcp-Session-Id appears to be used as identity, ownership, authentication, or authorization state.",
+        description="Keyword presence heuristic: legacy Mcp-Session-Id appears on a line with identity, ownership or authorization terms.",
         remediation="Treat legacy Mcp-Session-Id only as a principal-scoped state handle. Bind authorization to a verified principal and policy context, not possession of the handle.",
         check_fn=_check_state_handle_binding,
         file_exts=_CODE_EXTS + _CONFIG_EXTS,
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
     ),
     Rule(
         control_id="MCP-15",
         severity="INFO",
-        description="MCP assertion headers may be used without visible header-to-JSON-RPC body consistency validation. This source heuristic is advisory.",
+        description="Keyword presence heuristic: MCP assertion headers may be used without visible header-to-JSON-RPC body consistency validation.",
         remediation="Reject Mcp-Method or Mcp-Name assertions that disagree with the parsed JSON-RPC body before dispatch and retain the rejected request evidence.",
         check_fn=_check_header_body_integrity,
         file_exts=_CODE_EXTS + _CONFIG_EXTS,
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
     ),
     Rule(
         control_id="MCP-17",
         severity="CRITICAL",
-        description="Model-mediated tool response flow lacks visible request binding or replay protection.",
+        description="Keyword presence heuristic: model-mediated tool response flow lacks visible request binding or replay protection.",
         remediation="Bind each response and retry to the originating request, principal, action, and nonce; reject replay or mismatched responses and preserve the receipt.",
         check_fn=_check_mrtr_integrity,
         file_exts=_CODE_EXTS + _CONFIG_EXTS,
+        advisory=True,
+        static_limit=_KEYWORD_LIMIT,
     ),
     Rule(
         control_id="MCP-19",
         severity="INFO",
-        description="MCP authorization surface may lack complete intended-resource/audience and SSRF boundary validation. This scanner finding is advisory.",
-        remediation="For protected MCP requests, validate issuer and intended resource/audience, bind redirects and authorization metadata, and restrict resource/redirect URLs against SSRF. Opaque bearer tokens do not prove audience validation by themselves.",
+        description="Keyword presence heuristic: MCP authorization surface may lack complete intended-resource/audience and SSRF boundary validation.",
+        remediation="For protected MCP requests, validate issuer and intended resource/audience, bind redirects and authorization metadata, and restrict resource/redirect URLs against SSRF. Opaque bearer tokens do not prove audience validation by themselves. With mcp 1.30.0 set AuthSettings.validate_token_resource=True.",
         check_fn=_check_mcp19_auth_chain,
         file_exts=_CODE_EXTS + _CONFIG_EXTS,
+        advisory=True,
+        static_limit=MCP_STATIC_LIMITS["MCP-19"],
     ),
 ]
+
+
+def mcp_static_coverage(rules: list[Rule] | None = None) -> dict[str, list[str]]:
+    """Which MCP-1..MCP-19 controls have an observed-construct check, only advisory rules, or none."""
+    rules = MCP_PROFILE_RULES if rules is None else rules
+    checked = {rule.control_id for rule in rules if not rule.advisory}
+    advisory = {rule.control_id for rule in rules if rule.advisory} - checked
+    controls = [f"MCP-{number}" for number in range(1, 20)]
+    return {
+        "checked": [c for c in controls if c in checked],
+        "advisory_only": [c for c in controls if c in advisory],
+        "no_rule": [c for c in controls if c not in checked | advisory],
+    }
+
 
 # Public alias used by scanner/rules/__init__.py.
 MCP_RULES = MCP_PROFILE_RULES

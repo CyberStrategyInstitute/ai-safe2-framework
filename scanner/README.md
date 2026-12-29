@@ -61,16 +61,29 @@ The scanner evaluates code and configuration against AI SAFE² patterns. It is a
 
 AI SAFE² v3.5 loads the **173-control core framework taxonomy** and adds a machine-readable **CP.5.MCP profile with MCP-1 through MCP-19**.
 
-The scanner currently exposes **69 detection rules**:
+The scanner currently exposes **74 detection rules**:
 
 - 53 pillar, cross-pillar, and model-output execution-sink rules;
-- 16 grouped CP.5.MCP rules, including active MCP-15 header/body and MCP-17 round-trip integrity checks, and two MCP-9 attack-pattern checks, each tested on a published flaw's vulnerable and fixed shape: raw error text returned to the model (mcp-server-git GHSA-wmqp-mjqx-wrvr) and an MCP App that re-takes keyboard focus while capturing keys (MCP Inspector GHSA-xxr8-v7rm-cqp9).
+- 21 CP.5.MCP rules: 7 construct checks and 14 advisory keyword heuristics.
 
-Profile rules are grouped because several MCP controls require runtime evidence and cannot be proven by a one-pattern-per-control static check. The v3.1 release preserves existing detections rather than deleting rules merely to satisfy an outdated expected count.
+A **construct check** observes a vulnerable construct in source, mostly through the Python AST, and has a test that runs it on a vulnerable shape (must fire) and the fixed shape of the same server (must stay quiet). An **advisory** rule only notices that a keyword is present or missing. Advisory findings are reported with `advisory: true` (SARIF level `note`) but carry no score penalty and do not appear in `controls_failed`; `meta.advisory_controls` lists them. A missing advisory hit is never evidence of conformance, and no finding, advisory or not, establishes conformance.
 
-Static checks do not yet establish MCP-13 or MCP-14 enforcement. Keyword
-presence is not accepted as proof of revocation propagation or extension
-authorization. Use deployment evidence and adversarial tests for those controls.
+| Control | Construct check (scored) | Advisory heuristic (not scored) | What source cannot prove |
+| --- | --- | --- | --- |
+| MCP-1 | Python: non-literal value reaches `shell=True`, `os.system`, `os.popen`, `create_subprocess_shell`, `eval` or `exec` | JS/TS shell, exec and eval patterns | Option injection through an argument list (MCP-R13 attack test) |
+| MCP-2 | - | Tool results without a sanitizer keyword | Content inspection behaviour |
+| MCP-3 | Python: tool declares `readOnlyHint=True` or `destructiveHint=False` but deletes, writes, launches a process or sends a mutating request | - | Per-principal tool filtering (runtime grants) |
+| MCP-4 | - | Server launch without an integrity keyword | Binary verification; run `safe2 dependencies audit` for MCP-R17 |
+| MCP-5 to MCP-8, MCP-10 | - | Missing audit, validation, trust or ceiling keywords | Runtime enforcement |
+| MCP-9 | Raw exception or subprocess text returned to the caller (GHSA-wmqp-mjqx-wrvr); MCP App focus re-take with key capture (GHSA-xxr8-v7rm-cqp9) | Secret words near `mcp` or `tool` | Secrets in runtime logs and outputs |
+| MCP-11 | Python: a tool call registers or removes tools, emits `tools/list_changed` or rewrites a tool description | - | Client digest comparison and re-approval |
+| MCP-12 | Python: a tool indexes a module-level dict with a key that carries no principal | - | State in external stores |
+| MCP-13 | Python: `AccessToken` without `expires_at`, `jwt.decode` with `verify_exp` off, `session_idle_timeout=None` | - | Revocation reach to caches, descendants and queued work |
+| MCP-14 | - | - | Grant binding of extensions is decided at negotiation time; no static check is claimed |
+| MCP-15 to MCP-18 | - | Header/body, session-handle, replay and catalog keywords | Runtime request handling |
+| MCP-19 | - | Authorization surface without audience and SSRF keywords (`INFO`) | Audience and issuer validation: use the attack test and the SDK conformance battery |
+
+`meta.mcp_profile_static_coverage` in every scan result repeats this split (`checked`, `advisory_only`, `no_rule`) with the static limits. For the five mcp 1.30.0 SDK advisories, behavioural evidence comes from `tests/sdk_conformance`, not from the scanner; see [MCP dependency advisory evidence](../safe2/docs/MCP-DEPENDENCY-AUDIT.md).
 
 ### Retained Protocol Rules
 
@@ -89,7 +102,9 @@ authorization. Use deployment evidence and adversarial tests for those controls.
 | Injection and untrusted content | P1, S1.6, MCP-2 |
 | Memory and persistence governance | S1.5, A2.6, MCP-12/MCP-16 |
 | Unsafe execution | P1.T2.1, MCP-1 |
-| Server and binary provenance | P1.T1.9, MCP-3/MCP-4 |
+| Server and binary provenance | P1.T1.9, MCP-4 |
+| Tool effect declarations | MCP-3 |
+| Credential and session expiry | MCP-13 |
 | Audit gaps | A2.5, P4.T8.3, MCP-5 |
 | Tool input validation | P1.T1.1, MCP-6 |
 | Trust establishment | CP.4, MCP-7 |

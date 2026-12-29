@@ -5,18 +5,22 @@ from scanner.rules.mcp_profile import MCP_RULES
 
 
 def test_v31_total_rule_count() -> None:
-    """52 original rules + 16 MCP profile rules + 1 model-output execution-sink rule."""
-    assert len(ALL_RULES) == 69
+    """52 original rules + 21 MCP profile rules + 1 model-output execution-sink rule."""
+    assert len(ALL_RULES) == 74
 
 
 def test_mcp_profile_rule_count() -> None:
-    assert len(MCP_RULES) == 16
+    """7 construct checks + 14 advisory keyword heuristics."""
+    assert len(MCP_RULES) == 21
+    assert sum(1 for rule in MCP_RULES if not rule.advisory) == 7
+    assert sum(1 for rule in MCP_RULES if rule.advisory) == 14
 
 
 def test_mcp19_is_advisory() -> None:
     rules = [rule for rule in MCP_RULES if rule.control_id == "MCP-19"]
     assert len(rules) == 1
     assert rules[0].severity == "INFO"
+    assert rules[0].advisory
 
 
 def test_no_discover_presence_rule() -> None:

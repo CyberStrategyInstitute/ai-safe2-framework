@@ -36,6 +36,7 @@ logger = logging.getLogger(__name__)
 from .rules import ALL_RULES
 from .rules.base import Finding, Rule, is_comment_line, is_test_file
 from .rules.cross_pillar import ACTEstimate, estimate_act_tier
+from .rules.mcp_profile import MCP_STATIC_LIMITS, mcp_static_coverage
 
 # ── Pydantic models (kept for backward compatibility with v2.1 report.py) ──────
 
@@ -54,6 +55,8 @@ class Violation(BaseModel):
     pillar: str = ""
     compliance_frameworks: list[str] = Field(default_factory=list)
     description: str = ""
+    # True for keyword-presence heuristics: reported, but never scored or counted as failed.
+    advisory: bool = False
 
 
 class ScanResult(BaseModel):
@@ -720,6 +723,7 @@ class StaticScanner:
                                     evidence=line.strip()[:80],
                                     description=rule.description,
                                     remediation=rule.remediation,
+                                    advisory=rule.advisory,
                                 )
                             )
 
@@ -747,6 +751,7 @@ class StaticScanner:
                                     evidence=evidence[:80],
                                     description=rule.description,
                                     remediation=rule.remediation,
+                                    advisory=rule.advisory,
                                 )
                             )
                     except (ValueError, TypeError, re.error) as exc:
@@ -807,10 +812,15 @@ class StaticScanner:
         findings = unique_findings
 
         # ── Score calculation ──────────────────────────────────────────────
+        # Advisory findings come from keyword presence or absence. They are reported,
+        # but they neither lower the score nor mark a control failed: a keyword hit is
+        # not evidence of a vulnerable construct, and a missing hit is not conformance.
+        scored = [f for f in findings if not f.advisory]
+        advisory_controls = sorted({f.control_id for f in findings if f.advisory})
         # Repeated instances are evidence for one failed control, not independent controls.
         # Penalizing every line drove large projects to zero regardless of coverage.
         penalty_by_control: dict[str, int] = {}
-        for finding in findings:
+        for finding in scored:
             penalty_by_control[finding.control_id] = max(
                 penalty_by_control.get(finding.control_id, 0),
                 self.severity_penalty.get(finding.severity, 0),
@@ -820,13 +830,13 @@ class StaticScanner:
         # Per-control penalty capping kept large projects from scoring zero, but it
         # also let code that executes model output pass Tier2 at 90/100. Any
         # CRITICAL finding now holds the score below every tier threshold.
-        if any(f.severity == "CRITICAL" for f in findings):
+        if any(f.severity == "CRITICAL" for f in scored):
             raw_score = min(raw_score, _CRITICAL_SCORE_CAP)
 
         # Pillar sub-scores
         pillar_scores: dict[str, float] = {}
         for pid in ("P1", "P2", "P3", "P4", "P5", "CP"):
-            pillar_findings = [f for f in findings if f.control_id.startswith(pid)]
+            pillar_findings = [f for f in scored if f.control_id.startswith(pid)]
             p_penalty = sum(
                 {"CRITICAL": 10, "HIGH": 5, "MEDIUM": 2, "LOW": 1}.get(f.severity, 0)
                 for f in pillar_findings
@@ -857,11 +867,11 @@ class StaticScanner:
 
         aaf_partial = sum(aaf_signals.values())
         # Use worst CVSS as proxy from severity distribution
-        if any(f.severity == "CRITICAL" for f in findings):
+        if any(f.severity == "CRITICAL" for f in scored):
             cvss_proxy = 9.0
-        elif any(f.severity == "HIGH" for f in findings):
+        elif any(f.severity == "HIGH" for f in scored):
             cvss_proxy = 7.5
-        elif any(f.severity == "MEDIUM" for f in findings):
+        elif any(f.severity == "MEDIUM" for f in scored):
             cvss_proxy = 5.0
         else:
             cvss_proxy = 2.0
@@ -905,11 +915,12 @@ class StaticScanner:
                 pillar=f.pillar,
                 compliance_frameworks=f.compliance_frameworks,
                 description=f.description,
+                advisory=f.advisory,
             )
             for f in findings
         ]
 
-        controls_failed = sorted({f.control_id for f in findings})
+        controls_failed = sorted({f.control_id for f in scored})
 
         # Best ACT estimate summary for meta
         act_summary = {}
@@ -952,6 +963,17 @@ class StaticScanner:
                 + (["checked-out submodule content not scanned"] if self.unscanned_submodules else []),
                 "ignored_supported_files": self.ignored_supported_files,
                 "unscanned_submodules": self.unscanned_submodules,
+                "advisory_findings": len(findings) - len(scored),
+                "advisory_controls": advisory_controls,
+                "scoring_note": "Advisory findings are keyword-presence heuristics. They are "
+                "listed for review but carry no score penalty and do not mark a control failed. "
+                "No finding, advisory or not, establishes conformance.",
+                "mcp_profile_static_coverage": {
+                    **mcp_static_coverage(
+                        [rule for rule in self.rules if rule.control_id.startswith("MCP-")]
+                    ),
+                    "static_limits": MCP_STATIC_LIMITS,
+                },
             },
             act_estimate=act_summary,
             risk_formula_components={
