@@ -144,8 +144,10 @@ async def run_proxy(
                 resp = await client.post(target_url, headers=upstream_headers, json=body)
                 response_data: dict[str, object] = resp.json()
             except httpx.ConnectError as exc:
+                # MCP-9: connection errors can carry the upstream URL; keep the detail in the log, not the reply.
+                log.warning("proxy.upstream_unreachable", ip=client_ip, error_class=type(exc).__name__)
                 return JSONResponse(
-                    {"jsonrpc": "2.0", "error": {"code": -32001, "message": f"Upstream error: {exc}"}},
+                    {"jsonrpc": "2.0", "error": {"code": -32001, "message": "Upstream unreachable"}},
                     status_code=502,
                 )
             except (httpx.HTTPError, json.JSONDecodeError, TypeError, ValueError) as exc:

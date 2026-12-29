@@ -61,10 +61,10 @@ The scanner evaluates code and configuration against AI SAFE² patterns. It is a
 
 AI SAFE² v3.5 loads the **173-control core framework taxonomy** and adds a machine-readable **CP.5.MCP profile with MCP-1 through MCP-19**.
 
-The scanner currently exposes **67 detection rules**:
+The scanner currently exposes **69 detection rules**:
 
 - 53 pillar, cross-pillar, and model-output execution-sink rules;
-- 14 grouped CP.5.MCP rules, including active MCP-15 header/body and MCP-17 round-trip integrity checks.
+- 16 grouped CP.5.MCP rules, including active MCP-15 header/body and MCP-17 round-trip integrity checks, and two MCP-9 attack-pattern checks, each tested on a published flaw's vulnerable and fixed shape: raw error text returned to the model (mcp-server-git GHSA-wmqp-mjqx-wrvr) and an MCP App that re-takes keyboard focus while capturing keys (MCP Inspector GHSA-xxr8-v7rm-cqp9).
 
 Profile rules are grouped because several MCP controls require runtime evidence and cannot be proven by a one-pattern-per-control static check. The v3.1 release preserves existing detections rather than deleting rules merely to satisfy an outdated expected count.
 

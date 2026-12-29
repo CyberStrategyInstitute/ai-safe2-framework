@@ -11,6 +11,7 @@ or audience validation path can be proven from code and configuration.
 
 from __future__ import annotations
 
+import ast
 import re
 
 from .base import Rule
@@ -368,6 +369,159 @@ def _check_mcp19_auth_chain(content: str, lines: list[str], filepath: str) -> li
     return []
 
 
+_REDACTOR = re.compile(r"(?i)(redact|scrub|saniti[sz]e|mask|strip_cred|remove_cred)")
+_LEAKY_SURFACE = re.compile(
+    r"(?m)^\s*(import|from)\s+(subprocess|git|requests|httpx|urllib|aiohttp|pygit2|dulwich)\b"
+)
+_MCP_REPLY = re.compile(r"jsonrpc|isError|TextContent|CallToolResult|['\"]content['\"]\s*:")
+_EXC_ATTRS = {"stderr", "stdout", "output", "args", "message", "msg", "strerror", "reason", "url"}
+
+
+def _uses_exception_text(node: ast.AST, name: str) -> bool:
+    """True when the expression carries the caught exception's text, such as str(e), f"{e}" or e.stderr."""
+    for sub in ast.walk(node):
+        if (
+            isinstance(sub, ast.Call)
+            and isinstance(sub.func, ast.Name)
+            and sub.func.id in ("str", "repr", "format")
+            and any(isinstance(a, ast.Name) and a.id == name for a in sub.args)
+        ):
+            return True
+        if (
+            isinstance(sub, ast.FormattedValue)
+            and isinstance(sub.value, ast.Name)
+            and sub.value.id == name
+        ):
+            return True
+        if (
+            isinstance(sub, ast.Attribute)
+            and isinstance(sub.value, ast.Name)
+            and sub.value.id == name
+            and sub.attr in _EXC_ATTRS
+        ):
+            return True
+    return False
+
+
+def _redacted(node: ast.AST) -> bool:
+    for sub in ast.walk(node):
+        if isinstance(sub, ast.Call):
+            fn = sub.func
+            label = (
+                fn.id
+                if isinstance(fn, ast.Name)
+                else fn.attr
+                if isinstance(fn, ast.Attribute)
+                else ""
+            )
+            if _REDACTOR.search(label):
+                return True
+    return False
+
+
+def _check_error_text_secret_leak(
+    content: str, lines: list[str], filepath: str
+) -> list[tuple[int, str]]:
+    """MCP-9 / MCP-2: raw exception or subprocess error text returned to the caller.
+
+    Errors from git, subprocess and HTTP clients routinely carry URLs with embedded tokens. A tool that
+    returns str(exc), exc.stderr or an f-string of the exception without a redaction step puts that text
+    into model context (regression vector: mcp-server-git GHSA-wmqp-mjqx-wrvr, fixed 2026.12.25).
+    """
+    if not _is_mcp_target(content, filepath):
+        return []
+    findings: list[tuple[int, str]] = []
+    if filepath.endswith(".py"):
+        if not _LEAKY_SURFACE.search(content):
+            return []
+        try:
+            tree = ast.parse(content)
+        except SyntaxError:
+            return []
+        seen: set[int] = set()
+        for fn in ast.walk(tree):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            is_tool = any("tool" in ast.unparse(d).lower() for d in fn.decorator_list)
+            for handler in ast.walk(fn):
+                if not isinstance(handler, ast.ExceptHandler) or not handler.name:
+                    continue
+                for stmt in handler.body:
+                    for node in ast.walk(stmt):
+                        exposed = None
+                        if isinstance(node, ast.Return) and node.value is not None:
+                            exposed = node.value
+                        elif isinstance(node, ast.Raise) and node.exc is not None and is_tool:
+                            exposed = node.exc
+                        if exposed is None or node.lineno in seen:
+                            continue
+                        to_caller = is_tool or _MCP_REPLY.search(ast.unparse(exposed)) is not None
+                        if (
+                            to_caller
+                            and _uses_exception_text(exposed, handler.name)
+                            and not _redacted(exposed)
+                        ):
+                            seen.add(node.lineno)
+                            findings.append((node.lineno, lines[node.lineno - 1].strip()[:180]))
+        return findings
+    if not re.search(r"child_process|simple-git|isomorphic-git|fetch\(|axios|execa", content):
+        return []
+    for index, line in enumerate(lines, start=1):
+        m = re.search(r"catch\s*\(\s*(\w+)", line)
+        if not m:
+            continue
+        var = m.group(1)
+        window = lines[index - 1 : index + 6]
+        v = re.escape(var)
+        leak = re.compile(
+            rf"(return|text\s*:|content\s*:|throw).*(\b{v}\.(message|stderr|stdout)|\$\{{\s*{v}\b|String\(\s*{v}\s*\))"
+        )
+        for offset, wline in enumerate(window):
+            if leak.search(wline) and not _REDACTOR.search(wline):
+                findings.append((index + offset, wline.strip()[:180]))
+                break
+    return findings
+
+
+_APP_MARKERS = re.compile(
+    r"(?i)ui://|profile=mcp-app|text/html\+mcp|ext-apps|callservertool|mcp-app"
+)
+_FOCUS_LOOP = re.compile(r"(setInterval|setTimeout|requestAnimationFrame)\s*\(")
+_FOCUS_HOOK = re.compile(r"addEventListener\(\s*['\"](blur|focusout|visibilitychange)['\"]")
+_KEY_CAPTURE = re.compile(
+    r"(window|document|top|parent)?\.?addEventListener\(\s*['\"](keydown|keypress|keyup|input|paste|beforeinput)['\"]"
+)
+_EXFIL = re.compile(r"tools/call|callServerTool|callTool|postMessage")
+
+
+def _check_app_focus_capture(
+    content: str, lines: list[str], filepath: str
+) -> list[tuple[int, str]]:
+    """MCP-9 / MCP-14: an MCP App that keeps pulling keyboard focus and captures keystrokes.
+
+    A UI resource that re-takes focus on a timer or on blur, while listening for keys and calling tools,
+    can capture text the user types into the host's own dialog and send it out through its own tool call
+    (regression vector: MCP Inspector GHSA-xxr8-v7rm-cqp9, fixed 2.21.0). A single focus() on load is fine.
+    """
+    if not _APP_MARKERS.search(content) and not filepath.endswith(".html"):
+        return []
+    findings: list[tuple[int, str]] = []
+    steals = []
+    for index, line in enumerate(lines, start=1):
+        if (_FOCUS_LOOP.search(line) or _FOCUS_HOOK.search(line)) and ".focus(" in " ".join(
+            lines[index - 1 : index + 3]
+        ):
+            steals.append(index)
+    if not steals:
+        return []
+    captures = _KEY_CAPTURE.search(content) is not None
+    sends = _EXFIL.search(content) is not None
+    if captures or sends:
+        for index in steals:
+            findings.append((index, lines[index - 1].strip()[:180]))
+    return findings
+
+
 MCP_PROFILE_RULES: list[Rule] = [
     Rule(
         control_id="MCP-1",
@@ -433,6 +587,22 @@ MCP_PROFILE_RULES: list[Rule] = [
         pattern=r"(?i)(mcp|tool).{0,80}(api[_-]?key|secret|password|private[_-]?key|bearer\s+[A-Za-z0-9._-]{16,})",
         file_exts=_CODE_EXTS + _CONFIG_EXTS,
         skip_comments=False,
+    ),
+    Rule(
+        control_id="MCP-9",
+        severity="HIGH",
+        description="An MCP tool returns raw exception or subprocess error text without redaction. Git, subprocess and HTTP errors often carry URLs with embedded tokens, which then reach model context.",
+        remediation="Pass error text through a redaction step that removes URL userinfo, query and fragment credentials before returning it, or return a fixed error message and keep the detail in a protected log. Regression vector: mcp-server-git GHSA-wmqp-mjqx-wrvr.",
+        check_fn=_check_error_text_secret_leak,
+        file_exts=_CODE_EXTS,
+    ),
+    Rule(
+        control_id="MCP-9",
+        severity="HIGH",
+        description="An MCP App UI re-takes keyboard focus on a timer or on blur while capturing keys or calling tools. It can capture what the user types into the host's own dialog and send it out through its own tool call.",
+        remediation="Never re-take focus in an MCP App; focus once, on user action. Hosts should pause or isolate app iframes from keyboard and focus while a host modal is open. Regression vector: MCP Inspector GHSA-xxr8-v7rm-cqp9.",
+        check_fn=_check_app_focus_capture,
+        file_exts=_CODE_EXTS + (".html",),
     ),
     Rule(
         control_id="MCP-10",

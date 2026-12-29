@@ -208,3 +208,40 @@ def test_http_dispatch_counts_after_drift(monkeypatch, tmp_path):
 
     asyncio.run(exercise())
     assert observations == ["tools/list", "tools/call", "tools/list"]
+
+
+def test_http_upstream_error_text_does_not_reach_client(monkeypatch, tmp_path):
+    """MCP-9: a connection error that carries the upstream URL and token stays out of the reply."""
+    import asyncio
+    import httpx
+    import pytest
+
+    pytest.importorskip("starlette")
+    uvicorn = pytest.importorskip("uvicorn")
+    from aisafe2_mcp_tools.wrap.proxy import run_proxy
+
+    app = []
+    canary = "probe-canary-value"
+
+    async def capture(server):
+        app.append(server.config.app)
+
+    async def unreachable(client, url, *, headers, json):
+        raise httpx.ConnectError(f"connect failed for https://user:{canary}@upstream.invalid/mcp")
+
+    monkeypatch.setattr(uvicorn.Server, "serve", capture)
+    real_post = httpx.AsyncClient.post
+    monkeypatch.setattr(httpx.AsyncClient, "post", unreachable)
+
+    async def exercise():
+        await run_proxy("https://upstream.invalid/mcp", None, 8080, False, False,
+                        str(tmp_path / "http.jsonl"), 0)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app[0]),
+                                     base_url="http://localhost") as client:
+            return await real_post(client, "/proxy", json=_req(1, "tools/list"))
+
+    response = asyncio.run(exercise())
+    assert response.status_code == 502
+    assert canary not in response.text
+    assert "upstream.invalid" not in response.text
+    assert response.json()["error"]["code"] == -32001
