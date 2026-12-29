@@ -48,7 +48,7 @@
       "source": "NEXUS/adapters/mcp/adapter.py",
       "status": "scaffolding",
       "current": "Interface methods fail closed until implemented; this adapter is not a deployable security control.",
-      "required_work": "Implement and qualify the twelve MCP child requirements, including pre-trust initialization, current audience/resource binding, authority attenuation, state provenance and final-effect verification.",
+      "required_work": "Implement and qualify the seventeen MCP child requirements, including pre-trust initialization, current audience/resource binding, authority attenuation, state provenance and final-effect verification.",
       "controls": [
         "S1.8",
         "CP.12",
@@ -117,7 +117,7 @@
       "readme": "skills/mcp/README.md",
       "source": "skills/mcp/src/mcp_server/controls_db.py",
       "status": "implemented-bounded",
-      "current": "Serves 173 core controls and the 19-control MCP profile with twelve child requirements from packaged source data.",
+      "current": "Serves 173 core controls and the 19-control MCP profile with seventeen child requirements from packaged source data.",
       "required_work": "Keep knowledge lookup separate from execution authorization. Qualify authentication, audience/resource binding and tool actuation in the deployment; refresh cached/copy-installed data.",
       "controls": [
         "CP.5",

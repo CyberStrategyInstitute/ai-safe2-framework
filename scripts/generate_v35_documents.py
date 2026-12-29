@@ -72,9 +72,14 @@ def documents() -> dict[str, str]:
         lines += ['[Cross-Pillar Governance](README.md) | [Framework Home](../README.md) | [Full control contracts](../docs/CONTROLS-V3.5.md)','']
         pages[f'00-cross-pillar/cp5_{name.lower()}_v35.md']='\n'.join(lines)
     mcp=json.loads((ROOT/'skills/mcp/data/mcp-profile-v3.5.json').read_text(encoding='utf-8'))
-    lines=['# CP.5.MCP v3.5 | current-condition and outcome requirements','','Profile requirements. The nineteen v3.1 IDs and protocol bindings are retained. Twelve distinct child clauses deepen the requirements; shared clauses can support more than one profile control. Apply core CP.11-CP.15, F3.6-F3.7 and A2.7-A2.9 wherever applicable.','']
+    clause_count=len({cl['id'] for c in mcp['controls'] for cl in c['requirements']})
+    revision=mcp['metadata']['requirements_revision']
+    lines=['# CP.5.MCP v3.5 | current-condition and outcome requirements','',f'Profile requirements, revision {revision}. The nineteen v3.1 IDs and protocol bindings are retained, and {clause_count} distinct child clauses deepen the requirements; shared clauses can support more than one profile control. Apply core CP.11-CP.15, F3.6-F3.7 and A2.7-A2.9 wherever applicable.','','Each control states a pass condition, an attack test with its expected refusal, the evidence to keep and the remediation. Regression vectors name published advisories that broke the control; SDK vectors link to the behavioural probes in [tests/sdk_conformance](../tests/sdk_conformance/test_mcp_sdk_conformance.py). The machine-readable source is [mcp-profile-v3.5.json](../skills/mcp/data/mcp-profile-v3.5.json), validated by [its schema](../safe2/data/mcp-profile-v3.5.schema.json).','']
     for c in mcp['controls']:
-        lines += [f"## {c['id']} {c['name']}",'',c['description'],'']+[f"- **{cl['id']}** {cl['requirement']}" for cl in c['requirements']]
+        lines += [f"## {c['id']} {c['name']}",'',c['description'],'']+[f"- **{cl['id']}** {cl['requirement']}"+(f" Core controls: {', '.join(cl['core_controls'])}." if cl.get('core_controls') else '') for cl in c['requirements']]
+        lines += ['',f"**Condition** {c['condition']}",'',f"**Attack test** {c['attack_test']}",'',f"**Evidence** {c['evidence']}",'',f"**Remediation** {c['remediation']}",'']
+        if c.get('regression_vectors'):
+            lines += ['**Regression vectors**','']+[f"- {v['id']}: {v['package']} ({v['ecosystem']}) {v['affected']}, fixed {v['fixed']}. {v['failure']}."+(f" {v['note']}" if v.get('note') else '') for v in c['regression_vectors']]+['']
     lines += ['','[v3.1 compatibility specification](cp5_mcp_server_security.md) | [Cross-Pillar Governance](README.md) | [Framework Home](../README.md)','']
     lines.extend(['## Applying MCP-R04 at a material change', '', '[Weekly guidance](../research/weekly/2026-12-18/review.md) connects catalog drift', 'to CP.11, CP.12 and independent outcome evidence. Record the old and proposed', 'authority, the affected grants and the owner decision. Treat rediscovery,', 'reconnection and restart as observations. None supplies approval.', ''])
     pages['00-cross-pillar/cp5_mcp_v35.md']='\n'.join(lines)

@@ -3038,6 +3038,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "safe2/data/mcp-profile-v3.5.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "safe2/data/nexus-evidence-v1.schema.json",
       "kind": "machine-data"
     },

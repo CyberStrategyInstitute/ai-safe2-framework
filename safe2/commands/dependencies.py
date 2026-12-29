@@ -13,12 +13,18 @@ import click
 
 SCHEMA_VERSION = "safe2.dependency-audit.v1"
 
+# Each MCP advisory maps to the profile controls whose regression_vectors name it
+# (safe2/data/mcp-profile-v3.5.json) and, for MCP SDK and transport packages, to the
+# MCP-R17 deploy-time advisory clause. tests/test_mcp_profile_contract.py keeps the
+# two in agreement.
 _ADVISORY_CONTROLS = {
-    "CVE-2026-59951": ["P5.T9.4", "MCP-8", "MCP-16"],
-    "CVE-2026-116685": ["P5.T9.4", "MCP-6", "MCP-19", "MCP-R10"],
-    "CVE-2026-116684": ["P5.T9.4", "MCP-19", "MCP-R02"],
-    "CVE-2026-116686": ["P5.T9.4", "MCP-2", "MCP-19"],
-    "CVE-2026-115563": ["P5.T9.4", "MCP-19"],
+    "CVE-2026-59951": ["P5.T9.4", "MCP-4", "MCP-8", "MCP-16", "MCP-R17"],
+    "CVE-2026-116685": ["P5.T9.4", "MCP-4", "MCP-6", "MCP-9", "MCP-19", "MCP-R10", "MCP-R17"],
+    "CVE-2026-116684": ["P5.T9.4", "MCP-4", "MCP-19", "MCP-R02", "MCP-R17"],
+    "CVE-2026-116686": ["P5.T9.4", "MCP-2", "MCP-4", "MCP-19", "MCP-R17"],
+    "CVE-2026-115563": ["P5.T9.4", "MCP-4", "MCP-19", "MCP-R17"],
+    "GHSA-WMQP-MJQX-WRVR": ["P5.T9.4", "MCP-2", "MCP-9"],
+    "GHSA-XXR8-V7RM-CQP9": ["P5.T9.4", "MCP-3", "MCP-9", "MCP-14"],
     "CVE-2026-132276": ["P5.T9.4"],
 }
 

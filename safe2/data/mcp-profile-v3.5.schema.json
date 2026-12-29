@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisafe2.dev/schemas/mcp-profile-v3.5.json",
+  "title": "AI SAFE2 CP.5.MCP v3.5 profile",
+  "description": "Machine-usable CP.5.MCP overlay. The 19 profile controls do not add to the 173-control framework total. Each control carries a pass or fail condition, an attack test, the evidence to keep and the remediation; regression_vectors name published advisories that broke the control.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["metadata", "controls"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "version",
+        "mcp_spec_version",
+        "legacy_mcp_spec_version",
+        "legacy_support_months",
+        "profile_controls",
+        "framework_controls_total",
+        "governance_unit",
+        "baseline_profile_version",
+        "release_status",
+        "requirements_revision",
+        "requirements_revision_change"
+      ],
+      "properties": {
+        "profile": {"const": "CP.5.MCP"},
+        "version": {"type": "string", "pattern": "^3\\.5\\.[0-9]+$"},
+        "mcp_spec_version": {"type": "string"},
+        "legacy_mcp_spec_version": {"type": "string"},
+        "legacy_support_months": {"type": "integer", "minimum": 0},
+        "profile_controls": {"const": 19},
+        "framework_controls_total": {"const": 173},
+        "governance_unit": {"type": "string"},
+        "baseline_profile_version": {"type": "string"},
+        "release_status": {"enum": ["current", "superseded"]},
+        "requirements_revision": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "requirements_revision_change": {"type": "string", "minLength": 1}
+      }
+    },
+    "controls": {
+      "type": "array",
+      "minItems": 19,
+      "maxItems": 19,
+      "items": {"$ref": "#/$defs/control"}
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 20},
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "priority",
+        "description",
+        "mcp_spec_version",
+        "requirements",
+        "condition",
+        "attack_test",
+        "evidence",
+        "remediation"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^MCP-(1[0-9]|[1-9])$"},
+        "name": {"type": "string", "minLength": 1},
+        "priority": {"enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"]},
+        "description": {"type": "string", "minLength": 1},
+        "mcp_spec_version": {"type": "string"},
+        "requirements": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/requirement"}},
+        "condition": {"$ref": "#/$defs/text", "description": "Observable pass or fail condition."},
+        "attack_test": {"$ref": "#/$defs/text", "description": "What to send and the expected refusal."},
+        "evidence": {"$ref": "#/$defs/text", "description": "The record to keep."},
+        "remediation": {"$ref": "#/$defs/text"},
+        "regression_vectors": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/regression_vector"}}
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "owners", "requirement", "version_added", "validation_status"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^MCP-R[0-9]{2}$"},
+        "owners": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^MCP-(1[0-9]|[1-9])$"}
+        },
+        "requirement": {"type": "string", "minLength": 1},
+        "version_added": {"type": "string"},
+        "requirements_revision": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "validation_status": {"enum": ["requires-deployment-evidence"]},
+        "core_controls": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^(P[1-5]\\.T[0-9]+\\.[0-9]+|CP\\.[0-9]+)$"}
+        }
+      }
+    },
+    "regression_vector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "package", "ecosystem", "affected", "fixed", "failure"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^(CVE-[0-9]{4}-[0-9]+|GHSA(-[23456789cfghjmpqrvwx]{4}){3})$"},
+        "package": {"type": "string", "minLength": 1},
+        "ecosystem": {"enum": ["PyPI", "npm"]},
+        "affected": {"type": "string", "minLength": 1},
+        "fixed": {"type": "string", "minLength": 1},
+        "failure": {"type": "string", "minLength": 1},
+        "note": {"type": "string", "minLength": 1},
+        "conformance_probe": {"type": "string", "pattern": "^tests/sdk_conformance/probes/probe_[a-z0-9_]+\\.py$"},
+        "scanner_check": {"type": "string", "pattern": "^scanner/rules/[a-z0-9_]+\\.py::_check_[a-z0-9_]+$"}
+      }
+    }
+  }
+}
