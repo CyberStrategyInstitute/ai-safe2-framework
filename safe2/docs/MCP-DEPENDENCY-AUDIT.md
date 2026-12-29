@@ -9,21 +9,55 @@ dependency advisories separate from source-pattern findings and maps relevant
 advisory identifiers to AI SAFE² controls for triage. The mapping does not prove
 that a deployment is exploitable, remediated, or conformant.
 
-## Current MCP SDK mapping
+## Current MCP advisory mapping
 
-| Advisory | GitHub-reviewed failure mode covered by the 1.2.0 battery | Triage mapping | Coverage judgment |
+Each MCP advisory maps to the profile controls whose `regression_vectors` name it
+in [the MCP profile](../data/mcp-profile-v3.5.json). MCP SDK and transport
+advisories also map to **MCP-R17**, the deploy-time clause that requires the
+resolved dependency set to be checked against an advisory feed (pip-audit, npm
+audit or OSV), with each advisory mapped to its MCP control and core controls
+P2.T3.10 and P5.T9.4. `tests/test_mcp_profile_contract.py` keeps the profile and
+this mapping in agreement.
+
+| Advisory | Failure mode | Triage mapping | Behavioural evidence |
 | --- | --- | --- | --- |
-| CVE-2026-59951 | Session state lacks expiry and can grow without limit | P5.T9.4, MCP-8, MCP-16 | Partial: current profile language does not name pre-principal session-store exhaustion |
-| CVE-2026-116685 | Cross-origin redirect can forward custom authentication or API headers to another host | P5.T9.4, MCP-6, MCP-19, MCP-R10 | Partial: redirect revalidation is present; credential forwarding needs a specific test |
-| CVE-2026-116684 | Bearer token resource binding is not checked | P5.T9.4, MCP-19, MCP-R02 | Direct requirement mapping |
-| CVE-2026-116686 | Untrusted schema reference can trigger HTTP or file retrieval | P5.T9.4, MCP-2, MCP-19 | Partial: returned-content and destination controls do not name schema resolution |
-| CVE-2026-115563 | OAuth credentials can follow an unvalidated issuer redirect | P5.T9.4, MCP-19 | Direct control mapping; deployment evidence remains required |
+| CVE-2026-59951 | Stateful sessions have no idle expiry and no cap by default | P5.T9.4, MCP-4, MCP-8, MCP-16, MCP-R17 | Probe: an idle default session still answers after 31 virtual minutes on 1.29.0 and returns 404 on 1.30.0 |
+| CVE-2026-116685 | Cross-origin redirect forwards custom credential headers | P5.T9.4, MCP-4, MCP-6, MCP-9, MCP-19, MCP-R10, MCP-R17 | Probe: X-Api-Key reaches another origin on 1.29.0, not on 1.30.0 |
+| CVE-2026-116684 | Bearer token resource binding is not checked | P5.T9.4, MCP-4, MCP-19, MCP-R02, MCP-R17 | Probe: a same-issuer token for another resource gets 200 on 1.29.0 and 401 on 1.30.0 with `validate_token_resource=True` |
+| CVE-2026-116686 | Untrusted output-schema `$ref` triggers HTTP or file retrieval | P5.T9.4, MCP-2, MCP-4, MCP-19, MCP-R17 | Probe: the client fetches a hostile server's `$ref` on 1.29.0, not on 1.30.0 |
+| CVE-2026-115563 | OAuth client uses metadata whose issuer differs from the advertised server | P5.T9.4, MCP-4, MCP-19, MCP-R17 | Probe: dynamic registration reaches the mismatched issuer on 1.29.0, not on 1.30.0 |
+| GHSA-wmqp-mjqx-wrvr | mcp-server-git returns a remote URL token through error text | P5.T9.4, MCP-2, MCP-9 | Scanner check `_check_error_text_secret_leak`, tested on the vulnerable and fixed shapes |
+| GHSA-xxr8-v7rm-cqp9 | MCP App re-takes focus over a host dialog and sends captured keys | P5.T9.4, MCP-3, MCP-9, MCP-14 | Scanner check `_check_app_focus_capture`, tested on the vulnerable and fixed shapes |
 | CVE-2026-132276 | Crafted wildcard input can cause excessive matching time | P5.T9.4 | Supply-chain and resource-exhaustion triage |
 
-The battery requires each mapped MCP advisory to appear for a `1.29.0`
-provider report and requires a provider report with no findings for `1.30.0` to
-clear. These are deterministic adapter tests. A live provider run remains the
-authority for the advisory data available at execution time.
+`tests/battery/test_dependency_audit.py` checks the adapter: each mapped MCP
+advisory appears for a `1.29.0` provider report and a `1.30.0` report with no
+findings clears. Those are deterministic fixture tests. A live provider run
+remains the authority for the advisory data available at execution time.
+
+## Behavioural SDK conformance
+
+`tests/sdk_conformance` installs `mcp==1.29.0` and `mcp==1.30.0` into two
+throwaway virtual environments and runs one probe per SDK advisory against each,
+in a subprocess with no proxy variables or credentials. Each probe drives the
+real SDK API and prints `{"advisory", "attack_succeeded", "evidence"}`. A case
+passes only when the attack succeeds on 1.29.0 and is blocked on 1.30.0.
+
+```bash
+AISAFE2_SDK_CONFORMANCE=1 python -m pytest tests/sdk_conformance -v
+```
+
+The battery needs network access once to install the two releases, so it is
+opt-in; CI runs it in the Python 3.12 SAFE2 CLI job and uploads the verdict JSON
+as the `mcp-sdk-conformance` artifact. `AISAFE2_SDK_CONFORMANCE_CACHE` sets the
+environment cache and `AISAFE2_SDK_CONFORMANCE_REPORT` writes the verdicts.
+
+Upgrading does not close CVE-2026-116684 by itself. In 1.30.0 the resource check
+is opt-in: with `AuthSettings.validate_token_resource` unset the server warns and
+still accepts a token minted for another resource, which the probe records as
+`default_settings_attack_succeeded`. Set it to `True`, or validate the audience in
+the token verifier. The CVE-2026-59951 probe is behavioural for the default
+configuration: it uses a virtual clock (trio `MockClock`) to pass the idle period.
 
 ## Exit and evidence contract
 
@@ -55,9 +89,9 @@ revision, lock files, provider version, and merge decision.
 
 ## Remaining MCP evaluation work
 
-The static MCP rule set now registers MCP-15 and MCP-17. It does not claim
-complete enforcement coverage for MCP-13 or MCP-14. The v3.5 profile also lacks
-control-specific detection, attack, evidence, and remediation fields for every
-control. Adding those fields changes the framework profile contract and requires
-a separately versioned framework decision. This CLI release records the gap and
-does not manufacture passing evidence from keyword presence.
+The v3.5 profile now carries `condition`, `attack_test`, `evidence` and
+`remediation` for every control (MCP requirements revision 2026-12-29) and a
+schema at `safe2/data/mcp-profile-v3.5.schema.json`. These fields describe what a
+deployment must show; they are not evidence that it does. The static scanner
+still cannot prove MCP-13 revocation reach or MCP-14 grant binding end to end,
+and its keyword-presence rules are labelled advisory and excluded from the score.

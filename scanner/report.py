@@ -102,7 +102,9 @@ class ISO42001Report:
         print(f"\nAI SAFE2 v3.5 Compliance Report: {output_path}")
         print(f"   Score:   {result.score}/100 - {result.verdict}")
         print(
-            f"   Findings: {len(result.violations)} violations across {len(result.controls_failed)} controls"
+            f"   Findings: {sum(1 for v in result.violations if not v.advisory)} violations "
+            f"across {len(result.controls_failed)} controls, "
+            f"{sum(1 for v in result.violations if v.advisory)} advisory (not scored)"
         )
 
         if result.act_estimate:
@@ -145,6 +147,9 @@ class ISO42001Report:
             # Collect evidence from violations mapped to this framework
             evidence = []
             for v in result.violations:
+                # Advisory keyword heuristics are not evidence of a failed control.
+                if getattr(v, "advisory", False):
+                    continue
                 if fw_id in (v.compliance_frameworks or []):
                     evidence.append(
                         v.dict()
@@ -177,7 +182,9 @@ class ISO42001Report:
         # ── Pillar breakdown ───────────────────────────────────────────────
         pillar_breakdown: dict[str, dict[str, Any]] = {}
         for pid in ("P1", "P2", "P3", "P4", "P5", "CP"):
-            pillar_vs = [v for v in result.violations if v.control_id.startswith(pid)]
+            pillar_vs = [
+                v for v in result.violations if v.control_id.startswith(pid) and not v.advisory
+            ]
             crit = sum(1 for v in pillar_vs if v.severity == "CRITICAL")
             high = sum(1 for v in pillar_vs if v.severity == "HIGH")
             pillar_breakdown[pid] = {
@@ -191,6 +198,8 @@ class ISO42001Report:
         # ── Sort findings by severity ──────────────────────────────────────
         sev_order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3, "INFO": 4}
         sorted_violations = sorted(result.violations, key=lambda v: sev_order.get(v.severity, 5))
+        scored = [v for v in result.violations if not v.advisory]
+        advisory = [v for v in result.violations if v.advisory]
 
         artifact = {
             "report_type": "AI SAFE2 v3.5 Compliance Evidence",
@@ -203,14 +212,17 @@ class ISO42001Report:
             "summary": {
                 "score": result.score,
                 "verdict": result.verdict,
-                "total_violations": len(result.violations),
+                "total_violations": len(scored),
                 "controls_failed": result.controls_failed,
+                # Scored findings only; advisory keyword heuristics are counted separately.
                 "by_severity": {
-                    "CRITICAL": sum(1 for v in result.violations if v.severity == "CRITICAL"),
-                    "HIGH": sum(1 for v in result.violations if v.severity == "HIGH"),
-                    "MEDIUM": sum(1 for v in result.violations if v.severity == "MEDIUM"),
-                    "LOW": sum(1 for v in result.violations if v.severity == "LOW"),
+                    "CRITICAL": sum(1 for v in scored if v.severity == "CRITICAL"),
+                    "HIGH": sum(1 for v in scored if v.severity == "HIGH"),
+                    "MEDIUM": sum(1 for v in scored if v.severity == "MEDIUM"),
+                    "LOW": sum(1 for v in scored if v.severity == "LOW"),
                 },
+                "advisory_findings": len(advisory),
+                "advisory_controls": sorted({v.control_id for v in advisory}),
             },
             # ── Risk Score ─────────────────────────────────────────────────
             "risk_score": result.risk_formula_components,
@@ -234,6 +246,7 @@ class ISO42001Report:
                     "description": v.description,
                     "remediation": v.remediation,
                     "compliance_frameworks": v.compliance_frameworks,
+                    "advisory": v.advisory,
                 }
                 for i, v in enumerate(sorted_violations)
             ],
@@ -291,7 +304,8 @@ class ISO42001Report:
         results_sarif = [
             {
                 "ruleId": v.control_id,
-                "level": sev_map.get(v.severity, "warning"),
+                "level": "note" if v.advisory else sev_map.get(v.severity, "warning"),
+                "properties": {"advisory": v.advisory},
                 "message": {
                     "text": f"[{v.control_id}] {v.description} | Fix: {v.remediation[:120]}"
                 },

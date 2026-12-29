@@ -209,10 +209,15 @@ def _print_results(result: ScanResult, max_findings: int) -> None:
         click.echo(f"\n{BOLD}Findings ({len(result.violations)} total):{RESET}")
 
         sev_order = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
-        sorted_v = sorted(result.violations, key=lambda v: sev_order.get(v.severity, 4))
+        # Scored findings first; advisory keyword heuristics follow and are labelled.
+        sorted_v = sorted(
+            result.violations, key=lambda v: (v.advisory, sev_order.get(v.severity, 4))
+        )
 
         for i, v in enumerate(sorted_v[:max_findings]):
             sev_str = _color(f"[{v.severity}]", v.severity)
+            if v.advisory:
+                sev_str += " [ADVISORY, not scored]"
             ctrl = v.control_name or v.control_id
             click.echo(f"\n  {sev_str} {BOLD}{v.control_id}{RESET} {ctrl}")
             click.echo(f"    File: {v.file_path}:{v.line_number}")
@@ -253,6 +258,13 @@ def _print_results(result: ScanResult, max_findings: int) -> None:
             f"\n{BOLD}Controls Failed ({len(result.controls_failed)}):{RESET} "
             f"{', '.join(result.controls_failed[:12])}"
             f"{'...' if len(result.controls_failed) > 12 else ''}"
+        )
+    advisory_controls = result.meta.get("advisory_controls") or []
+    if advisory_controls:
+        click.echo(
+            f"\n{BOLD}Advisory only, not scored ({len(advisory_controls)}):{RESET} "
+            f"{', '.join(advisory_controls[:12])}"
+            f"{'...' if len(advisory_controls) > 12 else ''}"
         )
 
 

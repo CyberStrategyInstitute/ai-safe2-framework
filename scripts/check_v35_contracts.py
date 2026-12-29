@@ -8,6 +8,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
+from safe2.contracts import validate_artifact
 from safe2.framework import audit_registry
 from jsonschema import Draft202012Validator, FormatChecker
 
@@ -59,8 +60,18 @@ def main() -> int:
     profile=load('skills/mcp/data/mcp-profile-v3.5.json')
     for name in ['safe2/data/mcp-profile-v3.5.json','dashboard/public/data/mcp-profile-v3.5.json']:
         if load(name)!=profile:errors.append('mcp_distribution_mismatch')
-    if len(profile['controls'])!=19 or len({cl['id'] for c in profile['controls'] for cl in c['requirements']})!=12:
+    if len(profile['controls'])!=19 or len({cl['id'] for c in profile['controls'] for cl in c['requirements']})!=17:
         errors.append('mcp_identity_mismatch')
+    if validate_artifact('mcp-profile-v3.5',profile):errors.append('mcp_profile_contract_invalid')
+    clauses_by_id={}
+    for c in profile['controls']:
+        for cl in c['requirements']:
+            if c['id'] not in cl['owners'] or clauses_by_id.setdefault(cl['id'],cl)!=cl:
+                errors.append('mcp_clause_owner_mismatch')
+    for cl in clauses_by_id.values():
+        holders={c['id'] for c in profile['controls'] if any(x['id']==cl['id'] for x in c['requirements'])}
+        if holders!=set(cl['owners']) or not set(cl.get('core_controls',[]))<=ids:
+            errors.append('mcp_clause_owner_mismatch')
     dashboard=load('dashboard/public/data/controls.json')
     if {c['id'] for c in dashboard}!=ids:errors.append('dashboard_core_identity_mismatch')
     embedded=re.search(r'const CONTROLS_DATA = ', (ROOT/'dashboard/index.html').read_text(encoding='utf-8'))

@@ -77,6 +77,7 @@ SCHEMAS = {
     "aisafe2-project-manifest-1": "aisafe2-project-manifest-1.schema.json",
     "manifest-collection-notes-v1": "manifest-collection-notes-v1.schema.json",
     "mcp-integrity-lock-v1": "mcp-integrity-lock-v1.schema.json",
+    "mcp-profile-v3.5": "mcp-profile-v3.5.schema.json",
     "skill-inventory-v1": "skill-inventory-v1.schema.json",
     "skill-gate-v1": "skill-gate-v1.schema.json",
     "provider-text-scan-v1": "provider-text-scan-v1.schema.json",
