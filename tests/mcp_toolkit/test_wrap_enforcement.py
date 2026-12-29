@@ -164,6 +164,7 @@ def test_catalog_approval_survives_restart_and_latches_drift():
 
 def test_http_dispatch_counts_after_drift(monkeypatch, tmp_path):
     import asyncio
+
     import httpx
     import pytest
 
@@ -213,6 +214,7 @@ def test_http_dispatch_counts_after_drift(monkeypatch, tmp_path):
 def test_http_upstream_error_text_does_not_reach_client(monkeypatch, tmp_path):
     """MCP-9: a connection error that carries the upstream URL and token stays out of the reply."""
     import asyncio
+
     import httpx
     import pytest
 

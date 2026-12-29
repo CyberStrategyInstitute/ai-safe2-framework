@@ -69,6 +69,26 @@ jobs:
       - name: Run SAFE2 tests
         run: python -m pytest tests/ scanner/tests/ -v --tb=short
 
+      # Installs mcp 1.29.0 and 1.30.0 into throwaway environments and runs one
+      # behavioural attack probe per advisory against each. A case passes only if
+      # the attack succeeds on 1.29.0 and is blocked on 1.30.0. Once per run.
+      - name: MCP SDK behavioural conformance (mcp 1.29.0 vs 1.30.0)
+        if: matrix.python-version == '3.12'
+        env:
+          AISAFE2_SDK_CONFORMANCE: "1"
+          AISAFE2_SDK_CONFORMANCE_CACHE: ${{ runner.temp }}/aisafe2-sdk-conformance
+          AISAFE2_SDK_CONFORMANCE_REPORT: ${{ runner.temp }}/mcp-sdk-conformance.json
+        run: python -m pytest tests/sdk_conformance -v --tb=short -rs
+
+      - name: Upload MCP SDK conformance verdicts
+        if: always() && matrix.python-version == '3.12'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mcp-sdk-conformance
+          path: ${{ runner.temp }}/mcp-sdk-conformance.json
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Check example monitor and guide security regressions
         run: node --test tests/test_example_security_alerts.js
 
