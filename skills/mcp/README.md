@@ -166,7 +166,7 @@ MCP_AUTH_AUDIENCE=https://mcp.example.com/
 
 Treat `TOKENS` as a legacy entitlement mechanism. Do not describe it as MCP-19-complete authorization.
 
-Leave `MCP_HOST` at `127.0.0.1` outside a container. The server refuses every HTTP request without a bearer token, including when `TOKENS` is empty, so a reachable port or a loopback address is never treated as a credential (MCP-7, MCP-R18). Keep the Caddy front end, or another proxy that checks `Host` and `Origin`, in front of any HTTP deployment.
+Leave `MCP_HOST` at `127.0.0.1` outside a container. The server refuses every HTTP request without a bearer token, including when `TOKENS` is empty, so a reachable port or a loopback address is never treated as a credential (MCP-7, MCP-R18). The bundled Caddy configuration terminates TLS and routes by domain; it does not check `Origin`, and its `OPTIONS` handler answers any origin. The bearer requirement still refuses a DNS-rebinding page, which holds no token, but full MCP-R18 conformance needs an `Origin` check at the proxy or in the server.
 
 ### Operational Settings
 
