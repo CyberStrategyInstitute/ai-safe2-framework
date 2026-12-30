@@ -78,6 +78,8 @@ networks:
     ipam:
       config:
         - subnet: "${MCP_INTERNAL_SUBNET:-172.30.49.0/24}"
+          # Keep dynamic assignments outside the proxy's trusted address.
+          ip_range: "${MCP_INTERNAL_DYNAMIC_RANGE:-172.30.49.128/25}"
   external:
     driver: bridge
 

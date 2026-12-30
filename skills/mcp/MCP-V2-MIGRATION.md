@@ -1,7 +1,7 @@
 # MCP Python SDK v1 to v2 migration contract
 
 Reviewed: 2026-10-13. Target for a future migration: SDK v2.3.0.
-Current supported knowledge-server range: `mcp>=1.12,<2`.
+Current supported knowledge-server range is `mcp>=1.30,<2`.
 Status: migration planning only; v2 runtime behavior is NOT TESTED here.
 
 ## Immediate release boundary
