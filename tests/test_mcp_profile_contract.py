@@ -94,7 +94,7 @@ def test_shared_clauses_are_identical_and_listed_under_every_owner() -> None:
             if any(item["id"] == clause["id"] for item in control["requirements"])
         }
         assert holders == set(clause["owners"]), clause["id"]
-    assert sorted(clauses) == [f"MCP-R{number:02d}" for number in range(1, 18)]
+    assert sorted(clauses) == [f"MCP-R{number:02d}" for number in range(1, 20)]
 
 
 def test_regression_vectors_agree_with_the_dependency_audit_mapping() -> None:

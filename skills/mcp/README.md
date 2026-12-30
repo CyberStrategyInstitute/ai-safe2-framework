@@ -27,7 +27,7 @@ A recorded mapping is a reviewable relationship. It does not establish complianc
 
 ## Use MCP Knowledge Server with v3.5
 
-**Source status: implemented-bounded.** Serves 173 core controls and the 19-control MCP profile with seventeen child requirements from packaged source data.
+**Source status: implemented-bounded.** Serves 173 core controls and the 19-control MCP profile with nineteen child requirements from packaged source data.
 
 **Next:** Keep knowledge lookup separate from execution authorization. Qualify authentication, audience/resource binding and tool actuation in the deployment; refresh cached/copy-installed data.
 
@@ -165,6 +165,8 @@ MCP_AUTH_AUDIENCE=https://mcp.example.com/
 ```
 
 Treat `TOKENS` as a legacy entitlement mechanism. Do not describe it as MCP-19-complete authorization.
+
+Leave `MCP_HOST` at `127.0.0.1` outside a container. The server refuses every HTTP request without a bearer token, including when `TOKENS` is empty, so a reachable port or a loopback address is never treated as a credential (MCP-7, MCP-R18). Keep the Caddy front end, or another proxy that checks `Host` and `Origin`, in front of any HTTP deployment.
 
 ### Operational Settings
 
