@@ -52,6 +52,8 @@ services:
     image: caddy:2.8-alpine
     container_name: ai-safe2-caddy
     restart: unless-stopped
+    environment:
+      DOMAIN: "${DOMAIN:-localhost}"
     ports:
       - "443:443"
       - "80:80"    # HTTP -> HTTPS redirect only

@@ -15,24 +15,11 @@
         -Server
     }
 
-    # CORS: allow MCP clients (Claude Desktop, Codex, etc.)
-    @options method OPTIONS
-    handle @options {
-        header Access-Control-Allow-Origin "*"
-        header Access-Control-Allow-Methods "POST, GET, OPTIONS"
-        header Access-Control-Allow-Headers "Authorization, Content-Type, Accept"
-        header Access-Control-Max-Age "86400"
-        respond 204
-    }
-
-    # Rate limiting: 60 requests per minute per IP (basic DDoS mitigation)
-    # For production, consider adding a more sophisticated rate limiter
-    rate_limit {
-        zone dynamic {
-            key {remote_host}
-            events 60
-            window 1m
-        }
+    # Check the full Origin value, including repeated headers. Native clients
+    # without Origin still authenticate at the MCP server.
+    @foreign_origin {
+        header Origin *
+        not vars {http.request.header.Origin} https://{$DOMAIN}
     }
 
     # Health check endpoint — no auth required
@@ -42,9 +29,12 @@
 
     # MCP endpoint — auth is handled by the MCP server itself
     handle /mcp* {
-        reverse_proxy mcp-server:8000 {
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Real-IP {remote_host}
+        route {
+            respond @foreign_origin 403
+            reverse_proxy mcp-server:8000 {
+                header_up X-Forwarded-For {remote_host}
+                header_up X-Real-IP {remote_host}
+            }
         }
     }
 
@@ -59,6 +49,11 @@
         format json
         level INFO
     }
+}
+
+# Refuse requests for other HTTP hosts even after a TLS connection is accepted.
+https:// {
+    respond 421
 }
 
 # HTTP -> HTTPS redirect (handled automatically by Caddy)

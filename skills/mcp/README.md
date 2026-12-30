@@ -166,7 +166,7 @@ MCP_AUTH_AUDIENCE=https://mcp.example.com/
 
 Treat `TOKENS` as a legacy entitlement mechanism. Do not describe it as MCP-19-complete authorization.
 
-Leave `MCP_HOST` at `127.0.0.1` outside a container. The server refuses every MCP request without a bearer token, including when `TOKENS` is empty (only `/health`, `/` and `/favicon.ico` are public), so a reachable port or a loopback address is never treated as a credential (MCP-7, MCP-R18). The bundled Caddy configuration terminates TLS and routes by domain; it does not check `Origin`, and its `OPTIONS` handler answers any origin. The bearer requirement still refuses a DNS-rebinding page, which holds no token, but full MCP-R18 conformance needs an `Origin` check at the proxy or in the server.
+Leave `MCP_HOST` at `127.0.0.1` outside a container. Protected MCP requests require a valid bearer token (MCP-7, MCP-R18). Set `DOMAIN` to the exact public hostname for a production Compose deployment. The bundled Caddy site refuses unserved hosts and accepts browser requests to the MCP endpoint only from `https://<DOMAIN>`. Native clients can omit `Origin` and still authenticate with a bearer token. The MCP server applies authentication lockout and tier rate limits.
 
 ### Operational Settings
 

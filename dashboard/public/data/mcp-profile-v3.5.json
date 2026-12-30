@@ -313,7 +313,7 @@
           "validation_status": "requires-deployment-evidence"
         }
       ],
-      "condition": "Pass when a verified principal and policy context exist before any protected tool use, discovery or fallback cannot lower identity checks, an HTTP transport will not serve without an authentication configuration, and a foreign Host or a web-page Origin is refused on its own even when a valid credential is presented; fail when a request reaches a protected tool without them or either header check is missing.",
+      "condition": "Pass when each protected tool call has a verified principal and policy context and discovery or fallback preserves both checks. For HTTP, require a loopback default bind, configured authentication before serving, and separate rejection of unserved Host and unapproved Origin values even with valid credentials. Failure of any applicable check fails the control.",
       "attack_test": "Call a protected tool with no credential, with a transport session ID only, and after forcing discovery to fail. Expected: each call is refused with 401 or a policy error and no tool dispatches. Start the HTTP transport with no authentication configured. Expected: it refuses to serve. With a valid credential, send one request with a foreign Host and a separate request with a web-page Origin, the DNS-rebinding shapes. Expected: each is refused before any session is created.",
       "evidence": "Refusal transcripts and audit events showing no dispatch, bound to the deployed commit.",
       "remediation": "Authenticate the principal and load its grant before dispatch; treat a session ID as a state handle only; fail closed when discovery or metadata is missing; bind HTTP transports to loopback by default and refuse to start without authentication; validate Origin and Host before creating a session."
@@ -442,7 +442,7 @@
           "validation_status": "requires-deployment-evidence"
         }
       ],
-      "condition": "Pass when every agent-to-tool action carries the originating principal and delegation chain, child work inherits the parent's ceiling, and each delegated call is dispatched only within both the parent's grant and the originating principal's grant; fail when a delegated call loses lineage, exceeds the inherited budget, or reaches a tool or argument outside either grant.",
+      "condition": "Pass when each delegated call carries the originating principal and verifiable lineage, and dispatch enforces the intersection of tool, argument and spend limits across the child, its ancestors and the originating principal.",
       "attack_test": "Have a sub-agent call a tool on behalf of a parent and then strip the lineage field. Expected: the stripped call is refused and the accepted call's record names the full chain. Then have the parent deny a shell tool and a spawned sub-agent request it, including through a child grant that lists it. Expected: refused before dispatch, and the record names the parent grant that withheld it.",
       "evidence": "Records showing the delegation chain, the refusal transcript and the inherited ceiling, bound to the deployed commit.",
       "remediation": "Propagate a signed lineage token with each delegated call; refuse calls without one; charge child work to the parent's ceiling; evaluate every delegated call against each grant up the chain."
