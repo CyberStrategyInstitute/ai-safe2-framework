@@ -48,6 +48,28 @@ The JSON Schema is [`schemas/tool-mandate-v0.1.schema.json`](schemas/tool-mandat
 Schema validation checks shape only. `ToolMandate.from_dict` also checks the
 digest, that the per-call cap does not exceed the total, and the time order.
 
+## Read a mandate from the wire
+
+In the current SDK source, pass the original UTF-8 request bytes to
+`ToolMandate.from_json()`. NEXUS rejects duplicate object members before
+checking the existing schema version and digest. Use
+`require_canonical=True` when your wire contract requires the exact canonical
+bytes. The default also accepts JSON whitespace and different member order.
+
+```python
+from nexus_sdk import ToolMandate
+
+mandate = ToolMandate.from_json(request_bytes, require_canonical=True)
+```
+
+Applications with other schemas can use
+`nexus_sdk.wire_json.decode_wire_json()` and `canonical_json()`. The decoder
+accepts up to 64 KiB, 32 levels below the root and 10,000 values including
+containers. It rejects floating-point numbers, integers outside the I-JSON
+safe range, malformed UTF-8, and lone surrogates. Apply your schema and verify
+the sender's identity and current authority separately. Log the outcome with
+an operator-owned reason code and keep the original payload out of logs.
+
 A valid digest proves the terms are intact. It does not prove that the issuer
 was entitled to approve them or that `approval_ref` resolves to a real
 approval. Signing the mandate and verifying the issuer belong to the deployment.

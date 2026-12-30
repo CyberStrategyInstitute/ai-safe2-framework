@@ -44,6 +44,7 @@ pip install "nexus-a2a-sdk[full]"
 | `nexus_sdk.cael` | CAEL envelope, APEM message types, JouleWork economic accounting |
 | `nexus_sdk.memory` | Memory Vaccine: injection detection, drift scoring, provenance |
 | `nexus_sdk.guardian` | Guardian Integration Profile: per-call argument inspection |
+| `nexus_sdk.wire_json` | [Bounded JSON wire decoding and deterministic encoding](../../TOOL-MANDATE.md#read-a-mandate-from-the-wire) for integer-only contracts. Available in the current SDK source. |
 | `nexus_sdk.otel` | NOR output receipts, OpenTelemetry/OCSF audit export |
 | `nexus_sdk.agbom` | Dynamic Agent Bill of Materials with versioned component inventory and [cryptographic inventory links](../../POST-QUANTUM-A2A.md#link-transport-evidence-to-an-agbom). |
 | `nexus_sdk.bridges` | Protocol bridges: MCP, ACS, A2A, LangChain, CrewAI, n8n, REST |

@@ -72,10 +72,12 @@
     "guide": "TOOL-MANDATE.md",
     "schema": "schemas/tool-mandate-v0.1.schema.json",
     "schema_id": "nexus-tool-mandate/0.1",
-    "sdk_modules": ["nexus_sdk.tool_mandate", "nexus_sdk.payments.sqlite_partition_store"],
+    "sdk_modules": ["nexus_sdk.tool_mandate", "nexus_sdk.wire_json", "nexus_sdk.payments.sqlite_partition_store"],
+    "wire_input_guide": "TOOL-MANDATE.md#read-a-mandate-from-the-wire",
     "durable_store_assurance": "reference",
     "tests": [
       "sdk/python/tests/test_tool_mandate.py",
+      "sdk/python/tests/test_wire_json.py",
       "sdk/python/tests/test_guardian_denied_arguments.py",
       "sdk/python/tests/test_sqlite_partition_store.py"
     ]
