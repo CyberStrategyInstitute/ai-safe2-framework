@@ -15,7 +15,7 @@ def test_knowledge_server_retains_qualified_mcp_v1_range():
     requirements = [Requirement(value) for value in project["project"]["dependencies"]]
     mcp = [requirement for requirement in requirements if requirement.name == "mcp"]
     assert len(mcp) == 1
-    assert mcp[0].specifier == SpecifierSet(">=1.12,<2"), (
+    assert mcp[0].specifier == SpecifierSet(">=1.30,<2"), (
         "MCP SDK v2 requires the migration matrix and transport/auth regression evidence; "
         "do not widen the v1 server's dependency range alone."
     )
