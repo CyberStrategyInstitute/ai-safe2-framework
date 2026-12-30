@@ -18,20 +18,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src
 
-# ── Dependency layer (cached unless pyproject.toml changes) ───────────────────
-FROM base AS deps
+# Install the app with the source and data required by its wheel.
+FROM base AS final
 COPY pyproject.toml README.md ./
+COPY src/ ./src/
+COPY data/ ./data/
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir .
-
-# ── Final image ───────────────────────────────────────────────────────────────
-FROM deps AS final
-
-# Copy application source
-COPY src/ ./src/
-
-# Copy data files (controls JSON)
-COPY data/ ./data/
 
 # Own everything to appuser
 RUN chown -R appuser:appgroup /app

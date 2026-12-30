@@ -24,6 +24,8 @@ services:
       MCP_TRANSPORT: streamable-http
       MCP_HOST: "0.0.0.0"
       MCP_PORT: "8000"
+      MCP_PUBLIC_HOST: "${DOMAIN:-localhost}"
+      FORWARDED_ALLOW_IPS: "${MCP_CADDY_PRIVATE_IP:-172.30.49.2}"
     # Bind to localhost only — Caddy is the only thing that should reach this port
     ports:
       - "127.0.0.1:8000:8000"
@@ -62,8 +64,9 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     networks:
-      - internal
-      - external
+      internal:
+        ipv4_address: "${MCP_CADDY_PRIVATE_IP:-172.30.49.2}"
+      external: {}
     depends_on:
       mcp-server:
         condition: service_healthy
@@ -72,6 +75,9 @@ networks:
   internal:
     driver: bridge
     internal: true        # no direct external access to MCP server
+    ipam:
+      config:
+        - subnet: "${MCP_INTERNAL_SUBNET:-172.30.49.0/24}"
   external:
     driver: bridge
 

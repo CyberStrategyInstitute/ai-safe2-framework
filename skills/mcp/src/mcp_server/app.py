@@ -21,10 +21,12 @@ Usage:
 from __future__ import annotations
 
 import contextlib
+import re
 import sys
 
 import structlog
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -37,6 +39,7 @@ from mcp_server.config import (
     LOG_FORMAT,
     LOG_LEVEL,
     PORT,
+    PUBLIC_HOST,
     SERVER_DESCRIPTION,
     SERVER_NAME,
     SERVER_VERSION,
@@ -72,7 +75,26 @@ structlog.configure(
 log = structlog.get_logger()
 
 # ── MCP Server ────────────────────────────────────────────────────────────────
-mcp = FastMCP(f"{SERVER_NAME} v{SERVER_VERSION}")
+
+def _http_transport_security() -> TransportSecuritySettings:
+    loopback_hosts = ("127.0.0.1", "localhost", "[::1]")
+    hosts = [value for host in loopback_hosts for value in (host, f"{host}:*")]
+    origins = [f"http://{host}" for host in hosts]
+    if PUBLIC_HOST:
+        label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+        if len(PUBLIC_HOST) > 253 or not re.fullmatch(rf"{label}(?:\.{label})*", PUBLIC_HOST):
+            raise ValueError("MCP_PUBLIC_HOST must be an exact hostname without a scheme or port")
+        hosts.extend((PUBLIC_HOST, f"{PUBLIC_HOST}:443"))
+        origins.append(f"https://{PUBLIC_HOST}")
+    return TransportSecuritySettings(
+        enable_dns_rebinding_protection=True, allowed_hosts=hosts, allowed_origins=origins
+    )
+
+
+mcp = FastMCP(
+    f"{SERVER_NAME} v{SERVER_VERSION}",
+    transport_security=_http_transport_security() if TRANSPORT == "streamable-http" else None,
+)
 
 # ── Tier resolution (RISK-0 FIX) ─────────────────────────────────────────────
 # Reads from ContextVar set by BearerAuthMiddleware.

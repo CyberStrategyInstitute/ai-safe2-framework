@@ -25,6 +25,7 @@ MCP_SPEC_VERSION = "2026-07-28"
 
 TRANSPORT: Literal["stdio", "streamable-http"] = os.getenv("MCP_TRANSPORT", "stdio")  # type: ignore[assignment]
 HOST = os.getenv("MCP_HOST", "127.0.0.1")
+PUBLIC_HOST = os.getenv("MCP_PUBLIC_HOST", "").strip().lower()
 PORT = int(os.getenv("MCP_PORT", "8000"))
 
 TOKENS_RAW: str = os.getenv("TOKENS", "")

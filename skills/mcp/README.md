@@ -168,6 +168,8 @@ Treat `TOKENS` as a legacy entitlement mechanism. Do not describe it as MCP-19-c
 
 Leave `MCP_HOST` at `127.0.0.1` outside a container. Protected MCP requests require a valid bearer token (MCP-7, MCP-R18). Set `DOMAIN` to the exact public hostname for a production Compose deployment. The bundled Caddy site refuses unserved hosts and accepts browser requests to the MCP endpoint only from `https://<DOMAIN>`. Native clients can omit `Origin` and still authenticate with a bearer token. The MCP server applies authentication lockout and tier rate limits.
 
+Compose passes `DOMAIN` to the application as `MCP_PUBLIC_HOST` so the SDK accepts the same public host and HTTPS origin as Caddy. Uvicorn trusts forwarded client addresses from the Caddy container's private address only. If the default subnet overlaps an existing network, set `MCP_INTERNAL_SUBNET` and a matching `MCP_CADDY_PRIVATE_IP` in `.env`.
+
 ### Operational Settings
 
 | Variable | Default | Effect |
