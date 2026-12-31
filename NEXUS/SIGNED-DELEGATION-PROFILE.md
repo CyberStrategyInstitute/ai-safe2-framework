@@ -2,12 +2,12 @@
 
 [Documentation map](DOCUMENTATION.md) | [Tool Mandate](TOOL-MANDATE.md) | [Security policy](SECURITY.md)
 
-![Status: Experimental design draft](https://img.shields.io/badge/Status-Experimental%20design%20draft-7B5EA7?style=flat-square)
+![Status: Experimental SDK](https://img.shields.io/badge/Status-Experimental%20SDK-7B5EA7?style=flat-square)
 
-**Status: Experimental design draft.** The proposed profile identifier is
-`nexus-delegated-operation/1`. The repository contains a proposed payload
-schema. SDK signing, verification, and interoperability qualification follow
-design review.
+**Status: Experimental SDK.** The profile identifier is
+`nexus-delegated-operation/1`. The source SDK can sign and verify the wire
+object. Hosted ingress, one-time consumption, and dispatch require host
+integration and qualification.
 
 A child agent can present one signed read request to the service responsible
 for executing it. The service checks the same target, input, grant and cost
@@ -27,7 +27,7 @@ grant. The host issues a single-operation child grant before the child signs.
 The host retains responsibility for the effect, independent of which agent
 framework, planner, or gateway uses the SDK.
 
-## Proposed wire contract
+## Wire contract
 
 1. Carry a single compact JWS alongside the associated CAEL message. Preserve
    both the JWS and the exact CAEL UTF-8 bytes across transport bridges. SHA-256
@@ -35,7 +35,7 @@ framework, planner, or gateway uses the SDK.
    the message, parent, and task references against both the message and grant
    records before it uses any contextual field.
 2. Use standard JWS signing input and unpadded canonical base64url encoding.
-   Allow exactly `typ`, `alg`, and `kid` in the protected header. Proposed
+   Allow exactly `typ`, `alg`, and `kid` in the protected header. The
    values are `typ=nexus-delegated-operation+jws`, `alg=ML-DSA-65`, and an
    opaque `kid` with the same ASCII bounds as payload identifiers, scoped by
    enrollment. Use the RFC 9964 algorithm with a
@@ -43,10 +43,10 @@ framework, planner, or gateway uses the SDK.
    remote key references, and caller-provided verification keys.
 3. Decode the header and payload as strict UTF-8 JSON. Require canonical
    bytes using the existing integer-only RFC 8785 subset. Require exactly
-   three nonempty compact segments. Proposed ingress limits are 16 KiB for the
+   three nonempty compact segments. The ingress limits are 16 KiB for the
    whole JWS, 1 KiB for the decoded header, and 8 KiB for the decoded payload.
    The existing strict decoder rejects duplicates and out-of-range integers.
-   The [draft payload schema](schemas/delegated-operation-draft-v1.schema.json)
+   The [payload schema](schemas/delegated-operation-v1.schema.json)
    closes each object and bounds its fields.
 4. Compare opaque identifiers exactly. Use verifier time in integer UTC epoch
    seconds. Require `issued_at <= now < expires_at` and
@@ -107,6 +107,24 @@ from unavailable trust or state. Either outcome stops the delegated path.
 Legacy CAEL signature markers, an absent SDK, a route match, and advisory
 model output supply no authorization.
 
+### Use the SDK
+
+Install the source SDK with `pip install "./NEXUS[pq-evidence]"`. Import
+`sign_delegated_operation` and `DelegatedOperationVerifier` from
+`nexus_sdk.delegated_operation`.
+
+| SDK interface | Supply | Expect |
+| --- | --- | --- |
+| `sign_delegated_operation` | Closed payload, original CAEL bytes, opaque key ID, operator-controlled signer, and its pinned raw ML-DSA-65 public key | Compact JWS bytes after verification against the pinned key. Errors expose a stable reason. |
+| `DelegatedOperationVerifier` | Enrollment resolver, clock and freshness policy | A verifier configured by the host. Default freshness is 30 seconds. Values from 1 to 300 seconds are supported. |
+| `verify` | Compact JWS, original UTF-8 CAEL bytes up to 64 KiB, and `AuthenticatedDelegationContext` from ingress and local configuration | `VERIFIED`, `REFUSED`, or `UNAVAILABLE`. Successful evidence includes immutable terms, the request digest, verification time, and key and enrollment revision. |
+
+Use `result.status is DelegationStatus.VERIFIED` to advance to the host's
+current-authority checks. A successful SDK verification records the hash of
+the exact CAEL byte sequence. The host still validates the CAEL message and
+compares its contextual fields with the signed terms and trusted grant.
+Ordinary logs should use the status and reason only.
+
 ### Enrollment and privacy
 
 The signer is operator-controlled and receives a request to sign, with no
@@ -119,6 +137,14 @@ revoked, or stale enrollment stops the request. Recheck active trust at the
 host's dispatch boundary. The deployment sets a bounded freshness limit
 and records the trust revision actually used.
 
+The resolver receives the full tenant, workspace, workload, child, issuer,
+and key ID binding. Return `None` if a unique record cannot be established.
+Report outages by raising an exception. Set a deadline on any network
+lookup and preserve the original observation timestamp across cache hits.
+Treat issuer and key IDs as opaque selectors inside the configured trust
+store. The signature check follows lookup. Keep trust endpoints in verifier
+configuration and independent of request selectors.
+
 The companion contains opaque identifiers and digests. Keep credentials,
 raw arguments, provider responses, and the signed request itself out of
 ordinary application logs. Bind evidence and lookup permissions to the
@@ -130,17 +156,15 @@ decision, effect and settlement proofs separately.
 
 | PR | Scope | Exit evidence |
 | --- | --- | --- |
-| 1 | Public NEXUS contract and SDK. This draft starts the design review. | Approve format and bindings. Build the verifier and signer interface. Two implementations agree on canonical bytes and verify each other's synthetic messages with maintained providers. Clean wheel install and enrollment, rotation, revocation and outage tests pass. |
+| 1 | Public NEXUS contract and SDK. | Source signer and verifier, clean wheel, two-runtime wire probe, and synthetic enrollment, rotation, revocation, and outage tests. |
 | 2 | Host ingress and scoped delegation. | Positive authenticated read, denial for mismatched tenant, audience, account and grants, two-process replay protection across restart, and no dispatch after offboarding. |
 | 3 | Host approval, reservation and recovery. | Prove shared sibling limits, single-use approval, a policy-permitted null review, refusal of a matching quote above the signed ceiling, dispatch-time recheck, and recovery without duplicate effects. |
 | 4 | Host receipts and operator handoff. | Tenant-isolated evidence, independent outcome verification, compatibility, performance and rollback. |
 | 5 if needed | Corrections from independent assessment. | Retest findings on the exact candidate and record remaining risks with an owner. |
 
-Before the SDK PR advances from draft, reviewers decide the wire identifier,
-algorithm and header set, the signed field meanings, the enrollment and
-revocation interfaces, and the two implementation targets. Acceptance
-exercises field substitutions only with synthetic identities and operation
-records. Real ingress and dispatch evidence belongs to the host integration.
+Acceptance exercises field substitutions with synthetic identities and
+operation records. Real ingress and dispatch evidence belongs to the host
+integration.
 
 ### Run the offline wire probe
 
@@ -149,11 +173,11 @@ support. Use Node.js 24.8 or later with ML-DSA support.
 
 ```bash
 python -m pip install "./NEXUS[pq-evidence]" jsonschema
-python -I NEXUS/examples/signed-delegation/verify_draft.py
+python -I NEXUS/examples/signed-delegation/verify_interop.py
 ```
 
-The probe validates the proposed shape, compares JWS signing input produced
+The probe checks SDK and schema agreement, compares JWS signing input produced
 by Python and Node, and verifies a synthetic signature in both directions.
 It passed with Python 3.12 and cryptography 51.0.1, and Node.js 24.19.0.
 Both runtimes use OpenSSL. Enrollment and gateway behavior require separate
-tests. [Probe source](examples/signed-delegation/verify_draft.py)
+tests. [Probe source](examples/signed-delegation/verify_interop.py)

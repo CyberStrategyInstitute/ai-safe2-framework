@@ -69,8 +69,9 @@ NEXUS demonstrates one way to enforce AI SAFE² requirements across:
 
 Organizations do not have to deploy NEXUS to claim AI SAFE² conformance. They must demonstrably satisfy the applicable AI SAFE² controls and produce the required independently reconstructable evidence.
 
-The [Signed Delegation Profile](SIGNED-DELEGATION-PROFILE.md) is a design draft
-for binding a child-agent operation to a named target, grant, and cost limit.
+The experimental [Signed Delegation Profile](SIGNED-DELEGATION-PROFILE.md)
+binds a child-agent operation to a named target, grant, and cost limit. The
+source SDK verifies the signed request and its enrolled caller.
 
 ## Standards Contributions
 

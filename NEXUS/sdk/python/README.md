@@ -23,7 +23,7 @@ This source tree contains SDK 0.6.2. Check the [PyPI release history](https://py
 | Connect to a known A2A HTTPS peer | Install the `a2a` extra and follow [Compatible Agent Route](../../POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer). Use the exact HTTPS `message:send` URL supplied by the peer operator. |
 | Connect enrolled peers with post-quantum protection | Build the native transport from the same reviewed revision and run the [route check](../../POST-QUANTUM-A2A.md#check-a-protected-route-before-sending). See [installed qualification](../../POST-QUANTUM-A2A.md#qualify-an-installed-build) and [SDK runtime compatibility](../../POST-QUANTUM-A2A.md#check-sdk-runtime-compatibility). |
 | Add an MCP tool decision | Use the [repository reference adapter](../../adapters/mcp/README.md) with a verified principal, policy data, and your deployment's tool dispatch path. |
-| Review the proposed signed child-agent request | Read the [Signed Delegation Profile draft](../../SIGNED-DELEGATION-PROFILE.md). SDK verification is pending. |
+| Sign and verify a child-agent request | Install the `pq-evidence` extra and follow the experimental [Signed Delegation Profile](../../SIGNED-DELEGATION-PROFILE.md#use-the-sdk). |
 
 ```bash
 pip install nexus-a2a-sdk
@@ -46,6 +46,7 @@ pip install "nexus-a2a-sdk[full]"
 | `nexus_sdk.memory` | Memory Vaccine: injection detection, drift scoring, provenance |
 | `nexus_sdk.guardian` | Guardian Integration Profile: per-call argument inspection |
 | `nexus_sdk.wire_json` | [Bounded JSON wire decoding and deterministic encoding](../../TOOL-MANDATE.md#read-a-mandate-from-the-wire) for integer-only contracts. Available in the current SDK source. |
+| `nexus_sdk.delegated_operation` | [Signed Delegation Profile](../../SIGNED-DELEGATION-PROFILE.md) source implementation. Signs one bounded read and verifies the enrolled caller, original message, and time window. |
 | `nexus_sdk.otel` | NOR output receipts, OpenTelemetry/OCSF audit export |
 | `nexus_sdk.agbom` | Dynamic Agent Bill of Materials with versioned component inventory and [cryptographic inventory links](../../POST-QUANTUM-A2A.md#link-transport-evidence-to-an-agbom). |
 | `nexus_sdk.bridges` | Protocol bridges: MCP, ACS, A2A, LangChain, CrewAI, n8n, REST |

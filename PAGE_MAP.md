@@ -147,7 +147,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/schemas/aim-v0.3.schema.json](NEXUS/schemas/aim-v0.3.schema.json) | machine-data |
 | [NEXUS/schemas/apay-authority-grant-v0.4.schema.json](NEXUS/schemas/apay-authority-grant-v0.4.schema.json) | machine-data |
 | [NEXUS/schemas/apay-ptr-v0.4.schema.json](NEXUS/schemas/apay-ptr-v0.4.schema.json) | machine-data |
-| [NEXUS/schemas/delegated-operation-draft-v1.schema.json](NEXUS/schemas/delegated-operation-draft-v1.schema.json) | machine-data |
+| [NEXUS/schemas/delegated-operation-v1.schema.json](NEXUS/schemas/delegated-operation-v1.schema.json) | machine-data |
 | [NEXUS/schemas/guardian-v0.3.schema.json](NEXUS/schemas/guardian-v0.3.schema.json) | machine-data |
 | [NEXUS/schemas/nor-v0.3.schema.json](NEXUS/schemas/nor-v0.3.schema.json) | machine-data |
 | [NEXUS/schemas/tool-mandate-v0.1.schema.json](NEXUS/schemas/tool-mandate-v0.1.schema.json) | machine-data |

@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "NEXUS Signed Delegation Profile draft payload",
-  "description": "Proposed payload for nexus-delegated-operation/1. Structural validation only. Use the draft profile for wire framing, identity, time, and execution rules.",
+  "$id": "https://cyberstrategyinstitute.com/nexus/schemas/delegated-operation-v1.schema.json",
+  "title": "NEXUS Signed Delegation Profile v1 payload",
+  "description": "Experimental payload for nexus-delegated-operation/1. Structural validation only. Use the profile for wire framing, identity, time, and execution rules.",
   "type": "object",
   "additionalProperties": false,
   "required": [

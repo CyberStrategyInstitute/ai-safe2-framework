@@ -574,7 +574,7 @@
       "kind": "machine-data"
     },
     {
-      "path": "NEXUS/schemas/delegated-operation-draft-v1.schema.json",
+      "path": "NEXUS/schemas/delegated-operation-v1.schema.json",
       "kind": "machine-data"
     },
     {

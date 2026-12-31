@@ -1,24 +1,35 @@
-"""Offline interoperability probe for the proposed Signed Delegation Profile.
+"""Offline interoperability probe for the Signed Delegation Profile.
 
 Uses an installed NEXUS SDK, jsonschema, PyCA cryptography, and Node.js.
 All identities are synthetic, and each runtime generates its own ephemeral key.
 """
 import base64
-from copy import deepcopy
 import hashlib
 import json
-from pathlib import Path
 import subprocess
+from copy import deepcopy
+from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey, MLDSA65PublicKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat, load_der_public_key
 from jsonschema import Draft202012Validator
-
+from nexus_sdk.cael import CAELEnvelope, CAELSender, Performative
+from nexus_sdk.delegated_operation import (
+    AuthenticatedDelegationContext,
+    DelegatedOperation,
+    DelegatedOperationVerifier,
+    DelegationError,
+    DelegationStatus,
+    EnrolledDelegationKey,
+    EnrollmentBinding,
+    sign_delegated_operation,
+)
 from nexus_sdk.wire_json import canonical_json, decode_wire_json
 
-
 HERE = Path(__file__).resolve().parent
-SCHEMA = HERE.parents[1] / "schemas" / "delegated-operation-draft-v1.schema.json"
+SCHEMA = HERE.parents[1] / "schemas" / "delegated-operation-v1.schema.json"
+NOW = 1800000020
+WORKLOAD = "spiffe://example.test/workload"
 
 
 def encode(data: bytes) -> str:
@@ -33,7 +44,7 @@ def digest(text: str) -> str:
     return hashlib.sha256(text.encode("ascii")).hexdigest()
 
 
-def synthetic_operation() -> dict:
+def synthetic_operation(cael_message: bytes) -> dict:
     return {
         "profile": "nexus-delegated-operation/1",
         "purpose": "delegated-read",
@@ -48,7 +59,7 @@ def synthetic_operation() -> dict:
             "message_id": "message-child", "parent_message_id": "message-parent",
             "task_id": "task-example", "parent_grant_id": "grant-parent",
             "child_grant_id": "grant-child",
-            "message_sha256": digest("synthetic CAEL message"),
+            "message_sha256": hashlib.sha256(cael_message).hexdigest(),
         },
         "operation": {
             "operation_id": "operation-example", "tool_id": "search-read",
@@ -72,41 +83,64 @@ def verify_shape(payload: dict) -> None:
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)
     validator.validate(payload)
+    assert DelegatedOperation.from_dict(payload).to_dict() == payload
+
+    def reject(invalid: dict) -> None:
+        assert not validator.is_valid(invalid)
+        try:
+            DelegatedOperation.from_dict(invalid)
+        except DelegationError:
+            return
+        raise AssertionError("SDK accepted a structurally invalid profile payload")
+
     for group in (None, "identity", "lineage", "operation"):
         extra = deepcopy(payload)
         section = extra if group is None else extra[group]
         section["unsupported"] = "example"
-        assert not validator.is_valid(extra), f"Open payload object: {group}"
+        reject(extra)
 
         names = payload if group is None else payload[group]
         for name in names:
             missing = deepcopy(payload)
             del (missing if group is None else missing[group])[name]
-            assert not validator.is_valid(missing), f"Missing required member accepted: {name}"
+            reject(missing)
 
     for ceiling in (True, -1, 1.5, 2**53):
         invalid = deepcopy(payload)
         invalid["operation"]["ceiling_micros"] = ceiling
-        assert not validator.is_valid(invalid), f"Invalid ceiling accepted: {ceiling}"
+        reject(invalid)
     invalid = deepcopy(payload)
     invalid["identity"]["child_agent_id"] += "\n"
-    assert not validator.is_valid(invalid), "An ID accepted a trailing newline"
+    reject(invalid)
 
 
 def main() -> None:
-    payload = synthetic_operation()
+    envelope = CAELEnvelope(
+        sender=CAELSender("agent-child", WORKLOAD),
+        recipient_did="gateway-example",
+        performative=Performative.TOOL_CALL,
+        goal="Synthetic public read",
+        message_id="message-child",
+        parent_message_id="message-parent",
+        task_id="task-example",
+    )
+    cael_message = envelope.to_json().encode("utf-8")
+    payload = synthetic_operation(cael_message)
     verify_shape(payload)
-    header = {"alg": "ML-DSA-65", "typ": "nexus-delegated-operation+jws", "kid": "fixture"}
+    header = {"alg": "ML-DSA-65", "typ": "nexus-delegated-operation+jws", "kid": "python-fixture"}
     payload_bytes = canonical_json(payload)
     assert decode_wire_json(payload_bytes, require_canonical=True) == payload
-    message = f"{encode(canonical_json(header))}.{encode(payload_bytes)}"
     private = MLDSA65PrivateKey.generate()
     public_der = private.public_key().public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
+    jws = sign_delegated_operation(
+        payload, cael_message=cael_message, key_id=header["kid"], signer=private,
+        expected_public_key=private.public_key().public_bytes_raw(),
+    )
     request = {
         "header": header,
         "payload": payload,
         "python_key": encode(public_der),
-        "python_jws": f"{message}.{encode(private.sign(message.encode('ascii')))}",
+        "python_jws": jws.decode("ascii"),
     }
     result = subprocess.run(
         ["node", str(HERE / "node_peer.cjs")],
@@ -114,12 +148,29 @@ def main() -> None:
         capture_output=True, check=True, timeout=15,
     )
     reply = json.loads(result.stdout)
-    node_message, node_signature = reply["node_jws"].rsplit(".", 1)
-    assert node_message == message, "Python and Node canonical signing input differs"
+    node_message, _ = reply["node_jws"].rsplit(".", 1)
+    node_header = canonical_json({**header, "kid": "node-fixture"})
+    assert node_message == f"{encode(node_header)}.{encode(payload_bytes)}"
     node_key = load_der_public_key(decode(reply["node_key"]))
     assert isinstance(node_key, MLDSA65PublicKey)
-    node_key.verify(decode(node_signature), node_message.encode("ascii"))
-    print("Draft schema and closed-member checks passed")
+    binding = EnrollmentBinding(
+        "tenant-example", "workspace-example", WORKLOAD, "agent-child",
+        "issuer-example", "node-fixture",
+    )
+    enrollment = EnrolledDelegationKey(
+        binding, node_key.public_bytes_raw(), 1800000000, 1800000180, NOW, "fixture-revision", False,
+    )
+    context = AuthenticatedDelegationContext(
+        "tenant-example", "workspace-example", WORKLOAD, "agent-child",
+        "gateway-example", "urn:nexus:gateway:sandbox",
+    )
+    verifier = DelegatedOperationVerifier({binding: enrollment}.get, clock=lambda: NOW)
+    verified = verifier.verify(
+        reply["node_jws"].encode("ascii"), context=context, cael_message=cael_message,
+    )
+    assert verified.status is DelegationStatus.VERIFIED, verified
+    assert verified.verified is not None and verified.verified.terms.to_dict() == payload
+    print("SDK and JSON Schema agree on closed payload shape")
     print("Python and Node produced the same JWS signing input")
     print("Each runtime verified the other runtime's ML-DSA-65 signature")
 
