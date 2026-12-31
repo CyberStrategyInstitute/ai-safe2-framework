@@ -51,8 +51,9 @@ framework, planner, or gateway uses the SDK.
 4. Compare opaque identifiers exactly. Use verifier time in integer UTC epoch
    seconds. Require `issued_at <= now < expires_at` and
    `expires_at - issued_at <= 300` seconds. The request must fit inside the
-   current grant, approval, quote, and challenge windows. A consumer may
-   shorten the window.
+   current grant, quote, and challenge windows, plus the approval window
+   whenever a review record is required or supplied. A consumer may shorten
+   the window.
 
 JWS supplies the signing format. NEXUS supplies the claims and validation
 rules. The profile uses a typed JWS object and does not depend on JWT claims.
@@ -74,8 +75,21 @@ Recompute its digest from the catalog-owned canonical descriptor, which binds
 the exact method and route. Recompute the input, goal and quote digests from
 the exact values the host evaluates and dispatches. Only execute the checked
 operation with the checked credential revision. A changed target, recipe, or
-input needs a new bound decision. A null `review_id` proceeds only if
-current policy independently determines human approval is unnecessary.
+input needs a new bound decision.
+
+Apply the live approval policy even when `review_id` is null. When policy
+requires human approval, verify a matching, unexpired, unconsumed approval
+before reservation. A null `review_id` can proceed only if current policy
+explicitly requires no human approval. Validate any supplied review record
+against the operation and its validity window.
+
+Resolve the authoritative quote and compare its maximum total debit,
+including fees, in integer USD micros. Require the amount to fit the signed
+`ceiling_micros` and every applicable per-call and remaining budget cap.
+A zero signed ceiling permits only a zero maximum debit. Refuse if the
+quote lacks a firm maximum, uses another currency, or no longer matches the
+signed digest. Reserve against the checked maximum and recheck the quote and
+cap before dispatch.
 
 ## Verification and dispatch
 
@@ -84,8 +98,8 @@ current policy independently determines human approval is unnecessary.
 | 1 | Authenticate ingress | Trusted transport supplies a canonical workload identity, operator-resolved tenant and workspace, and local audience. |
 | 2 | Decode and verify | Parse under limits. Resolve one key by tenant, workspace, child, issuer, and key ID. Check signature, identity, audience, expiry, and key state. |
 | 3 | Establish scope | Resolve current grants and all source records. Reject broader or missing authority, stale records, and unknown policy results. |
-| 4 | Claim approval and reserve | Apply current admission and approval policy. Atomically bind the challenge, one-shot child grant, operation and required approval to one reservation. |
-| 5 | Dispatch once | Recheck the current grant, revocation, account and reservation at the dispatch boundary. After uncertain dispatch, reconcile against the original operation before any further action. |
+| 4 | Claim approval and reserve | Apply current admission and approval policy. Check the quoted maximum against the signed ceiling and current caps. Atomically bind the challenge, one-shot child grant, operation and any applicable approval to one reservation. |
+| 5 | Dispatch once | Recheck the current grant, revocation, account, quote, cap and reservation at the dispatch boundary. After uncertain dispatch, reconcile against the original operation before any further action. |
 
 The SDK result describes verification at a particular trust revision. It
 carries no permission to dispatch. Deployment policy distinguishes refusal
@@ -118,7 +132,7 @@ decision, effect and settlement proofs separately.
 | --- | --- | --- |
 | 1 | Public NEXUS contract and SDK. This draft starts the design review. | Approve format and bindings. Build the verifier and signer interface. Two implementations agree on canonical bytes and verify each other's synthetic messages with maintained providers. Clean wheel install and enrollment, rotation, revocation and outage tests pass. |
 | 2 | Host ingress and scoped delegation. | Positive authenticated read, denial for mismatched tenant, audience, account and grants, two-process replay protection across restart, and no dispatch after offboarding. |
-| 3 | Host approval, reservation and recovery. | Prove shared sibling limits, single-use approval, dispatch-time recheck, and recovery without duplicate effects. |
+| 3 | Host approval, reservation and recovery. | Prove shared sibling limits, single-use approval, a policy-permitted null review, refusal of a matching quote above the signed ceiling, dispatch-time recheck, and recovery without duplicate effects. |
 | 4 | Host receipts and operator handoff. | Tenant-isolated evidence, independent outcome verification, compatibility, performance and rollback. |
 | 5 if needed | Corrections from independent assessment. | Retest findings on the exact candidate and record remaining risks with an owner. |
 
