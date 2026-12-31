@@ -13,6 +13,8 @@ discover the complete implementation from one boundary.
 | Install and integrate the SDK | [Python SDK](sdk/python/README.md) | [Examples](examples/) and SDK tests |
 | Try or review post-quantum agent communication | [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md) | [Sender enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment), [multi-agent delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents), [receiver state](POST-QUANTUM-A2A.md#keep-admission-state-across-restarts), and [transport evidence](POST-QUANTUM-A2A.md#capture-transport-evidence) |
 | Connect a compatible HTTPS peer | [Compatible Agent Route](POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer) | [Interop and release plan](RELEASE-PLAN-v0.6.1.md) |
+| Check a peer's advertised route before sending a task | [Agent Route Check](POST-QUANTUM-A2A.md#check-an-agent-card-before-sending) | [Agent Card and HTTPS tests](sdk/python/tests/test_compatible_a2a.py) |
+| Verify a claimed effect against an independent observation | [Independent Effect Review](EFFECT-REVIEW.md) | [0.6.2 release evidence](RELEASE-NOTES-v0.6.2.md) |
 | Govern metered tool calls before spend | [Tool Mandate and durable tool budgets](TOOL-MANDATE.md) | [Mandate schema](schemas/tool-mandate-v0.1.schema.json) and SDK tests |
 | Sign and verify a bounded child-agent request | [Signed Delegation Profile](SIGNED-DELEGATION-PROFILE.md) | [Payload schema](schemas/delegated-operation-v1.schema.json) and [SDK probe](examples/signed-delegation/verify_interop.py) |
 | Protect agent-initiated payments | [Payment profile](payments/README.md) | [Gateway](payments/SOVEREIGN-GATEWAY.md) and [controls](payments/CONTROLS.md) |
@@ -41,6 +43,7 @@ meaning by itself.
 - [NEXUS overview and installation](README.md)
 - [Python SDK](sdk/python/README.md)
 - [Changelog](CHANGELOG.md)
+- [NEXUS v0.6.2 release notes](RELEASE-NOTES-v0.6.2.md) and [published SDK](https://pypi.org/project/nexus-a2a-sdk/0.6.2/)
 - [NEXUS v0.6.1 release notes](RELEASE-NOTES-v0.6.1.md) and [release plan](RELEASE-PLAN-v0.6.1.md)
 - [NEXUS v0.6.0 release notes](RELEASE-NOTES-v0.6.0.md)
 - [NEXUS v0.5.0 release notes](RELEASE-NOTES-v0.5.0.md)
@@ -69,6 +72,18 @@ meaning by itself.
 - [OPA policies](opa/)
 - [Schemas](schemas/)
 - [Governance](governance/GOVERNANCE.md)
+
+## Next Protocol Work
+
+| Sequence | Capability | Acceptance evidence |
+| --- | --- | --- |
+| 1 | **Agent Action Evidence**. Version and verify evidence that joins a request, the delegation and execution decision, and an independently observed effect. | A receiver can reconstruct an approved action, a revoked request, a lost reply, and an unresolved effect using redacted records from distinct trust sources. |
+| 2 | **Multi-Agent Delivery Qualification**. Exercise direct delivery and recovery across independent hosts and mixed SDK versions. | Record which recipients received each request in fan-out and fan-in. Correlate child results and prove that retry, restart, and revocation stay within the original scope. |
+| 3 | **Brokered Agent Delivery**. Evaluate a routed transport against independently addressed HTTPS. | Measure relay visibility, cross-domain membership changes, backpressure, and recovery before choosing a shared profile. |
+
+The [historical release plan](RELEASE-PLAN-v0.6.1.md#next-work-after-v061)
+records the original transport and evidence gaps. Treat these next checks as
+planned work. Each release needs results tied to its tested artifacts.
 
 ## Integration guidance
 

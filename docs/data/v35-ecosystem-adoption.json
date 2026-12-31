@@ -38,7 +38,7 @@
         "F3.6",
         "A2.8"
       ],
-      "version_boundary": "NEXUS SDK 0.6.0 published on PyPI",
+      "version_boundary": "NEXUS SDK 0.6.2 published on PyPI; see the NEXUS changelog for source additions",
       "verification_path": "NEXUS/sdk/python/tests"
     },
     {
