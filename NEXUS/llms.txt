@@ -56,6 +56,8 @@
 
 ## Machine resources
 
+- [Agent Action Evidence](EFFECT-REVIEW.md#reconstruct-a-delegated-read): Unreleased correlation profile for signed read, host decision, and independently observed effect.
+- [Agent Action Evidence schema](schemas/agent-action-evidence-v1.schema.json): `nexus-agent-action-evidence/1` redacted JSON contract.
 - [Schemas](schemas/): Versioned JSON contracts
 - [OPA policy](opa/): Deterministic policy artifacts
 - [Examples](examples/): Integration examples

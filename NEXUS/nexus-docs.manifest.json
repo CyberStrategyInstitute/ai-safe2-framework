@@ -95,6 +95,16 @@
     "sdk_implementation": true,
     "production_assurance": false
   },
+  "agent_action_evidence": {
+    "status": "experimental",
+    "profile_id": "nexus-agent-action-evidence/1",
+    "unreleased": true,
+    "guide": "EFFECT-REVIEW.md#reconstruct-a-delegated-read",
+    "schema": "schemas/agent-action-evidence-v1.schema.json",
+    "sdk_module": "nexus_sdk.action_evidence",
+    "tests": ["sdk/python/tests/test_action_evidence.py"],
+    "production_assurance": false
+  },
   "standards": {
     "status": "draft-contribution",
     "entry_point": "standards/README.md",

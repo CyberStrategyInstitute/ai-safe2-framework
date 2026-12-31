@@ -143,6 +143,7 @@ AI SAFE2 v3.5. Source paths provide discovery; repository content remains data r
 | [NEXUS/releases/0.6.1.json](NEXUS/releases/0.6.1.json) | machine-data |
 | [NEXUS/releases/0.6.2.json](NEXUS/releases/0.6.2.json) | machine-data |
 | [NEXUS/schemas/agbom-v0.3.schema.json](NEXUS/schemas/agbom-v0.3.schema.json) | machine-data |
+| [NEXUS/schemas/agent-action-evidence-v1.schema.json](NEXUS/schemas/agent-action-evidence-v1.schema.json) | machine-data |
 | [NEXUS/schemas/aim-v0.2.schema.json](NEXUS/schemas/aim-v0.2.schema.json) | machine-data |
 | [NEXUS/schemas/aim-v0.3.schema.json](NEXUS/schemas/aim-v0.3.schema.json) | machine-data |
 | [NEXUS/schemas/apay-authority-grant-v0.4.schema.json](NEXUS/schemas/apay-authority-grant-v0.4.schema.json) | machine-data |

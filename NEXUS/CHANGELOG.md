@@ -22,6 +22,10 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   integers outside the I-JSON safe range, and can require canonical bytes.
 - `ToolMandate.from_json(data, require_canonical=False)` decodes a mandate under
   that profile before the usual schema and digest validation.
+- Experimental [Agent Action Evidence](EFFECT-REVIEW.md#reconstruct-a-delegated-read)
+  (`nexus-agent-action-evidence/1`) correlates a bounded signed read attempt,
+  a host decision, and an independent observation. The versioned export retains
+  missing, conflicting, and unknown evidence without exporting source records.
 
 ## [0.6.2]
 
