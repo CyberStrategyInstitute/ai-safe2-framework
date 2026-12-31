@@ -9,6 +9,12 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Proposed
+
+- Draft [Signed Delegation Profile](SIGNED-DELEGATION-PROFILE.md) and payload
+  schema for binding a named child to a single operation, current grant, and
+  cost limit. SDK verification is pending.
+
 ### Added
 
 - `nexus_sdk.wire_json`: bounded UTF-8 JSON decoding and RFC 8785 encoding for

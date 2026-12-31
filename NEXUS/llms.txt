@@ -35,6 +35,7 @@
 - [Tool Mandate and durable tool budgets](TOOL-MANDATE.md): Experimental mandate object, job and price-class grants, argument deny-list, content intent hash, and restart-safe SQLite budget ledger
 - [Read a mandate from the wire](TOOL-MANDATE.md#read-a-mandate-from-the-wire): Bounded UTF-8 intake, duplicate rejection, and optional exact canonical bytes in the current SDK source
 - [Tool mandate schema](schemas/tool-mandate-v0.1.schema.json): `nexus-tool-mandate/0.1` JSON Schema
+- [Signed Delegation Profile](SIGNED-DELEGATION-PROFILE.md): Draft of a signed, one-operation child-agent request. SDK verification and interoperability evidence are pending.
 
 ## Sovereign Payment Gateway
 

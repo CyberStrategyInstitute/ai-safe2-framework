@@ -1,5 +1,8 @@
 # Tool Mandate and Durable Tool Budgets
 
+For the proposed wire binding between a child agent and one operation, see the
+[Signed Delegation Profile draft](SIGNED-DELEGATION-PROFILE.md).
+
 **Status: Experimental (contract) and Reference (stores). Not production-assured.**
 Plane: agent-to-tool. Included in the [0.6.2 source release](RELEASE-NOTES-v0.6.2.md).
 

@@ -23,6 +23,7 @@ This source tree contains SDK 0.6.2. Check the [PyPI release history](https://py
 | Connect to a known A2A HTTPS peer | Install the `a2a` extra and follow [Compatible Agent Route](../../POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer). Use the exact HTTPS `message:send` URL supplied by the peer operator. |
 | Connect enrolled peers with post-quantum protection | Build the native transport from the same reviewed revision and run the [route check](../../POST-QUANTUM-A2A.md#check-a-protected-route-before-sending). See [installed qualification](../../POST-QUANTUM-A2A.md#qualify-an-installed-build) and [SDK runtime compatibility](../../POST-QUANTUM-A2A.md#check-sdk-runtime-compatibility). |
 | Add an MCP tool decision | Use the [repository reference adapter](../../adapters/mcp/README.md) with a verified principal, policy data, and your deployment's tool dispatch path. |
+| Review the proposed signed child-agent request | Read the [Signed Delegation Profile draft](../../SIGNED-DELEGATION-PROFILE.md). SDK verification is pending. |
 
 ```bash
 pip install nexus-a2a-sdk
