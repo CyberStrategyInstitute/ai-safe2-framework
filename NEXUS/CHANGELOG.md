@@ -11,6 +11,11 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Experimental [Signed Delegation Profile](SIGNED-DELEGATION-PROFILE.md) and
+  `nexus_sdk.delegated_operation`. Sign and verify one bounded child-agent read
+  with ML-DSA-65, exact CAEL binding, and fresh verifier-owned enrollment.
+  The host evaluates grants, approval, replay, cost, and dispatch.
+
 - `nexus_sdk.wire_json`: bounded UTF-8 JSON decoding and RFC 8785 encoding for
   the integer-only subset. `decode_wire_json` refuses input over 64 KiB, nesting
   past 32 levels or 10,000 nodes, duplicate members, lone surrogates, floats and

@@ -16,6 +16,7 @@
     {"audience": "agent", "purpose": "retrieval-index", "path": "llms.txt"},
     {"audience": "developer", "purpose": "sdk", "path": "sdk/python/README.md"},
     {"audience": "security-reviewer", "purpose": "post-quantum-a2a-design", "path": "POST-QUANTUM-A2A.md"},
+    {"audience": "developer", "purpose": "signed-delegation", "path": "SIGNED-DELEGATION-PROFILE.md"},
     {"audience": "maintainer", "purpose": "sdk-release-workflow", "path": "CONTRIBUTING.md"},
     {"audience": "maintainer", "purpose": "v0.6.1-release-plan", "path": "RELEASE-PLAN-v0.6.1.md"},
     {"audience": "security-reviewer", "purpose": "threat-model", "path": "payments/THREAT-MODEL.md"},
@@ -81,6 +82,18 @@
       "sdk/python/tests/test_guardian_denied_arguments.py",
       "sdk/python/tests/test_sqlite_partition_store.py"
     ]
+  },
+  "signed_delegation": {
+    "status": "experimental",
+    "profile_id": "nexus-delegated-operation/1",
+    "unreleased": true,
+    "guide": "SIGNED-DELEGATION-PROFILE.md",
+    "payload_schema": "schemas/delegated-operation-v1.schema.json",
+    "synthetic_wire_probe": "examples/signed-delegation/verify_interop.py",
+    "sdk_module": "nexus_sdk.delegated_operation",
+    "tests": ["sdk/python/tests/test_delegated_operation.py"],
+    "sdk_implementation": true,
+    "production_assurance": false
   },
   "standards": {
     "status": "draft-contribution",

@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cyberstrategyinstitute.com/nexus/schemas/delegated-operation-v1.schema.json",
+  "title": "NEXUS Signed Delegation Profile v1 payload",
+  "description": "Experimental payload for nexus-delegated-operation/1. Structural validation only. Use the profile for wire framing, identity, time, and execution rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile",
+    "purpose",
+    "identity",
+    "lineage",
+    "operation",
+    "issued_at",
+    "expires_at",
+    "challenge"
+  ],
+  "properties": {
+    "profile": {
+      "const": "nexus-delegated-operation/1"
+    },
+    "purpose": {
+      "const": "delegated-read"
+    },
+    "identity": { "$ref": "#/$defs/identity" },
+    "lineage": { "$ref": "#/$defs/lineage" },
+    "operation": { "$ref": "#/$defs/operation" },
+    "issued_at": { "$ref": "#/$defs/safe_uint" },
+    "expires_at": { "$ref": "#/$defs/safe_uint" },
+    "challenge": {
+      "$ref": "#/$defs/sha256_hex",
+      "description": "Gateway-issued one-time challenge encoded as 64 lowercase hex characters."
+    }
+  },
+  "$defs": {
+    "opaque_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 192,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@-]*(?![\\s\\S])"
+    },
+    "sha256_hex": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "safe_uint": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant_id",
+        "workspace_id",
+        "principal_id",
+        "operator_id",
+        "issuer_id",
+        "parent_agent_id",
+        "child_agent_id",
+        "recipient_id",
+        "audience"
+      ],
+      "properties": {
+        "tenant_id": { "$ref": "#/$defs/opaque_id" },
+        "workspace_id": { "$ref": "#/$defs/opaque_id" },
+        "principal_id": { "$ref": "#/$defs/opaque_id" },
+        "operator_id": { "$ref": "#/$defs/opaque_id" },
+        "issuer_id": { "$ref": "#/$defs/opaque_id" },
+        "parent_agent_id": { "$ref": "#/$defs/opaque_id" },
+        "child_agent_id": { "$ref": "#/$defs/opaque_id" },
+        "recipient_id": { "$ref": "#/$defs/opaque_id" },
+        "audience": { "$ref": "#/$defs/opaque_id" }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "message_sha256",
+        "parent_message_id",
+        "task_id",
+        "parent_grant_id",
+        "child_grant_id"
+      ],
+      "properties": {
+        "message_id": { "$ref": "#/$defs/opaque_id" },
+        "parent_message_id": { "$ref": "#/$defs/opaque_id" },
+        "task_id": { "$ref": "#/$defs/opaque_id" },
+        "parent_grant_id": { "$ref": "#/$defs/opaque_id" },
+        "child_grant_id": { "$ref": "#/$defs/opaque_id" },
+        "message_sha256": { "$ref": "#/$defs/sha256_hex" }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation_id",
+        "tool_id",
+        "destination_id",
+        "destination_sha256",
+        "account_id",
+        "credential_version",
+        "catalog_sha256",
+        "recipe_sha256",
+        "input_sha256",
+        "goal_sha256",
+        "review_id",
+        "quote_sha256",
+        "currency",
+        "ceiling_micros"
+      ],
+      "properties": {
+        "operation_id": { "$ref": "#/$defs/opaque_id" },
+        "tool_id": { "$ref": "#/$defs/opaque_id" },
+        "destination_id": { "$ref": "#/$defs/opaque_id" },
+        "account_id": { "$ref": "#/$defs/opaque_id" },
+        "credential_version": { "$ref": "#/$defs/opaque_id" },
+        "destination_sha256": { "$ref": "#/$defs/sha256_hex" },
+        "catalog_sha256": { "$ref": "#/$defs/sha256_hex" },
+        "recipe_sha256": { "$ref": "#/$defs/sha256_hex" },
+        "input_sha256": { "$ref": "#/$defs/sha256_hex" },
+        "goal_sha256": { "$ref": "#/$defs/sha256_hex" },
+        "quote_sha256": { "$ref": "#/$defs/sha256_hex" },
+        "review_id": {
+          "anyOf": [
+            { "$ref": "#/$defs/opaque_id" },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "currency": {
+          "const": "USD"
+        },
+        "ceiling_micros": { "$ref": "#/$defs/safe_uint" }
+      }
+    }
+  }
+}
