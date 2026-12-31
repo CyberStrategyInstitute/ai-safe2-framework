@@ -9,6 +9,12 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Qualification
+
+- [Multi-Agent Delivery Qualification](POST-QUANTUM-A2A.md#verify-multi-agent-delivery-evidence)
+  joins sender and receiver probe observations against a planned route, reply ID,
+  and enrollment revision. It requires affirmative evidence for a passed test.
+
 ### Added
 
 - Experimental [Signed Delegation Profile](SIGNED-DELEGATION-PROFILE.md) and

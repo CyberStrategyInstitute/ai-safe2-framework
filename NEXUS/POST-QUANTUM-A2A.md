@@ -498,6 +498,27 @@ python "$probe" hold \
 
 Compare each UUID across the sender terminal output and the destination's ledger. An incomplete probe, timeout, missing publication acknowledgement, missing ledger, or a positive control that fails leaves the test inconclusive. Preserve observed acknowledgements, terminal records, and ledger records together. The records contain workload DIDs and timing. Keep them in the test operator's evidence store. The repository test exercises these commands on one host. Record the actual hosts and network boundary before claiming separate-host qualification.
 
+### Verify Multi-Agent Delivery Evidence
+
+**Multi-Agent Delivery Qualification** (`review_delivery.py`, report `nexus-pq-delivery-review/1`) compares the operator's predeclared test cases with separately collected sender and receiver records. It runs offline. Use the existing [Transport Qualification Probe](#qualify-revocation-on-separate-hosts) with synthetic agents.
+
+1. Create a UTF-8 JSON plan of the form `{"format":"nexus-pq-delivery-plan/1","cases":[...]}`. Give each case a fresh `message_id` (canonical UUIDv4), `sender_did`, `recipient_did`, `sender_host`, `receiver_host`, `enrollment_revision`, and `expect`. Use `reply`, `handshake_rejected`, `enrollment_mismatch`, `enrollment_changed`, or `message_fenced` as the expectation. Exercise one-to-one, fan-out, fan-in and swarm-to-swarm as separate runs with an explicit edge for every attempted exchange.
+2. Collect terminal probe JSON records on each sender. Collect receiver dispatch records directly from each designated ledger. Create `{"format":"nexus-pq-delivery-observations/1","sources":[...]}`. Each source has `host`, `role` (`sender` or `receiver`), `complete` (Boolean), and `records` (array). Include an empty receiver record array for a complete ledger with zero dispatches. Mark partial or unavailable captures `complete: false`. Preserve raw source artifacts and attested routing state with the plan.
+3. Run the comparator with the NEXUS SDK installed from the same reviewed checkout. Each input is limited to 64 KiB and each plan to 64 cases.
+
+```sh
+python NEXUS/transport/qualification/review_delivery.py \
+  --plan planned-routes.json --observations endpoint-observations.json
+```
+
+| Report | Exit | Evidence |
+| --- | --- | --- |
+| `passed` | 0 | Every reply matches exactly one planned dispatch at the expected recipient and revision, with the same reply ID and matching protected TLS observations. Each expected refusal has the exact refusal, zero dispatches, and a passing positive control at the same receiver and revision. |
+| `failed` | 1 | The collected records show a discrepancy, such as duplicate dispatch, wrong source, wrong reply binding, or dispatch on an expected refusal. |
+| `inconclusive` | 2 | The reviewer lacks some evidence or the input is unusable. A timeout or a generic reply error cannot prove refusal. |
+
+Record per-host runtime, wheel and executable digests, enrolled peer identity, and test network placement independently. The report binds the exact plan and observations by SHA-256. `declared_cross_host_cases` counts different labels in the supplied plan. Source authentication, physical separation, and deployment operation require separately retained evidence. Keep records in private custody and use synthetic payloads. Admission and application effects have separate meanings. [Protected Delivery Recovery](#recover-an-uncertain-delivery)
+
 ### Rotate an enrolled workload certificate
 
 **Workload Certificate Rotation** uses the `leaf_sha384` list in sender and receiver enrollment entries. Each value is the 96-character SHA-384 fingerprint of the exact DER leaf certificate. The chain must still validate under the enrolled roots and match the expected workload URI. The sending transport checks the server's enrollment during TLS authentication before it presents its client certificate.

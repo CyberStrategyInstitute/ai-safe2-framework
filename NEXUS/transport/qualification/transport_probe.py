@@ -75,19 +75,21 @@ def receive(args: argparse.Namespace) -> None:
             or envelope.transport_evidence is None
         ):
             raise ValueError("Expected an inert qualification message and local TLS evidence")
+        reply_id = str(uuid4())
         evidence = report(
             "receiver_dispatch",
             probe_id,
             sender_did=envelope.sender_did,
             recipient_did=envelope.recipient_did,
             enrollment_revision=envelope.enrollment_revision,
+            reply_message_id=reply_id,
             transport=asdict(envelope.transport_evidence),
         )
         with (ledger / f"{uuid4()}.json").open("x", encoding="utf-8") as record:
             json.dump(evidence, record, sort_keys=True)
         return {
             "message": {
-                "messageId": str(uuid4()),
+                "messageId": reply_id,
                 "role": "ROLE_AGENT",
                 "parts": [{"text": "Qualification message recorded"}],
                 "metadata": {"nexusQualificationMessageId": probe_id},
@@ -105,21 +107,23 @@ async def send(args: argparse.Namespace) -> int:
         "message_id": args.message_id,
         "content": {"goal": PROBE_TEXT},
     }
+    participants = {"sender_did": args.sender_did, "recipient_did": args.recipient_did}
     try:
         result = await channel.send_task_with_evidence(envelope, args.peer)
     except ProtectedChannelError as error:
-        emit("sender_error", args.message_id, code=error.code)
+        emit("sender_error", args.message_id, code=error.code, **participants)
         return 2
     reply = result.response.get("message", {})
     metadata = reply.get("metadata")
     if not isinstance(metadata, dict) or metadata.get("nexusQualificationMessageId") != args.message_id:
-        emit("sender_error", args.message_id, code="probe_reply_mismatch")
+        emit("probe_incomplete", args.message_id, code="probe_reply_mismatch", **participants)
         return 2
     emit(
         "sender_reply",
         args.message_id,
         reply_message_id=reply["messageId"],
         transport=asdict(result.transport_evidence),
+        **participants,
     )
     return 0
 
@@ -226,7 +230,10 @@ def hold(args: argparse.Namespace) -> int:
             reply = json.loads(payload)
             code = reply.get("code") if isinstance(reply, dict) else None
             if response.status == 403 and code == "enrollment_changed":
-                emit("held_request_refused", args.message_id, status=403, code=code)
+                emit(
+                    "held_request_refused", args.message_id, status=403, code=code,
+                    sender_did=args.sender_did, recipient_did=args.recipient_did,
+                )
                 return 0
             emit("held_request_unexpected", args.message_id, status=response.status)
             return 2
