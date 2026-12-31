@@ -108,6 +108,24 @@ def test_mandate_round_trip_and_digest_binding():
             ToolMandate.from_dict(tampered)
 
 
+def test_mandate_from_json_checks_wire_and_digest():
+    m = mandate()
+    raw = canonical_json(m.to_dict())
+    assert ToolMandate.from_json(raw, require_canonical=True) == m
+    assert ToolMandate.from_json(json.dumps(m.to_dict()).encode("utf-8")) == m
+    with pytest.raises(MandateValidationError, match="duplicate"):
+        ToolMandate.from_json(b'{"currency":"USD",' + raw[1:])
+    changed_amount = {**m.to_dict(), "total_cap_micros": 50_001}
+    with pytest.raises(MandateValidationError, match="sha256"):
+        ToolMandate.from_json(canonical_json(changed_amount))
+
+
+@pytest.mark.parametrize("fields", [{"allowed_tools": [[]]}, {"denied_args": {READER: [[]]}}])
+def test_mandate_from_json_rejects_structured_grants_or_argument_names(fields):
+    with pytest.raises(MandateValidationError):
+        ToolMandate.from_json(canonical_json({**mandate().to_dict(), **fields}))
+
+
 @pytest.mark.parametrize("overrides,message", [
     ({"currency": "usd"}, "ISO 4217"),
     ({"per_call_cap_micros": 60_000}, "cannot exceed"),

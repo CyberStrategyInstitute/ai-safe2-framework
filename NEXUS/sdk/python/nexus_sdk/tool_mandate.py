@@ -42,12 +42,20 @@ disagree about number formatting.
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Optional
+
+from .wire_json import (
+    MAX_JSON_DEPTH,
+    MAX_JSON_NODES,
+    MAX_SAFE_INTEGER,
+    WireJSONError,
+    canonical_json as _wire_canonical_json,
+    decode_wire_json,
+)
 
 __all__ = [
     "MANDATE_SCHEMA",
@@ -63,9 +71,6 @@ __all__ = [
 ]
 
 MANDATE_SCHEMA = "nexus-tool-mandate/0.1"
-MAX_SAFE_INTEGER = 2**53 - 1
-_MAX_DEPTH = 32
-_MAX_NODES = 10_000
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:@/+-]{0,255}$")
 _ARG_NAME = re.compile(r"^[A-Za-z0-9_.$-]{1,128}$")
@@ -93,65 +98,12 @@ class MandateValidationError(ValueError):
 
 # ── RFC 8785 canonical JSON (integer-only subset) ─────────────────────────────
 
-def _check_canonical(value: Any, depth: int, budget: list[int]) -> None:
-    budget[0] += 1
-    if budget[0] > _MAX_NODES or depth > _MAX_DEPTH:
-        raise MandateValidationError("value is too large or too deep to canonicalize")
-    if value is None or isinstance(value, bool):
-        return
-    if isinstance(value, int):
-        if abs(value) > MAX_SAFE_INTEGER:
-            raise MandateValidationError("integer exceeds the I-JSON safe range")
-        return
-    if isinstance(value, float):
-        raise MandateValidationError("floats are not canonicalized; use integer units")
-    if isinstance(value, str):
-        _check_string(value)
-        return
-    if isinstance(value, Mapping):
-        for key, item in value.items():
-            if not isinstance(key, str):
-                raise MandateValidationError("object keys must be strings")
-            _check_string(key)
-            _check_canonical(item, depth + 1, budget)
-        return
-    if isinstance(value, (list, tuple)):
-        for item in value:
-            _check_canonical(item, depth + 1, budget)
-        return
-    raise MandateValidationError(f"type {type(value).__name__} is not JSON")
-
-
-def _check_string(value: str) -> None:
-    # A lone surrogate has no UTF-8 encoding; RFC 8785 cannot represent it.
-    if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
-        raise MandateValidationError("string contains a lone surrogate")
-
-
-def _serialize(value: Any) -> str:
-    if value is None:
-        return "null"
-    if value is True:
-        return "true"
-    if value is False:
-        return "false"
-    if isinstance(value, int):
-        return str(value)
-    if isinstance(value, str):
-        # json.dumps with ensure_ascii=False matches ECMAScript JSON.stringify for
-        # strings: \" \\ \b \f \n \r \t short forms, other controls as \u00xx.
-        return json.dumps(value, ensure_ascii=False)
-    if isinstance(value, Mapping):
-        # RFC 8785 3.2.3: sort member names by their UTF-16 code units.
-        keys = sorted(value, key=lambda key: key.encode("utf-16-be"))
-        return "{" + ",".join(f"{_serialize(k)}:{_serialize(value[k])}" for k in keys) + "}"
-    return "[" + ",".join(_serialize(item) for item in value) + "]"
-
-
 def canonical_json(value: Any) -> bytes:
     """Return RFC 8785 canonical UTF-8 bytes for an integer-only JSON value."""
-    _check_canonical(value, 0, [0])
-    return _serialize(value).encode("utf-8")
+    try:
+        return _wire_canonical_json(value)
+    except WireJSONError as exc:
+        raise MandateValidationError(str(exc)) from None
 
 
 def content_intent_hash(tool_id: str, tool_input: Any) -> str:
@@ -227,7 +179,7 @@ def find_denied_arguments(arguments: Any, denied_names: Sequence[str]) -> list[s
     while stack:
         node, depth = stack.pop()
         visited += 1
-        if visited > _MAX_NODES or depth > _MAX_DEPTH:
+        if visited > MAX_JSON_NODES or depth > MAX_JSON_DEPTH:
             raise MandateValidationError("arguments are too large or too deep to inspect")
         if isinstance(node, Mapping):
             for key, value in node.items():
@@ -318,6 +270,15 @@ class ToolMandate:
         return cls.from_dict({**body, "sha256": cls.digest(cls._validated_body(body))})
 
     @classmethod
+    def from_json(cls, data: bytes, *, require_canonical: bool = False) -> "ToolMandate":
+        """Decode bounded UTF-8 JSON, then validate the mandate and its digest."""
+        try:
+            values = decode_wire_json(data, require_canonical=require_canonical)
+        except WireJSONError as exc:
+            raise MandateValidationError(str(exc)) from None
+        return cls.from_dict(values)
+
+    @classmethod
     def from_dict(cls, values: Mapping[str, Any]) -> "ToolMandate":
         """Strictly validate a mandate document, including its digest."""
         if not isinstance(values, Mapping):
@@ -372,8 +333,8 @@ class ToolMandate:
         if _parse_time(body["valid_until"], "valid_until") <= _parse_time(body["valid_from"], "valid_from"):
             raise MandateValidationError("valid_until must be later than valid_from")
         tools = body["allowed_tools"]
-        if (not isinstance(tools, (list, tuple)) or not tools
-                or len(set(tools)) != len(tools) or len(tools) > 256):
+        if (not isinstance(tools, (list, tuple)) or not 1 <= len(tools) <= 256
+                or not all(isinstance(tool, str) for tool in tools) or len(set(tools)) != len(tools)):
             raise MandateValidationError("allowed_tools must be 1-256 unique grants")
         for raw in tools:
             parse_tool_grant(raw)
@@ -384,8 +345,9 @@ class ToolMandate:
             for tool, names in denied.items():
                 if tool != "*" and (not isinstance(tool, str) or not _ID.match(tool)):
                     raise MandateValidationError(f"denied_args key is malformed: {tool!r}")
-                if (not isinstance(names, (list, tuple)) or not names or len(set(names)) != len(names)
-                        or not all(isinstance(n, str) and _ARG_NAME.match(n) for n in names)):
+                if (not isinstance(names, (list, tuple)) or not names
+                        or not all(isinstance(n, str) and _ARG_NAME.match(n) for n in names)
+                        or len(set(names)) != len(names)):
                     raise MandateValidationError(f"denied_args[{tool!r}] must be unique argument names")
         canonical_json(dict(body))
         return body

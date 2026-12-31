@@ -24,6 +24,8 @@ services:
       MCP_TRANSPORT: streamable-http
       MCP_HOST: "0.0.0.0"
       MCP_PORT: "8000"
+      MCP_PUBLIC_HOST: "${DOMAIN:-localhost}"
+      FORWARDED_ALLOW_IPS: "${MCP_CADDY_PRIVATE_IP:-172.30.49.2}"
     # Bind to localhost only — Caddy is the only thing that should reach this port
     ports:
       - "127.0.0.1:8000:8000"
@@ -52,6 +54,8 @@ services:
     image: caddy:2.8-alpine
     container_name: ai-safe2-caddy
     restart: unless-stopped
+    environment:
+      DOMAIN: "${DOMAIN:-localhost}"
     ports:
       - "443:443"
       - "80:80"    # HTTP -> HTTPS redirect only
@@ -60,8 +64,9 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     networks:
-      - internal
-      - external
+      internal:
+        ipv4_address: "${MCP_CADDY_PRIVATE_IP:-172.30.49.2}"
+      external: {}
     depends_on:
       mcp-server:
         condition: service_healthy
@@ -70,6 +75,11 @@ networks:
   internal:
     driver: bridge
     internal: true        # no direct external access to MCP server
+    ipam:
+      config:
+        - subnet: "${MCP_INTERNAL_SUBNET:-172.30.49.0/24}"
+          # Keep dynamic assignments outside the proxy's trusted address.
+          ip_range: "${MCP_INTERNAL_DYNAMIC_RANGE:-172.30.49.128/25}"
   external:
     driver: bridge
 

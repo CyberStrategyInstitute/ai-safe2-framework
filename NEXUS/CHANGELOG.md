@@ -9,6 +9,15 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `nexus_sdk.wire_json`: bounded UTF-8 JSON decoding and RFC 8785 encoding for
+  the integer-only subset. `decode_wire_json` refuses input over 64 KiB, nesting
+  past 32 levels or 10,000 nodes, duplicate members, lone surrogates, floats and
+  integers outside the I-JSON safe range, and can require canonical bytes.
+- `ToolMandate.from_json(data, require_canonical=False)` decodes a mandate under
+  that profile before the usual schema and digest validation.
+
 ## [0.6.2]
 
 - Added a reference review of independently observed effects with explicit unknown and conflict outcomes.

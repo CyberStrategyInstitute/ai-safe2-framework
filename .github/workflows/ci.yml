@@ -230,6 +230,32 @@ jobs:
         working-directory: skills/mcp
         run: python -m pytest tests -q -rs
 
+      - name: Smoke test the bundled MCP HTTPS deployment
+        working-directory: skills/mcp
+        run: |
+          printf '%s\n' 'DOMAIN=localhost' 'TOKENS=compose-smoke-token:free' > .env
+          docker compose up --build --wait --wait-timeout 120
+          caddy_root=/data/caddy/pki/authorities/local/root.crt
+          timeout 30s bash -c 'until docker compose exec -T caddy test -f "$1"; do sleep 1; done' _ "$caddy_root"
+          docker compose cp "caddy:$caddy_root" "$RUNNER_TEMP/mcp-caddy-root.crt"
+          curl_options=(--silent --show-error --max-time 10 --resolve localhost:443:127.0.0.1
+            --cacert "$RUNNER_TEMP/mcp-caddy-root.crt")
+          curl "${curl_options[@]}" --fail --retry 8 --retry-all-errors --retry-delay 2 https://localhost/health
+          request='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"compose-smoke","version":"1"}}}'
+          mcp_headers=(-H 'Authorization: Bearer compose-smoke-token' -H 'Content-Type: application/json'
+            -H 'Accept: application/json, text/event-stream')
+          curl "${curl_options[@]}" --fail "${mcp_headers[@]}" -H 'Origin: https://localhost' \
+            --data "$request" https://localhost/mcp | grep -F '"serverInfo"'
+
+      - name: Tear down the MCP smoke test
+        if: always()
+        working-directory: skills/mcp
+        run: |
+          if [ -f .env ]; then
+            docker compose logs --no-color --tail=60
+            docker compose down --volumes
+          fi
+
   lint:
     needs: route
     if: always() && (vars.AI_SAFE2_ROUTED_CI != 'true' || needs.route.result != 'success' || needs.route.outputs.route == 'solution')

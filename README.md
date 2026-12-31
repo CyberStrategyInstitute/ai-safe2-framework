@@ -10,7 +10,7 @@
 
 [![Framework: v3.5](https://img.shields.io/badge/version-3.5.0-F6921E?style=for-the-badge)](releases/AI-SAFE2-v3.5.0.md)
 [![Core: 173 controls](https://img.shields.io/badge/Core-173_controls-005696?style=for-the-badge)](docs/CONTROLS-V3.5.md)
-[![MCP: 19 controls and 17 child clauses](https://img.shields.io/badge/MCP-19_controls_%2B_17_clauses-6842A6?style=for-the-badge)](00-cross-pillar/cp5_mcp_v35.md)
+[![MCP: 19 controls and 19 child clauses](https://img.shields.io/badge/MCP-19_controls_%2B_19_clauses-6842A6?style=for-the-badge)](00-cross-pillar/cp5_mcp_v35.md)
 
 **[Start with your project](#use-ai-safe-with-an-agent)** · **[Start with NIST](docs/rosetta/nist/README.md)** · **[Explore the controls](docs/CONTROLS-V3.5.md)** · **[Review v3.5](#what-v35-changes)** · **[Agent entry point](AGENTS.md)**
 
@@ -88,7 +88,7 @@ Define the applicable requirements, build them at the real action boundary, and 
 | A2.7-A2.9 | Retries, false completion and uncertain failure attribution need explicit evidence | [Side effects and verified outcomes](02-audit-inventory/README.md) |
 | E5.5 | Success must be declared before the result is graded | [Success criteria](05-evolve-educate/README.md) |
 
-Version 3.5 contains **173 core controls, 175 child clauses and 63 research decisions/notes**. Two child clauses retain research disposition. MCP retains **19 control IDs** and adds **17 child requirements**; each control carries a pass condition, attack test, evidence record and remediation (MCP requirements revision 2026-12-29). Six deployment profiles and three threat profiles add context without inflating the core count.
+Version 3.5 contains **173 core controls, 175 child clauses and 63 research decisions/notes**. Two child clauses retain research disposition. MCP retains **19 control IDs** and adds **19 child requirements**; each control carries a pass condition, attack test, evidence record and remediation (MCP requirements revision 2026-12-30). Six deployment profiles and three threat profiles add context without inflating the core count.
 
 **[Read the release note](releases/AI-SAFE2-v3.5.0.md)** · [Research by topic](research/README.md#by-topic) · [By control](research/README.md#by-control) · [All 63 dispositions](safe2/data/framework-requirements-v3.5.json) · [Migration](MIGRATION.md)
 

@@ -27,7 +27,7 @@ A recorded mapping is a reviewable relationship. It does not establish complianc
 
 ## Use MCP Knowledge Server with v3.5
 
-**Source status: implemented-bounded.** Serves 173 core controls and the 19-control MCP profile with seventeen child requirements from packaged source data.
+**Source status: implemented-bounded.** Serves 173 core controls and the 19-control MCP profile with nineteen child requirements from packaged source data.
 
 **Next:** Keep knowledge lookup separate from execution authorization. Qualify authentication, audience/resource binding and tool actuation in the deployment; refresh cached/copy-installed data.
 
@@ -166,6 +166,10 @@ MCP_AUTH_AUDIENCE=https://mcp.example.com/
 
 Treat `TOKENS` as a legacy entitlement mechanism. Do not describe it as MCP-19-complete authorization.
 
+Leave `MCP_HOST` at `127.0.0.1` outside a container. Protected MCP requests require a valid bearer token (MCP-7, MCP-R18). Set `DOMAIN` to the exact public hostname for a production Compose deployment. The bundled Caddy site refuses unserved hosts and accepts browser requests to the MCP endpoint only from `https://<DOMAIN>`. Native clients can omit `Origin` and still authenticate with a bearer token. The MCP server applies authentication lockout and tier rate limits.
+
+Compose passes `DOMAIN` to the application as `MCP_PUBLIC_HOST` so the SDK accepts the same public host and HTTPS origin as Caddy. Uvicorn trusts forwarded client addresses from Caddy's private address only. Compose allocates dynamic container addresses from `172.30.49.128/25`, leaving `172.30.49.2` available for Caddy even when it starts second. To avoid a subnet overlap, set `MCP_INTERNAL_SUBNET`, `MCP_INTERNAL_DYNAMIC_RANGE`, and `MCP_CADDY_PRIVATE_IP` together in `.env`. The Caddy address must be inside the subnet and outside the dynamic range. If you are upgrading a running Compose setup, use `docker compose down` and `docker compose up -d` to recreate its networks and retain the certificate volumes.
+
 ### Operational Settings
 
 | Variable | Default | Effect |
@@ -175,7 +179,7 @@ Treat `TOKENS` as a legacy entitlement mechanism. Do not describe it as MCP-19-c
 | `CODE_REVIEW_MAX_CHARS` | `100000` | Largest `code_review` submission accepted. |
 | `ALLOWED_STDIO_MODULE_PATTERNS` | (none) | Comma-separated entrypoint patterns **added** to the built-in stdio allowlist. Defaults are never removed. |
 
-The server requires `mcp>=1.12,<2`. MCP SDK 2.x renamed `FastMCP` and changed other v1 APIs; the pin keeps a fresh `pip install` startable.
+The server requires `mcp>=1.30,<2`. Version 1.30 includes upstream HTTP transport security fixes and works with current Pydantic releases. The upper bound keeps installs on the v1 `FastMCP` API.
 
 See the [v1-to-v2 migration matrix](MCP-V2-MIGRATION.md) before changing this
 compatibility boundary. A dependency-only range expansion is not a migration.

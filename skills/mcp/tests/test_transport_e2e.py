@@ -11,6 +11,7 @@ These tests start the server the way users do and talk to it over MCP.
 from __future__ import annotations
 
 import asyncio
+from contextlib import contextmanager
 import json
 import os
 import socket
@@ -27,6 +28,14 @@ import pytest
 SRC = Path(__file__).resolve().parents[1] / "src"
 PRO = "protok12345678901234567"
 FREE = "freetok123456789012345"
+INITIALIZE = {
+    "jsonrpc": "2.0", "id": 1, "method": "initialize",
+    "params": {
+        "protocolVersion": "2025-06-18", "capabilities": {},
+        "clientInfo": {"name": "test", "version": "1"},
+    },
+}
+MCP_ACCEPT = {"Accept": "application/json, text/event-stream"}
 
 mcp = pytest.importorskip("mcp")
 from mcp import ClientSession, StdioServerParameters  # noqa: E402
@@ -90,12 +99,13 @@ def _free_port() -> int:
         return s.getsockname()[1]
 
 
-@pytest.fixture(scope="module")
-def http_server():
+@contextmanager
+def _running_http_server(**settings):
     port = _free_port()
     env = _env(MCP_TRANSPORT="streamable-http", MCP_HOST="127.0.0.1", MCP_PORT=str(port),
                TOKENS=f"{FREE}:free,{PRO}:pro", AUTH_FAIL_RATE_LIMIT="5",
-               NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
+               NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost",
+               **settings)
     # Do not leave stderr in an undrained pipe: a small Windows pipe can fill
     # after a few requests, blocking server logging and causing false timeouts.
     with tempfile.TemporaryFile() as diagnostics:
@@ -124,6 +134,47 @@ def http_server():
                 proc.wait(timeout=10)
 
 
+@pytest.fixture(scope="module")
+def http_server():
+    with _running_http_server() as base:
+        yield base
+
+
+def test_http_configured_public_endpoint_keeps_host_and_origin_checks():
+    public_host = "mcp.example.test"
+    with _running_http_server(MCP_PUBLIC_HOST=public_host) as base:
+        with httpx.Client(timeout=5, trust_env=False) as client:
+            common = {**MCP_ACCEPT, "Authorization": f"Bearer {PRO}"}
+            accepted = client.post(f"{base}/mcp", json=INITIALIZE,
+                                   headers={**common, "Host": public_host, "Origin": f"https://{public_host}"})
+            assert accepted.status_code == 200
+            for headers in (
+                {"Host": "other.example.test", "Origin": f"https://{public_host}"},
+                {"Host": public_host, "Origin": "https://other.example.test"},
+            ):
+                refused = client.post(f"{base}/mcp", json=INITIALIZE, headers={**common, **headers})
+                assert refused.status_code in (403, 421)
+                assert "Mcp-Session-Id" not in refused.headers
+
+
+def test_http_clients_behind_configured_proxy_have_separate_lockouts():
+    proxy_ip = "127.0.0.2"
+    with _running_http_server(FORWARDED_ALLOW_IPS=proxy_ip) as base:
+        with httpx.Client(transport=httpx.HTTPTransport(local_address=proxy_ip),
+                          timeout=5, trust_env=False) as proxy:
+            first = {**MCP_ACCEPT, "X-Forwarded-For": "192.0.2.10"}
+            refusals = [
+                proxy.post(f"{base}/mcp", json=INITIALIZE, headers=first).status_code
+                for _ in range(6)
+            ]
+            assert refusals[0] == 401 and refusals[-1] == 429
+            authenticated = proxy.post(
+                f"{base}/mcp", json=INITIALIZE,
+                headers={**MCP_ACCEPT, "X-Forwarded-For": "192.0.2.11", "Authorization": f"Bearer {PRO}"},
+            )
+            assert authenticated.status_code == 200
+
+
 async def _http_call(base: str, token: str, auth_scheme: str = "Bearer") -> tuple[int, str]:
     async with streamablehttp_client(
         f"{base}/mcp", headers={"Authorization": f"{auth_scheme} {token}"}
@@ -150,17 +201,13 @@ def test_http_bearer_scheme_is_case_insensitive(http_server):
 def test_http_failed_auth_lockout_is_not_an_oracle(http_server):
     """Regression for M4: failed attempts are budgeted per IP, and a locked-out
     client is refused even with a valid token (a correct guess must not differ)."""
-    init = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
-            "params": {"protocolVersion": "2025-06-18", "capabilities": {},
-                       "clientInfo": {"name": "t", "version": "1"}}}
-    headers = {"Accept": "application/json, text/event-stream"}
     codes = [
-        httpx.post(f"{http_server}/mcp", json=init, timeout=5, trust_env=False,
-                   headers={**headers, "Authorization": f"Bearer wrong{i}"}).status_code
+        httpx.post(f"{http_server}/mcp", json=INITIALIZE, timeout=5, trust_env=False,
+                   headers={**MCP_ACCEPT, "Authorization": f"Bearer wrong{i}"}).status_code
         for i in range(8)
     ]
     assert codes[0] == 401
     assert 429 in codes
-    valid = httpx.post(f"{http_server}/mcp", json=init, timeout=5, trust_env=False,
-                       headers={**headers, "Authorization": f"Bearer {PRO}"})
+    valid = httpx.post(f"{http_server}/mcp", json=INITIALIZE, timeout=5, trust_env=False,
+                       headers={**MCP_ACCEPT, "Authorization": f"Bearer {PRO}"})
     assert valid.status_code == 429

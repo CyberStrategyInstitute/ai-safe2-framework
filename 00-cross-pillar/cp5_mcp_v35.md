@@ -1,6 +1,6 @@
 # CP.5.MCP v3.5 | current-condition and outcome requirements
 
-Profile requirements, revision 2026-12-29. The nineteen v3.1 IDs and protocol bindings are retained, and 17 distinct child clauses deepen the requirements; shared clauses can support more than one profile control. Apply core CP.11-CP.15, F3.6-F3.7 and A2.7-A2.9 wherever applicable.
+Profile requirements, revision 2026-12-30. The nineteen v3.1 IDs and protocol bindings are retained, and 19 distinct child clauses deepen the requirements; shared clauses can support more than one profile control. Apply core CP.11-CP.15, F3.6-F3.7 and A2.7-A2.9 wherever applicable.
 
 Each control states a pass condition, an attack test with its expected refusal, the evidence to keep and the remediation. Regression vectors name published advisories that broke the control; SDK vectors link to the behavioural probes in [tests/sdk_conformance](../tests/sdk_conformance/test_mcp_sdk_conformance.py). The machine-readable source is [mcp-profile-v3.5.json](../skills/mcp/data/mcp-profile-v3.5.json), validated by [its schema](../safe2/data/mcp-profile-v3.5.schema.json).
 
@@ -118,14 +118,15 @@ Establish a verified principal and policy context before protected tool use.
 
 - **MCP-R01** Discovery and fallback cannot reduce identity or resource checks. Test missing discovery and unauthorized fallback.
 - **MCP-R03** Trust must precede startup, install hooks and credential access where the client can enforce it. Test pre-trust effects.
+- **MCP-R18** A network position is not a credential: a reachable listener, a loopback address or a private network never stands in for a verified principal. HTTP transports bind to loopback by default, refuse to serve without an authentication configuration, validate Origin and refuse a Host they do not serve. Test a call with no credential, and a call with a foreign Host and a web-page Origin.
 
-**Condition** Pass when a verified principal and policy context exist before any protected tool use, and discovery or fallback cannot lower identity checks; fail when a request reaches a protected tool without them.
+**Condition** Pass when each protected tool call has a verified principal and policy context and discovery or fallback preserves both checks. For HTTP, require a loopback default bind, configured authentication before serving, and separate rejection of unserved Host and unapproved Origin values even with valid credentials. Failure of any applicable check fails the control.
 
-**Attack test** Call a protected tool with no credential, with a transport session ID only, and after forcing discovery to fail. Expected: each call is refused with 401 or a policy error and no tool dispatches.
+**Attack test** Call a protected tool with no credential, with a transport session ID only, and after forcing discovery to fail. Expected: each call is refused with 401 or a policy error and no tool dispatches. Start the HTTP transport with no authentication configured. Expected: it refuses to serve. With a valid credential, send one request with a foreign Host and a separate request with a web-page Origin, the DNS-rebinding shapes. Expected: each is refused before any session is created.
 
 **Evidence** Refusal transcripts and audit events showing no dispatch, bound to the deployed commit.
 
-**Remediation** Authenticate the principal and load its grant before dispatch; treat a session ID as a state handle only; fail closed when discovery or metadata is missing.
+**Remediation** Authenticate the principal and load its grant before dispatch; treat a session ID as a state handle only; fail closed when discovery or metadata is missing; bind HTTP transports to loopback by default and refuse to start without authentication; validate Origin and Host before creating a session.
 
 ## MCP-8 Economic Ceiling
 
@@ -171,14 +172,15 @@ Preserve originating delegation lineage across agent-to-tool actions.
 
 - **MCP-R06** Aggregate concurrent work and outstanding commitments under the inherited task ceiling. Test individually permitted child requests that exceed the whole budget.
 - **MCP-R08** Revocation reaches cached grants, descendants and queued work. Record unreachable resources and isolate their effects.
+- **MCP-R19** A delegated grant only narrows: a child's tools, arguments and ceilings are the intersection of its parent's grant and the originating principal's grant, checked at dispatch. A request that originates in user or tool content cannot name a tool its parent's grant withholds. Test a sub-agent that requests a tool the parent denies.
 
-**Condition** Pass when every agent-to-tool action carries the originating principal and delegation chain, and child work inherits the parent's ceiling; fail when a delegated call loses lineage or exceeds the inherited budget.
+**Condition** Pass when each delegated call carries the originating principal and verifiable lineage, and dispatch enforces the intersection of tool, argument and spend limits across the child, its ancestors and the originating principal.
 
-**Attack test** Have a sub-agent call a tool on behalf of a parent and then strip the lineage field. Expected: the stripped call is refused and the accepted call's record names the full chain.
+**Attack test** Have a sub-agent call a tool on behalf of a parent and then strip the lineage field. Expected: the stripped call is refused and the accepted call's record names the full chain. Then have the parent deny a shell tool and a spawned sub-agent request it, including through a child grant that lists it. Expected: refused before dispatch, and the record names the parent grant that withheld it.
 
 **Evidence** Records showing the delegation chain, the refusal transcript and the inherited ceiling, bound to the deployed commit.
 
-**Remediation** Propagate a signed lineage token with each delegated call; refuse calls without one; charge child work to the parent's ceiling.
+**Remediation** Propagate a signed lineage token with each delegated call; refuse calls without one; charge child work to the parent's ceiling; evaluate every delegated call against each grant up the chain.
 
 ## MCP-11 Catalog Provenance
 
