@@ -438,6 +438,10 @@
       "kind": "document"
     },
     {
+      "path": "NEXUS/SIGNED-DELEGATION-PROFILE.md",
+      "kind": "document"
+    },
+    {
       "path": "NEXUS/TOOL-MANDATE.md",
       "kind": "document"
     },
@@ -567,6 +571,10 @@
     },
     {
       "path": "NEXUS/schemas/apay-ptr-v0.4.schema.json",
+      "kind": "machine-data"
+    },
+    {
+      "path": "NEXUS/schemas/delegated-operation-draft-v1.schema.json",
       "kind": "machine-data"
     },
     {
