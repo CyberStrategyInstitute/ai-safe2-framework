@@ -2,7 +2,7 @@
 
 [NEXUS documentation](DOCUMENTATION.md) · [NEXUS security policy](SECURITY.md) · [Framework home](../README.md)
 
-The [released NEXUS SDK 0.6.1](https://pypi.org/project/nexus-a2a-sdk/0.6.1/) includes the experimental [Post-Quantum Agent Channel](sdk/python/nexus_sdk/pq_channel.py). Check the [loopback tests](sdk/python/tests/test_pq_channel_loopback.py) and verify which routes actually use the channel in your deployment. The release comparison below uses NEXUS SDK 0.6.0 at `7d087c6d700c16ea42e8ce6b5250828ccadb6238`.
+The [released NEXUS SDK 0.6.2](https://pypi.org/project/nexus-a2a-sdk/0.6.2/) includes the experimental [Post-Quantum Agent Channel](sdk/python/nexus_sdk/pq_channel.py). Check the [loopback tests](sdk/python/tests/test_pq_channel_loopback.py) and verify which routes use the channel in your deployment. The release comparison below uses NEXUS SDK 0.6.0 at `7d087c6d700c16ea42e8ce6b5250828ccadb6238`.
 
 ## Historical baseline for SDK 0.6.0
 
@@ -66,6 +66,35 @@ uv run --no-project --with pytest --with httpx --with cryptography \
 ```
 
 Install the NEXUS source or add `NEXUS/sdk/python` to `PYTHONPATH` before running source tests. A skip means the independent peer was unavailable. A successful test covers the local HTTPS binding, selected message exchange and pinned SDK version.
+
+### Check an Agent Card Before Sending
+
+**Agent Route Check** (`CompatibleAgentRoute.check_agent_card`, unreleased SDK source) compares up to 64 KiB of UTF-8 Agent Card JSON against an operator-configured URL. It looks for one matching A2A 1.0 HTTP+JSON interface, default `text/plain` input, and compatibility with this client's tenant and extension limits. The check makes no network requests. It treats the card as a peer declaration and leaves authentication, freshness, access policy, and full Agent Card validation to the host. [A2A Agent Card and extension rules](https://a2a-protocol.org/latest/specification/#8-agent-discovery-the-agent-card)
+
+For each chosen peer, obtain the card through a host-approved discovery path. Check it before resolving a route-specific credential. Pass the same card bytes to `send_message` to check again before TLS setup or sending. Keep per-peer checks separate in a fan-out. The result is safe to record with a local message ID because it contains only the status code.
+
+```python
+from nexus_sdk.compatible_a2a import AgentRouteStatus, CompatibleAgentRoute
+
+route = CompatibleAgentRoute("https://partner.example/a2a/message:send")
+status = route.check_agent_card(card_bytes)
+if status is AgentRouteStatus.COMPATIBLE and host_has_authorized_this_send:
+    result = await route.send_message(task_text, message_id=message_id, agent_card=card_bytes)
+```
+
+Use the enum's `.value` for a machine-readable result. A mismatch supplied to `send_message` raises `CompatibleRouteError` with `outcome_unknown=False`. The endpoint is selected by local configuration. The A2A route sends no NEXUS protection or delegation claims.
+
+| Result | Meaning |
+| --- | --- |
+| `compatible` | The card advertises the configured text route. Apply local route and action policy before sending. |
+| `invalid_agent_card` | The input exceeds the bound, is malformed, has duplicate members, or has invalid fields needed by the check. |
+| `interface_mismatch` | The configured URL, A2A 1.0 version, and HTTP+JSON binding have no joint match. |
+| `ambiguous_interface` | More than one interface matches. Require an unambiguous operator-approved route. |
+| `tenant_required` | The advertised route needs a tenant field that this client cannot send. |
+| `required_extension_unsupported` | The peer requires an A2A extension that this client cannot activate. Optional extensions remain inactive. |
+| `text_input_not_advertised` | The card's default input modes omit `text/plain`. |
+
+An MCP host can run this same SDK check before an authorized tool call dispatches A2A work. Keep MCP resource-bound tokens on the MCP side. The host may resolve a separate A2A credential for the approved peer. Keep card contents, credentials, and raw task text out of the route-check record. [MCP authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
 
 ### Qualify an installed build
 

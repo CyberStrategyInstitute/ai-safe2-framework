@@ -10,7 +10,7 @@
 
 [![Framework: v3.5](https://img.shields.io/badge/version-3.5.0-F6921E?style=for-the-badge)](releases/AI-SAFE2-v3.5.0.md)
 [![Core: 173 controls](https://img.shields.io/badge/Core-173_controls-005696?style=for-the-badge)](docs/CONTROLS-V3.5.md)
-[![MCP: 19 controls and 19 child clauses](https://img.shields.io/badge/MCP-19_controls_%2B_19_clauses-6842A6?style=for-the-badge)](00-cross-pillar/cp5_mcp_v35.md)
+[![MCP: 19 controls and 20 child clauses](https://img.shields.io/badge/MCP-19_controls_%2B_20_clauses-6842A6?style=for-the-badge)](00-cross-pillar/cp5_mcp_v35.md)
 
 **[Start with your project](#use-ai-safe-with-an-agent)** · **[Start with NIST](docs/rosetta/nist/README.md)** · **[Explore the controls](docs/CONTROLS-V3.5.md)** · **[Review v3.5](#what-v35-changes)** · **[Agent entry point](AGENTS.md)**
 
@@ -88,7 +88,7 @@ Define the applicable requirements, build them at the real action boundary, and 
 | A2.7-A2.9 | Retries, false completion and uncertain failure attribution need explicit evidence | [Side effects and verified outcomes](02-audit-inventory/README.md) |
 | E5.5 | Success must be declared before the result is graded | [Success criteria](05-evolve-educate/README.md) |
 
-Version 3.5 contains **173 core controls, 175 child clauses and 63 research decisions/notes**. Two child clauses retain research disposition. MCP retains **19 control IDs** and adds **19 child requirements**; each control carries a pass condition, attack test, evidence record and remediation (MCP requirements revision 2026-12-30). Six deployment profiles and three threat profiles add context without inflating the core count.
+Version 3.5 contains **173 core controls, 175 child clauses and 63 research decisions/notes**. Two child clauses retain research disposition. MCP retains **19 control IDs** and adds **20 child requirements**; each control carries a pass condition, attack test, evidence record and remediation (MCP requirements revision 2027-01-01). Six deployment profiles and three threat profiles add context without inflating the core count.
 
 **[Read the release note](releases/AI-SAFE2-v3.5.0.md)** · [Research by topic](research/README.md#by-topic) · [By control](research/README.md#by-control) · [All 63 dispositions](safe2/data/framework-requirements-v3.5.json) · [Migration](MIGRATION.md)
 
@@ -147,7 +147,7 @@ v3.5 changes what an implementation must demonstrate. Updating a badge or import
 | Surface | Use it for | Current boundary | Next step |
 | --- | --- | --- | --- |
 | [Core Gateway](gateway/README.md) | Agent-to-model provider traffic | Gateway v3.0 reference component | Qualify current-state binding, aggregate limits and bypass resistance |
-| [NEXUS](NEXUS/README.md) | CSI’s open-source implementation of AI SAFE² controls for agent-to-agent security | [SDK 0.6.1 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.1/) | Qualify delegation-tree containment and independent effects |
+| [NEXUS](NEXUS/README.md) | CSI’s open-source implementation of AI SAFE² controls for agent-to-agent security | [SDK 0.6.2 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.2/) | Qualify delegation-tree containment and independent effects |
 | [NEXUS MCP adapter](NEXUS/adapters/mcp/README.md) | Agent-to-tool enforcement design | Fail-closed scaffolding | Implement and test before protected dispatch |
 | [Sovereign runtime examples](examples/README.md) | Stack-specific integration patterns | Example-specific reference evidence | Test each actual tool and side-effect path |
 | [SAFE2 CLI](safe2/README.md) | Inventory, assessment, evidence, framework lookup and readiness | Bounded source behavior | Attach deployment evidence and retain human decisions |

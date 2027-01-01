@@ -65,7 +65,21 @@ def test_previously_empty_controls_gain_their_own_requirements() -> None:
     controls = _controls()
     expected = {"MCP-1": "MCP-R13", "MCP-3": "MCP-R14", "MCP-14": "MCP-R15", "MCP-15": "MCP-R16"}
     for control_id, clause_id in expected.items():
-        assert [clause["id"] for clause in controls[control_id]["requirements"]] == [clause_id]
+        own = controls[control_id]["requirements"][0]
+        assert own["id"] == clause_id
+        assert own["owners"] == [control_id]
+
+
+def test_in_process_interpreter_clause_is_shared_by_command_and_privilege_controls() -> None:
+    controls = _controls()
+    for control_id in ("MCP-1", "MCP-3"):
+        clause = next(item for item in controls[control_id]["requirements"] if item["id"] == "MCP-R20")
+        assert clause["owners"] == ["MCP-1", "MCP-3"]
+        for word in ("in-process interpreter", "eval", "read-only", "backend"):
+            assert word in clause["requirement"]
+    assert "in-process interpreter" in controls["MCP-1"]["condition"]
+    assert "DataFrame.eval" in controls["MCP-1"]["attack_test"]
+    assert "SELECT ... INTO" in controls["MCP-3"]["attack_test"]
 
 
 def test_dependency_advisory_clause_links_core_controls() -> None:
@@ -94,7 +108,7 @@ def test_shared_clauses_are_identical_and_listed_under_every_owner() -> None:
             if any(item["id"] == clause["id"] for item in control["requirements"])
         }
         assert holders == set(clause["owners"]), clause["id"]
-    assert sorted(clauses) == [f"MCP-R{number:02d}" for number in range(1, 20)]
+    assert sorted(clauses) == [f"MCP-R{number:02d}" for number in range(1, 21)]
 
 
 def test_regression_vectors_agree_with_the_dependency_audit_mapping() -> None:

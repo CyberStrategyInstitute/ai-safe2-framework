@@ -4,7 +4,7 @@ For the signed wire binding between a child agent and one operation, see the
 [Signed Delegation Profile](SIGNED-DELEGATION-PROFILE.md).
 
 **Status: Experimental (contract) and Reference (stores). Not production-assured.**
-Plane: agent-to-tool. Included in the [0.6.2 source release](RELEASE-NOTES-v0.6.2.md).
+Plane: agent-to-tool. The Tool Mandate object is included in [SDK 0.6.2](RELEASE-NOTES-v0.6.2.md). The strict wire reader is in unreleased SDK source.
 
 An agent that calls metered tools through a tool broker spends money on every
 call. This page describes four pieces that let a deployment decide each

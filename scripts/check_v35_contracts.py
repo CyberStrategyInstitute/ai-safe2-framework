@@ -60,7 +60,7 @@ def main() -> int:
     profile=load('skills/mcp/data/mcp-profile-v3.5.json')
     for name in ['safe2/data/mcp-profile-v3.5.json','dashboard/public/data/mcp-profile-v3.5.json']:
         if load(name)!=profile:errors.append('mcp_distribution_mismatch')
-    if len(profile['controls'])!=19 or len({cl['id'] for c in profile['controls'] for cl in c['requirements']})!=19:
+    if len(profile['controls'])!=19 or len({cl['id'] for c in profile['controls'] for cl in c['requirements']})!=20:
         errors.append('mcp_identity_mismatch')
     if validate_artifact('mcp-profile-v3.5',profile):errors.append('mcp_profile_contract_invalid')
     clauses_by_id={}

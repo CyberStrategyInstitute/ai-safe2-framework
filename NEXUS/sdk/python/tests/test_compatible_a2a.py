@@ -14,6 +14,53 @@ import pytest
 from nexus_sdk.compatible_a2a import CompatibleAgentRoute, CompatibleRouteError
 
 
+def agent_card(base, *, binding="HTTP+JSON", version="1.0", tenant="", extensions=(), modes=("text/plain",)):
+    return json.dumps({
+        "name": "Synthetic peer",
+        "supportedInterfaces": [{
+            "url": base, "protocolBinding": binding, "protocolVersion": version, "tenant": tenant,
+        }],
+        "capabilities": {"extensions": list(extensions)},
+        "defaultInputModes": list(modes),
+    }).encode()
+
+
+@pytest.mark.parametrize(("card", "status"), [
+    (agent_card("https://peer.example/a2a"), "compatible"),
+    (agent_card("https://peer.example/a2a/"), "compatible"),
+    (agent_card("https://peer.example/a2a//"), "interface_mismatch"),
+    (agent_card("https://other.example/a2a"), "interface_mismatch"),
+    (agent_card("https://peer.example/a2a", binding="JSONRPC"), "interface_mismatch"),
+    (agent_card("https://peer.example/a2a", version="0.3"), "interface_mismatch"),
+    (agent_card("https://peer.example/a2a", tenant="workspace-a"), "tenant_required"),
+    (agent_card("https://peer.example/a2a", modes=("application/json",)), "text_input_not_advertised"),
+    (agent_card("https://peer.example/a2a", extensions=(
+        {"uri": "https://private.example/extensions/1", "required": True},
+    )), "required_extension_unsupported"),
+    (agent_card("https://peer.example/a2a", extensions=(
+        {"uri": "https://example.org/extensions/1", "params": {"threshold": 0.5}},
+    )), "compatible"),
+    (agent_card("https://peer.example/a2a", extensions=(
+        {"uri": "https://example.org/extensions/1", "required": "false"},
+    )), "invalid_agent_card"),
+    (b'{"capabilities":{},"capabilities":{}}', "invalid_agent_card"),
+    (b'{"capabilities":{"unknown":NaN}}', "invalid_agent_card"),
+    (b"\xff", "invalid_agent_card"),
+    (b" " * (64 * 1024 + 1), "invalid_agent_card"),
+])
+def test_agent_route_check_returns_stable_discovery_outcome(card, status):
+    route = CompatibleAgentRoute("https://peer.example/a2a/message:send")
+    assert route.check_agent_card(card).value == status
+
+
+def test_agent_route_check_rejects_ambiguous_matching_interfaces():
+    route = CompatibleAgentRoute("https://peer.example/a2a/message:send")
+    document = json.loads(agent_card("https://peer.example/a2a"))
+    [interface] = document["supportedInterfaces"]
+    document["supportedInterfaces"].append({**interface, "tenant": "other"})
+    assert route.check_agent_card(json.dumps(document).encode()).value == "ambiguous_interface"
+
+
 @pytest.fixture
 def tls_material(tmp_path):
     pytest.importorskip("httpx")
@@ -140,6 +187,26 @@ def test_trusted_certificate_still_requires_the_expected_hostname(agent_endpoint
     assert requests == []
 
 
+def test_agent_route_check_refuses_send_before_tls_or_credentials(monkeypatch):
+    route = CompatibleAgentRoute("https://peer.example/message:send")
+    message_id = uuid4()
+
+    def unexpected_tls(**_):
+        pytest.fail("An incompatible card must stop the send before TLS")
+
+    monkeypatch.setattr(ssl, "create_default_context", unexpected_tls)
+    with pytest.raises(CompatibleRouteError) as error:
+        asyncio.run(route.send_message(
+            "Synthetic task",
+            message_id=message_id,
+            bearer_token="unused-token",
+            agent_card=agent_card("https://different.example"),
+        ))
+    assert error.value.code == "interface_mismatch"
+    assert error.value.message_id == message_id
+    assert not error.value.outcome_unknown
+
+
 def test_official_a2a_rest_binding_over_https(tls_material):
     pytest.importorskip("a2a")
     uvicorn = pytest.importorskip("uvicorn")
@@ -147,7 +214,8 @@ def test_official_a2a_rest_binding_over_https(tls_material):
     from a2a.server.request_handlers import DefaultRequestHandler
     from a2a.server.routes import create_rest_routes
     from a2a.server.tasks import InMemoryTaskStore
-    from a2a.types import AgentCard, Message, Part, Role
+    from a2a.types import AgentCapabilities, AgentCard, AgentInterface, Message, Part, Role
+    from google.protobuf.json_format import MessageToJson
     from starlette.applications import Starlette
 
     received = []
@@ -166,13 +234,15 @@ def test_official_a2a_rest_binding_over_https(tls_material):
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         base_url = f"https://localhost:{listener.getsockname()[1]}"
-        handler = DefaultRequestHandler(
-            agent_executor=Echo(), task_store=InMemoryTaskStore(),
-            agent_card=AgentCard(
-                name="Interop test", description="Synthetic peer", version="1",
-                default_input_modes=["text/plain"], default_output_modes=["text/plain"],
-            ),
+        card = AgentCard(
+            name="Interop test", description="Synthetic peer", version="1",
+            supported_interfaces=[AgentInterface(
+                url=f"{base_url}/rest", protocol_binding="HTTP+JSON", protocol_version="1.0",
+            )],
+            capabilities=AgentCapabilities(),
+            default_input_modes=["text/plain"], default_output_modes=["text/plain"],
         )
+        handler = DefaultRequestHandler(agent_executor=Echo(), task_store=InMemoryTaskStore(), agent_card=card)
         app = Starlette(routes=create_rest_routes(request_handler=handler, path_prefix="/rest"))
         server = uvicorn.Server(uvicorn.Config(
             app, ssl_certfile=str(cert_path), ssl_keyfile=str(key_path),
@@ -188,6 +258,7 @@ def test_official_a2a_rest_binding_over_https(tls_material):
             message_id = uuid4()
             result = asyncio.run(CompatibleAgentRoute(f"{base_url}/rest/message:send").send_message(
                 "Synthetic task", message_id=message_id, ca_bundle=cert_path,
+                agent_card=MessageToJson(card).encode(),
             ))
         finally:
             server.should_exit = True
