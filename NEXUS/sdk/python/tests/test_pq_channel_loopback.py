@@ -2700,6 +2700,19 @@ def test_staggered_cutoff_across_independent_receivers(wire_pki, tmp_path):
         return config, did
 
     observed = {}
+    planned, outbound = [], []
+
+    def retain_probe(record, enrollment_revision, expect):
+        outbound.append(record)
+        planned.append({
+            "message_id": record["message_id"],
+            "sender_did": record["sender_did"],
+            "recipient_did": record["recipient_did"],
+            "sender_host": "loopback",
+            "receiver_host": "loopback",
+            "enrollment_revision": enrollment_revision,
+            "expect": expect,
+        })
 
     def send(node, sender, revision=None):
         _, _, _, sink, _, route = node
@@ -2723,6 +2736,7 @@ def test_staggered_cutoff_across_independent_receivers(wire_pki, tmp_path):
         assert record["kind"] == "sender_reply"
         assert record["transport"]["direction"] == "outbound"
         observed[probe_id] = sink, did, route.agent_did, revision
+        retain_probe(record, revision, "reply")
 
     def hold_command(node, probe_id, *, wrong_pin=False):
         *_, pin, route = node
@@ -2788,6 +2802,7 @@ def test_staggered_cutoff_across_independent_receivers(wire_pki, tmp_path):
         assert (denied["kind"], denied["code"], denied["status"]) == (
             "held_request_refused", "enrollment_changed", 403
         )
+        retain_probe(denied, revision, "enrollment_changed")
         send(node, senders[0])
         for sender in senders[1:]:
             send(node, sender, revision)
@@ -2824,6 +2839,7 @@ def test_staggered_cutoff_across_independent_receivers(wire_pki, tmp_path):
         send(second, senders[0], 1)
         retire(second, second_pending, senders)
 
+    inbound = []
     for *_, sink, _, _ in nodes:
         for record_file in sink.iterdir():
             record = json.loads(record_file.read_bytes())
@@ -2832,4 +2848,23 @@ def test_staggered_cutoff_across_independent_receivers(wire_pki, tmp_path):
             assert observed.pop(record["message_id"]) == (
                 sink, record["sender_did"], record["recipient_did"], record["enrollment_revision"]
             )
+            inbound.append(record)
     assert not observed
+    plan_file, observations_file = tmp_path / "plan.json", tmp_path / "observations.json"
+    plan_file.write_text(json.dumps({"format": "nexus-pq-delivery-plan/1", "cases": planned}), encoding="utf-8")
+    observations_file.write_text(json.dumps({
+        "format": "nexus-pq-delivery-observations/1",
+        "sources": [
+            {"host": "loopback", "role": role, "complete": True, "records": records}
+            for role, records in (("sender", outbound), ("receiver", inbound))
+        ],
+    }), encoding="utf-8")
+    checked = subprocess.run(
+        [sys.executable, probe[1].with_name("review_delivery.py"),
+         "--plan", plan_file, "--observations", observations_file],
+        capture_output=True, check=True, timeout=8,
+    )
+    result = json.loads(checked.stdout)
+    assert result["status"] == "passed"
+    assert result["counts"] == {"passed": len(planned), "inconclusive": 0, "failed": 0}
+    assert result["declared_cross_host_cases"] == 0

@@ -12,6 +12,7 @@ discover the complete implementation from one boundary.
 | Understand what NEXUS protects | [Overview](README.md) | [Threat model](payments/THREAT-MODEL.md) |
 | Install and integrate the SDK | [Python SDK](sdk/python/README.md) | [Examples](examples/) and SDK tests |
 | Try or review post-quantum agent communication | [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md) | [Sender enrollment](POST-QUANTUM-A2A.md#publish-live-sender-enrollment), [multi-agent delivery](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents), [receiver state](POST-QUANTUM-A2A.md#keep-admission-state-across-restarts), and [transport evidence](POST-QUANTUM-A2A.md#capture-transport-evidence) |
+| Correlate sender replies, refused requests, and independent dispatch records | [Multi-Agent Delivery Qualification](POST-QUANTUM-A2A.md#verify-multi-agent-delivery-evidence) | [Comparator](transport/qualification/review_delivery.py) and [SDK tests](sdk/python/tests/test_delivery_qualification.py) |
 | Connect a compatible HTTPS peer | [Compatible Agent Route](POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer) | [Interop and release plan](RELEASE-PLAN-v0.6.1.md) |
 | Check a peer's advertised route before sending a task | [Agent Route Check](POST-QUANTUM-A2A.md#check-an-agent-card-before-sending) | [Agent Card and HTTPS tests](sdk/python/tests/test_compatible_a2a.py) |
 | Verify a claimed effect against an independent observation | [Independent Effect Review](EFFECT-REVIEW.md) | [0.6.2 release evidence](RELEASE-NOTES-v0.6.2.md) |
