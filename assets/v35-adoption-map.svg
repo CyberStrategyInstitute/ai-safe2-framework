@@ -6,7 +6,7 @@
 <text x="52" y="69" fill="#f6921e" font-family="Arial,sans-serif" font-size="22" font-weight="700">DEFINE</text>
 <text x="52" y="112" fill="#f7fafc" font-family="Arial,sans-serif" font-size="18">173 core controls</text>
 <text x="52" y="154" fill="#f7fafc" font-family="Arial,sans-serif" font-size="18">157 child clauses</text>
-<text x="52" y="196" fill="#f7fafc" font-family="Arial,sans-serif" font-size="18">19 MCP controls + 19 child clauses</text>
+<text x="52" y="196" fill="#f7fafc" font-family="Arial,sans-serif" font-size="18">19 MCP controls + 20 child clauses</text>
 <path d="M387 143h26m-9-9 9 9-9 9" fill="none" stroke="#a0aec0" stroke-width="3"/>
 <rect x="425" y="28" width="350" height="230" rx="12" fill="#1c2230" stroke="#63b3ed" stroke-width="2"/>
 <text x="449" y="69" fill="#63b3ed" font-family="Arial,sans-serif" font-size="22" font-weight="700">BUILD</text>

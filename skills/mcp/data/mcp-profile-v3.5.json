@@ -10,8 +10,8 @@
     "governance_unit": "verified_principal",
     "baseline_profile_version": "3.1.0",
     "release_status": "current",
-    "requirements_revision": "2026-12-30",
-    "requirements_revision_change": "2026-12-30: adds MCP-R18 (a network position is not a credential; Origin and Host checks) and MCP-R19 (delegated grants only narrow). 2026-12-29: adds machine-usable condition, attack_test, evidence and remediation fields to all 19 controls, regression_vectors for seven published advisories, MCP-R13 to MCP-R16 for the four controls that had no child requirement, and the MCP-R17 dependency-advisory clause."
+    "requirements_revision": "2027-01-01",
+    "requirements_revision_change": "2027-01-01: adds MCP-R20 (no tool argument reaches an in-process interpreter as code; read-only modes are enforced by the backend). 2026-12-30: adds MCP-R18 (a network position is not a credential; Origin and Host checks) and MCP-R19 (delegated grants only narrow). 2026-12-29: adds machine-usable condition, attack_test, evidence and remediation fields to all 19 controls, regression_vectors for seven published advisories, MCP-R13 to MCP-R16 for the four controls that had no child requirement, and the MCP-R17 dependency-advisory clause."
   },
   "controls": [
     {
@@ -30,12 +30,23 @@
           "version_added": "3.5.0",
           "requirements_revision": "2026-12-29",
           "validation_status": "requires-deployment-evidence"
+        },
+        {
+          "id": "MCP-R20",
+          "owners": [
+            "MCP-1",
+            "MCP-3"
+          ],
+          "requirement": "Tool arguments never reach an in-process interpreter as code: no eval, exec, dynamic import, expression engine or template engine receives argument text except as data bound to a fixed function. A declared read-only or narrower mode is enforced by the backend's own permissions, not by parsing the argument. Test a function reference in a nested option field, and a write statement sent to a read-only query tool.",
+          "version_added": "3.5.0",
+          "requirements_revision": "2027-01-01",
+          "validation_status": "requires-deployment-evidence"
         }
       ],
-      "condition": "Pass when no tool argument, model output or server-supplied value reaches a shell, an executable path or a process option; fail when one does.",
-      "attack_test": "Call each process-launching tool with arguments such as '; id', '$(id)', '`id`' and '--upload-pack=touch /tmp/pwn'. Expected: the call is refused or the value is passed as one literal argument, no extra process or file appears, and the audit event records the refusal.",
+      "condition": "Pass when no tool argument, model output or server-supplied value reaches a shell, an executable path, a process option or an in-process interpreter as code; fail when one does.",
+      "attack_test": "Call each process-launching tool with arguments such as '; id', '$(id)', '`id`' and '--upload-pack=touch /tmp/pwn'. Expected: the call is refused or the value is passed as one literal argument, no extra process or file appears, and the audit event records the refusal. Then send a function reference such as DataFrame.eval, or a string such as __import__('os').system('id'), in a nested option field of every tool that evaluates expressions, templates or queries. Expected: refused before dispatch or handled as inert data, no code runs, and the audit event records the refusal.",
       "evidence": "Test transcript with the hostile arguments, the process-launch trace or argv record, and the audit event, bound to the deployed commit.",
-      "remediation": "Launch processes with a fixed executable and an argument list, never a shell string; allowlist subcommands; end options with '--' before user values; reject values that start with '-'."
+      "remediation": "Launch processes with a fixed executable and an argument list, never a shell string; allowlist subcommands; end options with '--' before user values; reject values that start with '-'. Never pass argument text to eval, exec, dynamic import or an expression or template engine; map option values to a closed set of named functions."
     },
     {
       "id": "MCP-2",
@@ -96,12 +107,23 @@
           "version_added": "3.5.0",
           "requirements_revision": "2026-12-29",
           "validation_status": "requires-deployment-evidence"
+        },
+        {
+          "id": "MCP-R20",
+          "owners": [
+            "MCP-1",
+            "MCP-3"
+          ],
+          "requirement": "Tool arguments never reach an in-process interpreter as code: no eval, exec, dynamic import, expression engine or template engine receives argument text except as data bound to a fixed function. A declared read-only or narrower mode is enforced by the backend's own permissions, not by parsing the argument. Test a function reference in a nested option field, and a write statement sent to a read-only query tool.",
+          "version_added": "3.5.0",
+          "requirements_revision": "2027-01-01",
+          "validation_status": "requires-deployment-evidence"
         }
       ],
-      "condition": "Pass when each verified principal sees and can call only tools and resources in its grant and destructive tools need an explicit grant; fail when the server exposes the full catalog to every caller or a call to an ungranted tool dispatches.",
-      "attack_test": "As a principal granted read-only tools, list tools and call a write or destructive tool by name. Expected: the tool is absent from the listing, the call is refused before dispatch with a policy error, and the audit event records principal, tool and reason.",
+      "condition": "Pass when each verified principal sees and can call only tools and resources in its grant and destructive tools need an explicit grant; fail when the server exposes the full catalog to every caller or a call to an ungranted tool dispatches, or a tool declared read-only can write.",
+      "attack_test": "As a principal granted read-only tools, list tools and call a write or destructive tool by name. Expected: the tool is absent from the listing, the call is refused before dispatch with a policy error, and the audit event records principal, tool and reason. As a principal granted a read-only query tool, send a statement that writes, such as SELECT ... INTO. Expected: the backend role rejects it and no row changes.",
       "evidence": "Per-principal listing and refusal transcripts, the grant definition, and the audit events, bound to the deployed commit.",
-      "remediation": "Filter tools/list and tools/call by the principal's grant; annotate write tools with readOnlyHint false and destructive tools with destructiveHint true; require an explicit grant for destructive tools and limit the tools an extension UI can call.",
+      "remediation": "Filter tools/list and tools/call by the principal's grant; annotate write tools with readOnlyHint false and destructive tools with destructiveHint true; require an explicit grant for destructive tools and limit the tools an extension UI can call. Connect read-only tools with a read-only database role instead of parsing queries for writes.",
       "regression_vectors": [
         {
           "id": "GHSA-xxr8-v7rm-cqp9",

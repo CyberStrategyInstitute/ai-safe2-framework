@@ -27,7 +27,7 @@ A recorded mapping is a reviewable relationship. It does not establish complianc
 
 ## Use MCP Knowledge Server with v3.5
 
-**Source status: implemented-bounded.** Serves 173 core controls and the 19-control MCP profile with nineteen child requirements from packaged source data.
+**Source status: implemented-bounded.** Serves 173 core controls and the 19-control MCP profile with twenty child requirements from packaged source data.
 
 **Next:** Keep knowledge lookup separate from execution authorization. Qualify authentication, audience/resource binding and tool actuation in the deployment; refresh cached/copy-installed data.
 
