@@ -13,10 +13,10 @@
 
 **NEXUS is Cyber Strategy Institute’s open-source implementation of AI SAFE² controls for agent-to-agent security.** Teams can adopt NEXUS or implement those controls in their own systems.
 
-[SDK 0.6.1 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.1/) includes [Guardian](sdk/python/nexus_sdk/guardian.py) and the experimental [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md). Review the [SDK tests](sdk/python/tests), try the [quick start](#quick-start) and [share feedback](https://github.com/CyberStrategyInstitute/ai-safe2-framework/issues) with your SDK version, route, expected result and sanitized observation. Report vulnerabilities privately through the [security policy](SECURITY.md).
+[SDK 0.6.2 on PyPI](https://pypi.org/project/nexus-a2a-sdk/0.6.2/) includes [Independent Effect Review](EFFECT-REVIEW.md), [Tool Mandate](TOOL-MANDATE.md), and the experimental [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md). Review the [SDK tests](sdk/python/tests), try the [quick start](#quick-start) and [share feedback](https://github.com/CyberStrategyInstitute/ai-safe2-framework/issues) with your SDK version, route, expected result and sanitized observation. Report vulnerabilities privately through the [security policy](SECURITY.md).
 
 See [component versions](../docs/COMPONENT-VERSIONS.md) and the
-[0.6.1 release notes](RELEASE-NOTES-v0.6.1.md) for qualification and installation.
+[0.6.2 release notes](RELEASE-NOTES-v0.6.2.md) for qualification and installation.
 
 **Non-repudiable, Extensible, eXecutive-Unified, Sovereign Agent-to-Agent Governance**
 
@@ -54,8 +54,7 @@ as third-party candidates. Pin component versions, separate tested planes and
 scaffolding from operational mechanisms, and record contribution and
 [assurance](../AISM/EVIDENCE-ASSURANCE.md) per claim. Reference-implementation
 status and AISM invariants do not confer organizational maturity, certification,
-or automatic conformance. This documentation update changes no NEXUS schema
-or enforcement behavior.
+or automatic conformance.
 
 ## Role in AI SAFE² v3.5
 
@@ -69,9 +68,20 @@ NEXUS demonstrates one way to enforce AI SAFE² requirements across:
 
 Organizations do not have to deploy NEXUS to claim AI SAFE² conformance. They must demonstrably satisfy the applicable AI SAFE² controls and produce the required independently reconstructable evidence.
 
-The experimental [Signed Delegation Profile](SIGNED-DELEGATION-PROFILE.md)
-binds a child-agent operation to a named target, grant, and cost limit. The
-source SDK verifies the signed request and its enrolled caller.
+## Agent-to-Agent Capabilities
+
+| Need | NEXUS capability | Availability |
+| --- | --- | --- |
+| Exchange text with a known A2A peer | [Compatible Agent Route](POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer) (`nexus-a2a-https/1`) | Published in SDK 0.6.2 |
+| Check an advertised route before handing over task text | [Agent Route Check](POST-QUANTUM-A2A.md#check-an-agent-card-before-sending) (`CompatibleAgentRoute.check_agent_card`) | Unreleased SDK source |
+| Connect enrolled peers or send separately scoped messages to several recipients | [Post-Quantum Agent Channel](POST-QUANTUM-A2A.md#send-to-several-enrolled-agents) (`nexus-a2a-pq/1`) | Experimental in SDK 0.6.2. Requires a qualifying native transport and peer enrollment. |
+| Verify who requested a bounded child-agent read and what it covers | [Signed Delegation Profile](SIGNED-DELEGATION-PROFILE.md) (`nexus-delegated-operation/1`) | Experimental, unreleased SDK source |
+| Decode a signed or digested integer-only contract deterministically | [Strict Wire JSON](TOOL-MANDATE.md#read-a-mandate-from-the-wire) (`nexus_sdk.wire_json`) | Unreleased SDK source |
+| Compare a completion claim with a destination observation | [Independent Effect Review](EFFECT-REVIEW.md) (`nexus_sdk.effect_review`) | Published in SDK 0.6.2. Requires an independent collector. |
+
+An MCP host can check an A2A destination before dispatching a call. Keep its
+MCP resource authorization, NEXUS route policy, and any operation-approval
+decision in the host. [MCP host use](POST-QUANTUM-A2A.md#check-an-agent-card-before-sending)
 
 ## Standards Contributions
 

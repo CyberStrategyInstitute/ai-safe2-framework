@@ -11,6 +11,11 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- [Agent Route Check](POST-QUANTUM-A2A.md#check-an-agent-card-before-sending)
+  (`CompatibleAgentRoute.check_agent_card`) compares a bounded A2A 1.0 Agent
+  Card with an operator-configured HTTPS text route. Supplying the card to
+  `send_message` stops an incompatible request before TLS setup.
+
 - Experimental [Signed Delegation Profile](SIGNED-DELEGATION-PROFILE.md) and
   `nexus_sdk.delegated_operation`. Sign and verify one bounded child-agent read
   with ML-DSA-65, exact CAEL binding, and fresh verifier-owned enrollment.

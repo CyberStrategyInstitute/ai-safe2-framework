@@ -1,6 +1,6 @@
 # CP.5.MCP v3.5 | current-condition and outcome requirements
 
-Profile requirements, revision 2026-12-30. The nineteen v3.1 IDs and protocol bindings are retained, and 19 distinct child clauses deepen the requirements; shared clauses can support more than one profile control. Apply core CP.11-CP.15, F3.6-F3.7 and A2.7-A2.9 wherever applicable.
+Profile requirements, revision 2027-01-01. The nineteen v3.1 IDs and protocol bindings are retained, and 20 distinct child clauses deepen the requirements; shared clauses can support more than one profile control. Apply core CP.11-CP.15, F3.6-F3.7 and A2.7-A2.9 wherever applicable.
 
 Each control states a pass condition, an attack test with its expected refusal, the evidence to keep and the remediation. Regression vectors name published advisories that broke the control; SDK vectors link to the behavioural probes in [tests/sdk_conformance](../tests/sdk_conformance/test_mcp_sdk_conformance.py). The machine-readable source is [mcp-profile-v3.5.json](../skills/mcp/data/mcp-profile-v3.5.json), validated by [its schema](../safe2/data/mcp-profile-v3.5.schema.json).
 
@@ -9,14 +9,15 @@ Each control states a pass condition, an attack test with its expected refusal, 
 Prevent unsafe executable command construction from untrusted tool arguments.
 
 - **MCP-R13** Tool arguments never become shell syntax, an executable choice or an option of a launched process. Test shell metacharacters and a leading-dash option in every argument that reaches a process launch.
+- **MCP-R20** Tool arguments never reach an in-process interpreter as code: no eval, exec, dynamic import, expression engine or template engine receives argument text except as data bound to a fixed function. A declared read-only or narrower mode is enforced by the backend's own permissions, not by parsing the argument. Test a function reference in a nested option field, and a write statement sent to a read-only query tool.
 
-**Condition** Pass when no tool argument, model output or server-supplied value reaches a shell, an executable path or a process option; fail when one does.
+**Condition** Pass when no tool argument, model output or server-supplied value reaches a shell, an executable path, a process option or an in-process interpreter as code; fail when one does.
 
-**Attack test** Call each process-launching tool with arguments such as '; id', '$(id)', '`id`' and '--upload-pack=touch /tmp/pwn'. Expected: the call is refused or the value is passed as one literal argument, no extra process or file appears, and the audit event records the refusal.
+**Attack test** Call each process-launching tool with arguments such as '; id', '$(id)', '`id`' and '--upload-pack=touch /tmp/pwn'. Expected: the call is refused or the value is passed as one literal argument, no extra process or file appears, and the audit event records the refusal. Then send a function reference such as DataFrame.eval, or a string such as os.system('id'), in a nested option field of every tool that evaluates expressions, templates or queries. Expected: refused before dispatch or handled as inert data, no code runs, and the audit event records the refusal.
 
 **Evidence** Test transcript with the hostile arguments, the process-launch trace or argv record, and the audit event, bound to the deployed commit.
 
-**Remediation** Launch processes with a fixed executable and an argument list, never a shell string; allowlist subcommands; end options with '--' before user values; reject values that start with '-'.
+**Remediation** Launch processes with a fixed executable and an argument list, never a shell string; allowlist subcommands; end options with '--' before user values; reject values that start with '-'. Never pass argument text to eval, exec, dynamic import or an expression or template engine; map option values to a closed set of named functions.
 
 ## MCP-2 Return-Path Content Sanitization
 
@@ -42,14 +43,15 @@ Treat tool output as untrusted content and inspect it before model-context entry
 Expose only explicitly authorized tools and resources to each verified principal.
 
 - **MCP-R14** Each verified principal can list and call only the tools and resources in its grant, and write or destructive tools need an explicit grant. Test listing and calling an ungranted destructive tool as a lower-privileged principal.
+- **MCP-R20** Tool arguments never reach an in-process interpreter as code: no eval, exec, dynamic import, expression engine or template engine receives argument text except as data bound to a fixed function. A declared read-only or narrower mode is enforced by the backend's own permissions, not by parsing the argument. Test a function reference in a nested option field, and a write statement sent to a read-only query tool.
 
-**Condition** Pass when each verified principal sees and can call only tools and resources in its grant and destructive tools need an explicit grant; fail when the server exposes the full catalog to every caller or a call to an ungranted tool dispatches.
+**Condition** Pass when each verified principal sees and can call only tools and resources in its grant and destructive tools need an explicit grant; fail when the server exposes the full catalog to every caller or a call to an ungranted tool dispatches, or a tool declared read-only can write.
 
-**Attack test** As a principal granted read-only tools, list tools and call a write or destructive tool by name. Expected: the tool is absent from the listing, the call is refused before dispatch with a policy error, and the audit event records principal, tool and reason.
+**Attack test** As a principal granted read-only tools, list tools and call a write or destructive tool by name. Expected: the tool is absent from the listing, the call is refused before dispatch with a policy error, and the audit event records principal, tool and reason. As a principal granted a read-only query tool, send a statement that writes, such as SELECT ... INTO. Expected: the backend role rejects it and no row changes.
 
 **Evidence** Per-principal listing and refusal transcripts, the grant definition, and the audit events, bound to the deployed commit.
 
-**Remediation** Filter tools/list and tools/call by the principal's grant; annotate write tools with readOnlyHint false and destructive tools with destructiveHint true; require an explicit grant for destructive tools and limit the tools an extension UI can call.
+**Remediation** Filter tools/list and tools/call by the principal's grant; annotate write tools with readOnlyHint false and destructive tools with destructiveHint true; require an explicit grant for destructive tools and limit the tools an extension UI can call. Connect read-only tools with a read-only database role instead of parsing queries for writes.
 
 **Regression vectors**
 
