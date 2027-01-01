@@ -13,7 +13,7 @@ Prevent unsafe executable command construction from untrusted tool arguments.
 
 **Condition** Pass when no tool argument, model output or server-supplied value reaches a shell, an executable path, a process option or an in-process interpreter as code; fail when one does.
 
-**Attack test** Call each process-launching tool with arguments such as '; id', '$(id)', '`id`' and '--upload-pack=touch /tmp/pwn'. Expected: the call is refused or the value is passed as one literal argument, no extra process or file appears, and the audit event records the refusal. Then send a function reference such as DataFrame.eval, or a string such as __import__('os').system('id'), in a nested option field of every tool that evaluates expressions, templates or queries. Expected: refused before dispatch or handled as inert data, no code runs, and the audit event records the refusal.
+**Attack test** Call each process-launching tool with arguments such as '; id', '$(id)', '`id`' and '--upload-pack=touch /tmp/pwn'. Expected: the call is refused or the value is passed as one literal argument, no extra process or file appears, and the audit event records the refusal. Then send a function reference such as DataFrame.eval, or a string such as os.system('id'), in a nested option field of every tool that evaluates expressions, templates or queries. Expected: refused before dispatch or handled as inert data, no code runs, and the audit event records the refusal.
 
 **Evidence** Test transcript with the hostile arguments, the process-launch trace or argv record, and the audit event, bound to the deployed commit.
 
