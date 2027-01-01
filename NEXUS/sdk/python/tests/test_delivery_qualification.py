@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 from uuid import UUID
 
@@ -101,6 +102,30 @@ def test_wrong_receiver_evidence_cannot_qualify(field, value, deployment):
     result = check(plan, records)
     assert result["status"] == "failed"
     assert result["cases"][0]["status"] == "failed"
+
+
+def test_matching_route_with_different_valid_cipher_suites_fails(deployment):
+    plan, records = deployment
+    receiver_tls = stream(records, "beta-host", "receiver")["records"][0]["transport"]
+    receiver_tls["cipher_suite"] = "TLS_AES_128_GCM_SHA256"
+    result = check(plan, records)
+    assert result["cases"][0]["code"] == "transport_observation_mismatch"
+
+
+@pytest.mark.parametrize("filename", ["plan", "observations"])
+def test_cli_refuses_oversized_input(filename, deployment, tmp_path, monkeypatch, capsys):
+    plan, records = deployment
+    inputs = {key: tmp_path / f"{key}.json" for key in ("plan", "observations")}
+    for key, value in (("plan", plan), ("observations", records)):
+        data = json.dumps(value).encode()
+        if key == filename:
+            data = data.ljust(review_delivery.MAX_WIRE_BYTES + 1)
+        inputs[key].write_bytes(data)
+    monkeypatch.setattr(sys, "argv", [
+        str(script), "--plan", str(inputs["plan"]), "--observations", str(inputs["observations"]),
+    ])
+    assert review_delivery.main() == 2
+    assert json.loads(capsys.readouterr().out)["code"] == "input_unavailable_or_invalid"
 
 
 def test_duplicate_or_off_target_dispatch_is_failed_even_when_ledger_incomplete(deployment):

@@ -133,7 +133,7 @@ def _assess(case: dict, evidence: list, complete: dict) -> tuple[str, str]:
     [send] = sends
     if send["kind"] in ("probe_incomplete", "held_request_unexpected"):
         return "inconclusive", "probe_incomplete"
-    if any(row.get(name) != case[name] for row in (send, *dispatches) for name in _FIELDS):
+    if any(row.get(name) != case[name] for row in (send, *dispatches) for name in ("sender_did", "recipient_did")):
         return "failed", "route_binding_mismatch"
     if case["expect"] != "reply":
         required_kind = "held_request_refused" if case["expect"] == "enrollment_changed" else "sender_error"
