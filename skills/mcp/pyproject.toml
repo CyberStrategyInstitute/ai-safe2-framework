@@ -18,7 +18,7 @@ dependencies = [
     # MCP server framework
     # Use a maintained v1 release with HTTP transport fixes and current Pydantic
     # support. This server uses FastMCP from the v1 API.
-    "mcp>=1.30,<2",
+    "mcp>=1.30,<3",
     # ASGI / HTTP serving
     "uvicorn[standard]>=0.30.0",
     "starlette>=0.40.0",
