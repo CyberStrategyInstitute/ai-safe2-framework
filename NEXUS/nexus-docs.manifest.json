@@ -4,6 +4,7 @@
   "component": "NEXUS",
   "component_version": "0.6.2",
   "distribution": "nexus-a2a-sdk",
+  "published_sdk_version": "0.6.2",
   "python_import": "nexus_sdk",
   "canonical_root": "NEXUS/",
   "production_assurance": false,
@@ -16,16 +17,31 @@
     {"audience": "agent", "purpose": "retrieval-index", "path": "llms.txt"},
     {"audience": "developer", "purpose": "sdk", "path": "sdk/python/README.md"},
     {"audience": "security-reviewer", "purpose": "post-quantum-a2a-design", "path": "POST-QUANTUM-A2A.md"},
+    {"audience": "operator", "purpose": "agent-route-check", "path": "POST-QUANTUM-A2A.md"},
     {"audience": "developer", "purpose": "signed-delegation", "path": "SIGNED-DELEGATION-PROFILE.md"},
     {"audience": "maintainer", "purpose": "sdk-release-workflow", "path": "CONTRIBUTING.md"},
     {"audience": "maintainer", "purpose": "v0.6.1-release-plan", "path": "RELEASE-PLAN-v0.6.1.md"},
     {"audience": "security-reviewer", "purpose": "threat-model", "path": "payments/THREAT-MODEL.md"},
     {"audience": "operator", "purpose": "deployment-readiness", "path": "payments/DEPLOYMENT-READINESS.md"}
   ],
+  "compatible_agent_route": {
+    "status": "implemented",
+    "profile_id": "nexus-a2a-https/1",
+    "sdk_module": "nexus_sdk.compatible_a2a",
+    "guide": "POST-QUANTUM-A2A.md#connect-to-a-compatible-https-peer",
+    "agent_route_check": {
+      "unreleased": true,
+      "method": "CompatibleAgentRoute.check_agent_card",
+      "result": "AgentRouteStatus",
+      "send_parameter": "agent_card",
+      "guide": "POST-QUANTUM-A2A.md#check-an-agent-card-before-sending",
+      "tests": ["sdk/python/tests/test_compatible_a2a.py"]
+    }
+  },
   "post_quantum_agent_channel": {
     "status": "experimental",
     "profile_id": "nexus-a2a-pq/1",
-    "published_sdk_support": false,
+    "published_sdk_support": true,
     "source_modes": ["outbound-send-message", "inbound-send-message", "direct-multi-agent-delivery", "live-sender-enrollment", "protected-delivery-recovery", "local-transport-observation", "read-only-route-check"],
     "route_check_guide": "POST-QUANTUM-A2A.md#check-a-protected-route-before-sending",
     "delivery_recovery_guide": "POST-QUANTUM-A2A.md#recover-an-uncertain-delivery",
@@ -75,6 +91,7 @@
     "schema_id": "nexus-tool-mandate/0.1",
     "sdk_modules": ["nexus_sdk.tool_mandate", "nexus_sdk.wire_json", "nexus_sdk.payments.sqlite_partition_store"],
     "wire_input_guide": "TOOL-MANDATE.md#read-a-mandate-from-the-wire",
+    "wire_input_unreleased": true,
     "durable_store_assurance": "reference",
     "tests": [
       "sdk/python/tests/test_tool_mandate.py",

@@ -2,7 +2,7 @@
 
 [NEXUS](README.md) | [Documentation](DOCUMENTATION.md) | [Framework controls](../docs/CONTROLS-V3.5.md) | [Technology Card](../AISM/templates/TECHNOLOGY-CARD.md)
 
-**SDK 0.6.2 | Requires deployment binding.** NEXUS implements AI SAFE² controls for agent-to-agent security. The [reference reconciler](sdk/python/nexus_sdk/effect_review.py) adds a way to compare one claimed effect with an independent record. This module is outside the published 0.6.1 assurance boundary.
+**Published in SDK 0.6.2 | Requires deployment binding.** NEXUS implements AI SAFE² controls for agent-to-agent security. The [reference reconciler](sdk/python/nexus_sdk/effect_review.py) compares one claimed effect with an independent record. See the [0.6.2 release evidence](RELEASE-NOTES-v0.6.2.md).
 
 ## Who owns the facts?
 

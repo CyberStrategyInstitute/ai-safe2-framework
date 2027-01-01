@@ -24,7 +24,7 @@ Reference pattern. Component versions and deployment qualification remain separa
 
 **Source status: scaffolding.** Interface methods fail closed until implemented; this adapter is not a deployable security control.
 
-**Next:** Implement and qualify the nineteen MCP child requirements, including pre-trust initialization, current audience/resource binding, authority attenuation, state provenance and final-effect verification.
+**Next:** Implement and qualify the twenty MCP child requirements, including pre-trust initialization, current audience/resource binding, authority attenuation, state provenance and final-effect verification.
 
 [Review the adoption requirements](../../../docs/V35-ECOSYSTEM-ADOPTION.md) | [Current control contracts](../../../docs/CONTROLS-V3.5.md) | [Research rationale](../../../research/README.md) | [Source and published versions](../../../docs/COMPONENT-VERSIONS.md)
 <!-- V35-ADOPTION:END -->
