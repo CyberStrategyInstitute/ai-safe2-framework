@@ -17,6 +17,7 @@ discover the complete implementation from one boundary.
 | Verify a claimed effect against an independent observation | [Independent Effect Review](EFFECT-REVIEW.md) | [0.6.2 release evidence](RELEASE-NOTES-v0.6.2.md) |
 | Govern metered tool calls before spend | [Tool Mandate and durable tool budgets](TOOL-MANDATE.md) | [Mandate schema](schemas/tool-mandate-v0.1.schema.json) and SDK tests |
 | Sign and verify a bounded child-agent request | [Signed Delegation Profile](SIGNED-DELEGATION-PROFILE.md) | [Payload schema](schemas/delegated-operation-v1.schema.json) and [SDK probe](examples/signed-delegation/verify_interop.py) |
+| Reconstruct a delegated read after dispatch or a lost reply | [Agent Action Evidence](EFFECT-REVIEW.md#reconstruct-a-delegated-read) | [Evidence schema](schemas/agent-action-evidence-v1.schema.json) and [SDK tests](sdk/python/tests/test_action_evidence.py) |
 | Protect agent-initiated payments | [Payment profile](payments/README.md) | [Gateway](payments/SOVEREIGN-GATEWAY.md) and [controls](payments/CONTROLS.md) |
 | Decide whether a deployment is ready | [Deployment readiness](payments/DEPLOYMENT-READINESS.md) | [Sandbox readiness](payments/SANDBOX-READINESS.md) |
 | Review security or assurance claims | [Security policy](SECURITY.md) | [Threat model](payments/THREAT-MODEL.md) and [Challenge Lab](payments/CHALLENGE-LAB.md) |

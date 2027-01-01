@@ -313,6 +313,10 @@ See [payments/README.md](payments/README.md) for the full sequence.
 
 ### NOR: Produce Attributable Evidence
 
+[Agent Action Evidence](EFFECT-REVIEW.md#reconstruct-a-delegated-read)
+(`nexus-agent-action-evidence/1`, unreleased) lets an agent operator or MCP host
+reconstruct a bounded read with separate delegation, decision, and effect results.
+
 ```python
 from nexus_sdk.otel import build_tool_call_nor, nor_to_otel_attributes
 

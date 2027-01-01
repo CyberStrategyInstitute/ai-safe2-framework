@@ -558,6 +558,10 @@
       "kind": "machine-data"
     },
     {
+      "path": "NEXUS/schemas/agent-action-evidence-v1.schema.json",
+      "kind": "machine-data"
+    },
+    {
       "path": "NEXUS/schemas/aim-v0.2.schema.json",
       "kind": "machine-data"
     },
